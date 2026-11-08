@@ -9,15 +9,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: '#0B0F17',
+        bg: '#0A0E16',
         ink: '#F3EDE2',
-        muted: '#A39B8C',
         gold: '#C9A46A',
-        hairline: 'rgba(243, 237, 226, 0.12)',
+        'gold-light': '#E9CFA0',
+        hairline: 'rgba(201, 164, 106, 0.15)',
       },
       fontFamily: {
-        display: ['var(--font-instrument-serif)', 'Instrument Serif', 'Georgia', 'serif'],
-        sans: ['var(--font-geist-sans)', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['var(--font-playfair)', '"Playfair Display"', 'Georgia', 'serif'],
+        sans: ['var(--font-geist)', 'Geist', 'Inter', 'system-ui', 'sans-serif'],
       },
     },
   },

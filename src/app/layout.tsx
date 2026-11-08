@@ -21,13 +21,12 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
           rel="stylesheet"
         />
         <link rel="preload" href="/hero/court-bg.jpg" as="image" />
-        <link rel="preload" href="/hero/dome-cutout.png" as="image" />
       </head>
-      <body className="bg-[#0B0F17] text-[#F3EDE2] antialiased min-h-screen selection:bg-[#C9A46A]/25 selection:text-[#F3EDE2]">
+      <body className="bg-[#0A0E16] text-[#F3EDE2] antialiased min-h-screen selection:bg-[#C9A46A]/25 selection:text-[#F3EDE2]">
         {children}
       </body>
     </html>

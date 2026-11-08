@@ -3,20 +3,20 @@
 @tailwind utilities;
 
 :root {
-  --bg: #0B0F17;
+  --bg: #0A0E16;
   --ink: #F3EDE2;
-  --muted: #A39B8C;
   --gold: #C9A46A;
-  --hairline: rgba(243, 237, 226, 0.12);
-  --font-instrument-serif: "Instrument Serif", Georgia, serif;
-  --font-geist-sans: "Geist", system-ui, -apple-system, sans-serif;
+  --gold-light: #E9CFA0;
+  --hairline: rgba(201, 164, 106, 0.15);
+  --font-playfair: "Playfair Display", Georgia, serif;
+  --font-geist: "Geist", "Inter", system-ui, -apple-system, sans-serif;
 }
 
 html,
 body {
-  background-color: #0B0F17;
+  background-color: #0A0E16;
   color: #F3EDE2;
-  font-family: var(--font-geist-sans);
+  font-family: var(--font-geist);
   margin: 0;
   padding: 0;
   width: 100%;
@@ -26,123 +26,47 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom Display Serif Class */
-.font-display {
-  font-family: var(--font-instrument-serif);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
+.font-playfair {
+  font-family: var(--font-playfair);
 }
 
-/* Eyebrow Label Standard: Geist Sans, 12px, uppercase, letter-spacing 0.35em, muted color */
-.eyebrow-text {
-  font-family: var(--font-geist-sans);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.35em;
-  color: #A39B8C;
+.font-sans-ui {
+  font-family: var(--font-geist);
 }
 
-/* Metallic Brass Gold Headline Gradient with subtle dark shadow for contrast */
-.headline-gold-gradient {
-  background: linear-gradient(180deg, #F6E7C8 0%, #E2BE84 50%, #B98A4E 100%);
+/* Reference Headline Gradient & Glow */
+.headline-gradient {
+  background: linear-gradient(180deg, #FFF6E4 0%, #F3DDB0 55%, #D9B477 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  filter: drop-shadow(0 2px 24px rgba(0, 0, 0, 0.35)) drop-shadow(0 2px 30px rgba(201, 164, 106, 0.25));
+  filter: drop-shadow(0 0 40px rgba(255, 214, 150, 0.25)) drop-shadow(0 4px 18px rgba(0, 0, 0, 0.35));
 }
 
-/* Film Grain Texture Animation */
-@keyframes grain-shift {
-  0% { background-position: 0 0; }
-  10% { background-position: -25px -15px; }
-  20% { background-position: 15px 35px; }
-  30% { background-position: -35px 20px; }
-  40% { background-position: 40px -25px; }
-  50% { background-position: -20px 45px; }
-  60% { background-position: 25px -35px; }
-  70% { background-position: -45px -10px; }
-  80% { background-position: 30px 25px; }
-  90% { background-position: -20px -40px; }
-  100% { background-position: 0 0; }
+/* Badge Continuous Rotation (1 turn per 20s) */
+@keyframes spin-badge {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.film-grain {
-  background-image: url('/film-grain.svg');
-  background-repeat: repeat;
-  background-size: 256px 256px;
-  opacity: 0.06;
-  mix-blend-mode: overlay;
-  animation: grain-shift 1s steps(10) infinite;
-  pointer-events: none;
-}
-
-/* Teal-orange split-tone: opacity 0.55, middle band (35%-85%) fully transparent */
-.teal-orange-grade {
-  background: linear-gradient(
-    to bottom,
-    rgba(10, 25, 40, 0.55) 0%,
-    rgba(10, 25, 40, 0.25) 25%,
-    transparent 32%,
-    transparent 85%,
-    rgba(11, 15, 23, 0.5) 100%
-  );
-  opacity: 0.55;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
-
-/* Facade floodlight: radial-gradient lighting up the colonnade and windows, with 8s pulse */
-@keyframes floodlight-pulse {
-  0%, 100% { opacity: 0.9; }
-  50% { opacity: 1; }
-}
-
-.facade-floodlight {
-  background: radial-gradient(ellipse 60% 35% at 50% 72%, rgba(255, 175, 95, 0.35), transparent 70%);
-  mix-blend-mode: screen;
-  animation: floodlight-pulse 8s ease-in-out infinite;
-  pointer-events: none;
-}
-
-/* Dome and tower glow */
-.dome-tower-glow {
-  background: radial-gradient(ellipse 30% 30% at 50% 45%, rgba(255, 205, 150, 0.28), transparent 70%);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-
-/* Vignette: weakened, transparent 55%, edges darker only at very corners */
-.vignette-overlay {
-  background: radial-gradient(ellipse at center, transparent 55%, rgba(5, 8, 14, 0.6) 100%);
-  pointer-events: none;
-}
-
-/* Soft local scrim behind the "Ask a legal question" block only */
-.heroask-scrim {
-  background: radial-gradient(ellipse at 20% 80%, rgba(11, 15, 23, 0.55), transparent 60%);
-  pointer-events: none;
-}
-
-/* Bottom fade into #0B0F17 starting at 88% height */
-.bottom-fade {
-  background: linear-gradient(to bottom, transparent 0%, rgba(11, 15, 23, 0.6) 60%, #0B0F17 100%);
-  pointer-events: none;
-}
-
-/* Accessibility Focus Ring */
-*:focus-visible {
-  outline: 1.5px solid #C9A46A !important;
-  outline-offset: 3px !important;
+.animate-spin-badge {
+  animation: spin-badge 20s linear infinite;
+  transform-origin: center center;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .film-grain {
+  .animate-spin-badge {
     animation: none;
   }
-  .facade-floodlight {
-    animation: none;
-    opacity: 0.95;
-  }
+}
+
+/* Custom focus ring */
+*:focus-visible {
+  outline: 1.5px solid #C9A46A !important;
+  outline-offset: 3px !important;
 }

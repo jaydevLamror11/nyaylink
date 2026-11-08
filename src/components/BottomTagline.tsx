@@ -1,0 +1,32 @@
+import React from 'react';
+
+const TAGLINE_ITEMS = ['LEGAL HELP', 'EXPERT GUIDANCE', 'A STRONGER INDIA'];
+
+export const BottomTagline: React.FC = () => {
+  return (
+    <div
+      className="absolute bottom-[4.8vh] left-0 right-0 z-20 flex items-center justify-center gap-4 text-center select-none px-4 pointer-events-none"
+      aria-label="Platform Motto"
+    >
+      {/* Left gold hairline */}
+      <span className="w-[40px] sm:w-[72px] h-[1px] bg-[#C9A46A] shrink-0" aria-hidden="true" />
+
+      {/* Tagline items with thin gold slashes */}
+      <div className="flex items-center gap-3 flex-wrap justify-center text-[12px] sm:text-[14px] text-[#C9A46A] tracking-[0.4em] font-normal uppercase">
+        {TAGLINE_ITEMS.map((item, idx) => (
+          <React.Fragment key={item}>
+            <span className="whitespace-nowrap">{item}</span>
+            {idx < TAGLINE_ITEMS.length - 1 && (
+              <span className="opacity-80 select-none font-light" aria-hidden="true">
+                /
+              </span>
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* Right gold hairline */}
+      <span className="w-[40px] sm:w-[72px] h-[1px] bg-[#C9A46A] shrink-0" aria-hidden="true" />
+    </div>
+  );
+};
