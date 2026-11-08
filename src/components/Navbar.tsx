@@ -23,11 +23,11 @@ export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="absolute top-0 left-0 right-0 z-40 w-full h-[10vh] min-h-[76px] max-h-[100px] border-b border-[rgba(201,164,106,0.15)] px-[6vw] flex items-center justify-between pointer-events-auto">
-      {/* Left: Gold shield logo mark + "NyayLink" in Playfair Display 500, ~2.4vw, color #E9CFA0 */}
+    <header className="absolute top-0 left-0 right-0 z-40 w-full h-[10vh] min-h-[76px] max-h-[100px] border-b border-[rgba(201,164,106,0.15)] flex items-center justify-between pointer-events-auto">
+      {/* Left: Gold shield logo mark + "NyayLink" */}
       <Link
         href="/"
-        className="flex items-center gap-[0.85vw] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A]"
+        className="absolute left-[6vw] flex items-center gap-[0.85vw] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A]"
       >
         <div className="relative w-[34px] sm:w-[38px] aspect-[40/46] shrink-0">
           <Image
@@ -38,13 +38,19 @@ export const Navbar: React.FC = () => {
             className="w-full h-full object-contain"
           />
         </div>
-        <span className="font-playfair font-medium text-[clamp(26px,2.55vw,42px)] text-[#E9CFA0] leading-none pt-0.5 tracking-normal">
+        <span
+          data-nl="nav-logo"
+          className="font-playfair font-medium text-[clamp(26px,2.4vw,42px)] text-[#E9CFA0] leading-none pt-0.5 tracking-normal"
+        >
           NyayLink
         </span>
       </Link>
 
-      {/* Center links: Home (active, ivory #F3EDE2, 2px gold underline #C9A46A offset 14px), About, Features, Resources, Contact. Inter/Geist 15px, ivory at 85% opacity, ~4.3vw gap. */}
-      <ul className="hidden lg:flex items-center gap-[4.3vw]">
+      {/* Center links — centered on the viewport itself (matches reference) */}
+      <ul
+        data-nl="nav-links"
+        className="hidden lg:flex items-center gap-[3vw] absolute left-1/2 -translate-x-1/2"
+      >
         {NAV_ITEMS.map((item) => {
           const isActive = activeItem === item.label;
           return (
@@ -68,18 +74,18 @@ export const Navbar: React.FC = () => {
         })}
       </ul>
 
-      {/* Right: "Get Started →" fully rounded pill (radius 999px), 1px border #C9A46A, transparent background, text #E9CFA0, padding 14px 28px. Hover fills with gold. */}
-      <div className="hidden sm:flex items-center">
+      {/* Right: "Get Started →" pill */}
+      <div className="hidden sm:flex items-center absolute right-[6vw]">
         <Link
           href="/get-started"
-          className="group flex items-center justify-center rounded-full border border-[#C9A46A] bg-transparent text-[#E9CFA0] text-[15px] font-normal px-[36px] py-[13px] hover:bg-[#C9A46A] hover:text-[#0A0E16] transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A]"
+          className="group flex items-center justify-center rounded-full border border-[#C9A46A] bg-transparent text-[#E9CFA0] text-[14.5px] font-normal px-[9px] py-[13px] hover:bg-[#C9A46A] hover:text-[#0A0E16] transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A]"
         >
-          <span>Get Started &rarr;</span>
+          <span data-nl="nav-cta">Get Started &rarr;</span>
         </Link>
       </div>
 
       {/* Mobile menu toggle (<1024px) */}
-      <div className="flex lg:hidden items-center">
+      <div className="flex lg:hidden items-center ml-auto mr-[6vw]">
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

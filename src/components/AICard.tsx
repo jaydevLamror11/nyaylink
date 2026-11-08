@@ -29,33 +29,30 @@ export const AICard: React.FC = () => {
 
   return (
     <div
-      className="pointer-events-auto w-full h-[216px] rounded-[22px] p-[24px] sm:p-[28px] flex flex-col justify-between transition-transform duration-300 hover:scale-[1.01]"
+      data-nl="ai-card"
+      className="pointer-events-auto w-full h-full rounded-[22px] p-[clamp(20px,1.8vw,26px)] flex flex-col justify-between transition-transform duration-300 hover:scale-[1.01]"
       style={{
-        background: 'rgba(18, 20, 26, 0.55)',
-        backdropFilter: 'blur(18px) saturate(1.2)',
-        WebkitBackdropFilter: 'blur(18px) saturate(1.2)',
+        background: 'rgba(9, 11, 15, 0.7)',
+        backdropFilter: 'blur(14px) saturate(1.1)',
+        WebkitBackdropFilter: 'blur(14px) saturate(1.1)',
         border: '1px solid rgba(201, 164, 106, 0.35)',
         boxShadow:
           '0 20px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(201, 164, 106, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
       }}
     >
       {/* Top row: Sparkle icon + Title/Subtitle on left, Circular Gold Mic on right */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          {/* Gold four-point diamond sparkle icon matching reference */}
-          <div className="w-[30px] h-[30px] shrink-0 flex items-center justify-center text-[#C9A46A]" aria-hidden="true">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-[clamp(26px,2.2vw,30px)] h-[clamp(26px,2.2vw,30px)] shrink-0 flex items-center justify-center text-[#C9A46A]" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none" className="w-full h-full">
-              {/* Primary 4-pointed diamond star */}
               <path
                 d="M 16 1 C 16 8, 22 15, 30 15 C 22 15, 16 22, 16 29 C 16 22, 10 15, 2 15 C 10 15, 16 8, 16 1 Z"
                 fill="#C9A46A"
               />
-              {/* Secondary micro star (top-right) */}
               <path
                 d="M 26 3 C 26 5, 27.5 7, 30 7 C 27.5 7, 26 9, 26 11 C 26 9, 24.5 7, 22 7 C 24.5 7, 26 5, 26 3 Z"
                 fill="#E9CFA0"
               />
-              {/* Secondary micro star (bottom-left) */}
               <path
                 d="M 6 22 C 6 23.5, 7.5 25, 9.5 25 C 7.5 25, 6 26.5, 6 28 C 6 26.5, 4.5 25, 2.5 25 C 4.5 25, 6 23.5, 6 22 Z"
                 fill="#E9CFA0"
@@ -64,20 +61,25 @@ export const AICard: React.FC = () => {
           </div>
 
           <div className="flex flex-col">
-            <h3 className="text-[21px] sm:text-[22px] font-medium text-[#F3EDE2] tracking-[-0.01em] leading-tight">
+            <h3
+              data-nl="card-title"
+              className="text-[clamp(18px,1.6vw,21px)] font-medium text-[#F3EDE2] tracking-[-0.01em] leading-tight"
+            >
               Ask NyayLink AI
             </h3>
-            <p className="text-[14px] sm:text-[15px] text-[#F3EDE2]/80 font-normal leading-normal mt-0.5">
+            <p
+              data-nl="card-sub"
+              className="text-[clamp(13px,1.15vw,14px)] text-[#F3EDE2]/80 font-normal leading-normal mt-0.5"
+            >
               Get instant legal guidance in your language.
             </p>
           </div>
         </div>
 
-        {/* 62px solid gold circular mic button */}
         <button
           type="button"
           onClick={handleVoiceClick}
-          className="w-[60px] h-[60px] sm:w-[62px] sm:h-[62px] shrink-0 rounded-full flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F1D7A1]"
+          className="w-[clamp(48px,4vw,56px)] h-[clamp(48px,4vw,56px)] shrink-0 rounded-full flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F1D7A1]"
           style={{
             background: 'radial-gradient(circle at 40% 40%, #F1D7A1 0%, #C9A46A 100%)',
             boxShadow: '0 0 20px rgba(201, 164, 106, 0.4)',
@@ -96,14 +98,14 @@ export const AICard: React.FC = () => {
             key={chip.code}
             type="button"
             onClick={() => handleLanguageSelect(chip.code)}
-            className="h-[42px] px-2 rounded-full flex items-center justify-center gap-1.5 text-[15px] text-[#F3EDE2] font-normal transition-all duration-200 hover:bg-white/10 hover:border-[#C9A46A]/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A]"
+            className="h-[clamp(36px,3vw,40px)] px-2 rounded-full flex items-center justify-center gap-1.5 text-[clamp(13px,1.1vw,14.5px)] text-[#F3EDE2] font-normal transition-all duration-200 hover:bg-white/10 hover:border-[#C9A46A]/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A]"
             style={{
               background: 'rgba(255, 255, 255, 0.05)',
               border: '1px solid rgba(255, 255, 255, 0.12)',
             }}
           >
             <span>{chip.name}</span>
-            <span className="text-[#E9CFA0] text-[14px] font-medium leading-none select-none">
+            <span className="text-[#E9CFA0] text-[13px] font-medium leading-none select-none">
               &rarr;
             </span>
           </button>

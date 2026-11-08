@@ -5,7 +5,8 @@ const TAGLINE_ITEMS = ['LEGAL HELP', 'EXPERT GUIDANCE', 'A STRONGER INDIA'];
 export const BottomTagline: React.FC = () => {
   return (
     <div
-      className="absolute bottom-[4.8vh] left-0 right-0 z-20 flex items-center justify-center gap-4 text-center select-none px-4 pointer-events-none"
+      data-nl="tagline"
+      className="absolute bottom-[5.6vh] left-0 right-0 z-20 flex items-center justify-center gap-3 text-center select-none px-4 pointer-events-none"
       aria-label="Platform Motto"
     >
       {/* Left gold hairline */}

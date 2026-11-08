@@ -24,16 +24,18 @@ export const Hero: React.FC = () => {
         animate={{ opacity: 1 }}
         transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
         className="absolute inset-0 w-full h-full pointer-events-none select-none z-0"
+        style={{ transform: 'none', filter: 'none', willChange: 'auto' }}
       >
-        {/* Full-bleed court photo with exact grading */}
-        <div className="absolute inset-0 w-full h-full">
+        {/* Full-bleed court photo with original sharpness (unoptimized, no CSS filters) */}
+        <div className="absolute inset-0 w-full h-full" style={{ transform: 'none', filter: 'none' }}>
           <Image
             src="/hero/court-bg.jpg"
             alt="Supreme Court of India illuminated at dusk"
             fill
             priority
+            unoptimized
             sizes="100vw"
-            className="w-full h-full object-cover object-[52%_24%] filter brightness-[1.05] contrast-[1.05] saturate-[1.08]"
+            className="w-full h-full object-cover object-[52%_24%]"
           />
         </div>
 
@@ -57,7 +59,7 @@ export const Hero: React.FC = () => {
           aria-hidden="true"
         />
 
-        {/* 3. Sun glint: small bright warm lens glint at right edge of dome's drum (~61% left, ~38% top) */}
+        {/* 3. Small warm sun glint at right edge of the dome's drum (~61% left, ~38% top) */}
         <div
           className="absolute pointer-events-none select-none"
           style={{
@@ -68,7 +70,6 @@ export const Hero: React.FC = () => {
           }}
           aria-hidden="true"
         >
-          {/* Radial-gradient core rgba(255,235,190,1) fading to transparent over ~70px */}
           <div
             className="w-[72px] h-[72px] rounded-full"
             style={{
@@ -76,7 +77,6 @@ export const Hero: React.FC = () => {
                 'radial-gradient(circle, rgba(255, 235, 190, 1) 0%, rgba(255, 200, 110, 0.6) 24%, transparent 70%)',
             }}
           />
-          {/* Faint horizontal streak 160px wide at 30% opacity */}
           <div
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[160px] h-[3px] rounded-full opacity-30"
             style={{
@@ -88,83 +88,100 @@ export const Hero: React.FC = () => {
       </motion.div>
 
       {/* =========================================================================
-          EYEBROW (centered at ~16.5% from top)
+          EYEBROW (center ~16.5% from top)
           ========================================================================= */}
       <motion.div
         initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
         className="absolute left-0 right-0 z-20 flex items-center justify-center gap-4 select-none px-4 pointer-events-none"
-        style={{ top: '16.5vh' }}
+        style={{ top: '13.6vh' }}
       >
         <span className="w-[48px] sm:w-[72px] h-[1px] bg-[#C9A46A] shrink-0" aria-hidden="true" />
-        <h2 className="text-[12px] sm:text-[14px] uppercase tracking-[0.45em] text-[#C9A46A] text-center font-normal">
+        <h2
+          data-nl="eyebrow"
+          className="text-[12px] sm:text-[14px] uppercase tracking-[0.45em] text-[#C9A46A] text-center font-normal"
+        >
           India’s Legal Access Platform
         </h2>
         <span className="w-[48px] sm:w-[72px] h-[1px] bg-[#C9A46A] shrink-0" aria-hidden="true" />
       </motion.div>
 
       {/* =========================================================================
-          HEADLINE (in front of the building, no layering behind)
-          Exact text: "Justice,     Made" / "Accessible." (WITH comma)
-          Font: Playfair Display 500, ~8.6vw, line-height 0.95, letter-spacing -0.01em
-          Line 1 baseline ~35% vh, Line 2 baseline ~50% vh
+          HEADLINE
+          Line 1: "Justice," + gap (~10.4vw) + "Made"
+          Line 2: "Accessible."
           ========================================================================= */}
       <div className="absolute inset-x-0 z-20 w-full flex flex-col items-center select-none pointer-events-none px-6">
         <h1 className="w-full text-center font-playfair font-medium text-[clamp(48px,8.6vw,144px)] leading-[0.95] tracking-[-0.01em]">
-          {/* Line 1: Justice,     Made */}
           <motion.div
             initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="headline-gradient flex items-baseline justify-center flex-wrap sm:flex-nowrap gap-x-2 sm:gap-x-0"
-            style={{ marginTop: '22.8vh' }}
+            className="headline-gradient flex items-baseline justify-center flex-wrap sm:flex-nowrap gap-x-0"
+            style={{ marginTop: '22.6vh' }}
           >
-            <span>Justice,</span>
-            {/* Desktop wide gap (~13vw) framing the dome */}
+            <span data-nl="line1-word1">Justice,</span>
             <span
-              className="hidden sm:inline-block w-[clamp(100px,13vw,220px)] shrink-0"
+              data-nl="line1-gap"
+              className="hidden sm:inline-block w-[clamp(42px,10.9vw,198px)] shrink-0"
               aria-hidden="true"
             />
-            <span>Made</span>
+            <span data-nl="line1-word2">Made</span>
           </motion.div>
 
-          {/* Line 2: Accessible. (overlapping dome's drum, baseline ~50% vh) */}
           <motion.div
             initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
-            className="headline-gradient text-center mt-[1.6vh]"
+            className="headline-gradient text-center mt-[1.2vh]"
           >
-            Accessible.
+            <span data-nl="line2">Accessible.</span>
           </motion.div>
         </h1>
       </div>
 
       {/* =========================================================================
-          ROTATING BADGE (top-right, center ~88.8% left, ~22.5% top, diameter ~7.54vw)
+          ROTATING BADGE (center ~88.3% left, ~19% top, diameter ~7vw)
           ========================================================================= */}
-      <motion.div
-        initial={shouldReduceMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      <div
+        className="absolute z-20 pointer-events-none"
+        style={{
+          left: '88.3%',
+          top: '17.9%',
+          transform: 'translate(-50%, -50%)',
+          width: '7vw',
+          height: '7vw',
+          minWidth: '92px',
+          minHeight: '92px',
+          maxWidth: '118px',
+          maxHeight: '118px',
+        }}
+        aria-hidden="true"
       >
-        <RotatingBadge />
-      </motion.div>
+        <motion.div
+          initial={shouldReduceMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full h-full"
+        >
+          <RotatingBadge />
+        </motion.div>
+      </div>
 
       {/* =========================================================================
-          VERTICAL SCROLL INDICATOR (right edge, ~96% left)
+          VERTICAL SCROLL INDICATOR (right edge, LEGAL at ~31% vh)
           ========================================================================= */}
       <VerticalScrollIndicator />
 
       {/* =========================================================================
-          AI CARD (bottom-left, left ~4.19vw, top ~65.9vh, width ~33.7vw, height ~23.0vh)
+          AI CARD (left ~4.19vw, top ~69vh, width ~32.7vw, height ~19vh)
           ========================================================================= */}
       <motion.div
         initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, delay: 0.48, ease: [0.16, 1, 0.3, 1] }}
-        className="ai-card-container absolute z-30 left-1/2 -translate-x-1/2 lg:translate-x-0 w-[92vw] lg:w-[33.7vw] bottom-[11vh] lg:bottom-auto"
+        className="ai-card-container absolute z-30 left-1/2 -translate-x-1/2 lg:translate-x-0 w-[92vw] lg:w-[32.7vw] bottom-[11vh] lg:bottom-auto lg:h-[19vh] min-h-[168px] max-h-[236px]"
       >
         <AICard />
       </motion.div>
@@ -173,16 +190,17 @@ export const Hero: React.FC = () => {
         @media (min-width: 1024px) {
           .ai-card-container {
             left: 4.19vw !important;
-            top: 65.9vh !important;
+            top: 69vh !important;
             bottom: auto !important;
             transform: none !important;
-            width: 33.7vw !important;
+            width: 32.7vw !important;
+            height: 19vh !important;
           }
         }
       `}</style>
 
       {/* =========================================================================
-          BOTTOM TAGLINE (centered at ~94% vh)
+          BOTTOM TAGLINE (center ~94% vh)
           ========================================================================= */}
       <BottomTagline />
     </main>

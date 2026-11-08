@@ -5,10 +5,11 @@ import React from 'react';
 export const VerticalScrollIndicator: React.FC = () => {
   return (
     <div
+      data-nl="scroll-indicator"
       className="absolute z-20 pointer-events-none hidden lg:flex flex-col items-center select-none"
       style={{
         left: '95.8%',
-        top: '38.8vh',
+        top: '31vh',
       }}
       aria-hidden="true"
     >
@@ -24,7 +25,7 @@ export const VerticalScrollIndicator: React.FC = () => {
       </span>
 
       {/* 1px vertical gold line with 8px ivory dot ~25% down */}
-      <div className="relative w-[1px] h-[120px] bg-[#C9A46A]/50 my-2">
+      <div className="relative w-[1px] h-[98px] bg-[#C9A46A]/50 my-2">
         <span
           className="absolute -left-[3.5px] w-2 h-2 rounded-full bg-[#F3EDE2] shadow-[0_0_8px_rgba(243,237,226,0.7)]"
           style={{ top: '25%' }}
