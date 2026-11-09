@@ -72,10 +72,14 @@ async function runTests() {
 
   const provider1: BaseProvider = {
     name: 'MockProvider1',
+    service: 'llm',
+    trainsOnData: false,
     isConfigured: () => true,
   };
   const provider2: BaseProvider = {
     name: 'MockProvider2',
+    service: 'llm',
+    trainsOnData: false,
     isConfigured: () => true,
   };
 
