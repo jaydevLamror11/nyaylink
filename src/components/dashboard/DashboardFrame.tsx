@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { CalendarDays, Home, LayoutDashboard, LogOut, MessageSquareText, Search } from 'lucide-react';
+import { CalendarDays, FolderLock, Home, LayoutDashboard, LogOut, MessageSquareText, Search } from 'lucide-react';
 import { api, type Role } from '@/lib/api';
 import { useSession } from '@/lib/auth/use-session';
 import { Toaster } from '@/components/auth/toast';
@@ -25,6 +25,7 @@ const NAV: Record<Role, { main: NavLink[]; more: NavLink[] }> = {
     main: [
       { href: '/dashboard', label: N('Overview'), icon: LayoutDashboard, exact: true },
       { href: '/dashboard/calendar', label: N('Calendar'), icon: CalendarDays },
+      { href: '/dashboard/documents', label: N('Documents'), icon: FolderLock },
     ],
     more: [
       { href: '/discover', label: N('Directory'), icon: Search },
@@ -35,6 +36,7 @@ const NAV: Record<Role, { main: NavLink[]; more: NavLink[] }> = {
     main: [
       { href: '/account', label: N('Overview'), icon: LayoutDashboard, exact: true },
       { href: '/account/calendar', label: N('Calendar'), icon: CalendarDays },
+      { href: '/account/documents', label: N('Documents'), icon: FolderLock },
     ],
     more: [
       { href: '/ask', label: N('Ask a question'), icon: MessageSquareText },
