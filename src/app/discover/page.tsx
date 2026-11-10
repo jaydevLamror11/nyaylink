@@ -5,7 +5,7 @@ import { DirectoryView } from '@/components/discover/DirectoryView';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    ...(await metaText('Advocate directory · NyayLink', 'A neutral directory of advocates, filterable by practice area, language and consultation mode.')),
+    ...(await metaText('Advocate directory · NyayLink', 'A neutral directory of advocates, filterable by city, practice area, language, consultation mode and fee.')),
   };
 }
 

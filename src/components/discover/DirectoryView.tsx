@@ -1,7 +1,5 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { api, type Lawyer } from '@/lib/api';
@@ -15,9 +13,12 @@ import {
 import { resolveLanguage } from '@/lib/languages';
 import { LANGUAGE_OPTIONS, languageLabel } from '@/lib/language-options';
 import { Toaster, toast } from '@/components/auth/toast';
-import { LanguageToggle } from '@/components/LanguageToggle';
+import { Navbar } from '@/components/Navbar';
 import { englishFromHindi } from '@/lib/i18n/hi/names';
 import { useT } from '@/lib/i18n/locale';
+
+/** Fee ceilings offered in the filter, in rupees. */
+const FEE_STEPS = [1000, 2000, 3000, 5000];
 
 const selectCls =
   'h-11 w-full appearance-none rounded-lg border border-[rgba(31,26,18,0.12)] bg-[#F4EEE2] px-3 text-[14px] text-[#1F1A12] outline-none focus:border-[#8F6A2A] [&>option]:bg-[#F4EEE2]';
@@ -32,10 +33,14 @@ export function DirectoryView() {
   const langParam = params.get('lang');
   const language = langParam ? resolveLanguage(langParam).code : '';
   const mode = params.get('mode') ?? '';
+  const city = params.get('city') ?? '';
+  const maxFeeParam = Number(params.get('maxFee'));
+  const maxFee = FEE_STEPS.includes(maxFeeParam) ? maxFeeParam : 0;
   const [query, setQuery] = useState(params.get('q') ?? '');
 
   const [lawyers, setLawyers] = useState<Lawyer[] | null>(null);
   const [error, setError] = useState(false);
+  const [cities, setCities] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
 
   const setParam = useCallback(
@@ -52,34 +57,45 @@ export function DirectoryView() {
     setError(false);
     setLawyers(null);
     api
-      .listLawyers({ practiceArea: area || null, language: language || null, mode: mode || null, query: englishFromHindi(query) })
+      .listLawyers({
+        city: city || null,
+        maxFeeInr: maxFee || null,
+        practiceArea: area || null,
+        language: language || null,
+        mode: mode || null,
+        query: englishFromHindi(query),
+      })
       .then(setLawyers)
       .catch(() => setError(true));
-  }, [area, language, mode, query]);
+  }, [city, maxFee, area, language, mode, query]);
+
+  // The city list comes from every listed advocate, so it also includes cities from demo sign-ups.
+  useEffect(() => {
+    api
+      .listLawyers()
+      .then((all) => {
+        const byKey = new Map<string, string>();
+        for (const l of all) {
+          const name = l.city.trim();
+          if (name && !byKey.has(name.toLowerCase())) byKey.set(name.toLowerCase(), name);
+        }
+        setCities([...byKey.values()].sort((a, b) => a.localeCompare(b, 'en')));
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     const id = window.setTimeout(load, query ? 250 : 0);
     return () => window.clearTimeout(id);
   }, [load, query]);
 
-  const hasFilters = !!(area || language || mode || query);
+  const hasFilters = !!(city || maxFee || area || language || mode || query);
+  // A city picked through a link stays selectable even if no listed advocate is there.
+  const cityOptions = city && !cities.some((c) => c.toLowerCase() === city.toLowerCase()) ? [...cities, city] : cities;
 
   return (
     <div className="min-h-[100dvh] bg-[#FAF6EE] text-[#1F1A12]">
-      <header className="sticky top-0 z-20 border-b border-[rgba(31,26,18,0.12)] bg-[#FAF6EE]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <Image src="/logo-dark.svg" alt="" width={24} height={28} />
-            <span className="font-playfair text-[20px] font-medium">NyayLink</span>
-          </Link>
-          <nav className="flex items-center gap-4 text-[14px]" aria-label={t('Directory')}>
-            <Link href="/" className="hidden text-[#6A6154] hover:text-[#1F1A12] md:inline">{t('Home')}</Link>
-            <Link href="/ask" className="hidden text-[#6A6154] hover:text-[#1F1A12] sm:inline">{t('Ask a question')}</Link>
-            <LanguageToggle />
-            <Link href="/login" className="rounded-full border border-[#8F6A2A] px-4 py-1.5 text-[#7A5820] transition-colors hover:bg-[#8F6A2A] hover:text-[#FFFDF8]">{t('Sign in')}</Link>
-          </nav>
-        </div>
-      </header>
+      <Navbar />
 
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
         <p className="text-[12px] uppercase tracking-[0.2em] text-[#8F6A2A]">{t('Directory')}</p>
@@ -88,10 +104,17 @@ export function DirectoryView() {
           {t('A neutral list. Order is newest first, never paid. NyayLink is in demo mode: profiles below are either sample data or demo sign-ups, and none has been verified with a Bar Council yet.')}
         </p>
 
-        <div className="mt-8 grid grid-cols-1 gap-3 rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-3 rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] p-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className="block">
-            <span className="mb-1.5 block text-[12.5px] text-[#6A6154]">{t('Name or city')}</span>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('e.g. Chennai')} className={`${selectCls} placeholder:text-[#6A6154]/70`} />
+            <span className="mb-1.5 block text-[12.5px] text-[#6A6154]">{t('City')}</span>
+            <select value={city} onChange={(e) => setParam('city', e.target.value)} className={selectCls}>
+              <option value="">{t('Any')}</option>
+              {cityOptions.map((c) => <option key={c} value={c}>{t.opt(c)}</option>)}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[12.5px] text-[#6A6154]">{t('Name')}</span>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('e.g. Ananya Sharma')} className={`${selectCls} placeholder:text-[#6A6154]/70`} />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-[12.5px] text-[#6A6154]">{t('Practice area')}</span>
@@ -114,6 +137,13 @@ export function DirectoryView() {
               {CONSULTATION_MODES.map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}
             </select>
           </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[12.5px] text-[#6A6154]">{t('Indicative fee up to')}</span>
+            <select value={maxFee || ''} onChange={(e) => setParam('maxFee', e.target.value)} className={selectCls}>
+              <option value="">{t('Any')}</option>
+              {FEE_STEPS.map((f) => <option key={f} value={f}>{t('Up to ₹{amount}', { amount: f.toLocaleString('en-IN') })}</option>)}
+            </select>
+          </label>
         </div>
 
         <div className="mt-8" aria-live="polite" aria-busy={lawyers === null}>
@@ -129,7 +159,7 @@ export function DirectoryView() {
           ) : lawyers.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[rgba(31,26,18,0.16)] px-6 py-14 text-center">
               <p className="font-playfair text-[22px]">{t('No advocates match these filters.')}</p>
-              <p className="mt-2 text-[14px] text-[#6A6154]">{t('Try a different language or remove a filter.')}</p>
+              <p className="mt-2 text-[14px] text-[#6A6154]">{t('Try a different city, fee or language, or remove a filter.')}</p>
               {hasFilters && (
                 <button type="button" onClick={() => { setQuery(''); router.replace(pathname, { scroll: false }); }}
                   className="mt-5 text-[14px] text-[#8F6A2A] underline-offset-4 hover:underline">

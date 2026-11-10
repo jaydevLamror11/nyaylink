@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, Suspense, useCallback } from 'react';
+import React, { useState, useEffect, useRef, Suspense, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import { PenLine } from 'lucide-react';
 import {
   resolveLanguage,
@@ -17,7 +16,7 @@ import { VoiceInput } from '@/components/ask/VoiceInput';
 import { TranscriptReview } from '@/components/ask/TranscriptReview';
 import { ChatThread, DisplayMessage } from '@/components/ask/ChatThread';
 import { IntakeAssessment } from '@/lib/ai/prompts';
-import { LanguageToggle } from '@/components/LanguageToggle';
+import { Navbar } from '@/components/Navbar';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import type { Locale } from '@/lib/i18n/translate';
 
@@ -114,6 +113,16 @@ function AskPageContent() {
     params.set('lang', newLang.shortCode);
     router.replace(`/ask?${params.toString()}`);
   };
+
+  // The shared header toggle changes the site language; the question language follows it.
+  const previousLocale = useRef(locale);
+  useEffect(() => {
+    if (previousLocale.current === locale) return;
+    previousLocale.current = locale;
+    if (language.shortCode !== locale) handleLanguageChange(resolveLanguage(locale));
+    // Reacts to the site language only; handleLanguageChange is rebuilt every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale]);
 
   const handleVoiceTranscriptComplete = (transcript: string) => {
     setDraftTranscript(transcript);
@@ -277,6 +286,8 @@ function AskPageContent() {
 
   return (
     <div className="min-h-screen bg-[#FAF6EE] text-[#1F1A12] flex flex-col selection:bg-[#8F6A2A]/30 selection:text-[#1F1A12]">
+      <Navbar />
+
       {/* 1. Emergency Banner */}
       <aside
         aria-label={t('Emergency helpline notice')}
@@ -296,49 +307,17 @@ function AskPageContent() {
         <span>{i18n.emergencyBanner}</span>
       </aside>
 
-      {/* 2. Top Navigation Bar */}
-      <header className="w-full border-b border-[rgba(143,106,42,0.15)] bg-[#FAF6EE]/90 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
-          {/* Logo & Brand */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <Image src="/logo-dark.svg" alt="" width={30} height={34} priority style={{ width: 30, height: "auto" }} />
-            <div className="flex flex-col">
-              <span className="font-playfair text-2xl font-medium leading-none tracking-tight text-[#7A5820]">
-                NyayLink
-              </span>
-              <span className="mt-1 text-[10px] font-medium uppercase leading-none tracking-[0.28em] text-[#8F6A2A]">
-                {t('Intake Desk')}
-              </span>
-            </div>
-          </Link>
-
-          {/* Language selector & Home link */}
-          <div className="flex items-center space-x-2 sm:space-x-4">
-            <LanguageSelector
-              currentLanguage={language}
-              onSelectLanguage={handleLanguageChange}
-            />
-            <LanguageToggle
-              onChange={(next) => handleLanguageChange(resolveLanguage(next))}
-            />
-            <Link
-              href="/discover"
-              className="hidden sm:inline-block text-[13px] text-[#6A6154] hover:text-[#7A5820] transition-colors py-1.5 px-3"
-            >
-              {t('Find an advocate')}
-            </Link>
-            <Link
-              href="/"
-              className="hidden md:inline-block text-[13px] text-[#6A6154] hover:text-[#7A5820] transition-colors py-1.5 px-3"
-            >
-              {t('Home')}
-            </Link>
-          </div>
-        </div>
-      </header>
-
       {/* 3. Main Intake Workspace */}
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 md:px-8 py-8 md:py-12 flex flex-col">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <span className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#8F6A2A]">
+            {t('Intake Desk')}
+          </span>
+          <LanguageSelector
+            currentLanguage={language}
+            onSelectLanguage={handleLanguageChange}
+          />
+        </div>
         {availability && !availability.chat && stage !== 'chat' && (
           <div
             role="status"

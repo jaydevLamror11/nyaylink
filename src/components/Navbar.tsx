@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { homeForRole } from '@/lib/auth/redirect';
 import { useSession } from '@/lib/auth/use-session';
@@ -12,23 +13,28 @@ import { LanguageToggle } from './LanguageToggle';
 
 interface NavItem {
   label: string;
-  href: string;
-  /** Section id on the home page; items without one are separate pages. */
+  /** Section id on the home page. On other pages the item links to `/#section`. */
   section?: string;
+  /** Page the item opens. Required when there is no section. */
+  path?: string;
 }
 
+/** The same links on every page that uses this header. */
 const NAV_ITEMS: NavItem[] = [
-  { label: N('Home'), href: '#home', section: 'home' },
-  { label: N('About'), href: '#about', section: 'about' },
-  { label: N('Features'), href: '#features', section: 'features' },
-  { label: N('Practice areas'), href: '#areas', section: 'areas' },
-  { label: N('Find an advocate'), href: '/discover' },
+  { label: N('Home'), section: 'home', path: '/' },
+  { label: N('About'), section: 'about' },
+  { label: N('Features'), section: 'features' },
+  { label: N('Practice areas'), section: 'areas' },
+  { label: N('Ask a question'), path: '/ask' },
+  { label: N('Find an advocate'), path: '/discover' },
 ];
 
 const SECTION_IDS = NAV_ITEMS.flatMap((i) => (i.section ? [i.section] : []));
 
 export const Navbar: React.FC = () => {
   const t = useT();
+  const pathname = usePathname();
+  const onHome = pathname === '/';
   const [activeSection, setActiveSection] = useState('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -36,6 +42,7 @@ export const Navbar: React.FC = () => {
   const dashboardHref = session ? homeForRole(session.role) : null;
 
   useEffect(() => {
+    if (!onHome) return;
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
       // The active section is the last one whose top has passed the header.
@@ -49,7 +56,7 @@ export const Navbar: React.FC = () => {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [onHome]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -63,22 +70,29 @@ export const Navbar: React.FC = () => {
     };
   }, [mobileMenuOpen]);
 
+  const hrefFor = (item: NavItem) =>
+    onHome && item.section ? `#${item.section}` : (item.path ?? `/#${item.section}`);
+
   const goToSection = (e: React.MouseEvent, item: NavItem) => {
-    if (!item.section) return;
+    if (!onHome || !item.section) return;
     const el = document.getElementById(item.section);
     if (!el) return;
     e.preventDefault();
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    history.replaceState(null, '', item.href);
+    history.replaceState(null, '', `#${item.section}`);
     setMobileMenuOpen(false);
   };
 
-  const isActive = (item: NavItem) => item.section === activeSection;
+  const isActive = (item: NavItem) =>
+    onHome ? item.section === activeSection : !!item.path && item.path !== '/' && pathname.startsWith(item.path);
+
+  // On the home page the bar floats over the hero until the page scrolls; elsewhere it is always solid.
+  const solid = scrolled || mobileMenuOpen || !onHome;
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${
-        scrolled || mobileMenuOpen
+      className={`${onHome ? 'fixed' : 'sticky'} inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${
+        solid
           ? 'border-[rgba(201,164,106,0.18)] bg-[#141210]/95 backdrop-blur-md'
           : 'border-[rgba(201,164,106,0.15)] bg-transparent'
       }`}
@@ -102,11 +116,11 @@ export const Navbar: React.FC = () => {
           </span>
         </Link>
 
-        <ul data-nl="nav-links" className="hidden items-center gap-[clamp(20px,2.6vw,44px)] lg:flex">
+        <ul data-nl="nav-links" className="hidden items-center gap-[clamp(20px,2.2vw,40px)] xl:flex">
           {NAV_ITEMS.map((item) => (
             <li key={item.label}>
               <a
-                href={item.href}
+                href={hrefFor(item)}
                 onClick={(e) => goToSection(e, item)}
                 aria-current={isActive(item) ? 'true' : undefined}
                 className={`py-1 text-[15px] transition-colors duration-200 ${
@@ -149,7 +163,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((o) => !o)}
-            className="-mr-2 p-2 text-[#E9CFA0] transition-colors hover:text-[#F3EDE2] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A] lg:hidden"
+            className="-mr-2 p-2 text-[#E9CFA0] transition-colors hover:text-[#F3EDE2] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A] xl:hidden"
             aria-label={mobileMenuOpen ? t('Close navigation menu') : t('Open navigation menu')}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
@@ -162,13 +176,13 @@ export const Navbar: React.FC = () => {
       {mobileMenuOpen && (
         <div
           id="mobile-menu"
-          className="fixed inset-x-0 bottom-0 top-[76px] z-50 flex flex-col justify-between overflow-y-auto bg-[#141210] p-6 sm:p-8 lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-[76px] z-50 flex flex-col justify-between overflow-y-auto bg-[#141210] p-6 sm:p-8 xl:hidden"
         >
           <ul className="flex flex-col">
             {NAV_ITEMS.map((item) => (
               <li key={item.label} className="border-b border-[rgba(201,164,106,0.12)]">
                 <a
-                  href={item.href}
+                  href={hrefFor(item)}
                   onClick={(e) => goToSection(e, item)}
                   aria-current={isActive(item) ? 'true' : undefined}
                   className={`block py-4 font-playfair text-[24px] ${
