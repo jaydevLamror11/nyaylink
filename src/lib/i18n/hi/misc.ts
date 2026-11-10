@@ -72,8 +72,8 @@ export const MISC: Record<string, string> = {
   'Constitutional legal access connecting citizens to verified Bar Council advocates with transparent fees and vernacular guidance.':
     'नागरिकों को पारदर्शी शुल्क और अपनी भाषा में मार्गदर्शन के साथ बार काउंसिल के अधिवक्ताओं से जोड़ने वाला संवैधानिक विधिक पहुँच मंच।',
   'Advocate directory · NyayLink': 'अधिवक्ता निर्देशिका · NyayLink',
-  'A neutral directory of advocates, filterable by practice area, language and consultation mode.':
-    'अधिवक्ताओं की निष्पक्ष निर्देशिका, जिसे विधि क्षेत्र, भाषा और परामर्श के तरीके से छाँटा जा सकता है।',
+  'A neutral directory of advocates, filterable by city, practice area, language, consultation mode and fee.':
+    'अधिवक्ताओं की निष्पक्ष निर्देशिका, जिसे शहर, विधि क्षेत्र, भाषा, परामर्श के तरीके और शुल्क से छाँटा जा सकता है।',
   'Sign in · NyayLink': 'साइन इन · NyayLink',
   'Sign in to NyayLink as a client or an advocate.': 'NyayLink में ग्राहक या अधिवक्ता के रूप में साइन इन करें।',
   'Create your account · NyayLink': 'अपना खाता बनाएँ · NyayLink',

@@ -29,9 +29,14 @@ export interface Lawyer {
 }
 
 export interface LawyerFilters {
+  /** Exact city, compared case-insensitively. */
+  city?: string | null;
+  /** Indicative consultation fee must be at or below this amount, in rupees. */
+  maxFeeInr?: number | null;
   practiceArea?: string | null;
   language?: string | null;
   mode?: string | null;
+  /** Matches the advocate's name. */
   query?: string | null;
 }
 

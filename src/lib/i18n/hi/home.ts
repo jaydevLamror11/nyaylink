@@ -119,8 +119,9 @@ export const HOME: Record<string, string> = {
   // Directory
   'A neutral list. Order is newest first, never paid. NyayLink is in demo mode: profiles below are either sample data or demo sign-ups, and none has been verified with a Bar Council yet.':
     'एक निष्पक्ष सूची। क्रम नए से पुराने का है, कभी पैसे देकर तय नहीं होता। NyayLink डेमो मोड में है: नीचे की प्रोफ़ाइल या तो नमूना डेटा हैं या डेमो साइन-अप, और अभी किसी का भी बार काउंसिल से सत्यापन नहीं हुआ है।',
-  'Name or city': 'नाम या शहर',
-  'e.g. Chennai': 'जैसे चेन्नई',
+  'e.g. Ananya Sharma': 'जैसे अनन्या शर्मा',
+  'Indicative fee up to': 'अनुमानित शुल्क (अधिकतम)',
+  'Up to ₹{amount}': '₹{amount} तक',
   'Practice area': 'विधि क्षेत्र',
   Any: 'कोई भी',
   Language: 'भाषा',
@@ -129,7 +130,7 @@ export const HOME: Record<string, string> = {
   'The directory could not be loaded.': 'निर्देशिका लोड नहीं हो सकी।',
   'Try again': 'फिर कोशिश करें',
   'No advocates match these filters.': 'इन फ़िल्टर से कोई अधिवक्ता नहीं मिला।',
-  'Try a different language or remove a filter.': 'दूसरी भाषा चुनिए या कोई फ़िल्टर हटाइए।',
+  'Try a different city, fee or language, or remove a filter.': 'दूसरा शहर, शुल्क या भाषा चुनिए, या कोई फ़िल्टर हटाइए।',
   'Clear all filters': 'सभी फ़िल्टर हटाएँ',
   advocate: 'अधिवक्ता',
   advocates: 'अधिवक्ता',

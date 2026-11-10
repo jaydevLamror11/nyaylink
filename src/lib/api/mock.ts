@@ -202,10 +202,12 @@ export const mockApi: ApiClient = {
     const all = [...created, ...SEED_LAWYERS];
     const q = filters.query?.trim().toLowerCase();
     return all.filter((l) => {
+      if (filters.city && l.city.trim().toLowerCase() !== filters.city.trim().toLowerCase()) return false;
+      if (filters.maxFeeInr != null && l.feeInr > filters.maxFeeInr) return false;
       if (filters.practiceArea && !l.practiceAreas.includes(filters.practiceArea)) return false;
       if (filters.language && !l.languages.includes(filters.language)) return false;
       if (filters.mode && !l.modes.includes(filters.mode)) return false;
-      if (q && !`${l.name} ${l.city}`.toLowerCase().includes(q)) return false;
+      if (q && !l.name.toLowerCase().includes(q)) return false;
       return true;
     });
   },
