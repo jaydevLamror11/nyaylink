@@ -104,6 +104,27 @@ export interface CalendarEvent {
 
 export type CalendarEventInput = Omit<CalendarEvent, 'id' | 'createdAt'>;
 
+export interface VaultDocument {
+  id: string;
+  /** Display name, editable. Starts as the uploaded file name. */
+  name: string;
+  /** One of the ids in lib/vault/categories. */
+  category: string;
+  /** Free text: a case, a client or a reminder about the file. */
+  note?: string;
+  /** Bytes. */
+  size: number;
+  mimeType: string;
+  addedAt: string;
+  updatedAt: string;
+}
+
+export interface VaultDocumentMeta {
+  name?: string;
+  category: string;
+  note?: string;
+}
+
 export class ApiError extends Error {
   code: string;
   constructor(code: string, message: string) {
@@ -128,4 +149,10 @@ export interface ApiClient {
   createEvents(inputs: CalendarEventInput[]): Promise<CalendarEvent[]>;
   updateEvent(id: string, patch: Partial<CalendarEventInput>): Promise<CalendarEvent>;
   deleteEvent(id: string): Promise<void>;
+  /** Documents the signed-in user keeps in their vault. */
+  listDocuments(): Promise<VaultDocument[]>;
+  addDocument(file: File, meta: VaultDocumentMeta): Promise<VaultDocument>;
+  updateDocument(id: string, patch: Partial<VaultDocumentMeta>): Promise<VaultDocument>;
+  deleteDocument(id: string): Promise<void>;
+  getDocumentFile(id: string): Promise<Blob>;
 }
