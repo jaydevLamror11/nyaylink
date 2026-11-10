@@ -63,6 +63,7 @@ function build(t: AuthStrings) {
       password: passwordSchema,
       confirmPassword: z.string(),
       declaration: accepted(E.declaration),
+      terms: accepted(E.terms),
     })
     .refine((d) => d.password === d.confirmPassword, { message: E.confirm, path: ['confirmPassword'] });
 
