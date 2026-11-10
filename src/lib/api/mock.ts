@@ -1,4 +1,6 @@
 import { SEED_LAWYERS } from './seed';
+import { MAX_FILE_BYTES, MAX_TOTAL_BYTES, checkFile, typeOf } from '@/lib/vault/files';
+import { deleteDoc, getDoc, getFile, listDocs, putDoc, type StoredDoc } from '@/lib/vault/idb';
 import {
   ApiError,
   type AdvocateProfile,
@@ -8,6 +10,7 @@ import {
   type CalendarEventInput,
   type ClientProfile,
   type ClientSignupData,
+  type VaultDocument,
   type Lawyer,
   type LawyerFilters,
   type Role,
@@ -78,6 +81,14 @@ function currentUserId(): string {
   const s = read<Session | null>(SESSION_KEY, null);
   if (!s?.userId) throw new ApiError('unauthenticated', 'Please sign in to use the calendar.');
   return s.userId;
+}
+
+const toDocument = ({ userId: _userId, ...doc }: StoredDoc): VaultDocument => doc;
+
+async function ownDoc(docId: string): Promise<StoredDoc> {
+  const doc = await getDoc(docId);
+  if (!doc || doc.userId !== currentUserId()) throw new ApiError('document_not_found', 'This document no longer exists.');
+  return doc;
 }
 
 export const mockApi: ApiClient = {
@@ -242,5 +253,56 @@ export const mockApi: ApiClient = {
   async deleteEvent(eventId) {
     const key = eventsKey(currentUserId());
     write(key, read<CalendarEvent[]>(key, []).filter((e) => e.id !== eventId));
+  },
+  async listDocuments() {
+    return (await listDocs(currentUserId())).map(toDocument);
+  },
+
+  async addDocument(file, meta) {
+    const userId = currentUserId();
+    const problem = checkFile(file);
+    if (problem === 'size') throw new ApiError('file_too_large', `Files can be up to ${MAX_FILE_BYTES / 1024 / 1024} MB.`);
+    if (problem) throw new ApiError('file_type', 'This file type is not supported.');
+    const used = (await listDocs(userId)).reduce((sum, d) => sum + d.size, 0);
+    if (used + file.size > MAX_TOTAL_BYTES) throw new ApiError('vault_full', 'Your vault is full. Delete something to add more.');
+    const now = new Date().toISOString();
+    const doc: StoredDoc = {
+      id: id('doc'),
+      userId,
+      name: (meta.name ?? file.name).trim().slice(0, 120) || file.name,
+      category: meta.category,
+      note: meta.note?.trim().slice(0, 300) || undefined,
+      size: file.size,
+      mimeType: typeOf(file.name)!.mime,
+      addedAt: now,
+      updatedAt: now,
+    };
+    await putDoc(doc, file);
+    return toDocument(doc);
+  },
+
+  async updateDocument(docId, patch) {
+    const doc = await ownDoc(docId);
+    const next: StoredDoc = {
+      ...doc,
+      name: patch.name !== undefined ? patch.name.trim().slice(0, 120) || doc.name : doc.name,
+      category: patch.category ?? doc.category,
+      note: patch.note !== undefined ? patch.note.trim().slice(0, 300) || undefined : doc.note,
+      updatedAt: new Date().toISOString(),
+    };
+    await putDoc(next);
+    return toDocument(next);
+  },
+
+  async deleteDocument(docId) {
+    await ownDoc(docId);
+    await deleteDoc(docId);
+  },
+
+  async getDocumentFile(docId) {
+    const doc = await ownDoc(docId);
+    const blob = await getFile(docId);
+    if (!blob) throw new ApiError('document_not_found', 'This document no longer exists.');
+    return new Blob([blob], { type: doc.mimeType });
   },
 };
