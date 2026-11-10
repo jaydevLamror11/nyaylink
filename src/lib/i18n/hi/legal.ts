@@ -39,6 +39,8 @@ export const LEGAL_HI: Record<string, string> = {
     'ग्राहकों के खाते का विवरण। नाम, मोबाइल नंबर और पसंदीदा भाषा।',
   'Account details for advocates. Name, mobile number, email, Bar Council, enrolment number and year, city, practice areas, languages, indicative fee, consultation modes and a password (kept as a hash, never as plain text).':
     'अधिवक्ताओं के खाते का विवरण। नाम, मोबाइल नंबर, ईमेल, बार काउंसिल, नामांकन संख्या और वर्ष, शहर, विधि क्षेत्र, भाषाएँ, अनुमानित शुल्क, परामर्श के तरीके और पासवर्ड (हैश के रूप में रखा जाता है, सादे पाठ में कभी नहीं)।',
+  'Documents you add to your document vault, with their names, categories and notes.':
+    'आपकी दस्तावेज़ तिजोरी में जोड़े गए दस्तावेज़, उनके नाम, श्रेणियाँ और टिप्पणियाँ।',
   'Calendar entries that an advocate adds to their dashboard.':
     'वे कैलेंडर प्रविष्टियाँ जो अधिवक्ता अपने डैशबोर्ड में जोड़ते हैं।',
   'A language cookie (nl_lang) that remembers whether you chose Hindi or English.':
@@ -46,8 +48,8 @@ export const LEGAL_HI: Record<string, string> = {
   'Request counters. To stop abuse, the server counts requests per hour against a session identifier or your IP address.':
     'अनुरोध गिनने वाले काउंटर। दुरुपयोग रोकने के लिए सर्वर प्रति घंटे के अनुरोध किसी सत्र पहचान या आपके IP पते के नाम पर गिनता है।',
   'Where account data is kept': 'खाते का डेटा कहाँ रहता है',
-  'In this preview, sign-up and sign-in are a demonstration. Account details, advocate profiles and calendar entries are saved only in your own browser’s local storage. They are not sent to NyayLink servers, and they are visible only on the device and browser where you created them. Mobile verification codes are also a demonstration and no SMS is sent.':
-    'इस प्रीव्यू में साइन-अप और साइन-इन केवल प्रदर्शन हैं। खाते का विवरण, अधिवक्ता प्रोफ़ाइल और कैलेंडर प्रविष्टियाँ केवल आपके अपने ब्राउज़र के लोकल स्टोरेज में सहेजी जाती हैं। वे NyayLink के सर्वर पर नहीं भेजी जातीं, और केवल उसी डिवाइस और ब्राउज़र में दिखती हैं जहाँ आपने उन्हें बनाया। मोबाइल सत्यापन कोड भी प्रदर्शन मात्र हैं और कोई SMS नहीं भेजा जाता।',
+  'In this preview, sign-up and sign-in are a demonstration. Account details, advocate profiles, calendar entries and vault documents are saved only in your own browser’s storage. They are not sent to NyayLink servers, and they are visible only on the device and browser where you created them. Mobile verification codes are also a demonstration and no SMS is sent.':
+    'इस प्रीव्यू में साइन-अप और साइन-इन केवल प्रदर्शन हैं। खाते का विवरण, अधिवक्ता प्रोफ़ाइल, कैलेंडर प्रविष्टियाँ और तिजोरी के दस्तावेज़ केवल आपके अपने ब्राउज़र के स्टोरेज में सहेजे जाते हैं। वे NyayLink के सर्वर पर नहीं भेजी जातीं, और केवल उसी डिवाइस और ब्राउज़र में दिखती हैं जहाँ आपने उन्हें बनाया। मोबाइल सत्यापन कोड भी प्रदर्शन मात्र हैं और कोई SMS नहीं भेजा जाता।',
   'Clearing your browser data deletes these records. Signing out does not. Anyone who can use your browser may be able to see them.':
     'ब्राउज़र का डेटा मिटाने पर ये रिकॉर्ड हट जाते हैं। साइन आउट करने से नहीं हटते। जो भी आपका ब्राउज़र इस्तेमाल कर सकता है, वह इन्हें देख सकता है।',
   'Your questions and voice': 'आपके सवाल और आवाज़',

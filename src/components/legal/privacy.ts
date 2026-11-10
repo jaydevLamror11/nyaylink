@@ -18,6 +18,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
           N('Account details for clients. Name, mobile number and preferred language.'),
           N('Account details for advocates. Name, mobile number, email, Bar Council, enrolment number and year, city, practice areas, languages, indicative fee, consultation modes and a password (kept as a hash, never as plain text).'),
           N('Calendar entries that an advocate adds to their dashboard.'),
+          N('Documents you add to your document vault, with their names, categories and notes.'),
           N('A language cookie (nl_lang) that remembers whether you chose Hindi or English.'),
           N('Request counters. To stop abuse, the server counts requests per hour against a session identifier or your IP address.'),
         ],
@@ -29,7 +30,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     title: N('Where account data is kept'),
     blocks: [
       {
-        p: N('In this preview, sign-up and sign-in are a demonstration. Account details, advocate profiles and calendar entries are saved only in your own browser’s local storage. They are not sent to NyayLink servers, and they are visible only on the device and browser where you created them. Mobile verification codes are also a demonstration and no SMS is sent.'),
+        p: N('In this preview, sign-up and sign-in are a demonstration. Account details, advocate profiles, calendar entries and vault documents are saved only in your own browser’s storage. They are not sent to NyayLink servers, and they are visible only on the device and browser where you created them. Mobile verification codes are also a demonstration and no SMS is sent.'),
       },
       {
         p: N('Clearing your browser data deletes these records. Signing out does not. Anyone who can use your browser may be able to see them.'),
