@@ -1,13 +1,17 @@
 'use client';
 
 import React from 'react';
+import { useLocale, useT } from '@/lib/i18n/locale';
 
 export const RotatingBadge: React.FC = () => {
+  const t = useT();
+  // Letter-spacing splits Devanagari conjuncts, so it is only used for Latin text.
+  const spacing = useLocale().locale === 'hi' ? '0' : '0.32em';
   return (
     <div
       data-nl="badge"
       className="relative w-full h-full flex items-center justify-center select-none pointer-events-none"
-      aria-label="Made for Bharat"
+      aria-label={t('Made for Bharat')}
     >
       {/* Rotating outer ring & circular text */}
       <div className="absolute inset-0 w-full h-full animate-spin-badge">
@@ -39,11 +43,11 @@ export const RotatingBadge: React.FC = () => {
             fill="#E9CFA0"
             fontSize="10"
             fontFamily="var(--font-geist), sans-serif"
-            letterSpacing="0.32em"
+            letterSpacing={spacing}
             fontWeight="400"
           >
             <textPath href="#topArc" startOffset="50%" textAnchor="middle">
-              MADE FOR
+              {t('MADE FOR')}
             </textPath>
           </text>
 
@@ -51,11 +55,11 @@ export const RotatingBadge: React.FC = () => {
             fill="#E9CFA0"
             fontSize="10"
             fontFamily="var(--font-geist), sans-serif"
-            letterSpacing="0.32em"
+            letterSpacing={spacing}
             fontWeight="400"
           >
             <textPath href="#bottomArc" startOffset="50%" textAnchor="middle">
-              BHARAT
+              {t('BHARAT')}
             </textPath>
           </text>
 

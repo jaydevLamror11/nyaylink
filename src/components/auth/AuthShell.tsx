@@ -4,24 +4,27 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, type MouseEvent, type ReactNode } from 'react';
 import { Lock, MessageSquareText, Scale } from 'lucide-react';
-import { t } from '@/lib/i18n/auth';
+import { LanguageToggle } from '@/components/LanguageToggle';
+import { useAuthT } from '@/lib/i18n/auth';
+import { N } from '@/lib/i18n/translate';
+import { useT } from '@/lib/i18n/locale';
 import { Toaster } from './toast';
 
 const ASIDE_POINTS = [
   {
     icon: MessageSquareText,
-    title: 'Ask in your own language',
-    body: 'Describe your situation in Hindi, English or ten other languages. No account is needed to ask.',
+    title: N('Ask in your own language'),
+    body: N('Describe your situation in Hindi, English or ten other languages. No account is needed to ask.'),
   },
   {
     icon: Lock,
-    title: 'Private by default',
-    body: 'We ask only for what we need. Voice is turned into text and is not recorded.',
+    title: N('Private by default'),
+    body: N('We ask only for what we need. Voice is turned into text and is not recorded.'),
   },
   {
     icon: Scale,
-    title: 'A neutral advocate directory',
-    body: 'Advocates are listed newest first. Position is never sold and profiles cannot advertise.',
+    title: N('A neutral advocate directory'),
+    body: N('Advocates are listed newest first. Position is never sold and profiles cannot advertise.'),
   },
 ];
 
@@ -33,6 +36,8 @@ interface AuthShellProps {
 }
 
 export function AuthShell({ children, wide = false, dirty = false }: AuthShellProps) {
+  const t = useAuthT();
+  const tr = useT();
   useEffect(() => {
     if (!dirty) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -63,17 +68,20 @@ export function AuthShell({ children, wide = false, dirty = false }: AuthShellPr
           <Image src="/logo-dark.svg" alt="" width={28} height={32} priority />
           <span className="font-playfair text-[22px] font-medium tracking-tight text-[#1F1A12]">{t.brand}</span>
         </Link>
-        <Link href="/" className="text-[13px] text-[#6A6154] transition-colors hover:text-[#1F1A12]">
-          <span aria-hidden>&larr; </span>
-          {t.backHome}
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link href="/" className="text-[13px] text-[#6A6154] transition-colors hover:text-[#1F1A12]">
+            <span aria-hidden>&larr; </span>
+            {t.backHome}
+          </Link>
+          <LanguageToggle />
+        </div>
       </header>
 
       <main className="relative z-10 mx-auto flex min-h-[calc(100dvh-88px)] w-full max-w-6xl flex-col items-center justify-center gap-12 px-4 pb-12 pt-2 sm:pt-4 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:px-8">
-        <aside className="hidden max-w-[400px] lg:block" aria-label="About NyayLink">
-          <p className="text-[12px] uppercase tracking-[0.3em] text-[#8F6A2A]">India&rsquo;s legal access platform</p>
+        <aside className="hidden max-w-[400px] lg:block" aria-label={tr('About NyayLink')}>
+          <p className="text-[12px] uppercase tracking-[0.3em] text-[#8F6A2A]">{tr('India’s legal access platform')}</p>
           <p className="mt-5 font-playfair text-[40px] font-medium leading-[1.15] text-[#1F1A12]">
-            Legal help that starts with a conversation.
+            {tr('Legal help that starts with a conversation.')}
           </p>
           <ul className="mt-10 space-y-6">
             {ASIDE_POINTS.map((p) => (
@@ -82,8 +90,8 @@ export function AuthShell({ children, wide = false, dirty = false }: AuthShellPr
                   <p.icon className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden />
                 </span>
                 <span>
-                  <span className="block text-[15px] font-medium text-[#1F1A12]">{p.title}</span>
-                  <span className="mt-1 block text-[14px] leading-relaxed text-[#6A6154]">{p.body}</span>
+                  <span className="block text-[15px] font-medium text-[#1F1A12]">{tr(p.title)}</span>
+                  <span className="mt-1 block text-[14px] leading-relaxed text-[#6A6154]">{tr(p.body)}</span>
                 </span>
               </li>
             ))}

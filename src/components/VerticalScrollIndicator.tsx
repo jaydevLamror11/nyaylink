@@ -1,8 +1,10 @@
 'use client';
 
 import React from 'react';
+import { useT } from '@/lib/i18n/locale';
 
 export const VerticalScrollIndicator: React.FC = () => {
+  const t = useT();
   return (
     <div
       data-nl="scroll-indicator"
@@ -21,7 +23,7 @@ export const VerticalScrollIndicator: React.FC = () => {
           transform: 'rotate(180deg)',
         }}
       >
-        LEGAL
+        {t('LEGAL')}
       </span>
 
       {/* 1px vertical gold line with 8px ivory dot ~25% down */}

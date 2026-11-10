@@ -17,20 +17,26 @@ import { VoiceInput } from '@/components/ask/VoiceInput';
 import { TranscriptReview } from '@/components/ask/TranscriptReview';
 import { ChatThread, DisplayMessage } from '@/components/ask/ChatThread';
 import { IntakeAssessment } from '@/lib/ai/prompts';
+import { LanguageToggle } from '@/components/LanguageToggle';
+import { useLocale, useT } from '@/lib/i18n/locale';
+import type { Locale } from '@/lib/i18n/translate';
 
 type ConsultationStage = 'record' | 'review' | 'chat';
 
 function AskPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const t = useT();
+  const { locale, setLocale } = useLocale();
 
   const langParam = searchParams.get('lang');
   const voiceParam = searchParams.get('voice');
   const queryParam = searchParams.get('q');
 
-  // English unless the visitor chose a language (or their browser prefers a supported one).
+  // The question language follows the site language (Hindi or English) unless the visitor picked another one
+  // here or their browser prefers a different supported language.
   const [language, setLanguage] = useState<LanguageInfo>(() =>
-    resolveLanguage(langParam ?? 'en'),
+    resolveLanguage(langParam ?? locale),
   );
   const [i18n, setI18n] = useState<AskI18nStrings>(() =>
     getAskStrings(language.code),
@@ -67,16 +73,22 @@ function AskPageContent() {
 
   // Update language when URL param changes
   useEffect(() => {
-    let resolved = resolveLanguage(langParam ?? 'en');
+    let resolved = resolveLanguage(langParam ?? locale);
     if (!langParam) {
       const browser = (navigator.language || '').toLowerCase().split('-')[0];
       const match = SUPPORTED_LANGUAGES.find(
         (l) => l.shortCode.toLowerCase() === browser,
       );
-      if (match) resolved = match;
+      if (match && browser !== 'hi' && browser !== 'en') resolved = match;
     }
     setLanguage(resolved);
     setI18n(getAskStrings(resolved.code));
+    // A shared link with ?lang=hi or ?lang=en also sets the site language.
+    if (langParam && (resolved.shortCode === 'hi' || resolved.shortCode === 'en') && resolved.shortCode !== locale) {
+      setLocale(resolved.shortCode as Locale);
+    }
+    // Only re-run when the URL changes; the site language is read once here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [langParam]);
 
   // Initial routing based on query params
@@ -92,6 +104,10 @@ function AskPageContent() {
   const handleLanguageChange = (newLang: LanguageInfo) => {
     setLanguage(newLang);
     setI18n(getAskStrings(newLang.code));
+    // Choosing Hindi or English here switches the whole site too; other languages only change the conversation.
+    if ((newLang.shortCode === 'hi' || newLang.shortCode === 'en') && newLang.shortCode !== locale) {
+      setLocale(newLang.shortCode as Locale);
+    }
 
     // Update URL param while retaining other params
     const params = new URLSearchParams(searchParams.toString());
@@ -263,7 +279,7 @@ function AskPageContent() {
     <div className="min-h-screen bg-[#FAF6EE] text-[#1F1A12] flex flex-col selection:bg-[#8F6A2A]/30 selection:text-[#1F1A12]">
       {/* 1. Emergency Banner */}
       <aside
-        aria-label="Emergency helpline notice"
+        aria-label={t('Emergency helpline notice')}
         className="w-full bg-[#FBEAE4] border-b border-rose-300/70 px-4 py-2.5 text-center text-xs text-rose-900 tracking-wide font-medium flex items-center justify-center space-x-2"
       >
         <svg
@@ -291,28 +307,31 @@ function AskPageContent() {
                 NyayLink
               </span>
               <span className="mt-1 text-[10px] font-medium uppercase leading-none tracking-[0.28em] text-[#8F6A2A]">
-                Intake Desk
+                {t('Intake Desk')}
               </span>
             </div>
           </Link>
 
           {/* Language selector & Home link */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             <LanguageSelector
               currentLanguage={language}
               onSelectLanguage={handleLanguageChange}
+            />
+            <LanguageToggle
+              onChange={(next) => handleLanguageChange(resolveLanguage(next))}
             />
             <Link
               href="/discover"
               className="hidden sm:inline-block text-[13px] text-[#6A6154] hover:text-[#7A5820] transition-colors py-1.5 px-3"
             >
-              Find an advocate
+              {t('Find an advocate')}
             </Link>
             <Link
               href="/"
               className="hidden md:inline-block text-[13px] text-[#6A6154] hover:text-[#7A5820] transition-colors py-1.5 px-3"
             >
-              Home
+              {t('Home')}
             </Link>
           </div>
         </div>
@@ -326,15 +345,13 @@ function AskPageContent() {
             className="mb-6 flex flex-col gap-3 rounded-xl border border-[rgba(143,106,42,0.3)] bg-[rgba(143,106,42,0.05)] p-4 text-left sm:flex-row sm:items-center sm:justify-between"
           >
             <p className="text-[13.5px] leading-relaxed text-[#7A5820]">
-              AI guidance is not connected in this preview, so questions cannot
-              be answered yet. No legal advice is generated. You can still
-              browse advocates.
+              {t('AI guidance is not connected in this preview, so questions cannot be answered yet. No legal advice is generated. You can still browse advocates.')}
             </p>
             <Link
               href="/discover"
               className="shrink-0 rounded-full border border-[#8F6A2A] px-4 py-2 text-center text-[13px] text-[#7A5820] transition-colors hover:bg-[#8F6A2A] hover:text-[#FFFDF8]"
             >
-              Find an advocate
+              {t('Find an advocate')}
             </Link>
           </div>
         )}
@@ -343,7 +360,7 @@ function AskPageContent() {
           <div className="flex-1 flex flex-col items-center justify-center text-center my-auto py-6 md:py-10">
             <div className="max-w-xl mx-auto mb-8">
               <span className="text-xs font-medium tracking-[0.3em] uppercase text-[#8F6A2A] block mb-3">
-                Confidential Pre-Consultation
+                {t('Confidential Pre-Consultation')}
               </span>
               <h1 className="font-playfair text-3xl md:text-5xl font-medium tracking-tight text-[#1F1A12] mb-4 leading-[1.15]">
                 {i18n.deskTitle}
@@ -442,6 +459,15 @@ function AskPageContent() {
   );
 }
 
+function AskFallbackLabel() {
+  const t = useT();
+  return (
+    <span className="font-serif text-sm tracking-wide text-[#7A5820]">
+      {t('Opening NyayLink Intake Desk…')}
+    </span>
+  );
+}
+
 export default function AskPage() {
   return (
     <Suspense
@@ -468,9 +494,7 @@ export default function AskPage() {
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               />
             </svg>
-            <span className="font-serif text-sm tracking-wide text-[#7A5820]">
-              Opening NyayLink Intake Desk…
-            </span>
+            <AskFallbackLabel />
           </div>
         </div>
       }

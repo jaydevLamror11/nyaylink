@@ -1,15 +1,20 @@
+'use client';
+
 import React from 'react';
+import { useT } from '@/lib/i18n/locale';
+import { N } from '@/lib/i18n/translate';
 
 const TRUST_ITEMS = [
-  'Bar Council enrolment checked',
-  'Transparent fees',
-  'Hindi & regional languages',
+  N('Bar Council enrolment checked'),
+  N('Transparent fees'),
+  N('Hindi & regional languages'),
 ];
 
 export const TrustStrip: React.FC = () => {
+  const t = useT();
   return (
     <aside
-      aria-label="Platform Verifications and Trust"
+      aria-label={t('Platform Verifications and Trust')}
       className="hidden sm:flex items-center justify-center gap-3 md:gap-4 text-center select-none px-4"
     >
       {/* Left gold hairline */}
@@ -20,7 +25,7 @@ export const TrustStrip: React.FC = () => {
         {TRUST_ITEMS.map((item, idx) => (
           <React.Fragment key={item}>
             <span className="eyebrow-text whitespace-nowrap text-[10px] md:text-[12px]">
-              {item}
+              {t(item)}
             </span>
             {idx < TRUST_ITEMS.length - 1 && (
               <span

@@ -1,7 +1,7 @@
-/**
- * Auth UI strings. English only for now; add a 'hi' key with the same shape
- * (AuthStrings) to introduce Hindi.
- */
+import { useLocale } from './locale';
+import type { Locale } from './translate';
+
+/** Auth UI strings. Every locale must match the shape of `en` (AuthStrings). */
 const en = {
   brand: 'NyayLink',
   backHome: 'Back to home',
@@ -121,6 +121,126 @@ const en = {
 
 export type AuthStrings = typeof en;
 
-export const authStrings: Record<'en', AuthStrings> = { en };
+const hi: AuthStrings = {
+  brand: 'NyayLink',
+  backHome: 'मुख्य पृष्ठ पर लौटें',
+  disclaimer: 'यह सामान्य जानकारी है, कानूनी सलाह नहीं।',
+  roleLabel: 'खाते का प्रकार',
+  roles: { client: 'आम नागरिक', advocate: 'अधिवक्ता' },
+  login: {
+    heading: 'NyayLink में साइन इन करें',
+    subtitle: 'चुनें कि आप NyayLink का उपयोग कैसे करते हैं',
+    sendOtp: 'OTP भेजें',
+    signIn: 'साइन इन करें',
+    signingIn: 'साइन इन हो रहा है',
+    sendingOtp: 'कोड भेजा जा रहा है',
+    forgot: 'पासवर्ड भूल गए?',
+    useOtp: 'इसके बजाय मोबाइल OTP से साइन इन करें',
+    useEmail: 'इसके बजाय ईमेल और पासवर्ड से साइन इन करें',
+    noAccount: 'खाता नहीं है?',
+    signUp: 'साइन अप करें',
+    withoutAccount: 'बिना खाते के आगे बढ़ें',
+    newAdvocate: 'नए अधिवक्ता हैं?',
+    createAccount: 'अपना खाता बनाएँ',
+    demoAdvocateHint: 'डेमो: पहले अधिवक्ता के रूप में साइन अप करें, फिर उसी ईमेल से साइन इन करें।',
+  },
+  signup: {
+    heading: 'अपना खाता बनाएँ',
+    clientSubtitle: 'डिफ़ॉल्ट रूप से निजी। हम केवल वही माँगते हैं जो ज़रूरी है।',
+    step1: 'चरण 1/2 · नामांकन विवरण',
+    step2: 'चरण 2/2 · प्रैक्टिस विवरण',
+    helper: 'आपकी प्रोफ़ाइल सूचीबद्ध होने से पहले हम आपके नामांकन विवरण की जाँच करते हैं।',
+    continue: 'आगे बढ़ें',
+    back: 'पीछे',
+    create: 'खाता बनाएँ',
+    checking: 'नामांकन विवरण की जाँच हो रही है…',
+    agreePrefix: 'मैं सहमत हूँ:',
+    terms: 'नियम और शर्तें',
+    and: 'और',
+    privacy: 'गोपनीयता नीति',
+    declaration:
+      'मैं पुष्टि करता/करती हूँ कि ये विवरण सही हैं। मैं समझता/समझती हूँ कि NyayLink एक निष्पक्ष निर्देशिका है और यहाँ विज्ञापन या ग्राहक जुटाने की अनुमति नहीं है।',
+    haveAccount: 'पहले से खाता है?',
+    signIn: 'साइन इन करें',
+    unsaved: 'आपके भरे हुए विवरण सहेजे नहीं गए हैं। क्या आप यह पृष्ठ छोड़ना चाहते हैं?',
+    stepAnnounce: (n: number) => `चरण ${n}/2`,
+  },
+  fields: {
+    fullName: 'पूरा नाम',
+    fullNameRoll: 'पूरा नाम (नामांकन सूची के अनुसार)',
+    mobile: 'मोबाइल नंबर',
+    mobilePlaceholder: '98765 43210',
+    language: 'पसंदीदा भाषा',
+    email: 'ईमेल',
+    emailPlaceholder: 'aap@example.com',
+    password: 'पासवर्ड',
+    confirmPassword: 'पासवर्ड की पुष्टि करें',
+    showPassword: 'पासवर्ड दिखाएँ',
+    hidePassword: 'पासवर्ड छिपाएँ',
+    barCouncil: 'राज्य बार काउंसिल',
+    barCouncilPlaceholder: 'अपनी बार काउंसिल चुनें',
+    enrollment: 'नामांकन संख्या',
+    enrollmentPlaceholder: 'D/1234/2015',
+    year: 'नामांकन का वर्ष',
+    city: 'शहर',
+    cityPlaceholder: 'जैसे लखनऊ',
+    practiceAreas: 'प्रैक्टिस के क्षेत्र',
+    languages: 'भाषाएँ',
+    fee: 'परामर्श शुल्क (अनुमानित, ₹)',
+    feeHint: 'केवल अनुमानित रूप में दिखाया जाएगा। 0 से 50,000 तक।',
+    modes: 'परामर्श के माध्यम',
+  },
+  otp: {
+    heading: 'कोड दर्ज करें',
+    sentTo: (masked: string) => `${masked} पर भेजा गया 6 अंकों का कोड दर्ज करें`,
+    digit: (i: number) => `6 में से अंक ${i}`,
+    verify: 'सत्यापित करें और आगे बढ़ें',
+    verifying: 'सत्यापन हो रहा है',
+    change: 'नंबर बदलें',
+    resendIn: (s: number) => `${s} सेकंड में कोड दोबारा भेजें`,
+    resend: 'कोड दोबारा भेजें',
+    resent: 'नया कोड भेज दिया गया है।',
+    demo: 'डेमो मोड: 123456 का उपयोग करें',
+    announce: 'कोड भेज दिया गया है। 6 अंकों का कोड दर्ज करें।',
+  },
+  google: 'Google से आगे बढ़ें',
+  or: 'या',
+  toasts: {
+    google: 'Google से साइन इन जल्द ही उपलब्ध होगा।',
+    reset: 'पासवर्ड रीसेट जल्द ही उपलब्ध होगा।',
+    terms: 'नियम और गोपनीयता नीति के पृष्ठ जल्द ही उपलब्ध होंगे।',
+  },
+  strength: {
+    length: 'कम से कम 8 अक्षर',
+    letter: 'एक अक्षर',
+    number: 'एक अंक',
+  },
+  errors: {
+    required: 'यह जानकारी आवश्यक है।',
+    name: 'अपना पूरा नाम दर्ज करें (कम से कम 2 अक्षर)।',
+    mobile: '6, 7, 8 या 9 से शुरू होने वाला 10 अंकों का मोबाइल नंबर दर्ज करें।',
+    email: 'मान्य ईमेल पता दर्ज करें।',
+    password: 'कम से कम 8 अक्षर रखें, जिनमें एक अक्षर और एक अंक हो।',
+    passwordRequired: 'अपना पासवर्ड दर्ज करें।',
+    confirm: 'पासवर्ड मेल नहीं खाते।',
+    enrollment: '4 से 30 वर्ण रखें: अक्षर, अंक, / या -।',
+    year: (max: number) => `1961 से ${max} के बीच का वर्ष दर्ज करें।`,
+    barCouncil: 'अपनी राज्य बार काउंसिल चुनें।',
+    city: 'उस शहर का नाम दर्ज करें जहाँ आप प्रैक्टिस करते हैं।',
+    practiceAreas: 'कम से कम एक प्रैक्टिस क्षेत्र चुनें।',
+    languages: 'कम से कम एक भाषा चुनें।',
+    fee: '₹0 से ₹50,000 के बीच शुल्क दर्ज करें।',
+    modes: 'कम से कम एक परामर्श माध्यम चुनें।',
+    terms: 'कृपया नियम और गोपनीयता नीति से सहमति दें।',
+    declaration: 'आगे बढ़ने के लिए कृपया घोषणा की पुष्टि करें।',
+    otp: 'सभी 6 अंक दर्ज करें।',
+    generic: 'कुछ गड़बड़ हो गई। कृपया दोबारा प्रयास करें।',
+  },
+};
 
-export const t: AuthStrings = authStrings.en;
+export const authStrings: Record<Locale, AuthStrings> = { en, hi };
+
+/** Auth strings in the visitor's language. */
+export function useAuthT(): AuthStrings {
+  return authStrings[useLocale().locale];
+}

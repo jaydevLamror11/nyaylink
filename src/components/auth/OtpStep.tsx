@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { api, ApiError, USE_MOCKS, type Role, type VerifyOtpResult } from '@/lib/api';
-import { t } from '@/lib/i18n/auth';
+import { useAuthT } from '@/lib/i18n/auth';
 import { FormError, PrimaryButton, TextButton, borderFor, quietLinkCls } from './controls';
 
 const LENGTH = 6;
@@ -18,6 +18,7 @@ interface OtpStepProps {
 }
 
 export function OtpStep({ phone, role, onVerified, onChangeNumber }: OtpStepProps) {
+  const t = useAuthT();
   const [digits, setDigits] = useState<string[]>(Array(LENGTH).fill(''));
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | undefined>();

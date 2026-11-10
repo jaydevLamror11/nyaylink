@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -10,8 +10,8 @@
   --gold: #8F6A2A;
   --gold-light: #7A5820;
   --hairline: rgba(143, 106, 42, 0.2);
-  --font-playfair: "Playfair Display", Georgia, serif;
-  --font-geist: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+  --font-playfair: "Playfair Display", "Noto Serif Devanagari", Georgia, serif;
+  --font-geist: "Geist", "Noto Sans Devanagari", "Inter", system-ui, -apple-system, sans-serif;
 }
 
 html,
@@ -128,4 +128,37 @@ label {
 }
 html {
   -webkit-text-size-adjust: 100%;
+}
+
+/* ---------- Hindi ---------- */
+/* Letter-spacing pulls Devanagari matras and conjuncts apart, so it is switched off for Hindi. */
+html:lang(hi) [class*='tracking-'] {
+  letter-spacing: 0 !important;
+}
+/* Devanagari has tall headstrokes and matras: give lines more room than Latin text needs. */
+html:lang(hi) body {
+  line-height: 1.65;
+}
+html:lang(hi) h1,
+html:lang(hi) h2,
+html:lang(hi) h3 {
+  line-height: 1.3 !important;
+}
+html:lang(hi) .headline-gradient {
+  line-height: 1.22;
+  /* The gradient is painted only inside the box, so matras above the line would be cut off.
+     Extend the box upward and pull the layout back with a negative margin. */
+  padding: 0.3em 0.1em 0.12em;
+  margin: -0.3em -0.1em -0.12em;
+  /* Thin Devanagari strokes and matras need a darker halo to stay readable over the bright dome. */
+  filter: drop-shadow(0 0 40px rgba(255, 214, 150, 0.2)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7)) drop-shadow(0 4px 18px rgba(0, 0, 0, 0.5));
+}
+
+/* Soft cross-fade when the language changes. */
+@keyframes nl-lang-swap {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+html.nl-lang-swap body {
+  animation: nl-lang-swap 320ms ease-out;
 }

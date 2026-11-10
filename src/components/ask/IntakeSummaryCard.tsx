@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { IntakeAssessment } from '@/lib/ai/prompts';
 import { AskI18nStrings } from '@/lib/i18n/ask';
 import { LanguageInfo } from '@/lib/languages';
+import { useT } from '@/lib/i18n/locale';
+import { N } from '@/lib/i18n/translate';
 
 interface IntakeSummaryCardProps {
   intake: IntakeAssessment;
@@ -13,27 +15,28 @@ interface IntakeSummaryCardProps {
 }
 
 const CATEGORY_NAMES: Record<IntakeAssessment['category'], string> = {
-  property: 'Property & Real Estate Dispute',
-  family: 'Family & Matrimonial Matter',
-  criminal: 'Criminal Law & Defense',
-  consumer: 'Consumer Protection Dispute',
-  labour: 'Labour & Employment Matter',
-  cyber: 'Cybercrime & Information Technology',
-  business: 'Commercial & Business Contract',
-  tenancy: 'Tenancy, Lease & Rent Matter',
-  documents: 'Documentation, Stamp Duty & Registration',
-  other: 'General Legal Assessment',
+  property: N('Property & Real Estate Dispute'),
+  family: N('Family & Matrimonial Matter'),
+  criminal: N('Criminal Law & Defense'),
+  consumer: N('Consumer Protection Dispute'),
+  labour: N('Labour & Employment Matter'),
+  cyber: N('Cybercrime & Information Technology'),
+  business: N('Commercial & Business Contract'),
+  tenancy: N('Tenancy, Lease & Rent Matter'),
+  documents: N('Documentation, Stamp Duty & Registration'),
+  other: N('General Legal Assessment'),
 };
 
 const RECOMMENDED_HELP_LABELS: Record<IntakeAssessment['recommended_help'], string> = {
-  lawyer: 'Consult a Specialized Advocate',
-  legal_aid: 'Free Legal Aid (DLSA / NALSA Helpline 15100)',
-  police: 'Lodge Police FIR / Cyber Police Complaint',
-  govt_department: 'Approach Consumer Forum or Concerned Authority',
-  information_only: 'Informational Understanding / Pre-Litigation Review',
+  lawyer: N('Consult a Specialized Advocate'),
+  legal_aid: N('Free Legal Aid (DLSA / NALSA Helpline 15100)'),
+  police: N('Lodge Police FIR / Cyber Police Complaint'),
+  govt_department: N('Approach Consumer Forum or Concerned Authority'),
+  information_only: N('Informational Understanding / Pre-Litigation Review'),
 };
 
 export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardProps) {
+  const t = useT();
   // Checkbox state for interactive document checklist
   const [checkedDocs, setCheckedDocs] = useState<Record<number, boolean>>({});
 
@@ -85,11 +88,11 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
             {i18n.intakeSummaryTitle}
           </span>
           <h3 className="font-serif text-2xl font-medium text-[#1F1A12]">
-            {categoryDisplayName}
+            {t(categoryDisplayName)}
           </h3>
           {intake.lawyer_specialisation && (
             <span className="text-xs text-[#6A6154] font-mono block mt-1">
-              Field: {intake.lawyer_specialisation}
+              {t('Field')}: {intake.lawyer_specialisation}
             </span>
           )}
         </div>
@@ -115,7 +118,7 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
       {intake.facts_missing && intake.facts_missing.length > 0 && (
         <div className="py-5 border-b border-[rgba(143,106,42,0.12)]">
           <h4 className="text-xs font-mono uppercase tracking-wider text-[#8F6A2A] mb-3">
-            Key Information to Clarify for Legal Counsel
+            {t('Key Information to Clarify for Legal Counsel')}
           </h4>
           <ul className="space-y-2">
             {intake.facts_missing.map((q, idx) => (
@@ -170,7 +173,7 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
             {i18n.recommendedActionTitle}
           </span>
           <p className="text-sm text-[#1F1A12] font-medium leading-relaxed">
-            {recommendedHelpLabel}
+            {t(recommendedHelpLabel)}
           </p>
         </div>
 

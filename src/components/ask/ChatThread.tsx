@@ -5,6 +5,7 @@ import { AskI18nStrings } from '@/lib/i18n/ask';
 import { LanguageInfo } from '@/lib/languages';
 import { IntakeAssessment } from '@/lib/ai/prompts';
 import { IntakeSummaryCard } from './IntakeSummaryCard';
+import { useT } from '@/lib/i18n/locale';
 
 export interface DisplayMessage {
   id: string;
@@ -35,6 +36,7 @@ export function ChatThread({
   onSendFollowUp,
   onVoiceFollowUpClick,
 }: ChatThreadProps) {
+  const t = useT();
   const [inputText, setInputText] = useState('');
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   const [currentSentenceIndex, setCurrentSentenceIndex] = useState<number>(-1);
@@ -263,7 +265,7 @@ export function ChatThread({
               // Citizen turn
               <div className="self-end max-w-xl bg-[#141A24] border border-[rgba(143,106,42,0.2)] rounded-lg p-4 md:p-5 text-right shadow-md">
                 <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#8F6A2A] block mb-1">
-                  Citizen
+                  {t('Citizen')}
                 </span>
                 <p className="text-[15px] md:text-[16px] leading-relaxed text-[#1F1A12] text-left">
                   {msg.content}
@@ -285,7 +287,7 @@ export function ChatThread({
                       <path d="M12 3v18M6 8l6-3 6 3M3 14l3-6 3 6M15 14l3-6 3 6" />
                     </svg>
                     <span className="font-serif text-lg text-[#7A5820] font-medium tracking-wide">
-                      NyayLink Intake Officer
+                      {t('NyayLink Intake Officer')}
                     </span>
                     {msg.provider && (
                       <span className="text-[10px] font-mono text-[#6A6154]/60 px-1.5 py-0.5 rounded border border-[rgba(143,106,42,0.1)]">
@@ -354,7 +356,7 @@ export function ChatThread({
                 <circle cx="12" cy="12" r="10" strokeDasharray="32" strokeDashoffset="12" />
               </svg>
               <span className="font-serif text-lg text-[#7A5820] font-medium tracking-wide">
-                NyayLink Intake Officer
+                {t('NyayLink Intake Officer')}
               </span>
               {activeProvider && (
                 <span className="text-[10px] font-mono text-[#6A6154]/60 px-1.5 py-0.5 rounded border border-[rgba(143,106,42,0.1)]">
@@ -365,7 +367,7 @@ export function ChatThread({
 
             <div className="text-[15px] md:text-[16px] leading-relaxed text-[#1F1A12]/95 whitespace-pre-wrap">
               {streamingContent || (
-                <span className="text-[#6A6154] italic">Reviewing your legal statement…</span>
+                <span className="text-[#6A6154] italic">{t('Reviewing your legal statement…')}</span>
               )}
               <span className="inline-block w-1.5 h-4 ml-1 bg-[#8F6A2A] animate-pulse align-middle" />
             </div>

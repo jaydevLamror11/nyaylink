@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import type { CalendarEvent, CalendarEventInput, EventStatus, EventType, Role } from '@/lib/api';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
-import { fromInputs, toDateInput, toTimeInput } from '@/lib/calendar/dates';
+import { formatDuration, fromInputs, toDateInput, toTimeInput } from '@/lib/calendar/dates';
+import { useLocale, useT } from '@/lib/i18n/locale';
 import { DURATION_OPTIONS, EVENT_TYPES, STATUS_LABEL } from '@/lib/calendar/event-meta';
 
 const field =
@@ -68,6 +69,8 @@ interface EventDialogProps {
 
 export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete }: EventDialogProps) {
   const uid = useId();
+  const t = useT();
+  const { locale } = useLocale();
   const [form, setForm] = useState<FormState>(() => initialState(event, defaultDay));
   const [errors, setErrors] = useState<{ title?: string; date?: string }>({});
   const [busy, setBusy] = useState(false);
@@ -148,7 +151,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
     }
   };
 
-  const withLabel = role === 'advocate' ? 'Client' : 'Advocate';
+  const withLabel = role === 'advocate' ? 'Client (optional)' : 'Advocate (optional)';
   const titleId = `${uid}-title`;
 
   return (
@@ -163,33 +166,33 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[rgba(31,26,18,0.1)] bg-[#FFFFFF] px-6 py-4">
           <h2 id={titleId} className="font-playfair text-[22px] font-medium">
-            {event ? 'Edit event' : 'Add event'}
+            {event ? t('Edit event') : t('Add event')}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-md text-[#6A6154] hover:text-[#1F1A12]">
+          <button type="button" onClick={onClose} aria-label={t('Close')} className="-mr-2 flex h-11 w-11 items-center justify-center rounded-md text-[#6A6154] hover:text-[#1F1A12]">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <form onSubmit={submit} noValidate className="space-y-5 px-6 py-5">
           <fieldset>
-            <legend className="mb-2 text-[13px] text-[#6A6154]">Type</legend>
+            <legend className="mb-2 text-[13px] text-[#6A6154]">{t('Type')}</legend>
             <div className="grid grid-cols-2 gap-2">
-              {EVENT_TYPES.map((t) => {
-                const active = form.type === t.id;
+              {EVENT_TYPES.map((et) => {
+                const active = form.type === et.id;
                 return (
                   <button
-                    key={t.id}
+                    key={et.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => changeType(t.id)}
+                    onClick={() => changeType(et.id)}
                     className={`flex h-12 items-center gap-2 rounded-lg border px-3 text-left text-[14px] sm:h-10 transition-colors ${
                       active
                         ? 'border-[#8F6A2A] bg-[rgba(143,106,42,0.08)] text-[#1F1A12]'
                         : 'border-[rgba(31,26,18,0.12)] text-[#6A6154] hover:text-[#1F1A12]'
                     }`}
                   >
-                    <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />
-                    {t.label}
+                    <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: et.color }} />
+                    {t(et.label)}
                   </button>
                 );
               })}
@@ -204,7 +207,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
               maxLength={120}
               onChange={(e) => set('title', e.target.value)}
               aria-invalid={!!errors.title}
-              placeholder={form.type === 'hearing' ? 'e.g. Civil Suit 214/2026: arguments' : 'e.g. Tenancy deposit dispute'}
+              placeholder={form.type === 'hearing' ? t('e.g. Civil Suit 214/2026: arguments') : t('e.g. Tenancy deposit dispute')}
               className={`${field} ${errors.title ? '!border-[#B4452B]' : ''}`}
             />
           </Labelled>
@@ -240,12 +243,12 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                 onChange={(e) => set('allDay', e.target.checked)}
                 className="h-5 w-5 accent-[#8F6A2A]"
               />
-              All day
+              {t('All day')}
             </label>
             {!form.allDay && (
               <div className="flex items-center gap-2">
                 <label htmlFor={`${uid}-dur`} className="text-[13px] text-[#6A6154]">
-                  Length
+                  {t('Length')}
                 </label>
                 <div className="relative">
                   <select
@@ -256,7 +259,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                   >
                     {DURATION_OPTIONS.map((d) => (
                       <option key={d} value={d}>
-                        {d >= 60 ? `${d / 60} h` : `${d} min`}
+                        {formatDuration(d, locale)}
                       </option>
                     ))}
                   </select>
@@ -266,7 +269,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
             )}
           </div>
 
-          <Labelled id={`${uid}-with`} label={`${withLabel} (optional)`}>
+          <Labelled id={`${uid}-with`} label={withLabel}>
             <input
               id={`${uid}-with`}
               value={form.withName}
@@ -278,7 +281,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
 
           {form.type === 'consultation' && (
             <fieldset>
-              <legend className="mb-2 text-[13px] text-[#6A6154]">Mode</legend>
+              <legend className="mb-2 text-[13px] text-[#6A6154]">{t('Mode')}</legend>
               <div className="flex flex-wrap gap-2">
                 {CONSULTATION_MODES.map((m) => (
                   <button
@@ -292,7 +295,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                         : 'border-[rgba(31,26,18,0.12)] text-[#6A6154] hover:text-[#1F1A12]'
                     }`}
                   >
-                    {m.label}
+                    {t(m.label)}
                   </button>
                 ))}
               </div>
@@ -331,7 +334,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                 >
                   {(Object.keys(STATUS_LABEL) as EventStatus[]).map((s) => (
                     <option key={s} value={s}>
-                      {STATUS_LABEL[s]}
+                      {t(STATUS_LABEL[s])}
                     </option>
                   ))}
                 </select>
@@ -357,15 +360,15 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                     }}
                     className="h-11 rounded-lg bg-[#B4452B] px-4 text-[14px] font-medium text-[#FFFDF8] disabled:opacity-50"
                   >
-                    Delete event
+                    {t('Delete event')}
                   </button>
                   <button type="button" onClick={() => setConfirmDelete(false)} className="h-11 px-3 text-[14px] text-[#6A6154] hover:text-[#1F1A12]">
-                    Keep
+                    {t('Keep')}
                   </button>
                 </div>
               ) : (
                 <button type="button" onClick={() => setConfirmDelete(true)} className="h-11 px-1 text-left text-[14px] text-[#A33F27] hover:underline">
-                  Delete event
+                  {t('Delete event')}
                 </button>
               )
             ) : (
@@ -377,14 +380,14 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                 onClick={onClose}
                 className="h-12 flex-1 rounded-lg border border-[rgba(31,26,18,0.16)] px-5 text-[14.5px] text-[#1F1A12] hover:border-[#8F6A2A] sm:flex-none"
               >
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 type="submit"
                 disabled={busy}
                 className="h-12 flex-1 rounded-lg bg-[#8F6A2A] px-6 text-[14.5px] font-medium text-[#FFFDF8] transition-colors hover:bg-[#7A5A22] disabled:opacity-60 sm:flex-none"
               >
-                {busy ? 'Saving' : event ? 'Save changes' : 'Add event'}
+                {busy ? t('Saving') : event ? t('Save changes') : t('Add event')}
               </button>
             </div>
           </div>
@@ -395,15 +398,16 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
 }
 
 function Labelled({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
+  const t = useT();
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-[13px] text-[#6A6154]">
-        {label}
+        {t(label)}
       </label>
       {children}
       {error && (
         <p role="alert" className="mt-1.5 text-[12.5px] text-[#A33F27]">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

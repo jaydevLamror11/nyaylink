@@ -6,6 +6,9 @@ import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { homeForRole } from '@/lib/auth/redirect';
 import { useSession } from '@/lib/auth/use-session';
+import { useT } from '@/lib/i18n/locale';
+import { N } from '@/lib/i18n/translate';
+import { LanguageToggle } from './LanguageToggle';
 
 interface NavItem {
   label: string;
@@ -15,16 +18,17 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Home', href: '#home', section: 'home' },
-  { label: 'About', href: '#about', section: 'about' },
-  { label: 'Features', href: '#features', section: 'features' },
-  { label: 'Practice areas', href: '#areas', section: 'areas' },
-  { label: 'Find an advocate', href: '/discover' },
+  { label: N('Home'), href: '#home', section: 'home' },
+  { label: N('About'), href: '#about', section: 'about' },
+  { label: N('Features'), href: '#features', section: 'features' },
+  { label: N('Practice areas'), href: '#areas', section: 'areas' },
+  { label: N('Find an advocate'), href: '/discover' },
 ];
 
 const SECTION_IDS = NAV_ITEMS.flatMap((i) => (i.section ? [i.section] : []));
 
 export const Navbar: React.FC = () => {
+  const t = useT();
   const [activeSection, setActiveSection] = useState('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -80,7 +84,7 @@ export const Navbar: React.FC = () => {
       }`}
     >
       <nav
-        aria-label="Primary"
+        aria-label={t('Primary')}
         className="mx-auto flex h-[76px] w-full max-w-[1600px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-[6vw]"
       >
         <Link
@@ -111,19 +115,20 @@ export const Navbar: React.FC = () => {
                     : 'text-[#F3EDE2]/80 hover:text-[#F3EDE2]'
                 }`}
               >
-                {item.label}
+                {t(item.label)}
               </a>
             </li>
           ))}
         </ul>
 
         <div className="flex items-center gap-3">
+          <LanguageToggle tone="dark" />
           {dashboardHref ? (
             <Link
               href={dashboardHref}
               className="hidden rounded-full border border-[#C9A46A] px-5 py-2.5 text-[14.5px] text-[#E9CFA0] transition-all duration-200 hover:bg-[#C9A46A] hover:text-[#141210] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A] sm:inline-block"
             >
-              <span data-nl="nav-cta">My dashboard &rarr;</span>
+              <span data-nl="nav-cta">{t('My dashboard')} &rarr;</span>
             </Link>
           ) : (
             <>
@@ -131,13 +136,13 @@ export const Navbar: React.FC = () => {
                 href="/login"
                 className="hidden px-2 py-2 text-[14.5px] text-[#F3EDE2]/80 transition-colors hover:text-[#F3EDE2] sm:inline-block"
               >
-                Sign in
+                {t('Sign in')}
               </Link>
               <Link
                 href="/signup"
                 className="hidden rounded-full border border-[#C9A46A] px-5 py-2.5 text-[14.5px] text-[#E9CFA0] transition-all duration-200 hover:bg-[#C9A46A] hover:text-[#141210] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A] sm:inline-block"
               >
-                <span data-nl="nav-cta">Get Started &rarr;</span>
+                <span data-nl="nav-cta">{t('Get Started')} &rarr;</span>
               </Link>
             </>
           )}
@@ -145,7 +150,7 @@ export const Navbar: React.FC = () => {
             type="button"
             onClick={() => setMobileMenuOpen((o) => !o)}
             className="-mr-2 p-2 text-[#E9CFA0] transition-colors hover:text-[#F3EDE2] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A] lg:hidden"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileMenuOpen ? t('Close navigation menu') : t('Open navigation menu')}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
           >
@@ -170,7 +175,7 @@ export const Navbar: React.FC = () => {
                     isActive(item) ? 'text-[#C9A46A]' : 'text-[#F3EDE2]'
                   }`}
                 >
-                  {item.label}
+                  {t(item.label)}
                 </a>
               </li>
             ))}
@@ -183,7 +188,7 @@ export const Navbar: React.FC = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full rounded-lg bg-[#C9A46A] py-3.5 text-center text-[15px] font-medium text-[#141210] transition-colors hover:bg-[#D4B47E]"
               >
-                My dashboard
+                {t('My dashboard')}
               </Link>
             ) : (
               <>
@@ -192,14 +197,14 @@ export const Navbar: React.FC = () => {
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full rounded-lg bg-[#C9A46A] py-3.5 text-center text-[15px] font-medium text-[#141210] transition-colors hover:bg-[#D4B47E]"
                 >
-                  Get Started
+                  {t('Get Started')}
                 </Link>
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full rounded-lg border border-[rgba(243,237,226,0.16)] py-3.5 text-center text-[15px] text-[#F3EDE2] transition-colors hover:border-[#C9A46A]"
                 >
-                  Sign in
+                  {t('Sign in')}
                 </Link>
               </>
             )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ZodTypeAny } from 'zod';
 
 type Errors<T> = Partial<Record<keyof T, string>>;
@@ -23,6 +23,16 @@ export function useAuthForm<T extends Record<string, unknown>>(schema: ZodTypeAn
   const touched = useRef<Set<keyof T>>(new Set());
   const valuesRef = useRef(values);
   valuesRef.current = values;
+
+  // When the schema changes (the visitor switched language), re-word errors that are already showing.
+  useEffect(() => {
+    setErrors((prev) => {
+      const fresh = collect(schema, valuesRef.current);
+      const next: Errors<T> = {};
+      for (const k of Object.keys(prev) as (keyof T)[]) if (prev[k]) next[k] = fresh[k];
+      return next;
+    });
+  }, [schema]);
 
   const revalidate = useCallback(
     (field: keyof T, next: T) => {

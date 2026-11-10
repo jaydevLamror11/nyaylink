@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { safeNext } from '@/lib/auth/redirect';
-import { t } from '@/lib/i18n/auth';
+import { useAuthT } from '@/lib/i18n/auth';
 import { LANGUAGE_OPTIONS } from '@/lib/language-options';
-import { clientSignupSchema } from '@/lib/validation/auth';
+import { useAuthSchemas } from '@/lib/validation/auth';
 import { AdvocateSignup } from './AdvocateSignup';
 import { AuthShell } from './AuthShell';
 import {
@@ -30,9 +30,12 @@ import { useAuthForm } from './use-auth-form';
 import { useRoleParam } from './use-role-param';
 
 export function SignupView() {
+  const t = useAuthT();
+  const { clientSignupSchema } = useAuthSchemas();
   const { role, next, setRole, withParams } = useRoleParam();
   const [advDirty, setAdvDirty] = useState(false);
-  const [stepLabel, setStepLabel] = useState(t.signup.step1);
+  const [advStep, setAdvStep] = useState<1 | 2>(1);
+  const stepLabel = advStep === 1 ? t.signup.step1 : t.signup.step2;
 
   const client = useAuthForm(clientSignupSchema, { name: '', phone: '', language: 'hi-IN', terms: false });
   const clientDirty = !!(client.values.name || client.values.phone);
@@ -55,7 +58,7 @@ export function SignupView() {
         {role === 'client' ? (
           <ClientSignup form={client} next={next} />
         ) : (
-          <AdvocateSignup onDirtyChange={setAdvDirty} onStepLabel={setStepLabel} next={next} />
+          <AdvocateSignup onDirtyChange={setAdvDirty} onStep={setAdvStep} next={next} />
         )}
         <p className="mt-7 text-center text-[14px] text-[#6A6154]">
           {t.signup.haveAccount}{' '}
@@ -71,6 +74,7 @@ export function SignupView() {
 type ClientForm = ReturnType<typeof useAuthForm<{ name: string; phone: string; language: string; terms: boolean }>>;
 
 function ClientSignup({ form, next }: { form: ClientForm; next: string | null }) {
+  const t = useAuthT();
   const router = useRouter();
   const [stage, setStage] = useState<'form' | 'otp'>('form');
   const [loading, setLoading] = useState(false);

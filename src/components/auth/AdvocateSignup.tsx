@@ -6,9 +6,10 @@ import { api, ApiError } from '@/lib/api';
 import { safeNext } from '@/lib/auth/redirect';
 import { BAR_COUNCILS } from '@/lib/constants/bar-councils';
 import { CONSULTATION_MODES, PRACTICE_AREAS } from '@/lib/constants/practice-areas';
-import { t } from '@/lib/i18n/auth';
+import { useAuthT } from '@/lib/i18n/auth';
 import { LANGUAGE_OPTIONS } from '@/lib/language-options';
-import { CURRENT_YEAR, advocateStep1Schema, advocateStep2Schema } from '@/lib/validation/auth';
+import { useT } from '@/lib/i18n/locale';
+import { CURRENT_YEAR, useAuthSchemas } from '@/lib/validation/auth';
 import {
   Checkbox,
   ChipGroup,
@@ -29,10 +30,13 @@ export const DASHBOARD_BANNER_KEY = 'nyaylink:mock:dashboard-banner';
 interface Props {
   next: string | null;
   onDirtyChange: (dirty: boolean) => void;
-  onStepLabel: (label: string) => void;
+  onStep: (step: 1 | 2) => void;
 }
 
-export function AdvocateSignup({ next, onDirtyChange, onStepLabel }: Props) {
+export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
+  const t = useAuthT();
+  const tr = useT();
+  const { advocateStep1Schema, advocateStep2Schema } = useAuthSchemas();
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
@@ -57,10 +61,10 @@ export function AdvocateSignup({ next, onDirtyChange, onStepLabel }: Props) {
     onDirtyRef.current(dirty && !submitted.current);
   }, [dirty]);
 
-  const onStepRef = useRef(onStepLabel);
-  onStepRef.current = onStepLabel;
+  const onStepRef = useRef(onStep);
+  onStepRef.current = onStep;
   useEffect(() => {
-    onStepRef.current(step === 1 ? t.signup.step1 : t.signup.step2);
+    onStepRef.current(step);
     requestAnimationFrame(() => document.getElementById(step === 1 ? 'adv-name' : 'adv-city')?.focus());
   }, [step]);
 
@@ -136,7 +140,7 @@ export function AdvocateSignup({ next, onDirtyChange, onStepLabel }: Props) {
                 onChange={(e) => s1.set('barCouncil', e.target.value)} onBlur={() => s1.blur('barCouncil')} error={s1.errors.barCouncil}>
                 <option value="">{t.fields.barCouncilPlaceholder}</option>
                 {BAR_COUNCILS.map((b) => (
-                  <option key={b.code} value={b.code}>{b.name}</option>
+                  <option key={b.code} value={b.code}>{tr(b.name)}</option>
                 ))}
               </SelectInput>
             </Field>
@@ -171,7 +175,7 @@ export function AdvocateSignup({ next, onDirtyChange, onStepLabel }: Props) {
           </div>
           <div data-field="adv-practiceAreas">
             <ChipGroup name="adv-practiceAreas" label={t.fields.practiceAreas} error={s2.errors.practiceAreas}
-              options={PRACTICE_AREAS.map((p) => ({ id: p.id, label: p.label }))}
+              options={PRACTICE_AREAS.map((p) => ({ id: p.id, label: tr(p.label) }))}
               value={s2.values.practiceAreas} onChange={(v) => { s2.set('practiceAreas', v); s2.blur('practiceAreas'); }} />
           </div>
           <div data-field="adv-languages">
@@ -188,7 +192,7 @@ export function AdvocateSignup({ next, onDirtyChange, onStepLabel }: Props) {
                     s2.set('modes', on ? [...s2.values.modes, m.id] : s2.values.modes.filter((x) => x !== m.id));
                     s2.blur('modes');
                   }}>
-                  <span className="text-[#1F1A12]">{m.label}</span>
+                  <span className="text-[#1F1A12]">{tr(m.label)}</span>
                 </Checkbox>
               ))}
             </div>

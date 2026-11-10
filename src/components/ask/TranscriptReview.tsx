@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { AskI18nStrings } from '@/lib/i18n/ask';
 import { LanguageInfo } from '@/lib/languages';
+import { useT } from '@/lib/i18n/locale';
 
 interface TranscriptReviewProps {
   initialText: string;
@@ -21,6 +22,7 @@ export function TranscriptReview({
   onRecordAgain,
   isSending = false,
 }: TranscriptReviewProps) {
+  const t = useT();
   const [text, setText] = useState(initialText);
   const MAX_LENGTH = 4000;
 
@@ -126,7 +128,7 @@ export function TranscriptReview({
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                   />
                 </svg>
-                <span>Consulting intake officer…</span>
+                <span>{t('Consulting intake officer…')}</span>
               </>
             ) : (
               <>
