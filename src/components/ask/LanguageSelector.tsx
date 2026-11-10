@@ -50,7 +50,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
         <div
           role="listbox"
           aria-label={t('Supported Indian Languages')}
-          className="absolute left-0 sm:right-0 sm:left-auto mt-2 w-64 max-h-80 overflow-y-auto rounded-lg border border-[rgba(143,106,42,0.3)] bg-[#FAF6EE] shadow-2xl py-1.5 z-50 focus:outline-none scrollbar-thin scrollbar-thumb-[rgba(143,106,42,0.3)]"
+          className="absolute right-0 mt-2 w-64 max-h-80 overflow-y-auto rounded-lg border border-[rgba(143,106,42,0.3)] bg-[#FAF6EE] shadow-2xl py-1.5 z-50 focus:outline-none scrollbar-thin scrollbar-thumb-[rgba(143,106,42,0.3)]"
         >
           <div className="px-3 py-1 text-[11px] uppercase tracking-wider text-[#8F6A2A] font-medium border-b border-[rgba(143,106,42,0.1)] mb-1">
             Select Language · भाषा चुनें

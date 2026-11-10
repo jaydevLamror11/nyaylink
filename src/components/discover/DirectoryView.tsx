@@ -1,7 +1,5 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { api, type Lawyer } from '@/lib/api';
@@ -15,7 +13,7 @@ import {
 import { resolveLanguage } from '@/lib/languages';
 import { LANGUAGE_OPTIONS, languageLabel } from '@/lib/language-options';
 import { Toaster, toast } from '@/components/auth/toast';
-import { LanguageToggle } from '@/components/LanguageToggle';
+import { Navbar } from '@/components/Navbar';
 import { englishFromHindi } from '@/lib/i18n/hi/names';
 import { useT } from '@/lib/i18n/locale';
 
@@ -66,20 +64,7 @@ export function DirectoryView() {
 
   return (
     <div className="min-h-[100dvh] bg-[#FAF6EE] text-[#1F1A12]">
-      <header className="sticky top-0 z-20 border-b border-[rgba(31,26,18,0.12)] bg-[#FAF6EE]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <Image src="/logo-dark.svg" alt="" width={24} height={28} />
-            <span className="font-playfair text-[20px] font-medium">NyayLink</span>
-          </Link>
-          <nav className="flex items-center gap-4 text-[14px]" aria-label={t('Directory')}>
-            <Link href="/" className="hidden text-[#6A6154] hover:text-[#1F1A12] md:inline">{t('Home')}</Link>
-            <Link href="/ask" className="hidden text-[#6A6154] hover:text-[#1F1A12] sm:inline">{t('Ask a question')}</Link>
-            <LanguageToggle />
-            <Link href="/login" className="rounded-full border border-[#8F6A2A] px-4 py-1.5 text-[#7A5820] transition-colors hover:bg-[#8F6A2A] hover:text-[#FFFDF8]">{t('Sign in')}</Link>
-          </nav>
-        </div>
-      </header>
+      <Navbar />
 
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
         <p className="text-[12px] uppercase tracking-[0.2em] text-[#8F6A2A]">{t('Directory')}</p>
