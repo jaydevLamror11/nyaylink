@@ -79,6 +79,9 @@ export const MISC: Record<string, string> = {
   'Create your account · NyayLink': 'अपना खाता बनाएँ · NyayLink',
   'Create a NyayLink account as a client or an enrolled advocate.':
     'NyayLink पर ग्राहक या नामांकित अधिवक्ता के रूप में खाता बनाएँ।',
+  'Ask a legal question · NyayLink': 'कानूनी सवाल पूछें · NyayLink',
+  'Describe your situation by voice or text in Hindi, English or ten other Indian languages. General information, not legal advice. No account needed.':
+    'अपनी स्थिति हिंदी, अंग्रेज़ी या दस अन्य भारतीय भाषाओं में बोलकर या लिखकर बताइए। यह सामान्य जानकारी है, कानूनी सलाह नहीं। खाते की ज़रूरत नहीं।',
   'Advocate dashboard · NyayLink': 'अधिवक्ता डैशबोर्ड · NyayLink',
   'Your account · NyayLink': 'आपका खाता · NyayLink',
 };
