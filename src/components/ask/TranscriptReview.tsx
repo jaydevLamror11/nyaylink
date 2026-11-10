@@ -48,10 +48,10 @@ export function TranscriptReview({
   return (
     <div className="w-full max-w-2xl mx-auto flex flex-col">
       <div className="mb-4 text-left">
-        <h2 className="font-serif text-2xl md:text-3xl font-medium text-[#F3EDE2] tracking-tight">
+        <h2 className="font-serif text-2xl md:text-3xl font-medium text-[#1F1A12] tracking-tight">
           {i18n.transcriptHeading}
         </h2>
-        <p className="text-sm text-[#A39B8C] mt-1.5 leading-relaxed">
+        <p className="text-sm text-[#6A6154] mt-1.5 leading-relaxed">
           {i18n.transcriptHelper}
         </p>
       </div>
@@ -65,10 +65,10 @@ export function TranscriptReview({
             rows={5}
             dir={language.dir}
             placeholder={i18n.inputPlaceholder}
-            className="w-full rounded-md bg-[#070A10] border border-[rgba(201,164,106,0.22)] p-4 text-[17px] md:text-[18px] leading-relaxed text-[#F3EDE2] placeholder-[#A39B8C]/40 focus:outline-none focus:ring-1 focus:ring-[#C9A46A] focus:border-[#C9A46A] transition-all resize-y min-h-[140px]"
+            className="w-full rounded-md bg-[#EFE8DA] border border-[rgba(143,106,42,0.22)] p-4 text-[17px] md:text-[18px] leading-relaxed text-[#1F1A12] placeholder-[#6A6154]/40 focus:outline-none focus:ring-1 focus:ring-[#8F6A2A] focus:border-[#8F6A2A] transition-all resize-y min-h-[140px]"
             autoFocus
           />
-          <div className="absolute bottom-3 right-3 text-[11px] font-mono text-[#A39B8C]/60 pointer-events-none">
+          <div className="absolute bottom-3 right-3 text-[11px] font-mono text-[#6A6154]/60 pointer-events-none">
             {text.length}/{MAX_LENGTH}
           </div>
         </div>
@@ -79,7 +79,7 @@ export function TranscriptReview({
             type="button"
             onClick={onRecordAgain}
             disabled={isSending}
-            className="text-xs font-medium text-[#A39B8C] hover:text-[#E9CFA0] transition-colors flex items-center space-x-1.5 py-2 px-1 focus:outline-none focus:underline"
+            className="text-xs font-medium text-[#6A6154] hover:text-[#7A5820] transition-colors flex items-center space-x-1.5 py-2 px-1 focus:outline-none focus:underline"
           >
             <svg
               className="w-3.5 h-3.5 stroke-current fill-none"
@@ -98,10 +98,10 @@ export function TranscriptReview({
           <button
             type="submit"
             disabled={!text.trim() || isSending}
-            className={`w-full sm:w-auto px-7 py-3 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-200 flex items-center justify-center space-x-2 focus:outline-none focus:ring-2 focus:ring-[#C9A46A] ${
+            className={`w-full sm:w-auto px-7 py-3 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-200 flex items-center justify-center space-x-2 focus:outline-none focus:ring-2 focus:ring-[#8F6A2A] ${
               text.trim() && !isSending
-                ? 'bg-[#C9A46A] text-[#0A0E16] hover:bg-[#D9B77E] active:scale-95 shadow-[0_0_16px_rgba(201,164,106,0.25)]'
-                : 'bg-[#C9A46A]/20 text-[#A39B8C]/40 cursor-not-allowed border border-[rgba(201,164,106,0.1)]'
+                ? 'bg-[#8F6A2A] text-[#FFFDF8] hover:bg-[#8F6A2A] active:scale-95 shadow-[0_0_16px_rgba(143,106,42,0.25)]'
+                : 'bg-[#8F6A2A]/20 text-[#6A6154]/40 cursor-not-allowed border border-[rgba(143,106,42,0.1)]'
             }`}
           >
             {isSending ? (

@@ -261,22 +261,22 @@ export function ChatThread({
           <div key={msg.id} className="flex flex-col">
             {msg.role === 'user' ? (
               // Citizen turn
-              <div className="self-end max-w-xl bg-[#141A24] border border-[rgba(201,164,106,0.2)] rounded-lg p-4 md:p-5 text-right shadow-md">
-                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#C9A46A] block mb-1">
+              <div className="self-end max-w-xl bg-[#141A24] border border-[rgba(143,106,42,0.2)] rounded-lg p-4 md:p-5 text-right shadow-md">
+                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#8F6A2A] block mb-1">
                   Citizen
                 </span>
-                <p className="text-[15px] md:text-[16px] leading-relaxed text-[#F3EDE2] text-left">
+                <p className="text-[15px] md:text-[16px] leading-relaxed text-[#1F1A12] text-left">
                   {msg.content}
                 </p>
               </div>
             ) : (
               // Assistant / Intake Officer turn
-              <div className="self-start w-full bg-[#070A10]/90 border border-[rgba(201,164,106,0.18)] rounded-lg p-5 md:p-6 text-left shadow-lg">
-                <div className="flex items-center justify-between border-b border-[rgba(201,164,106,0.1)] pb-3 mb-4">
+              <div className="self-start w-full bg-[#EFE8DA]/90 border border-[rgba(143,106,42,0.18)] rounded-lg p-5 md:p-6 text-left shadow-lg">
+                <div className="flex items-center justify-between border-b border-[rgba(143,106,42,0.1)] pb-3 mb-4">
                   <div className="flex items-center space-x-2.5">
                     {/* Scales of Justice Icon */}
                     <svg
-                      className="w-4 h-4 text-[#C9A46A]"
+                      className="w-4 h-4 text-[#8F6A2A]"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -284,11 +284,11 @@ export function ChatThread({
                     >
                       <path d="M12 3v18M6 8l6-3 6 3M3 14l3-6 3 6M15 14l3-6 3 6" />
                     </svg>
-                    <span className="font-serif text-lg text-[#E9CFA0] font-medium tracking-wide">
+                    <span className="font-serif text-lg text-[#7A5820] font-medium tracking-wide">
                       NyayLink Intake Officer
                     </span>
                     {msg.provider && (
-                      <span className="text-[10px] font-mono text-[#A39B8C]/60 px-1.5 py-0.5 rounded border border-[rgba(201,164,106,0.1)]">
+                      <span className="text-[10px] font-mono text-[#6A6154]/60 px-1.5 py-0.5 rounded border border-[rgba(143,106,42,0.1)]">
                         {msg.provider}
                       </span>
                     )}
@@ -300,8 +300,8 @@ export function ChatThread({
                     onClick={() => handlePlayTTS(msg.id, msg.content)}
                     className={`flex items-center space-x-1.5 px-3 py-1 rounded text-xs font-medium border transition-colors ${
                       playingMessageId === msg.id && isPlayingAudio
-                        ? 'bg-[#C9A46A] text-[#0A0E16] border-[#C9A46A]'
-                        : 'border-[rgba(201,164,106,0.2)] text-[#E9CFA0] hover:bg-[#C9A46A]/15'
+                        ? 'bg-[#8F6A2A] text-[#FFFDF8] border-[#8F6A2A]'
+                        : 'border-[rgba(143,106,42,0.2)] text-[#7A5820] hover:bg-[#8F6A2A]/15'
                     }`}
                   >
                     {playingMessageId === msg.id && isPlayingAudio ? (
@@ -327,7 +327,7 @@ export function ChatThread({
                 </div>
 
                 {/* Message Body */}
-                <div className="prose prose-invert max-w-none text-[15px] md:text-[16px] leading-relaxed text-[#F3EDE2]/95 space-y-3 whitespace-pre-wrap">
+                <div className="prose prose-invert max-w-none text-[15px] md:text-[16px] leading-relaxed text-[#1F1A12]/95 space-y-3 whitespace-pre-wrap">
                   {msg.content}
                 </div>
 
@@ -342,10 +342,10 @@ export function ChatThread({
 
         {/* Live Streaming Turn */}
         {isStreaming && (
-          <div className="self-start w-full bg-[#070A10]/90 border border-[rgba(201,164,106,0.18)] rounded-lg p-5 md:p-6 text-left shadow-lg">
-            <div className="flex items-center space-x-2 border-b border-[rgba(201,164,106,0.1)] pb-3 mb-4">
+          <div className="self-start w-full bg-[#EFE8DA]/90 border border-[rgba(143,106,42,0.18)] rounded-lg p-5 md:p-6 text-left shadow-lg">
+            <div className="flex items-center space-x-2 border-b border-[rgba(143,106,42,0.1)] pb-3 mb-4">
               <svg
-                className="w-4 h-4 text-[#C9A46A] animate-spin"
+                className="w-4 h-4 text-[#8F6A2A] animate-spin"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -353,21 +353,21 @@ export function ChatThread({
               >
                 <circle cx="12" cy="12" r="10" strokeDasharray="32" strokeDashoffset="12" />
               </svg>
-              <span className="font-serif text-lg text-[#E9CFA0] font-medium tracking-wide">
+              <span className="font-serif text-lg text-[#7A5820] font-medium tracking-wide">
                 NyayLink Intake Officer
               </span>
               {activeProvider && (
-                <span className="text-[10px] font-mono text-[#A39B8C]/60 px-1.5 py-0.5 rounded border border-[rgba(201,164,106,0.1)]">
+                <span className="text-[10px] font-mono text-[#6A6154]/60 px-1.5 py-0.5 rounded border border-[rgba(143,106,42,0.1)]">
                   {activeProvider}
                 </span>
               )}
             </div>
 
-            <div className="text-[15px] md:text-[16px] leading-relaxed text-[#F3EDE2]/95 whitespace-pre-wrap">
+            <div className="text-[15px] md:text-[16px] leading-relaxed text-[#1F1A12]/95 whitespace-pre-wrap">
               {streamingContent || (
-                <span className="text-[#A39B8C] italic">Reviewing your legal statement…</span>
+                <span className="text-[#6A6154] italic">Reviewing your legal statement…</span>
               )}
-              <span className="inline-block w-1.5 h-4 ml-1 bg-[#C9A46A] animate-pulse align-middle" />
+              <span className="inline-block w-1.5 h-4 ml-1 bg-[#8F6A2A] animate-pulse align-middle" />
             </div>
           </div>
         )}
@@ -376,7 +376,7 @@ export function ChatThread({
       </div>
 
       {/* Floating Bottom Input Bar for Follow-up questions */}
-      <div className="fixed bottom-0 left-0 right-0 bg-[#0A0E16]/95 backdrop-blur-md border-t border-[rgba(201,164,106,0.15)] py-3 px-4 z-20">
+      <div className="fixed bottom-0 left-0 right-0 bg-[#FAF6EE]/95 backdrop-blur-md border-t border-[rgba(143,106,42,0.15)] py-3 px-4 z-20">
         <form
           onSubmit={handleInputSubmit}
           className="max-w-3xl mx-auto flex items-center space-x-2"
@@ -387,7 +387,7 @@ export function ChatThread({
             onClick={onVoiceFollowUpClick}
             disabled={isStreaming}
             title={i18n.speakInstead}
-            className="p-3 rounded-full border border-[rgba(201,164,106,0.3)] bg-[#070A10] text-[#E9CFA0] hover:bg-[#C9A46A]/20 transition-all focus:outline-none focus:ring-1 focus:ring-[#C9A46A]"
+            className="p-3 rounded-full border border-[rgba(143,106,42,0.3)] bg-[#EFE8DA] text-[#7A5820] hover:bg-[#8F6A2A]/20 transition-all focus:outline-none focus:ring-1 focus:ring-[#8F6A2A]"
           >
             <svg
               className="w-5 h-5 stroke-current fill-none"
@@ -407,7 +407,7 @@ export function ChatThread({
             onChange={(e) => setInputText(e.target.value)}
             disabled={isStreaming}
             placeholder={i18n.inputPlaceholder}
-            className="flex-1 bg-[#070A10] border border-[rgba(201,164,106,0.22)] rounded-full px-5 py-3 text-sm text-[#F3EDE2] placeholder-[#A39B8C]/50 focus:outline-none focus:ring-1 focus:ring-[#C9A46A] focus:border-[#C9A46A] transition-all"
+            className="flex-1 bg-[#EFE8DA] border border-[rgba(143,106,42,0.22)] rounded-full px-5 py-3 text-sm text-[#1F1A12] placeholder-[#6A6154]/50 focus:outline-none focus:ring-1 focus:ring-[#8F6A2A] focus:border-[#8F6A2A] transition-all"
           />
 
           {/* Send Button */}
@@ -416,8 +416,8 @@ export function ChatThread({
             disabled={!inputText.trim() || isStreaming}
             className={`px-5 py-3 rounded-full text-xs font-semibold uppercase tracking-wider transition-all ${
               inputText.trim() && !isStreaming
-                ? 'bg-[#C9A46A] text-[#0A0E16] hover:bg-[#D9B77E]'
-                : 'bg-[#C9A46A]/20 text-[#A39B8C]/40 cursor-not-allowed border border-[rgba(201,164,106,0.1)]'
+                ? 'bg-[#8F6A2A] text-[#FFFDF8] hover:bg-[#8F6A2A]'
+                : 'bg-[#8F6A2A]/20 text-[#6A6154]/40 cursor-not-allowed border border-[rgba(143,106,42,0.1)]'
             }`}
           >
             →

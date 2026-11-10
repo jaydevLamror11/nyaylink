@@ -1,21 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg: #0A0E16;
-  --ink: #F3EDE2;
-  --gold: #C9A46A;
-  --gold-light: #E9CFA0;
-  --hairline: rgba(201, 164, 106, 0.15);
+  --bg: #FAF6EE;
+  --ink: #1F1A12;
+  --gold: #8F6A2A;
+  --gold-light: #7A5820;
+  --hairline: rgba(143, 106, 42, 0.2);
   --font-playfair: "Playfair Display", Georgia, serif;
   --font-geist: "Geist", "Inter", system-ui, -apple-system, sans-serif;
 }
 
 html,
 body {
-  background-color: #0A0E16;
-  color: #F3EDE2;
+  background-color: #FAF6EE;
+  color: #1F1A12;
+  -webkit-tap-highlight-color: transparent;
   font-family: var(--font-geist);
   margin: 0;
   padding: 0;
@@ -67,6 +70,62 @@ body {
 
 /* Custom focus ring */
 *:focus-visible {
-  outline: 1.5px solid #C9A46A !important;
+  outline: 2px solid #8F6A2A !important;
   outline-offset: 3px !important;
+}
+
+/* ---------- Auth ---------- */
+.nl-auth-photo {
+  height: 60vh;
+  background-image: url('/hero/court-bg.jpg');
+  background-size: cover;
+  background-position: center top;
+  opacity: 0.07;
+  filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+}
+@media (max-width: 639px) {
+  .nl-auth-photo { height: 200px; }
+}
+
+@keyframes nl-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes nl-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nl-spin {
+  to { transform: rotate(360deg); }
+}
+.nl-fade-up { animation: nl-fade-up 250ms ease-out both; }
+.nl-fade-in { animation: nl-fade-in 200ms ease-out both; }
+.nl-spin { animation: nl-spin 700ms linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nl-fade-up, .nl-fade-in { animation: none; }
+  .nl-spin { animation-duration: 1.6s; }
+}
+
+/* ---------- Mobile ---------- */
+/* iOS Safari zooms the page when a focused field is under 16px. */
+@media (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+button,
+a,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+html {
+  -webkit-text-size-adjust: 100%;
 }

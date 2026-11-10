@@ -339,7 +339,7 @@ export function VoiceInput({
         {isRecording && (
           <>
             <div
-              className="absolute rounded-full border border-[#C9A46A]/30 pointer-events-none transition-all duration-300"
+              className="absolute rounded-full border border-[#8F6A2A]/30 pointer-events-none transition-all duration-300"
               style={{
                 width: `${56 + volumeLevel * 48}px`,
                 height: `${56 + volumeLevel * 48}px`,
@@ -347,7 +347,7 @@ export function VoiceInput({
               }}
             />
             <div
-              className="absolute rounded-full border border-[#C9A46A]/15 pointer-events-none transition-all duration-500"
+              className="absolute rounded-full border border-[#8F6A2A]/15 pointer-events-none transition-all duration-500"
               style={{
                 width: `${56 + volumeLevel * 96}px`,
                 height: `${56 + volumeLevel * 96}px`,
@@ -363,10 +363,10 @@ export function VoiceInput({
           onClick={isRecording ? handleStopRecording : startRecording}
           disabled={isProcessing}
           aria-label={isRecording ? i18n.stopRecording : i18n.tapToSpeak}
-          className={`relative z-10 w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#C9A46A] focus:ring-offset-2 focus:ring-offset-[#0A0E16] ${
+          className={`relative z-10 w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#8F6A2A] focus:ring-offset-2 focus:ring-offset-[#FAF6EE] ${
             isRecording
-              ? 'bg-[#C9A46A] text-[#0A0E16] shadow-[0_0_24px_rgba(201,164,106,0.35)] scale-105'
-              : 'border border-[#C9A46A] bg-[#0A0E16]/80 text-[#E9CFA0] hover:bg-[#C9A46A]/15 active:scale-95'
+              ? 'bg-[#8F6A2A] text-[#FFFDF8] shadow-[0_0_24px_rgba(143,106,42,0.35)] scale-105'
+              : 'border border-[#8F6A2A] bg-[#FAF6EE]/80 text-[#7A5820] hover:bg-[#8F6A2A]/15 active:scale-95'
           }`}
         >
           {isRecording ? (
@@ -399,10 +399,10 @@ export function VoiceInput({
       <div className="flex flex-col items-center min-h-[48px]">
         {isRecording ? (
           <div className="flex flex-col items-center space-y-2">
-            <div className="flex items-center space-x-3 text-sm text-[#F3EDE2]">
+            <div className="flex items-center space-x-3 text-sm text-[#1F1A12]">
               <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping inline-block" />
               <span className="font-medium tracking-wide">{i18n.listening}</span>
-              <span className="text-[#A39B8C] font-mono text-xs">
+              <span className="text-[#6A6154] font-mono text-xs">
                 {formatTime(elapsedSeconds)} / 5:00
               </span>
             </div>
@@ -414,7 +414,7 @@ export function VoiceInput({
                 return (
                   <div
                     key={idx}
-                    className="w-1 bg-[#C9A46A] rounded-full transition-all duration-75"
+                    className="w-1 bg-[#8F6A2A] rounded-full transition-all duration-75"
                     style={{ height: `${height}px` }}
                   />
                 );
@@ -422,9 +422,9 @@ export function VoiceInput({
             </div>
           </div>
         ) : isProcessing ? (
-          <div className="flex items-center space-x-2 text-sm text-[#C9A46A]">
+          <div className="flex items-center space-x-2 text-sm text-[#8F6A2A]">
             <svg
-              className="animate-spin h-4 w-4 text-[#C9A46A]"
+              className="animate-spin h-4 w-4 text-[#8F6A2A]"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -446,13 +446,13 @@ export function VoiceInput({
             <span>Transcribing audio…</span>
           </div>
         ) : (
-          <p className="text-sm font-medium text-[#E9CFA0]">{i18n.tapToSpeak}</p>
+          <p className="text-sm font-medium text-[#7A5820]">{i18n.tapToSpeak}</p>
         )}
       </div>
 
       {/* Live transcript preview while speaking */}
       {isRecording && liveTranscript && (
-        <div className="mt-4 p-4 max-w-xl w-full bg-[#0A0E16]/60 border border-[rgba(201,164,106,0.18)] rounded-md text-left text-sm text-[#F3EDE2]/90 italic font-normal max-h-32 overflow-y-auto">
+        <div className="mt-4 p-4 max-w-xl w-full bg-[#FAF6EE]/60 border border-[rgba(143,106,42,0.18)] rounded-md text-left text-sm text-[#1F1A12]/90 italic font-normal max-h-32 overflow-y-auto">
           &ldquo;{liveTranscript}&rdquo;
         </div>
       )}
@@ -462,7 +462,7 @@ export function VoiceInput({
         <button
           type="button"
           onClick={handleStopRecording}
-          className="mt-4 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#0A0E16] bg-[#C9A46A] hover:bg-[#D9B77E] rounded transition-colors"
+          className="mt-4 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#FFFDF8] bg-[#8F6A2A] hover:bg-[#8F6A2A] rounded transition-colors"
         >
           {i18n.stopRecording} →
         </button>
@@ -470,11 +470,11 @@ export function VoiceInput({
 
       {/* Error message if any */}
       {errorMessage && (
-        <p className="mt-3 text-xs text-amber-300/90 max-w-md">{errorMessage}</p>
+        <p className="mt-3 text-xs text-amber-800 max-w-md">{errorMessage}</p>
       )}
 
       {/* Privacy notice */}
-      <p className="mt-6 text-[11px] leading-relaxed text-[#A39B8C]/80 max-w-md">
+      <p className="mt-6 text-[11px] leading-relaxed text-[#6A6154]/80 max-w-md">
         {i18n.voiceNotice}
       </p>
     </div>

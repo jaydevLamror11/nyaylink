@@ -10,10 +10,10 @@ export const BottomTagline: React.FC = () => {
       aria-label="Platform Motto"
     >
       {/* Left gold hairline */}
-      <span className="w-[40px] sm:w-[72px] h-[1px] bg-[#C9A46A] shrink-0" aria-hidden="true" />
+      <span className="w-[72px] h-[1px] bg-[#C9A46A] shrink-0 hidden md:block" aria-hidden="true" />
 
       {/* Tagline items with thin gold slashes */}
-      <div className="flex items-center gap-3 flex-wrap justify-center text-[12px] sm:text-[14px] text-[#C9A46A] tracking-[0.4em] font-normal uppercase">
+      <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-center text-[10px] sm:text-[11px] md:text-[12px] lg:text-[14px] text-[#C9A46A] tracking-[0.22em] sm:tracking-[0.3em] lg:tracking-[0.4em] font-normal uppercase">
         {TAGLINE_ITEMS.map((item, idx) => (
           <React.Fragment key={item}>
             <span className="whitespace-nowrap">{item}</span>
@@ -27,7 +27,7 @@ export const BottomTagline: React.FC = () => {
       </div>
 
       {/* Right gold hairline */}
-      <span className="w-[40px] sm:w-[72px] h-[1px] bg-[#C9A46A] shrink-0" aria-hidden="true" />
+      <span className="w-[72px] h-[1px] bg-[#C9A46A] shrink-0 hidden md:block" aria-hidden="true" />
     </div>
   );
 };

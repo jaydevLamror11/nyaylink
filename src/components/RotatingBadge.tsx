@@ -7,7 +7,7 @@ export const RotatingBadge: React.FC = () => {
     <div
       data-nl="badge"
       className="relative w-full h-full flex items-center justify-center select-none pointer-events-none"
-      aria-label="Verified by Bar Council"
+      aria-label="Made for Bharat"
     >
       {/* Rotating outer ring & circular text */}
       <div className="absolute inset-0 w-full h-full animate-spin-badge">
@@ -43,7 +43,7 @@ export const RotatingBadge: React.FC = () => {
             fontWeight="400"
           >
             <textPath href="#topArc" startOffset="50%" textAnchor="middle">
-              VERIFIED BY
+              MADE FOR
             </textPath>
           </text>
 
@@ -55,7 +55,7 @@ export const RotatingBadge: React.FC = () => {
             fontWeight="400"
           >
             <textPath href="#bottomArc" startOffset="50%" textAnchor="middle">
-              BAR COUNCIL
+              BHARAT
             </textPath>
           </text>
 

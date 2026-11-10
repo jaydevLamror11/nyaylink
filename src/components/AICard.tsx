@@ -87,7 +87,7 @@ export const AICard: React.FC = () => {
           aria-label="Voice Legal Guidance"
           title="Speak to NyayLink AI"
         >
-          <Mic className="w-6 h-6 text-[#0A0E16]" strokeWidth={2.4} aria-hidden="true" />
+          <Mic className="w-6 h-6 text-[#141210]" strokeWidth={2.4} aria-hidden="true" />
         </button>
       </div>
 
