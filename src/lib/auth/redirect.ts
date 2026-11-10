@@ -16,7 +16,7 @@ export function safeNext(next: string | null | undefined, fallback: string): str
 }
 
 export function homeForRole(role: Role): string {
-  return role === 'advocate' ? '/dashboard' : '/ask';
+  return role === 'advocate' ? '/dashboard' : '/account';
 }
 
 export function parseRole(v: string | null | undefined): Role {
