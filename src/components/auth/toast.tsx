@@ -33,7 +33,7 @@ export function Toaster() {
       {items.map((t) => (
         <div
           key={t.id}
-          className="nl-fade-up pointer-events-auto rounded-lg border border-[rgba(243,237,226,0.12)] bg-[#111724] px-4 py-3 text-[14px] text-[#F3EDE2] shadow-[0_12px_40px_rgba(0,0,0,0.4)]"
+          className="nl-fade-up pointer-events-auto rounded-lg border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] px-4 py-3 text-[14px] text-[#1F1A12] shadow-[0_12px_40px_rgba(60,40,10,0.15)]"
         >
           {t.message}
         </div>

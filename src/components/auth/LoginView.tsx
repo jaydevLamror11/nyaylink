@@ -44,7 +44,7 @@ export function LoginView() {
   const emailForm = useAuthForm(advocateLoginSchema, { email: '', password: '' });
 
   const usingOtp = role === 'client' || advocateMethod === 'otp';
-  const done = (r: Role) => router.push(safeNext(next, r === 'advocate' ? '/dashboard' : '/ask'));
+  const done = (r: Role) => router.push(safeNext(next, r === 'advocate' ? '/dashboard' : '/account'));
 
   const switchRole = (r: Role) => {
     setRole(r);
@@ -173,14 +173,14 @@ export function LoginView() {
             <div className="text-center">
               <TextButton onClick={() => { setAdvocateMethod('otp'); setFormError(null); }}>{t.login.useOtp}</TextButton>
             </div>
-            {USE_MOCKS && <p className="text-center text-[12.5px] text-[#A39B8C]">{t.login.demoAdvocateHint}</p>}
+            {USE_MOCKS && <p className="text-center text-[12.5px] text-[#6A6154]">{t.login.demoAdvocateHint}</p>}
           </form>
         )}
 
         <OrDivider />
         <GoogleButton onClick={() => toast(t.toasts.google)} />
 
-        <div className="mt-7 space-y-3 text-center text-[14px] text-[#A39B8C]">
+        <div className="mt-7 space-y-3 text-center text-[14px] text-[#6A6154]">
           {role === 'client' ? (
             <>
               <p>

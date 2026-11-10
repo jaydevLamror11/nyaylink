@@ -6,7 +6,7 @@ import { api } from '@/lib/api';
 import { homeForRole } from '@/lib/auth/redirect';
 
 /**
- * Signed-in visitors to /login or /signup go to their home (client: /ask, advocate: /dashboard).
+ * Signed-in visitors to /login or /signup go to their home (client: /account, advocate: /dashboard).
  * Checked once on arrival so a fresh sign-in on this page can still honour ?next.
  */
 export function RedirectIfSignedIn({ children }: { children: ReactNode }) {
@@ -23,6 +23,6 @@ export function RedirectIfSignedIn({ children }: { children: ReactNode }) {
       alive = false;
     };
   }, [router]);
-  if (!ready) return <div className="min-h-[100dvh] bg-[#0A0E16]" aria-busy="true" />;
+  if (!ready) return <div className="min-h-[100dvh] bg-[#FAF6EE]" aria-busy="true" />;
   return <>{children}</>;
 }

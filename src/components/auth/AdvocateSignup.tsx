@@ -110,8 +110,8 @@ export function AdvocateSignup({ next, onDirtyChange, onStepLabel }: Props) {
   return (
     <div>
       <div className="-mt-2 mb-6 grid grid-cols-2 gap-1.5" aria-hidden>
-        <span className="h-[3px] rounded-full bg-[#C9A46A]" />
-        <span className={`h-[3px] rounded-full transition-colors duration-300 ${step === 2 ? 'bg-[#C9A46A]' : 'bg-[rgba(243,237,226,0.12)]'}`} />
+        <span className="h-[3px] rounded-full bg-[#8F6A2A]" />
+        <span className={`h-[3px] rounded-full transition-colors duration-300 ${step === 2 ? 'bg-[#8F6A2A]' : 'bg-[rgba(31,26,18,0.12)]'}`} />
       </div>
       <FormError message={formError} />
 
@@ -152,7 +152,7 @@ export function AdvocateSignup({ next, onDirtyChange, onStepLabel }: Props) {
                 onBlur={() => s1.blur('enrollmentYear')} error={s1.errors.enrollmentYear} />
             </Field>
           </div>
-          <p className="mt-5 border-l-2 border-[#C9A46A]/50 pl-3 text-[13px] leading-relaxed text-[#A39B8C]">{t.signup.helper}</p>
+          <p className="mt-5 border-l-2 border-[#8F6A2A]/50 pl-3 text-[13px] leading-relaxed text-[#6A6154]">{t.signup.helper}</p>
           <PrimaryButton className="mt-6">{t.signup.continue}</PrimaryButton>
         </form>
       ) : (
@@ -180,7 +180,7 @@ export function AdvocateSignup({ next, onDirtyChange, onStepLabel }: Props) {
               value={s2.values.languages} onChange={(v) => { s2.set('languages', v); s2.blur('languages'); }} />
           </div>
           <fieldset data-field="adv-modes" aria-describedby={s2.errors.modes ? 'adv-modes-error' : undefined}>
-            <legend className="mb-2 text-[13px] text-[#A39B8C]">{t.fields.modes}</legend>
+            <legend className="mb-2 text-[13px] text-[#6A6154]">{t.fields.modes}</legend>
             <div className="flex flex-wrap gap-x-6 gap-y-3">
               {CONSULTATION_MODES.map((m) => (
                 <Checkbox key={m.id} id={`adv-mode-${m.id}`} checked={s2.values.modes.includes(m.id)}
@@ -188,11 +188,11 @@ export function AdvocateSignup({ next, onDirtyChange, onStepLabel }: Props) {
                     s2.set('modes', on ? [...s2.values.modes, m.id] : s2.values.modes.filter((x) => x !== m.id));
                     s2.blur('modes');
                   }}>
-                  <span className="text-[#F3EDE2]">{m.label}</span>
+                  <span className="text-[#1F1A12]">{m.label}</span>
                 </Checkbox>
               ))}
             </div>
-            {s2.errors.modes && <p id="adv-modes-error" className="mt-1.5 text-[13px] text-[#E07A5F]">{s2.errors.modes}</p>}
+            {s2.errors.modes && <p id="adv-modes-error" className="mt-1.5 text-[13px] text-[#B4452B]">{s2.errors.modes}</p>}
           </fieldset>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field id="adv-password" label={t.fields.password} error={s2.errors.password}>

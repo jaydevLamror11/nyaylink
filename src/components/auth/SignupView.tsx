@@ -57,7 +57,7 @@ export function SignupView() {
         ) : (
           <AdvocateSignup onDirtyChange={setAdvDirty} onStepLabel={setStepLabel} next={next} />
         )}
-        <p className="mt-7 text-center text-[14px] text-[#A39B8C]">
+        <p className="mt-7 text-center text-[14px] text-[#6A6154]">
           {t.signup.haveAccount}{' '}
           <Link href={withParams('/login')} className={linkCls}>
             {t.signup.signIn}
@@ -100,7 +100,7 @@ function ClientSignup({ form, next }: { form: ClientForm; next: string | null })
 
   const onVerified = async () => {
     await api.signUpClient({ name: values.name, phone: values.phone, language: values.language });
-    router.push(safeNext(next, '/ask'));
+    router.push(safeNext(next, '/account'));
   };
 
   if (stage === 'otp') {
