@@ -16,12 +16,16 @@ import { Toaster, toast } from '@/components/auth/toast';
 import { Navbar } from '@/components/Navbar';
 import { englishFromHindi } from '@/lib/i18n/hi/names';
 import { useT } from '@/lib/i18n/locale';
+import { Search, SearchX, SlidersHorizontal } from 'lucide-react';
+import { buttonClass, chipClass, fieldCls } from '@/components/primitives/styles';
+import { Notice } from '@/components/primitives/Notice';
+import { SkeletonRows } from '@/components/primitives/Skeleton';
+import { EmptyState } from '@/components/primitives/EmptyState';
 
 /** Fee ceilings offered in the filter, in rupees. */
 const FEE_STEPS = [1000, 2000, 3000, 5000];
 
-const selectCls =
-  'h-11 w-full appearance-none rounded-lg border border-[rgba(31,26,18,0.12)] bg-[#F4EEE2] px-3 text-[14px] text-[#1F1A12] outline-none focus:border-[#8F6A2A] [&>option]:bg-[#F4EEE2]';
+const selectCls = `${fieldCls} appearance-none [&>option]:bg-raised`;
 
 export function DirectoryView() {
   const t = useT();
@@ -42,6 +46,7 @@ export function DirectoryView() {
   const [error, setError] = useState(false);
   const [cities, setCities] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const setParam = useCallback(
     (key: string, value: string) => {
@@ -93,92 +98,119 @@ export function DirectoryView() {
   // A city picked through a link stays selectable even if no listed advocate is there.
   const cityOptions = city && !cities.some((c) => c.toLowerCase() === city.toLowerCase()) ? [...cities, city] : cities;
 
+  const activeFilters = [city, maxFee, area, language, mode].filter(Boolean).length;
+
   return (
-    <div className="min-h-[100dvh] bg-[#FAF6EE] text-[#1F1A12]">
+    <div className="min-h-[100dvh] bg-paper text-ink">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-        <p className="text-[12px] uppercase tracking-[0.2em] text-[#8F6A2A]">{t('Directory')}</p>
-        <h1 className="mt-3 font-playfair text-[32px] font-medium leading-tight sm:text-[42px]">{t('Find an advocate')}</h1>
-        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#6A6154]">
-          {t('A neutral list. Order is newest first, never paid. NyayLink is in demo mode: profiles below are either sample data or demo sign-ups, and none has been verified with a Bar Council yet.')}
-        </p>
+      <main id="main-content" className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-14">
+        <header className="max-w-prose">
+          <h1 className="font-display text-h1 font-medium">{t('Find an advocate')}</h1>
+          <p className="mt-4 text-small text-muted">
+            {t('A neutral list. Order is newest first, never paid. NyayLink is in demo mode: profiles below are either sample data or demo sign-ups, and none has been verified with a Bar Council yet.')}
+          </p>
+        </header>
 
-        <div className="mt-8 grid grid-cols-1 gap-3 rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] p-4 sm:grid-cols-2 lg:grid-cols-3">
-          <label className="block">
-            <span className="mb-1.5 block text-[12.5px] text-[#6A6154]">{t('City')}</span>
-            <select value={city} onChange={(e) => setParam('city', e.target.value)} className={selectCls}>
-              <option value="">{t('Any')}</option>
-              {cityOptions.map((c) => <option key={c} value={c}>{t.opt(c)}</option>)}
-            </select>
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-[12.5px] text-[#6A6154]">{t('Name')}</span>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('e.g. Ananya Sharma')} className={`${selectCls} placeholder:text-[#6A6154]/70`} />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-[12.5px] text-[#6A6154]">{t('Practice area')}</span>
-            <select value={area} onChange={(e) => setParam('category', e.target.value)} className={selectCls}>
-              <option value="">{t('Any')}</option>
-              {PRACTICE_AREAS.map((p) => <option key={p.id} value={p.id}>{t(p.label)}</option>)}
-            </select>
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-[12.5px] text-[#6A6154]">{t('Language')}</span>
-            <select value={language} onChange={(e) => setParam('lang', e.target.value)} className={selectCls}>
-              <option value="">{t('Any')}</option>
-              {LANGUAGE_OPTIONS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.label}</option>)}
-            </select>
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-[12.5px] text-[#6A6154]">{t('Consultation mode')}</span>
-            <select value={mode} onChange={(e) => setParam('mode', e.target.value)} className={selectCls}>
-              <option value="">{t('Any')}</option>
-              {CONSULTATION_MODES.map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}
-            </select>
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-[12.5px] text-[#6A6154]">{t('Indicative fee up to')}</span>
-            <select value={maxFee || ''} onChange={(e) => setParam('maxFee', e.target.value)} className={selectCls}>
-              <option value="">{t('Any')}</option>
-              {FEE_STEPS.map((f) => <option key={f} value={f}>{t('Up to ₹{amount}', { amount: f.toLocaleString('en-IN') })}</option>)}
-            </select>
-          </label>
-        </div>
+        <section aria-label={t('Filters')} className="mt-8 border-y border-line py-5">
+          <div className="flex items-end gap-3">
+            <label className="block min-w-0 flex-1 sm:max-w-sm">
+              <span className="mb-1.5 block text-caption text-muted">{t('Name')}</span>
+              <span className="relative block">
+                <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('e.g. Ananya Sharma')} className={`${fieldCls} pl-10`} />
+              </span>
+            </label>
+            <button
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls="directory-filters"
+              onClick={() => setFiltersOpen((o) => !o)}
+              className={buttonClass({ variant: 'secondary', size: 'lg', className: 'shrink-0 lg:hidden' })}
+            >
+              <SlidersHorizontal aria-hidden className="h-4 w-4" />
+              {t('Filters')}
+              {activeFilters > 0 && (
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-bronze-deep px-1 text-caption text-on-accent">{activeFilters}</span>
+              )}
+            </button>
+          </div>
+
+          <div id="directory-filters" className={`${filtersOpen ? 'nl-fade-up grid' : 'hidden'} mt-4 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-5`}>
+            <label className="block">
+              <span className="mb-1.5 block text-caption text-muted">{t('City')}</span>
+              <select value={city} onChange={(e) => setParam('city', e.target.value)} className={selectCls}>
+                <option value="">{t('Any')}</option>
+                {cityOptions.map((c) => <option key={c} value={c}>{t.opt(c)}</option>)}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-caption text-muted">{t('Practice area')}</span>
+              <select value={area} onChange={(e) => setParam('category', e.target.value)} className={selectCls}>
+                <option value="">{t('Any')}</option>
+                {PRACTICE_AREAS.map((p) => <option key={p.id} value={p.id}>{t(p.label)}</option>)}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-caption text-muted">{t('Language')}</span>
+              <select value={language} onChange={(e) => setParam('lang', e.target.value)} className={selectCls}>
+                <option value="">{t('Any')}</option>
+                {LANGUAGE_OPTIONS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.label}</option>)}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-caption text-muted">{t('Consultation mode')}</span>
+              <select value={mode} onChange={(e) => setParam('mode', e.target.value)} className={selectCls}>
+                <option value="">{t('Any')}</option>
+                {CONSULTATION_MODES.map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-caption text-muted">{t('Indicative fee up to')}</span>
+              <select value={maxFee || ''} onChange={(e) => setParam('maxFee', e.target.value)} className={selectCls}>
+                <option value="">{t('Any')}</option>
+                {FEE_STEPS.map((f) => <option key={f} value={f}>{t('Up to ₹{amount}', { amount: f.toLocaleString('en-IN') })}</option>)}
+              </select>
+            </label>
+          </div>
+        </section>
 
         <div className="mt-8" aria-live="polite" aria-busy={lawyers === null}>
           {error ? (
-            <div className="rounded-xl border border-[#B4452B]/40 p-8 text-center">
-              <p className="text-[15px]">{t('The directory could not be loaded.')}</p>
-              <button type="button" onClick={load} className="mt-4 text-[14px] text-[#8F6A2A] underline-offset-4 hover:underline">{t('Try again')}</button>
-            </div>
+            <Notice tone="danger" role="alert">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p>{t('The directory could not be loaded.')}</p>
+                <button type="button" onClick={load} className={buttonClass({ variant: 'secondary', size: 'sm' })}>{t('Try again')}</button>
+              </div>
+            </Notice>
           ) : lawyers === null ? (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              {[0, 1, 2, 3].map((i) => <div key={i} className="h-60 animate-pulse rounded-xl bg-[#FFFFFF]" />)}
-            </div>
+            <SkeletonRows rows={4} label={t('Loading advocates')} />
           ) : lawyers.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[rgba(31,26,18,0.16)] px-6 py-14 text-center">
-              <p className="font-playfair text-[22px]">{t('No advocates match these filters.')}</p>
-              <p className="mt-2 text-[14px] text-[#6A6154]">{t('Try a different city, fee or language, or remove a filter.')}</p>
-              {hasFilters && (
-                <button type="button" onClick={() => { setQuery(''); router.replace(pathname, { scroll: false }); }}
-                  className="mt-5 text-[14px] text-[#8F6A2A] underline-offset-4 hover:underline">
-                  {t('Clear all filters')}
-                </button>
-              )}
-            </div>
+            <EmptyState
+              icon={SearchX}
+              title={t('No advocates match these filters.')}
+              action={
+                hasFilters ? (
+                  <button type="button" onClick={() => { setQuery(''); router.replace(pathname, { scroll: false }); }} className={buttonClass({ variant: 'secondary', size: 'md' })}>
+                    {t('Clear all filters')}
+                  </button>
+                ) : undefined
+              }
+            >
+              {t('Try a different city, fee or language, or remove a filter.')}
+            </EmptyState>
           ) : (
             <>
-              <p className="mb-4 text-[13px] text-[#6A6154]">{lawyers.length} {lawyers.length === 1 ? t('advocate') : t('advocates')}</p>
-              <ul className="grid grid-cols-1 items-start gap-5 md:grid-cols-2">
-                {lawyers.map((l) => (
-                  <LawyerCard key={l.id} lawyer={l} open={openId === l.id} onToggle={() => setOpenId(openId === l.id ? null : l.id)} />
+              <p className="mb-2 text-caption text-muted">{lawyers.length} {lawyers.length === 1 ? t('advocate') : t('advocates')}</p>
+              <ul className="border-t border-line">
+                {lawyers.map((l, i) => (
+                  <LawyerRow key={l.id} index={i} lawyer={l} open={openId === l.id} onToggle={() => setOpenId(openId === l.id ? null : l.id)} />
                 ))}
               </ul>
             </>
           )}
         </div>
-        <p className="mt-12 text-center text-[12px] text-[#6A6154]">{t('General information, not legal advice.')}</p>
+        <p className="mt-12 text-center text-caption text-muted">{t('General information, not legal advice.')}</p>
       </main>
       <Toaster />
     </div>
@@ -196,73 +228,79 @@ function StatusLabel({ status }: { status: Lawyer['verificationStatus'] }) {
           ? t('Enrollment check pending')
           : t('Sample profile · not a real advocate');
   return (
-    <span className="inline-block rounded-full border border-[rgba(31,26,18,0.14)] px-2.5 py-1 text-[11.5px] text-[#6A6154]">
+    <span className="inline-block rounded-full border border-line px-2.5 py-1 text-caption text-muted">
       {text}
     </span>
   );
 }
 
-function LawyerCard({ lawyer: l, open, onToggle }: { lawyer: Lawyer; open: boolean; onToggle: () => void }) {
+function LawyerRow({ lawyer: l, open, onToggle, index }: { lawyer: Lawyer; open: boolean; onToggle: () => void; index: number }) {
   const t = useT();
   const [mode, setMode] = useState(l.modes[0] ?? '');
   const years = new Date().getFullYear() - l.enrollmentYear;
+  const initials = l.name.replace(/^(adv\.?|advocate|dr\.?|mr\.?|ms\.?|mrs\.?)\s+/i, '').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   return (
-    <li className="flex flex-col rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] p-6">
-      <div className="flex items-start gap-4">
-        <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[rgba(143,106,42,0.4)] bg-[rgba(143,106,42,0.06)] font-playfair text-[17px] text-[#7A5820]">
-          {l.name.replace(/^(adv\.?|advocate|dr\.?|mr\.?|ms\.?|mrs\.?)\s+/i, '').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="font-playfair text-[22px] font-medium leading-snug">{t.opt(l.name)}</h2>
-          <p className="mt-1 text-[13.5px] text-[#6A6154]">
-            {t.opt(l.city)} · {t('enrolled {year}', { year: l.enrollmentYear })}{years > 0 ? ` (${t('{n} yrs', { n: years })})` : ''}
-          </p>
-        </div>
-        <span className="shrink-0 pt-1 font-mono text-[11.5px] text-[#8F6A2A]">{l.enrollmentNumber}</span>
-      </div>
-      <p className="mt-3 text-[12.5px] text-[#6A6154]">{t(barCouncilName(l.barCouncil))}</p>
-      <div className="mt-3"><StatusLabel status={l.verificationStatus} /></div>
-
-      <div className="mt-5 flex flex-wrap gap-1.5">
-        {l.practiceAreas.map((p) => (
-          <span key={p} className="rounded-full border border-[rgba(143,106,42,0.3)] px-2.5 py-1 text-[12.5px] text-[#7A5820]">{t(practiceAreaLabel(p))}</span>
-        ))}
-      </div>
-      <dl className="mt-5 space-y-2 border-t border-[rgba(31,26,18,0.08)] pt-4 text-[13.5px]">
-        <div className="flex gap-2"><dt className="w-[104px] shrink-0 text-[#6A6154]">{t('Languages')}</dt><dd>{l.languages.map(languageLabel).join(', ')}</dd></div>
-        <div className="flex gap-2"><dt className="w-[104px] shrink-0 text-[#6A6154]">{t('Modes')}</dt><dd>{l.modes.map((m) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)).join(', ')}</dd></div>
-        <div className="flex gap-2"><dt className="w-[104px] shrink-0 text-[#6A6154]">{t('Indicative fee')}</dt><dd className="font-medium text-[#7A5820]">₹{l.feeInr.toLocaleString('en-IN')}</dd></div>
-      </dl>
-
-      <div className="mt-auto pt-6">
-        <button type="button" onClick={onToggle} aria-expanded={open}
-          className="h-11 w-full rounded-lg border border-[#8F6A2A] text-[14px] text-[#8F6A2A] transition-colors hover:bg-[rgba(143,106,42,0.08)]">
-          {open ? t('Close') : t('Request a consultation')}
-        </button>
-        {open && (
-          <div className="nl-fade-in mt-4 rounded-lg border border-[rgba(31,26,18,0.12)] bg-[#F4EEE2] p-4">
-            <p className="text-[13px] leading-relaxed text-[#6A6154]">
-              {t('Demo only: no request is sent and the advocate is not contacted. Booking opens once the backend is connected.')}
+    <li className="nl-fade-up border-b border-line py-7" style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}>
+      <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_auto]">
+        <div className="flex items-start gap-4">
+          <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-bronze/40 bg-sunk font-display text-lead text-bronze-deep">
+            {initials}
+          </span>
+          <div className="min-w-0">
+            <h2 className="font-display text-h3 font-medium">{t.opt(l.name)}</h2>
+            <p className="mt-1 text-small text-muted">
+              {t.opt(l.city)} · {t('enrolled {year}', { year: l.enrollmentYear })}{years > 0 ? ` (${t('{n} yrs', { n: years })})` : ''}
             </p>
-            <fieldset className="mt-3">
-              <legend className="mb-2 text-[12.5px] text-[#6A6154]">{t('Preferred mode')}</legend>
-              <div className="flex flex-wrap gap-2">
-                {l.modes.map((m) => (
-                  <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-                    className={`h-9 rounded-full border px-3 text-[13px] ${mode === m ? 'border-[#8F6A2A] bg-[rgba(143,106,42,0.08)] text-[#8F6A2A]' : 'border-[rgba(31,26,18,0.12)] text-[#6A6154] hover:text-[#1F1A12]'}`}>
-                    {t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <button type="button"
-              onClick={() => { toast(t('Demo: request not sent. Nothing left this device.')); onToggle(); }}
-              className="mt-4 h-11 w-full rounded-lg bg-[#8F6A2A] text-[14px] font-medium text-[#FFFDF8] hover:bg-[#7A5A22]">
-              {t('Try the demo request')}
-            </button>
+            <p className="mt-1 text-caption text-muted">
+              <span className="font-mono">{l.enrollmentNumber}</span> · {t(barCouncilName(l.barCouncil))}
+            </p>
+            <div className="mt-3"><StatusLabel status={l.verificationStatus} /></div>
           </div>
-        )}
+        </div>
+
+        <div className="min-w-0">
+          <p className="text-small text-bronze-deep">{l.practiceAreas.map((p) => t(practiceAreaLabel(p))).join(' · ')}</p>
+          <dl className="mt-3 space-y-1.5 text-small">
+            <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted">{t('Languages')}</dt><dd>{l.languages.map(languageLabel).join(', ')}</dd></div>
+            <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted">{t('Modes')}</dt><dd>{l.modes.map((m) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)).join(', ')}</dd></div>
+          </dl>
+        </div>
+
+        <div className="flex items-center justify-between gap-5 lg:flex-col lg:items-end lg:justify-start">
+          <div className="lg:text-right">
+            <p className="text-caption text-muted">{t('Indicative fee')}</p>
+            <p className="font-display text-h3 text-ink">₹{l.feeInr.toLocaleString('en-IN')}</p>
+          </div>
+          <button type="button" onClick={onToggle} aria-expanded={open} className={buttonClass({ variant: 'secondary', size: 'md' })}>
+            {open ? t('Close') : t('Request a consultation')}
+          </button>
+        </div>
       </div>
+
+      {open && (
+        <div className="nl-fade-up mt-5 rounded-panel border border-line bg-sunk p-4 sm:p-5">
+          <p className="text-small text-muted">
+            {t('Demo only: no request is sent and the advocate is not contacted. Booking opens once the backend is connected.')}
+          </p>
+          <fieldset className="mt-4">
+            <legend className="mb-2 text-caption text-muted">{t('Preferred mode')}</legend>
+            <div className="flex flex-wrap gap-2">
+              {l.modes.map((m) => (
+                <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={chipClass(mode === m)}>
+                  {t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <button
+            type="button"
+            onClick={() => { toast(t('Demo: request not sent. Nothing left this device.')); onToggle(); }}
+            className={buttonClass({ variant: 'primary', size: 'md', className: 'mt-4' })}
+          >
+            {t('Try the demo request')}
+          </button>
+        </div>
+      )}
     </li>
   );
 }

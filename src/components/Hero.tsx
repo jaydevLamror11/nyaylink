@@ -7,7 +7,6 @@ import { useT } from '@/lib/i18n/locale';
 import { RotatingBadge } from './RotatingBadge';
 import { VerticalScrollIndicator } from './VerticalScrollIndicator';
 import { AICard } from './AICard';
-import { BottomTagline } from './BottomTagline';
 
 export const Hero: React.FC = () => {
   const t = useT();
@@ -16,8 +15,9 @@ export const Hero: React.FC = () => {
   return (
     <section
       id="home"
+      data-surface="dark"
       aria-label="NyayLink"
-      className="relative w-full h-[100svh] min-h-[700px] overflow-hidden bg-[#141210]"
+      className="relative w-full h-[100svh] min-h-[700px] overflow-hidden bg-night"
     >
       {/* =========================================================================
           BACKGROUND IMAGE & MINIMAL OVERLAYS
@@ -62,12 +62,12 @@ export const Hero: React.FC = () => {
           aria-hidden="true"
         />
 
-        {/* 2. Bottom fade: linear-gradient(to top, rgba(14, 12, 10,0.85) 0%, rgba(14, 12, 10,0) 14%) */}
+        {/* 2. Bottom dissolve: the photograph fades into the paper colour of the page below, so there is no seam. */}
         <div
-          className="absolute inset-x-0 bottom-0 h-[14vh] pointer-events-none"
+          className="absolute inset-x-0 bottom-0 h-[34vh] pointer-events-none"
           style={{
             background:
-              'linear-gradient(to top, rgba(14, 12, 10, 0.85) 0%, rgba(14, 12, 10, 0) 100%)',
+              'linear-gradient(to top, rgb(var(--c-paper)) 0%, rgb(var(--c-paper) / 0.92) 14%, rgb(var(--c-paper) / 0.6) 40%, rgb(var(--c-paper) / 0.2) 72%, rgb(var(--c-paper) / 0) 100%)',
           }}
           aria-hidden="true"
         />
@@ -110,14 +110,14 @@ export const Hero: React.FC = () => {
         className="absolute left-0 right-0 z-20 flex items-center justify-center gap-4 select-none px-4 pointer-events-none"
         style={{ top: '13.6vh' }}
       >
-        <span className="w-[48px] sm:w-[72px] h-[1px] bg-[#C9A46A] shrink-0" aria-hidden="true" />
+        <span className="w-[48px] sm:w-[72px] h-[1px] bg-gold shrink-0" aria-hidden="true" />
         <h2
           data-nl="eyebrow"
-          className="text-[12px] sm:text-[14px] uppercase tracking-[0.45em] text-[#C9A46A] text-center font-normal"
+          className="text-[12px] sm:text-[14px] uppercase tracking-[0.45em] text-gold text-center font-normal"
         >
           {t('India’s Legal Access Platform')}
         </h2>
-        <span className="w-[48px] sm:w-[72px] h-[1px] bg-[#C9A46A] shrink-0" aria-hidden="true" />
+        <span className="w-[48px] sm:w-[72px] h-[1px] bg-gold shrink-0" aria-hidden="true" />
       </motion.div>
 
       {/* =========================================================================
@@ -126,7 +126,7 @@ export const Hero: React.FC = () => {
           Line 2: "Accessible."
           ========================================================================= */}
       <div className="absolute inset-x-0 z-20 w-full flex flex-col items-center select-none pointer-events-none px-6">
-        <h1 className="w-full text-center font-playfair font-medium text-[clamp(48px,8.6vw,144px)] leading-[0.95] tracking-[-0.01em]">
+        <h1 className="w-full text-center font-display font-medium text-[clamp(48px,8.6vw,144px)] leading-[0.95] tracking-[-0.01em]">
           <motion.div
             initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -212,10 +212,6 @@ export const Hero: React.FC = () => {
         }
       `}</style>
 
-      {/* =========================================================================
-          BOTTOM TAGLINE (center ~94% vh)
-          ========================================================================= */}
-      <BottomTagline />
     </section>
   );
 };

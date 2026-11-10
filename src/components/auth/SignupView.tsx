@@ -60,7 +60,7 @@ export function SignupView() {
         ) : (
           <AdvocateSignup onDirtyChange={setAdvDirty} onStep={setAdvStep} next={next} />
         )}
-        <p className="mt-7 text-center text-[14px] text-[#6A6154]">
+        <p className="mt-7 text-center text-small text-muted">
           {t.signup.haveAccount}{' '}
           <Link href={withParams('/login')} className={linkCls}>
             {t.signup.signIn}

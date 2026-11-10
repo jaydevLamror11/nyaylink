@@ -9,6 +9,7 @@ import { homeForRole } from '@/lib/auth/redirect';
 import { useSession } from '@/lib/auth/use-session';
 import { useT } from '@/lib/i18n/locale';
 import { N } from '@/lib/i18n/translate';
+import { buttonClass } from '@/components/primitives/styles';
 import { LanguageToggle } from './LanguageToggle';
 
 interface NavItem {
@@ -78,7 +79,8 @@ export const Navbar: React.FC = () => {
     const el = document.getElementById(item.section);
     if (!el) return;
     e.preventDefault();
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     history.replaceState(null, '', `#${item.section}`);
     setMobileMenuOpen(false);
   };
@@ -86,76 +88,84 @@ export const Navbar: React.FC = () => {
   const isActive = (item: NavItem) =>
     onHome ? item.section === activeSection : !!item.path && item.path !== '/' && pathname.startsWith(item.path);
 
-  // On the home page the bar floats over the hero until the page scrolls; elsewhere it is always solid.
+  // On the home page the bar floats over the hero (light text, no fill) until the page scrolls;
+  // everywhere else, and whenever the menu is open, it is paper with an ink wordmark.
   const solid = scrolled || mobileMenuOpen || !onHome;
 
+  const close = () => setMobileMenuOpen(false);
+  const ctaCls = solid
+    ? buttonClass({ variant: 'primary', size: 'sm' })
+    : 'inline-flex h-10 items-center justify-center whitespace-nowrap rounded-control border border-gold px-4 text-caption font-medium text-gold-soft transition-colors duration-base hover:bg-gold hover:text-night';
+
   return (
+    <>
     <header
-      className={`${onHome ? 'fixed' : 'sticky'} inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${
-        solid
-          ? 'border-[rgba(201,164,106,0.18)] bg-[#141210]/95 backdrop-blur-md'
-          : 'border-[rgba(201,164,106,0.15)] bg-transparent'
+      data-surface={solid ? undefined : 'dark'}
+      className={`${onHome ? 'fixed' : 'sticky'} inset-x-0 top-0 z-40 border-b transition-colors duration-slow ease-standard ${
+        solid ? `border-line ${mobileMenuOpen ? 'bg-paper' : 'bg-paper/95 backdrop-blur-md'}` : 'border-gold/15 bg-transparent'
       }`}
     >
       <nav
         aria-label={t('Primary')}
-        className="mx-auto flex h-[76px] w-full max-w-[1600px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-[6vw]"
+        className="mx-auto flex h-[72px] w-full max-w-wide items-center justify-between gap-4 px-5 sm:px-8 xl:px-10"
       >
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A]"
-        >
-          <span className="relative block aspect-[40/46] w-[34px] shrink-0 sm:w-[38px]">
-            <Image src="/logo.svg" alt="" fill priority className="object-contain" />
+        <Link href="/" className="flex shrink-0 items-center gap-3 rounded-sm">
+          <span className="relative block aspect-[40/46] w-[32px] shrink-0 sm:w-[36px]">
+            <Image src={solid ? '/logo-dark.svg' : '/logo.svg'} alt="" fill priority className="object-contain" />
           </span>
           <span
             data-nl="nav-logo"
-            className="pt-0.5 font-playfair text-[clamp(24px,2.2vw,36px)] font-medium leading-none text-[#E9CFA0]"
+            className={`pt-0.5 font-display text-[28px] font-medium leading-none transition-colors duration-slow ${
+              solid ? 'text-ink' : 'text-gold-soft'
+            }`}
           >
             NyayLink
           </span>
         </Link>
 
-        <ul data-nl="nav-links" className="hidden items-center gap-[clamp(20px,2.2vw,40px)] xl:flex">
-          {NAV_ITEMS.map((item) => (
-            <li key={item.label}>
-              <a
-                href={hrefFor(item)}
-                onClick={(e) => goToSection(e, item)}
-                aria-current={isActive(item) ? 'true' : undefined}
-                className={`py-1 text-[15px] transition-colors duration-200 ${
-                  isActive(item)
-                    ? 'text-[#F3EDE2] underline decoration-2 decoration-[#C9A46A] underline-offset-[14px]'
-                    : 'text-[#F3EDE2]/80 hover:text-[#F3EDE2]'
-                }`}
-              >
-                {t(item.label)}
-              </a>
-            </li>
-          ))}
+        <ul data-nl="nav-links" className="hidden items-center gap-[clamp(16px,1.7vw,32px)] xl:flex">
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(item);
+            return (
+              <li key={item.label}>
+                <a
+                  href={hrefFor(item)}
+                  onClick={(e) => goToSection(e, item)}
+                  aria-current={active ? 'true' : undefined}
+                  className={`block whitespace-nowrap border-b-2 py-1.5 text-small transition-colors duration-base ${
+                    solid
+                      ? active
+                        ? 'border-bronze text-ink'
+                        : 'border-transparent text-muted hover:text-ink'
+                      : active
+                        ? 'border-gold text-cream'
+                        : 'border-transparent text-cream/80 hover:text-cream'
+                  }`}
+                >
+                  {t(item.label)}
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
-        <div className="flex items-center gap-3">
-          <LanguageToggle tone="dark" />
+        <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageToggle tone={solid ? 'light' : 'dark'} />
           {dashboardHref ? (
-            <Link
-              href={dashboardHref}
-              className="hidden rounded-full border border-[#C9A46A] px-5 py-2.5 text-[14.5px] text-[#E9CFA0] transition-all duration-200 hover:bg-[#C9A46A] hover:text-[#141210] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A] sm:inline-block"
-            >
+            <Link href={dashboardHref} className={`hidden sm:inline-flex ${ctaCls}`}>
               <span data-nl="nav-cta">{t('My dashboard')} &rarr;</span>
             </Link>
           ) : (
             <>
               <Link
                 href="/login"
-                className="hidden px-2 py-2 text-[14.5px] text-[#F3EDE2]/80 transition-colors hover:text-[#F3EDE2] sm:inline-block"
+                className={`hidden whitespace-nowrap rounded-control px-3 py-2 text-small transition-colors duration-base sm:inline-block ${
+                  solid ? 'text-muted hover:text-ink' : 'text-cream/80 hover:text-cream'
+                }`}
               >
                 {t('Sign in')}
               </Link>
-              <Link
-                href="/signup"
-                className="hidden rounded-full border border-[#C9A46A] px-5 py-2.5 text-[14.5px] text-[#E9CFA0] transition-all duration-200 hover:bg-[#C9A46A] hover:text-[#141210] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A] sm:inline-block"
-              >
+              <Link href="/signup" className={`hidden sm:inline-flex ${ctaCls}`}>
                 <span data-nl="nav-cta">{t('Get Started')} &rarr;</span>
               </Link>
             </>
@@ -163,7 +173,9 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((o) => !o)}
-            className="-mr-2 p-2 text-[#E9CFA0] transition-colors hover:text-[#F3EDE2] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A] xl:hidden"
+            className={`-mr-2 flex h-11 w-11 items-center justify-center rounded-control transition-colors duration-base xl:hidden ${
+              solid ? 'text-ink hover:bg-sunk' : 'text-gold-soft hover:text-cream'
+            }`}
             aria-label={mobileMenuOpen ? t('Close navigation menu') : t('Open navigation menu')}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
@@ -172,52 +184,51 @@ export const Navbar: React.FC = () => {
           </button>
         </div>
       </nav>
+    </header>
 
+      {/* Outside <header>: its backdrop blur would otherwise become the containing block for this fixed panel. */}
       {mobileMenuOpen && (
         <div
           id="mobile-menu"
-          className="fixed inset-x-0 bottom-0 top-[76px] z-50 flex flex-col justify-between overflow-y-auto bg-[#141210] p-6 sm:p-8 xl:hidden"
+          className="nl-fade-in fixed inset-x-0 bottom-0 top-[72px] z-50 flex flex-col justify-between overflow-y-auto bg-paper px-5 pb-8 pt-2 sm:px-8 xl:hidden"
         >
-          <ul className="flex flex-col">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.label} className="border-b border-[rgba(201,164,106,0.12)]">
-                <a
-                  href={hrefFor(item)}
-                  onClick={(e) => goToSection(e, item)}
-                  aria-current={isActive(item) ? 'true' : undefined}
-                  className={`block py-4 font-playfair text-[24px] ${
-                    isActive(item) ? 'text-[#C9A46A]' : 'text-[#F3EDE2]'
-                  }`}
-                >
-                  {t(item.label)}
-                </a>
-              </li>
-            ))}
+          <ul className="mx-auto w-full max-w-prose">
+            {NAV_ITEMS.map((item, i) => {
+              const active = isActive(item);
+              return (
+                <li key={item.label} className="border-b border-line">
+                  <a
+                    href={hrefFor(item)}
+                    onClick={(e) => {
+                      goToSection(e, item);
+                      close();
+                    }}
+                    aria-current={active ? 'true' : undefined}
+                    className={`flex min-h-[56px] items-baseline gap-4 py-3 font-display text-[24px] transition-colors duration-base ${
+                      active ? 'text-bronze-deep' : 'text-ink hover:text-bronze-deep'
+                    }`}
+                  >
+                    <span aria-hidden className="w-6 shrink-0 font-mono text-caption text-bronze-deep">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    {t(item.label)}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
 
-          <div className="flex flex-col gap-3 pt-8">
+          <div className="mx-auto mt-8 flex w-full max-w-prose flex-col gap-3">
             {dashboardHref ? (
-              <Link
-                href={dashboardHref}
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full rounded-lg bg-[#C9A46A] py-3.5 text-center text-[15px] font-medium text-[#141210] transition-colors hover:bg-[#D4B47E]"
-              >
+              <Link href={dashboardHref} onClick={close} className={buttonClass({ variant: 'primary', size: 'lg', full: true })}>
                 {t('My dashboard')}
               </Link>
             ) : (
               <>
-                <Link
-                  href="/signup"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full rounded-lg bg-[#C9A46A] py-3.5 text-center text-[15px] font-medium text-[#141210] transition-colors hover:bg-[#D4B47E]"
-                >
+                <Link href="/signup" onClick={close} className={buttonClass({ variant: 'primary', size: 'lg', full: true })}>
                   {t('Get Started')}
                 </Link>
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full rounded-lg border border-[rgba(243,237,226,0.16)] py-3.5 text-center text-[15px] text-[#F3EDE2] transition-colors hover:border-[#C9A46A]"
-                >
+                <Link href="/login" onClick={close} className={buttonClass({ variant: 'secondary', size: 'lg', full: true })}>
                   {t('Sign in')}
                 </Link>
               </>
@@ -225,6 +236,6 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 };

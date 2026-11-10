@@ -2,6 +2,7 @@
 export const VAULT_HI: Record<string, string> = {
   Documents: 'दस्तावेज़',
   'Document vault': 'दस्तावेज़ तिजोरी',
+  'Demo storage': 'डेमो स्टोरेज',
   'Keep case papers, orders, drafts and client documents in one place.':
     'मामले के कागज़ात, आदेश, मसौदे और मुवक्किलों के दस्तावेज़ एक जगह रखें।',
   'Keep your agreements, notices, receipts and ID proofs in one place.':

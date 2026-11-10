@@ -164,7 +164,7 @@ export function LoginView() {
                 />
               </Field>
               <div className="mt-2 text-right">
-                <TextButton className="text-[13px]" onClick={() => toast(t.toasts.reset)}>
+                <TextButton className="text-caption" onClick={() => toast(t.toasts.reset)}>
                   {t.login.forgot}
                 </TextButton>
               </div>
@@ -175,14 +175,18 @@ export function LoginView() {
             <div className="text-center">
               <TextButton onClick={() => { setAdvocateMethod('otp'); setFormError(null); }}>{t.login.useOtp}</TextButton>
             </div>
-            {USE_MOCKS && <p className="text-center text-[12.5px] text-[#6A6154]">{t.login.demoAdvocateHint}</p>}
+            {USE_MOCKS && <p className="text-center text-caption text-muted">{t.login.demoAdvocateHint}</p>}
           </form>
         )}
 
-        <OrDivider />
-        <GoogleButton onClick={() => toast(t.toasts.google)} />
+        {!(stage === 'otp' && usingOtp) && (
+          <>
+            <OrDivider />
+            <GoogleButton onClick={() => toast(t.toasts.google)} />
+          </>
+        )}
 
-        <div className="mt-7 space-y-3 text-center text-[14px] text-[#6A6154]">
+        <div className="mt-7 space-y-3 text-center text-small text-muted">
           {role === 'client' ? (
             <>
               <p>

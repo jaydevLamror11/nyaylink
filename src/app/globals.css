@@ -1,25 +1,65 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens: "chamber desk". Warm paper, ink, a bronze seal, hairline rules.
+ * Colours are stored as RGB channels so Tailwind can apply opacity (bg-bronze/10).
+ * Tailwind names live in tailwind.config.ts; use those in components rather than hex values.
+ *
+ * Contrast (WCAG AA, 4.5:1 for text):
+ *   ink, ink-soft, muted on paper/sunk/raised  -> pass
+ *   bronze-deep on paper/sunk/raised           -> pass (use for accent text; bronze is for fills and icons)
+ *   danger-deep, warning on paper/raised       -> pass
+ *   on-accent on bronze / danger fills         -> pass
+ *   cream, gold-soft on night                  -> pass (hero and other dark surfaces)
+ */
 :root {
-  --bg: #FAF6EE;
-  --ink: #1F1A12;
-  --gold: #8F6A2A;
-  --gold-light: #7A5820;
-  --hairline: rgba(143, 106, 42, 0.2);
-  --font-playfair: "Playfair Display", "Noto Serif Devanagari", Georgia, serif;
-  --font-geist: "Geist", "Noto Sans Devanagari", "Inter", system-ui, -apple-system, sans-serif;
+  --c-paper: 250 246 238;
+  --c-sunk: 244 238 226;
+  --c-sunk-deep: 235 227 210;
+  --c-raised: 255 253 248;
+
+  --c-ink: 31 26 18;
+  --c-ink-soft: 59 52 41;
+  --c-muted: 106 97 84;
+
+  --c-bronze: 143 106 42;
+  --c-bronze-deep: 122 88 32;
+  --c-on-accent: 255 253 248;
+
+  --c-danger: 180 69 43;
+  --c-danger-deep: 163 63 39;
+  --c-success: 47 122 85;
+  --c-warning: 154 91 16;
+
+  --c-night: 20 18 16;
+  --c-night-deep: 14 12 10;
+  --c-gold: 201 164 106;
+  --c-gold-soft: 233 207 160;
+  --c-gold-bright: 212 180 126;
+  --c-cream: 243 237 226;
+  --c-stone: 163 155 140;
+
+  /* Focus ring colour; dark surfaces switch to gold (see [data-surface='dark']). */
+  --focus: var(--c-bronze-deep);
+
+  /* Fonts are loaded in layout.tsx. Devanagari glyphs fall through to the Devanagari faces. */
+  --font-display: var(--nf-display), var(--nf-deva-serif), 'Noto Serif Devanagari', Georgia, serif;
+  --font-body: var(--nf-body), var(--nf-deva-sans), 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-mono: var(--nf-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+[data-surface='dark'] {
+  --focus: var(--c-gold-soft);
 }
 
 html,
 body {
-  background-color: #FAF6EE;
-  color: #1F1A12;
+  background-color: rgb(var(--c-paper));
+  color: rgb(var(--c-ink));
   -webkit-tap-highlight-color: transparent;
-  font-family: var(--font-geist);
+  font-family: var(--font-body);
   margin: 0;
   padding: 0;
   width: 100%;
@@ -29,15 +69,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-.font-playfair {
-  font-family: var(--font-playfair);
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
-.font-sans-ui {
-  font-family: var(--font-geist);
-}
-
-/* Reference Headline Gradient & Glow */
+/* Reference Headline Gradient & Glow (hero only) */
 .headline-gradient {
   background: linear-gradient(180deg, #FFF6E4 0%, #F3DDB0 55%, #D9B477 100%);
   -webkit-background-clip: text;
@@ -62,16 +100,10 @@ body {
   transform-origin: center center;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-spin-badge {
-    animation: none;
-  }
-}
-
-/* Custom focus ring */
-*:focus-visible {
-  outline: 2px solid #8F6A2A !important;
-  outline-offset: 3px !important;
+/* One focus ring for every interactive element. */
+:focus-visible {
+  outline: 2px solid rgb(var(--focus));
+  outline-offset: 2px;
 }
 
 /* ---------- Auth ---------- */
@@ -89,6 +121,7 @@ body {
   .nl-auth-photo { height: 200px; }
 }
 
+/* ---------- Motion ---------- */
 @keyframes nl-fade-up {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -97,16 +130,50 @@ body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+@keyframes nl-sheet-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @keyframes nl-spin {
   to { transform: rotate(360deg); }
 }
-.nl-fade-up { animation: nl-fade-up 250ms ease-out both; }
+@keyframes nl-shimmer {
+  to { background-position: -200% 0; }
+}
+.nl-fade-up { animation: nl-fade-up 250ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .nl-fade-in { animation: nl-fade-in 200ms ease-out both; }
+.nl-page-in { animation: nl-fade-in 260ms ease-out both; }
+.nl-sheet-up { animation: nl-sheet-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .nl-spin { animation: nl-spin 700ms linear infinite; }
 
+/* Loading placeholder: a slow sweep across a sunk surface. */
+.nl-skeleton {
+  background: linear-gradient(90deg, rgb(var(--c-sunk)) 25%, rgb(var(--c-sunk-deep) / 0.7) 50%, rgb(var(--c-sunk)) 75%);
+  background-size: 200% 100%;
+  animation: nl-shimmer 1.6s linear infinite;
+}
+
+/* People who prefer reduced motion get no movement: animations and transitions collapse to instant. */
 @media (prefers-reduced-motion: reduce) {
-  .nl-fade-up, .nl-fade-in { animation: none; }
-  .nl-spin { animation-duration: 1.6s; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin-badge {
+    animation: none !important;
+  }
+  /* A spinner that stops looks broken; keep it, slowed down. */
+  .nl-spin {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+  .nl-skeleton {
+    animation: none !important;
+  }
 }
 
 /* ---------- Mobile ---------- */
@@ -132,7 +199,8 @@ html {
 
 /* ---------- Hindi ---------- */
 /* Letter-spacing pulls Devanagari matras and conjuncts apart, so it is switched off for Hindi. */
-html:lang(hi) [class*='tracking-'] {
+html:lang(hi) [class*='tracking-'],
+html:lang(hi) [class*='text-eyebrow'] {
   letter-spacing: 0 !important;
 }
 /* Devanagari has tall headstrokes and matras: give lines more room than Latin text needs. */
@@ -161,4 +229,11 @@ html:lang(hi) .headline-gradient {
 }
 html.nl-lang-swap body {
   animation: nl-lang-swap 320ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

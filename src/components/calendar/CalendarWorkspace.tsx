@@ -29,12 +29,13 @@ import {
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { EventDialog } from './EventDialog';
 import { EventRow } from './EventRow';
+import { Notice } from '@/components/primitives/Notice';
+import { Skeleton } from '@/components/primitives/Skeleton';
+import { buttonClass, chipClass, panelCls } from '@/components/primitives/styles';
 
 type View = 'month' | 'agenda';
 type Filter = 'all' | EventType;
 type DialogState = null | { event: CalendarEvent | null; day: Date };
-
-const card = 'rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF]';
 
 export function CalendarWorkspace({ role }: { role: Role }) {
   const params = useSearchParams();
@@ -141,12 +142,11 @@ export function CalendarWorkspace({ role }: { role: Role }) {
 
   if (error) {
     return (
-      <div className={`${card} p-8 text-center`}>
-        <p className="text-[15px]">{t('Your calendar could not be loaded.')}</p>
-        <button type="button" onClick={reload} className="mt-4 text-[14px] text-[#8F6A2A] underline-offset-4 hover:underline">
+      <Notice tone="danger" title={t('Your calendar could not be loaded.')}>
+        <button type="button" onClick={reload} className={buttonClass({ variant: 'secondary', size: 'sm', className: 'mt-3' })}>
           {t('Try again')}
         </button>
-      </div>
+      </Notice>
     );
   }
 
@@ -156,16 +156,11 @@ export function CalendarWorkspace({ role }: { role: Role }) {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[12px] uppercase tracking-[0.2em] text-[#8F6A2A]">{t('Calendar')}</p>
-          <h1 className="mt-2 font-playfair text-[30px] font-medium leading-tight sm:text-[36px]">
+          <h1 className="font-display text-h1 font-medium">
             {role === 'advocate' ? t('Your schedule') : t('Your appointments')}
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={() => openNew(selectedDate)}
-          className="hidden h-11 items-center gap-2 rounded-lg bg-[#8F6A2A] px-5 text-[14.5px] font-medium text-[#FFFDF8] transition-colors hover:bg-[#7A5A22] sm:inline-flex"
-        >
+        <button type="button" onClick={() => openNew(selectedDate)} className={buttonClass({ size: 'md', className: 'hidden sm:inline-flex' })}>
           <Plus className="h-4 w-4" aria-hidden />
           {t('Add event')}
         </button>
@@ -186,33 +181,29 @@ export function CalendarWorkspace({ role }: { role: Role }) {
             />
           ))}
         </div>
-        <div className="grid grid-cols-2 rounded-lg border border-[rgba(31,26,18,0.14)] bg-white p-0.5 sm:inline-flex" role="group" aria-label={t('Calendar view')}>
+        <div className="grid grid-cols-2 rounded-control border border-line bg-raised p-0.5 sm:inline-flex" role="group" aria-label={t('Calendar view')}>
           <ViewButton active={view === 'month'} onClick={() => setView('month')} icon={<CalendarDays className="h-4 w-4" aria-hidden />} label={t('Month')} />
           <ViewButton active={view === 'agenda'} onClick={() => setView('agenda')} icon={<List className="h-4 w-4" aria-hidden />} label={t('Agenda')} />
         </div>
       </div>
 
       {events === null ? (
-        <div className="mt-6 grid gap-5 xl:grid-cols-[1fr_320px]" aria-busy="true">
-          <div className="h-[520px] animate-pulse rounded-xl bg-[#FFFFFF]" />
-          <div className="h-64 animate-pulse rounded-xl bg-[#FFFFFF]" />
+        <div role="status" aria-label={t('Loading')} className="mt-6 grid gap-5 xl:grid-cols-[1fr_320px]">
+          <Skeleton className="h-[420px] rounded-panel sm:h-[520px]" />
+          <Skeleton className="h-48 rounded-panel xl:h-64" />
         </div>
       ) : (
         <>
           {events.length === 0 && (
-            <div className="mt-6 flex flex-col gap-4 rounded-xl border border-dashed border-[rgba(143,106,42,0.4)] bg-[rgba(143,106,42,0.04)] p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-6 flex flex-col gap-4 rounded-panel border border-dashed border-bronze/40 bg-bronze/[0.06] p-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="font-playfair text-[20px]">{t('Nothing scheduled yet')}</p>
-                <p className="mt-1 max-w-lg text-[14px] leading-relaxed text-[#6A6154]">
+                <p className="font-display text-h3">{t('Nothing scheduled yet')}</p>
+                <p className="mt-1 max-w-lg text-small text-muted">
                   {t('Add consultations, court dates, deadlines and reminders in one place.')}{' '}
                   {role === 'advocate' ? t('Hearings and filing deadlines are easy to miss; give each its own entry.') : t('Add the date of an advocate consultation or the day a document is due.')}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={loadSample}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#8F6A2A] px-5 text-[14px] text-[#7A5820] transition-colors hover:bg-[#8F6A2A] hover:text-[#FFFDF8]"
-              >
+              <button type="button" onClick={loadSample} className={buttonClass({ variant: 'secondary', size: 'md', className: 'shrink-0' })}>
                 <Sparkles className="h-4 w-4" aria-hidden />
                 {t('Load a sample schedule')}
               </button>
@@ -221,13 +212,13 @@ export function CalendarWorkspace({ role }: { role: Role }) {
 
           {view === 'month' ? (
             <div className="mt-6 grid items-start gap-5 xl:grid-cols-[1fr_320px]">
-              <section className={`${card} p-4 sm:p-5`} aria-label={t('Month view')}>
+              <section className={`${panelCls} p-4 sm:p-5`} aria-label={t('Month view')}>
                 <div className="mb-4 flex items-center justify-between gap-3">
-                  <h2 className="whitespace-nowrap font-playfair text-[20px] font-medium sm:text-[24px]" aria-live="polite">
+                  <h2 className="whitespace-nowrap font-display text-h3 font-medium" aria-live="polite">
                     {formatMonth(month, locale)}
                   </h2>
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={goToday} className="h-11 rounded-lg border border-[rgba(31,26,18,0.14)] px-4 text-[13.5px] text-[#1F1A12] hover:border-[#8F6A2A]">
+                    <button type="button" onClick={goToday} className="mr-1 h-11 rounded-control border border-line-strong px-4 text-small text-ink transition-colors hover:border-bronze">
                       {t('Today')}
                     </button>
                     <IconBtn label={t('Previous month')} onClick={() => goMonth(addMonths(month, -1))}>
@@ -239,7 +230,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-7 gap-px text-center text-[11.5px] uppercase tracking-wider text-[#6A6154]" aria-hidden>
+                <div className="grid grid-cols-7 gap-px text-center text-caption text-muted" aria-hidden>
                   {weekdaysShort(locale).map((w) => (
                     <div key={w} className="pb-2">
                       {w}
@@ -251,7 +242,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                   onKeyDown={onGridKey}
                   role="group"
                   aria-label={`${formatMonth(month, locale)}. ${t('Use arrow keys to move between days.')}`}
-                  className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-[rgba(31,26,18,0.1)] bg-[rgba(31,26,18,0.08)]"
+                  className="grid grid-cols-7 gap-px overflow-hidden rounded-control border border-line-soft bg-line-soft"
                 >
                   {cells.map((d) => {
                     const k = dayKey(d);
@@ -270,12 +261,12 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                         aria-pressed={isSel}
                         aria-label={`${formatLongDay(d, locale)}, ${list.length ? (list.length === 1 ? t('1 event') : t('{n} events', { n: list.length })) : t('no events')}${isToday ? `, ${t('today')}` : ''}`}
                         className={`relative flex min-h-[50px] flex-col items-stretch gap-0.5 p-1 text-left transition-colors sm:min-h-[92px] sm:p-2 ${
-                          isSel ? 'bg-[#F6ECD6] ring-2 ring-inset ring-[#8F6A2A]' : inMonth ? 'bg-white hover:bg-[#FBF7EE]' : 'bg-[#F4EEE2] hover:bg-[#EFE8DA]'
+                          isSel ? 'bg-bronze/10 ring-2 ring-inset ring-bronze' : inMonth ? 'bg-raised hover:bg-paper' : 'bg-sunk hover:bg-sunk-deep'
                         }`}
                       >
                         <span
-                          className={`flex h-6 w-6 items-center justify-center rounded-full text-[12.5px] ${
-                            isToday ? 'bg-[#8F6A2A] font-semibold text-[#FFFDF8]' : inMonth ? 'text-[#1F1A12]' : 'text-[#6A6154]/50'
+                          className={`flex h-6 w-6 items-center justify-center rounded-full text-caption ${
+                            isToday ? 'bg-bronze font-semibold text-on-accent' : inMonth ? 'text-ink' : 'text-muted'
                           }`}
                         >
                           {d.getDate()}
@@ -290,7 +281,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                           {list.slice(0, 2).map((e) => (
                             <span
                               key={e.id}
-                              className={`truncate rounded px-1.5 py-0.5 text-[11.5px] leading-tight ${e.status === 'cancelled' ? 'line-through' : ''}`}
+                              className={`truncate rounded px-1.5 py-0.5 text-caption leading-tight ${e.status === 'cancelled' ? 'line-through' : ''}`}
                               style={{
                                 backgroundColor: `${typeColor(e.type)}22`,
                                 color: typeColor(e.type),
@@ -300,7 +291,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                               {e.sample ? t.opt(e.title) : e.title}
                             </span>
                           ))}
-                          {list.length > 2 && <span className="px-1 text-[11px] text-[#6A6154]">{t('+{n} more', { n: list.length - 2 })}</span>}
+                          {list.length > 2 && <span className="px-1 text-caption text-muted">{t('+{n} more', { n: list.length - 2 })}</span>}
                         </span>
                       </button>
                     );
@@ -308,14 +299,14 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                 </div>
               </section>
 
-              <section className={`${card} p-5 xl:sticky xl:top-24`} aria-label={t('Selected day')}>
-                <p className="text-[12px] uppercase tracking-[0.16em] text-[#8F6A2A]">
+              <section className={`${panelCls} p-5 xl:sticky xl:top-24`} aria-label={t('Selected day')}>
+                <p className="text-small font-medium text-bronze-deep">
                   {relativeDay(selectedDate, locale)?.label ?? t('Selected day')}
                 </p>
-                <h2 className="mt-1.5 font-playfair text-[22px] font-medium leading-snug">{formatLongDay(selectedDate, locale)}</h2>
+                <h2 className="mt-1 font-display text-h3 font-medium">{formatLongDay(selectedDate, locale)}</h2>
                 <div className="mt-4 space-y-2.5">
                   {dayEvents.length === 0 ? (
-                    <p className="rounded-lg border border-dashed border-[rgba(31,26,18,0.14)] px-4 py-6 text-center text-[13.5px] text-[#6A6154]">
+                    <p className="rounded-control border border-dashed border-line px-4 py-6 text-center text-small text-muted">
                       {t('Nothing on this day.')}
                     </p>
                   ) : (
@@ -325,7 +316,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                 <button
                   type="button"
                   onClick={() => openNew(selectedDate)}
-                  className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-[rgba(31,26,18,0.16)] text-[13.5px] text-[#1F1A12] transition-colors hover:border-[#8F6A2A]"
+                  className={buttonClass({ variant: 'secondary', size: 'md', full: true, className: 'mt-4' })}
                 >
                   <Plus className="h-4 w-4" aria-hidden />
                   {t('Add to this day')}
@@ -333,27 +324,27 @@ export function CalendarWorkspace({ role }: { role: Role }) {
               </section>
             </div>
           ) : (
-            <section className={`${card} mt-6 p-4 sm:p-6`} aria-label={t('Agenda view')}>
+            <section className={`${panelCls} mt-6 p-4 sm:p-6`} aria-label={t('Agenda view')}>
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-playfair text-[22px] font-medium">{showPast ? t('All events') : t('Upcoming events')}</h2>
+                <h2 className="font-display text-h3 font-medium">{showPast ? t('All events') : t('Upcoming events')}</h2>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setSortDir(sortDir === 'asc' ? 'desc' : 'asc')}
-                    className="inline-flex h-11 items-center gap-2 rounded-lg border border-[rgba(31,26,18,0.14)] px-3.5 text-[13.5px] text-[#1F1A12] hover:border-[#8F6A2A]"
+                    className="inline-flex h-11 items-center gap-2 rounded-control border border-line-strong px-3.5 text-small text-ink transition-colors hover:border-bronze"
                   >
                     <ArrowDownUp className="h-3.5 w-3.5" aria-hidden />
                     {sortDir === 'asc' ? t('Soonest first') : t('Latest first')}
                   </button>
-                  <label className="flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-[rgba(31,26,18,0.14)] px-3 text-[13.5px] text-[#1F1A12]">
-                    <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} className="h-4 w-4 accent-[#8F6A2A]" />
+                  <label className="flex h-11 cursor-pointer items-center gap-2 rounded-control border border-line-strong px-3 text-small text-ink">
+                    <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} className="h-4 w-4 accent-bronze" />
                     {t('Include past')}
                   </label>
                 </div>
               </div>
 
               {agendaGroups.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-[rgba(31,26,18,0.14)] px-4 py-10 text-center text-[14px] text-[#6A6154]">
+                <p className="rounded-control border border-dashed border-line px-4 py-10 text-center text-small text-muted">
                   {events.length === 0 ? t('No events yet.') : showPast ? t('No events match this filter.') : t('No upcoming events match this filter. Turn on "Include past" to see earlier ones.')}
                 </p>
               ) : (
@@ -363,9 +354,9 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                     const rel = relativeDay(d, locale);
                     return (
                       <div key={k}>
-                        <h3 className="mb-2.5 flex items-baseline gap-3 border-b border-[rgba(31,26,18,0.08)] pb-2">
-                          <span className="font-playfair text-[18px]">{formatLongDay(d, locale)}</span>
-                          {rel && <span className={`text-[12.5px] ${rel.kind === 'today' ? 'text-[#8F6A2A]' : 'text-[#6A6154]'}`}>{rel.label}</span>}
+                        <h3 className="mb-2.5 flex items-baseline gap-3 border-b border-line-soft pb-2">
+                          <span className="font-display text-h3">{formatLongDay(d, locale)}</span>
+                          {rel && <span className={`text-caption ${rel.kind === 'today' ? 'text-bronze-deep' : 'text-muted'}`}>{rel.label}</span>}
                         </h3>
                         <div className="space-y-2.5">
                           {list.map((e) => (
@@ -380,7 +371,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
             </section>
           )}
 
-          <p className="mt-6 text-[12.5px] leading-relaxed text-[#6A6154]">
+          <p className="mt-6 text-caption text-muted">
             {role === 'advocate' ? t('Demo mode: your calendar is saved in this browser only. Entries are not shared with clients and no reminders are sent.') : t('Demo mode: your calendar is saved in this browser only. Entries are not shared with advocates and no reminders are sent.')}
           </p>
         </>
@@ -391,7 +382,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
           type="button"
           onClick={() => openNew(selectedDate)}
           aria-label={t('Add event')}
-          className="fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#8F6A2A] text-[#FFFDF8] shadow-[0_8px_24px_rgba(60,40,10,0.3)] transition-transform active:scale-95 sm:hidden"
+          className="fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-bronze text-on-accent shadow-lift transition-transform active:scale-95 sm:hidden"
         >
           <Plus className="h-6 w-6" aria-hidden />
         </button>
@@ -412,13 +403,11 @@ function FilterChip({ active, onClick, label, count, color }: { active: boolean;
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[13.5px] transition-colors ${
-        active ? 'border-[#8F6A2A] bg-[rgba(143,106,42,0.1)] text-[#1F1A12]' : 'border-[rgba(31,26,18,0.14)] text-[#6A6154] hover:text-[#1F1A12]'
-      }`}
+      className={chipClass(active, 'shrink-0 gap-2 whitespace-nowrap')}
     >
       {color && <span aria-hidden className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />}
       {label}
-      <span className="text-[12px] text-[#6A6154]">{count}</span>
+      <span className="text-caption text-muted">{count}</span>
     </button>
   );
 }
@@ -429,8 +418,8 @@ function ViewButton({ active, onClick, icon, label }: { active: boolean; onClick
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-[13.5px] transition-colors ${
-        active ? 'bg-[rgba(143,106,42,0.14)] text-[#7A5820]' : 'text-[#6A6154] hover:text-[#1F1A12]'
+      className={`inline-flex h-10 items-center justify-center gap-2 rounded-control px-4 text-small transition-colors ${
+        active ? 'bg-bronze/20 text-bronze-deep' : 'text-muted hover:text-ink'
       }`}
     >
       {icon}
@@ -445,7 +434,7 @@ function IconBtn({ label, onClick, children }: { label: string; onClick: () => v
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="flex h-11 w-11 items-center justify-center rounded-lg border border-[rgba(31,26,18,0.14)] text-[#1F1A12] hover:border-[#8F6A2A]"
+      className="flex h-11 w-11 items-center justify-center rounded-control border border-line-strong text-ink transition-colors hover:border-bronze"
     >
       {children}
     </button>

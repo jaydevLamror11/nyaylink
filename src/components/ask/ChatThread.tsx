@@ -6,6 +6,7 @@ import { LanguageInfo } from '@/lib/languages';
 import { IntakeAssessment } from '@/lib/ai/prompts';
 import { IntakeSummaryCard } from './IntakeSummaryCard';
 import { useT } from '@/lib/i18n/locale';
+import { buttonClass, fieldBase } from '@/components/primitives/styles';
 
 export interface DisplayMessage {
   id: string;
@@ -263,22 +264,22 @@ export function ChatThread({
           <div key={msg.id} className="flex flex-col">
             {msg.role === 'user' ? (
               // Citizen turn
-              <div className="self-end max-w-xl bg-[#141A24] border border-[rgba(143,106,42,0.2)] rounded-lg p-4 md:p-5 text-right shadow-md">
-                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#8F6A2A] block mb-1">
+              <div className="self-end max-w-xl bg-raised border border-bronze/30 rounded-panel p-4 text-right shadow-paper md:p-5">
+                <span className="mb-1 block text-caption text-bronze-deep">
                   {t('Citizen')}
                 </span>
-                <p className="text-[15px] md:text-[16px] leading-relaxed text-[#1F1A12] text-left">
+                <p className="text-[15px] md:text-[16px] leading-relaxed text-ink text-left">
                   {msg.content}
                 </p>
               </div>
             ) : (
               // Assistant / Intake Officer turn
-              <div className="self-start w-full bg-[#EFE8DA]/90 border border-[rgba(143,106,42,0.18)] rounded-lg p-5 md:p-6 text-left shadow-lg">
-                <div className="flex items-center justify-between border-b border-[rgba(143,106,42,0.1)] pb-3 mb-4">
+              <div className="nl-fade-up w-full self-start rounded-panel border border-line bg-raised p-5 text-left shadow-paper md:p-6">
+                <div className="flex items-center justify-between border-b border-line-soft pb-3 mb-4">
                   <div className="flex items-center space-x-2.5">
                     {/* Scales of Justice Icon */}
                     <svg
-                      className="w-4 h-4 text-[#8F6A2A]"
+                      className="w-4 h-4 text-bronze-deep"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -286,11 +287,11 @@ export function ChatThread({
                     >
                       <path d="M12 3v18M6 8l6-3 6 3M3 14l3-6 3 6M15 14l3-6 3 6" />
                     </svg>
-                    <span className="font-serif text-lg text-[#7A5820] font-medium tracking-wide">
+                    <span className="font-display text-lead text-bronze-deep font-medium">
                       {t('NyayLink Intake Officer')}
                     </span>
                     {msg.provider && (
-                      <span className="text-[10px] font-mono text-[#6A6154]/60 px-1.5 py-0.5 rounded border border-[rgba(143,106,42,0.1)]">
+                      <span className="rounded-control border border-line px-1.5 py-0.5 font-mono text-caption text-muted">
                         {msg.provider}
                       </span>
                     )}
@@ -300,15 +301,15 @@ export function ChatThread({
                   <button
                     type="button"
                     onClick={() => handlePlayTTS(msg.id, msg.content)}
-                    className={`flex items-center space-x-1.5 px-3 py-1 rounded text-xs font-medium border transition-colors ${
+                    className={`flex min-h-10 items-center gap-1.5 rounded-control border px-3 text-caption font-medium transition-colors duration-base ${
                       playingMessageId === msg.id && isPlayingAudio
-                        ? 'bg-[#8F6A2A] text-[#FFFDF8] border-[#8F6A2A]'
-                        : 'border-[rgba(143,106,42,0.2)] text-[#7A5820] hover:bg-[#8F6A2A]/15'
+                        ? 'bg-bronze text-on-accent border-bronze'
+                        : 'border-bronze/40 text-bronze-deep hover:bg-bronze/10'
                     }`}
                   >
                     {playingMessageId === msg.id && isPlayingAudio ? (
                       <>
-                        <span className="w-2 h-2 rounded-full bg-red-600 animate-ping inline-block" />
+                        <span className="w-2 h-2 rounded-full bg-danger animate-ping inline-block" />
                         <span>{i18n.stopAudio}</span>
                       </>
                     ) : (
@@ -329,7 +330,7 @@ export function ChatThread({
                 </div>
 
                 {/* Message Body */}
-                <div className="prose prose-invert max-w-none text-[15px] md:text-[16px] leading-relaxed text-[#1F1A12]/95 space-y-3 whitespace-pre-wrap">
+                <div className="max-w-none space-y-3 whitespace-pre-wrap text-body text-ink-soft">
                   {msg.content}
                 </div>
 
@@ -344,10 +345,10 @@ export function ChatThread({
 
         {/* Live Streaming Turn */}
         {isStreaming && (
-          <div className="self-start w-full bg-[#EFE8DA]/90 border border-[rgba(143,106,42,0.18)] rounded-lg p-5 md:p-6 text-left shadow-lg">
-            <div className="flex items-center space-x-2 border-b border-[rgba(143,106,42,0.1)] pb-3 mb-4">
+          <div className="nl-fade-up w-full self-start rounded-panel border border-line bg-raised p-5 text-left shadow-paper md:p-6">
+            <div className="flex items-center space-x-2 border-b border-line-soft pb-3 mb-4">
               <svg
-                className="w-4 h-4 text-[#8F6A2A] animate-spin"
+                className="w-4 h-4 text-bronze-deep nl-spin"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -355,21 +356,21 @@ export function ChatThread({
               >
                 <circle cx="12" cy="12" r="10" strokeDasharray="32" strokeDashoffset="12" />
               </svg>
-              <span className="font-serif text-lg text-[#7A5820] font-medium tracking-wide">
+              <span className="font-display text-lead text-bronze-deep font-medium">
                 {t('NyayLink Intake Officer')}
               </span>
               {activeProvider && (
-                <span className="text-[10px] font-mono text-[#6A6154]/60 px-1.5 py-0.5 rounded border border-[rgba(143,106,42,0.1)]">
+                <span className="rounded-control border border-line px-1.5 py-0.5 font-mono text-caption text-muted">
                   {activeProvider}
                 </span>
               )}
             </div>
 
-            <div className="text-[15px] md:text-[16px] leading-relaxed text-[#1F1A12]/95 whitespace-pre-wrap">
+            <div className="text-body text-ink-soft whitespace-pre-wrap">
               {streamingContent || (
-                <span className="text-[#6A6154] italic">{t('Reviewing your legal statement…')}</span>
+                <span className="text-muted italic">{t('Reviewing your legal statement…')}</span>
               )}
-              <span className="inline-block w-1.5 h-4 ml-1 bg-[#8F6A2A] animate-pulse align-middle" />
+              <span className="inline-block w-1.5 h-4 ml-1 bg-bronze animate-pulse align-middle" />
             </div>
           </div>
         )}
@@ -378,7 +379,7 @@ export function ChatThread({
       </div>
 
       {/* Floating Bottom Input Bar for Follow-up questions */}
-      <div className="fixed bottom-0 left-0 right-0 bg-[#FAF6EE]/95 backdrop-blur-md border-t border-[rgba(143,106,42,0.15)] py-3 px-4 z-20">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 py-3 shadow-bar backdrop-blur-md">
         <form
           onSubmit={handleInputSubmit}
           className="max-w-3xl mx-auto flex items-center space-x-2"
@@ -389,7 +390,8 @@ export function ChatThread({
             onClick={onVoiceFollowUpClick}
             disabled={isStreaming}
             title={i18n.speakInstead}
-            className="p-3 rounded-full border border-[rgba(143,106,42,0.3)] bg-[#EFE8DA] text-[#7A5820] hover:bg-[#8F6A2A]/20 transition-all focus:outline-none focus:ring-1 focus:ring-[#8F6A2A]"
+            aria-label={i18n.speakInstead}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-bronze/40 text-bronze-deep transition-colors duration-base hover:bg-bronze/10 disabled:opacity-50"
           >
             <svg
               className="w-5 h-5 stroke-current fill-none"
@@ -409,18 +411,15 @@ export function ChatThread({
             onChange={(e) => setInputText(e.target.value)}
             disabled={isStreaming}
             placeholder={i18n.inputPlaceholder}
-            className="flex-1 bg-[#EFE8DA] border border-[rgba(143,106,42,0.22)] rounded-full px-5 py-3 text-sm text-[#1F1A12] placeholder-[#6A6154]/50 focus:outline-none focus:ring-1 focus:ring-[#8F6A2A] focus:border-[#8F6A2A] transition-all"
+            className={`${fieldBase} h-12 flex-1 rounded-full border-field px-5`}
           />
 
           {/* Send Button */}
           <button
             type="submit"
             disabled={!inputText.trim() || isStreaming}
-            className={`px-5 py-3 rounded-full text-xs font-semibold uppercase tracking-wider transition-all ${
-              inputText.trim() && !isStreaming
-                ? 'bg-[#8F6A2A] text-[#FFFDF8] hover:bg-[#8F6A2A]'
-                : 'bg-[#8F6A2A]/20 text-[#6A6154]/40 cursor-not-allowed border border-[rgba(143,106,42,0.1)]'
-            }`}
+            aria-label={t('Send')}
+            className={buttonClass({ variant: 'primary', size: 'lg', className: 'w-12 shrink-0 rounded-full px-0' })}
           >
             →
           </button>

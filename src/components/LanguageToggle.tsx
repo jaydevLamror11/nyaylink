@@ -5,16 +5,16 @@ import type { Locale } from '@/lib/i18n/translate';
 
 const TONES = {
   dark: {
-    track: 'border-[rgba(201,164,106,0.45)] bg-[rgba(255,255,255,0.04)] hover:border-[#C9A46A]',
-    idle: 'text-[#E9CFA0]/70',
-    on: 'text-[#141210]',
-    thumb: 'bg-[#C9A46A]',
+    track: 'border-gold/50 bg-white/[0.06] hover:border-gold',
+    idle: 'text-cream/75',
+    on: 'text-night',
+    thumb: 'bg-gold',
   },
   light: {
-    track: 'border-[rgba(143,106,42,0.4)] bg-[#FFFDF8] hover:border-[#8F6A2A]',
-    idle: 'text-[#6A6154]',
-    on: 'text-[#FFFDF8]',
-    thumb: 'bg-[#8F6A2A]',
+    track: 'border-bronze/50 bg-raised hover:border-bronze',
+    idle: 'text-muted',
+    on: 'text-on-accent',
+    thumb: 'bg-bronze',
   },
 } as const;
 
@@ -47,7 +47,7 @@ export function LanguageToggle({ tone = 'light', className = '', onChange }: Lan
     >
       <span
         aria-hidden
-        className={`absolute left-[3px] top-[3px] h-[32px] w-[34px] rounded-full shadow-sm transition-transform duration-300 ease-out motion-reduce:transition-none ${c.thumb} ${
+        className={`absolute left-[3px] top-[3px] h-[32px] w-[34px] rounded-full shadow-sm transition-transform duration-slow ease-standard ${c.thumb} ${
           hindi ? 'translate-x-0' : 'translate-x-[34px]'
         }`}
       />

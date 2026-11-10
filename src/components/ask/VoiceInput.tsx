@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useT } from '@/lib/i18n/locale';
 import { LanguageInfo } from '@/lib/languages';
 import { AskI18nStrings } from '@/lib/i18n/ask';
+import { Notice } from '@/components/primitives/Notice';
+import { buttonClass } from '@/components/primitives/styles';
 
 interface VoiceInputProps {
   language: LanguageInfo;
@@ -341,7 +343,7 @@ export function VoiceInput({
         {isRecording && (
           <>
             <div
-              className="absolute rounded-full border border-[#8F6A2A]/30 pointer-events-none transition-all duration-300"
+              className="absolute rounded-full border border-bronze/30 pointer-events-none transition-all duration-300"
               style={{
                 width: `${56 + volumeLevel * 48}px`,
                 height: `${56 + volumeLevel * 48}px`,
@@ -349,7 +351,7 @@ export function VoiceInput({
               }}
             />
             <div
-              className="absolute rounded-full border border-[#8F6A2A]/15 pointer-events-none transition-all duration-500"
+              className="absolute rounded-full border border-bronze/15 pointer-events-none transition-all duration-500"
               style={{
                 width: `${56 + volumeLevel * 96}px`,
                 height: `${56 + volumeLevel * 96}px`,
@@ -365,10 +367,10 @@ export function VoiceInput({
           onClick={isRecording ? handleStopRecording : startRecording}
           disabled={isProcessing}
           aria-label={isRecording ? i18n.stopRecording : i18n.tapToSpeak}
-          className={`relative z-10 w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#8F6A2A] focus:ring-offset-2 focus:ring-offset-[#FAF6EE] ${
+          className={`relative z-10 w-14 h-14 rounded-full flex items-center justify-center transition-all duration-base ${
             isRecording
-              ? 'bg-[#8F6A2A] text-[#FFFDF8] shadow-[0_0_24px_rgba(143,106,42,0.35)] scale-105'
-              : 'border border-[#8F6A2A] bg-[#FAF6EE]/80 text-[#7A5820] hover:bg-[#8F6A2A]/15 active:scale-95'
+              ? 'bg-bronze text-on-accent shadow-lift scale-105'
+              : 'border border-bronze bg-paper text-bronze-deep hover:bg-bronze/10 active:scale-95'
           }`}
         >
           {isRecording ? (
@@ -401,10 +403,10 @@ export function VoiceInput({
       <div className="flex flex-col items-center min-h-[48px]">
         {isRecording ? (
           <div className="flex flex-col items-center space-y-2">
-            <div className="flex items-center space-x-3 text-sm text-[#1F1A12]">
-              <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping inline-block" />
+            <div className="flex items-center space-x-3 text-sm text-ink">
+              <span className="w-2.5 h-2.5 rounded-full bg-danger animate-ping inline-block" />
               <span className="font-medium tracking-wide">{i18n.listening}</span>
-              <span className="text-[#6A6154] font-mono text-xs">
+              <span className="text-muted font-mono text-xs">
                 {formatTime(elapsedSeconds)} / 5:00
               </span>
             </div>
@@ -416,7 +418,7 @@ export function VoiceInput({
                 return (
                   <div
                     key={idx}
-                    className="w-1 bg-[#8F6A2A] rounded-full transition-all duration-75"
+                    className="w-1 bg-bronze rounded-full transition-all duration-75"
                     style={{ height: `${height}px` }}
                   />
                 );
@@ -424,9 +426,9 @@ export function VoiceInput({
             </div>
           </div>
         ) : isProcessing ? (
-          <div className="flex items-center space-x-2 text-sm text-[#8F6A2A]">
+          <div className="flex items-center space-x-2 text-sm text-bronze-deep">
             <svg
-              className="animate-spin h-4 w-4 text-[#8F6A2A]"
+              className="nl-spin h-4 w-4 text-bronze-deep"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -448,13 +450,13 @@ export function VoiceInput({
             <span>{t('Transcribing audio…')}</span>
           </div>
         ) : (
-          <p className="text-sm font-medium text-[#7A5820]">{i18n.tapToSpeak}</p>
+          <p className="text-sm font-medium text-bronze-deep">{i18n.tapToSpeak}</p>
         )}
       </div>
 
       {/* Live transcript preview while speaking */}
       {isRecording && liveTranscript && (
-        <div className="mt-4 p-4 max-w-xl w-full bg-[#FAF6EE]/60 border border-[rgba(143,106,42,0.18)] rounded-md text-left text-sm text-[#1F1A12]/90 italic font-normal max-h-32 overflow-y-auto">
+        <div className="mt-4 max-h-32 w-full max-w-xl overflow-y-auto rounded-control border border-line bg-sunk p-4 text-left text-small italic text-ink-soft">
           &ldquo;{liveTranscript}&rdquo;
         </div>
       )}
@@ -464,7 +466,7 @@ export function VoiceInput({
         <button
           type="button"
           onClick={handleStopRecording}
-          className="mt-4 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#FFFDF8] bg-[#8F6A2A] hover:bg-[#8F6A2A] rounded transition-colors"
+          className={buttonClass({ variant: 'primary', size: 'md', className: 'mt-4' })}
         >
           {i18n.stopRecording} →
         </button>
@@ -472,11 +474,11 @@ export function VoiceInput({
 
       {/* Error message if any */}
       {errorMessage && (
-        <p className="mt-3 text-xs text-amber-800 max-w-md">{t.opt(errorMessage)}</p>
+        <Notice tone="warning" className="mt-4 max-w-md text-left">{t.opt(errorMessage)}</Notice>
       )}
 
       {/* Privacy notice */}
-      <p className="mt-6 text-[11px] leading-relaxed text-[#6A6154]/80 max-w-md">
+      <p className="mt-6 max-w-md text-caption text-muted">
         {i18n.voiceNotice}
       </p>
     </div>

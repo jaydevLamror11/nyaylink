@@ -17,6 +17,8 @@ import { TranscriptReview } from '@/components/ask/TranscriptReview';
 import { ChatThread, DisplayMessage } from '@/components/ask/ChatThread';
 import { IntakeAssessment } from '@/lib/ai/prompts';
 import { Navbar } from '@/components/Navbar';
+import { Notice } from '@/components/primitives/Notice';
+import { buttonClass } from '@/components/primitives/styles';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import type { Locale } from '@/lib/i18n/translate';
 
@@ -285,85 +287,64 @@ function AskPageContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] text-[#1F1A12] flex flex-col selection:bg-[#8F6A2A]/30 selection:text-[#1F1A12]">
+    <div className="min-h-screen bg-paper text-ink flex flex-col selection:bg-bronze/30 selection:text-ink">
       <Navbar />
 
       {/* 1. Emergency Banner */}
-      <aside
-        aria-label={t('Emergency helpline notice')}
-        className="w-full bg-[#FBEAE4] border-b border-rose-300/70 px-4 py-2.5 text-center text-xs text-rose-900 tracking-wide font-medium flex items-center justify-center space-x-2"
-      >
-        <svg
-          className="w-4 h-4 text-rose-700 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-          <line x1="12" y1="9" x2="12" y2="13" />
-          <line x1="12" y1="17" x2="12.01" y2="17" />
-        </svg>
-        <span>{i18n.emergencyBanner}</span>
+      <aside aria-label={t('Emergency helpline notice')}>
+        <Notice tone="emergency" bar role="note" className="justify-center text-center text-caption">
+          {i18n.emergencyBanner}
+        </Notice>
       </aside>
 
       {/* 3. Main Intake Workspace */}
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 md:px-8 py-8 md:py-12 flex flex-col">
         <div className="mb-6 flex items-center justify-between gap-4">
-          <span className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#8F6A2A]">
-            {t('Intake Desk')}
-          </span>
+          <span className="font-display text-lead text-ink">{t('Intake Desk')}</span>
           <LanguageSelector
             currentLanguage={language}
             onSelectLanguage={handleLanguageChange}
           />
         </div>
         {availability && !availability.chat && stage !== 'chat' && (
-          <div
-            role="status"
-            className="mb-6 flex flex-col gap-3 rounded-xl border border-[rgba(143,106,42,0.3)] bg-[rgba(143,106,42,0.05)] p-4 text-left sm:flex-row sm:items-center sm:justify-between"
-          >
-            <p className="text-[13.5px] leading-relaxed text-[#7A5820]">
-              {t('AI guidance is not connected in this preview, so questions cannot be answered yet. No legal advice is generated. You can still browse advocates.')}
-            </p>
-            <Link
-              href="/discover"
-              className="shrink-0 rounded-full border border-[#8F6A2A] px-4 py-2 text-center text-[13px] text-[#7A5820] transition-colors hover:bg-[#8F6A2A] hover:text-[#FFFDF8]"
-            >
-              {t('Find an advocate')}
-            </Link>
-          </div>
+          <Notice tone="info" className="mb-6 sm:items-center">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p>
+                {t('AI guidance is not connected in this preview, so questions cannot be answered yet. No legal advice is generated. You can still browse advocates.')}
+              </p>
+              <Link href="/discover" className={buttonClass({ variant: 'secondary', size: 'sm', className: 'shrink-0' })}>
+                {t('Find an advocate')}
+              </Link>
+            </div>
+          </Notice>
         )}
 
         {stage === 'record' && (
           <div className="flex-1 flex flex-col items-center justify-center text-center my-auto py-6 md:py-10">
             <div className="max-w-xl mx-auto mb-8">
-              <span className="text-xs font-medium tracking-[0.3em] uppercase text-[#8F6A2A] block mb-3">
-                {t('Confidential Pre-Consultation')}
-              </span>
-              <h1 className="font-playfair text-3xl md:text-5xl font-medium tracking-tight text-[#1F1A12] mb-4 leading-[1.15]">
+              <h1 className="mb-4 font-display text-h1 font-medium text-ink">
                 {i18n.deskTitle}
               </h1>
-              <p className="text-sm md:text-base text-[#6A6154] leading-relaxed">
+              <p className="text-body text-muted">
                 {i18n.deskSubtitle}
               </p>
             </div>
 
-            <div className="w-full max-w-xl rounded-2xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] px-6 py-9 md:px-10">
+            <div className="w-full max-w-xl rounded-sheet border border-line bg-raised px-6 py-9 shadow-paper md:px-10">
               <VoiceInput
                 language={language}
                 i18n={i18n}
                 onTranscriptComplete={handleVoiceTranscriptComplete}
                 autoStart={voiceParam === '1'}
               />
-              <div className="mt-7 flex w-full items-center justify-center border-t border-[rgba(31,26,18,0.1)] pt-5">
+              <div className="mt-7 flex w-full items-center justify-center border-t border-line-soft pt-5">
                 <button
                   type="button"
                   onClick={() => {
                     setDraftTranscript('');
                     setStage('review');
                   }}
-                  className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-[14px] text-[#7A5820] transition-colors hover:bg-[#8F6A2A]/10"
+                  className={buttonClass({ variant: 'secondary', size: 'md' })}
                 >
                   <PenLine className="h-4 w-4" aria-hidden />
                   <span>{i18n.typeInstead}</span>
@@ -372,10 +353,10 @@ function AskPageContent() {
             </div>
 
             <div className="mt-10 w-full max-w-xl text-left">
-              <p className="text-[13px] text-[#6A6154]">
+              <p className="text-caption text-muted">
                 {getAskExamples(language.shortCode).heading}
               </p>
-              <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              <ul className="mt-3 divide-y divide-line border-y border-line">
                 {getAskExamples(language.shortCode).items.map((example) => (
                   <li key={example}>
                     <button
@@ -384,9 +365,10 @@ function AskPageContent() {
                         setDraftTranscript(example);
                         setStage('review');
                       }}
-                      className="h-full w-full rounded-lg border border-[rgba(31,26,18,0.12)] px-4 py-3 text-left text-[14px] leading-snug text-[#1F1A12]/90 transition-colors hover:border-[#8F6A2A] hover:text-[#1F1A12]"
+                      className="group flex min-h-12 w-full items-center justify-between gap-4 px-1 py-3 text-left text-small text-ink-soft transition-colors duration-base hover:text-bronze-deep"
                     >
-                      {example}
+                      <span>{example}</span>
+                      <span aria-hidden className="text-bronze-deep transition-transform duration-base group-hover:translate-x-1">&rarr;</span>
                     </button>
                   </li>
                 ))}
@@ -429,8 +411,8 @@ function AskPageContent() {
       </main>
 
       {/* 4. Dignified Footer Disclaimer */}
-      <footer className="w-full border-t border-[rgba(143,106,42,0.1)] py-5 px-4 text-center bg-[#EFE8DA]/60">
-        <p className="text-xs text-[#6A6154]/80 max-w-2xl mx-auto leading-relaxed">
+      <footer className="w-full border-t border-line px-4 py-5 text-center">
+        <p className="mx-auto max-w-2xl text-caption text-muted">
           {i18n.disclaimerFooter}
         </p>
       </footer>
@@ -441,7 +423,7 @@ function AskPageContent() {
 function AskFallbackLabel() {
   const t = useT();
   return (
-    <span className="font-serif text-sm tracking-wide text-[#7A5820]">
+    <span className="font-serif text-sm tracking-wide text-bronze-deep">
       {t('Opening NyayLink Intake Desk…')}
     </span>
   );
@@ -451,10 +433,10 @@ export default function AskPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FAF6EE] flex items-center justify-center text-[#8F6A2A]">
+        <div className="min-h-screen bg-paper flex items-center justify-center text-bronze-deep">
           <div className="flex flex-col items-center space-y-3">
             <svg
-              className="animate-spin h-6 w-6 text-[#8F6A2A]"
+              className="nl-spin h-6 w-6 text-bronze-deep"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"

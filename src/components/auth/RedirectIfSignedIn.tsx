@@ -23,6 +23,6 @@ export function RedirectIfSignedIn({ children }: { children: ReactNode }) {
       alive = false;
     };
   }, [router]);
-  if (!ready) return <div className="min-h-[100dvh] bg-[#FAF6EE]" aria-busy="true" />;
+  if (!ready) return <div className="min-h-[100dvh] bg-paper" aria-busy="true" />;
   return <>{children}</>;
 }

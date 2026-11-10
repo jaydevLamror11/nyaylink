@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import type { CalendarEvent, CalendarEventInput, EventStatus, EventType, Role } from '@/lib/api';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
 import { formatDuration, fromInputs, toDateInput, toTimeInput } from '@/lib/calendar/dates';
 import { useLocale, useT } from '@/lib/i18n/locale';
+import { buttonClass, fieldCls } from '@/components/primitives/styles';
+import { Modal } from '@/components/primitives/Modal';
 import { DURATION_OPTIONS, EVENT_TYPES, STATUS_LABEL } from '@/lib/calendar/event-meta';
+import { chipClass } from '@/components/primitives/styles';
 
-const field =
-  'h-11 w-full rounded-lg border border-[rgba(31,26,18,0.14)] bg-[#F4EEE2] px-3 text-[14.5px] text-[#1F1A12] placeholder:text-[#6A6154]/70 outline-none transition-[border-color,box-shadow] focus:border-[#8F6A2A] focus:shadow-[0_0_0_3px_rgba(143,106,42,0.15)] [color-scheme:light]';
+const field = fieldCls;
 
 interface FormState {
   type: EventType;
@@ -76,42 +78,6 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const previouslyFocused = useRef<Element | null>(null);
-  const closeRef = useRef(onClose);
-  useEffect(() => {
-    closeRef.current = onClose;
-  });
-
-  useEffect(() => {
-    previouslyFocused.current = document.activeElement;
-    titleRef.current?.focus();
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeRef.current();
-      if (e.key !== 'Tab' || !panelRef.current) return;
-      const nodes = panelRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
-      );
-      if (!nodes.length) return;
-      const first = nodes[0];
-      const last = nodes[nodes.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener('keydown', onKey);
-      if (previouslyFocused.current instanceof HTMLElement) previouslyFocused.current.focus();
-    };
-  }, []);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -152,30 +118,12 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
   };
 
   const withLabel = role === 'advocate' ? 'Client (optional)' : 'Advocate (optional)';
-  const titleId = `${uid}-title`;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="presentation">
-      <div className="absolute inset-0 bg-[#1F1A12]/55" onClick={onClose} aria-hidden />
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="nl-fade-up relative max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl border border-[rgba(31,26,18,0.14)] bg-[#FFFFFF] shadow-[0_24px_80px_rgba(60,40,10,0.22)] sm:max-w-[520px] sm:rounded-2xl"
-      >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[rgba(31,26,18,0.1)] bg-[#FFFFFF] px-6 py-4">
-          <h2 id={titleId} className="font-playfair text-[22px] font-medium">
-            {event ? t('Edit event') : t('Add event')}
-          </h2>
-          <button type="button" onClick={onClose} aria-label={t('Close')} className="-mr-2 flex h-11 w-11 items-center justify-center rounded-md text-[#6A6154] hover:text-[#1F1A12]">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
+    <Modal title={event ? t('Edit event') : t('Add event')} onClose={onClose}>
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <form onSubmit={submit} noValidate className="space-y-5 px-6 py-5">
           <fieldset>
-            <legend className="mb-2 text-[13px] text-[#6A6154]">{t('Type')}</legend>
+            <legend className="mb-2 text-caption text-muted">{t('Type')}</legend>
             <div className="grid grid-cols-2 gap-2">
               {EVENT_TYPES.map((et) => {
                 const active = form.type === et.id;
@@ -185,10 +133,10 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                     type="button"
                     aria-pressed={active}
                     onClick={() => changeType(et.id)}
-                    className={`flex h-12 items-center gap-2 rounded-lg border px-3 text-left text-[14px] sm:h-10 transition-colors ${
+                    className={`flex h-12 items-center gap-2 rounded-control border px-3 text-left text-small sm:h-10 transition-colors ${
                       active
-                        ? 'border-[#8F6A2A] bg-[rgba(143,106,42,0.08)] text-[#1F1A12]'
-                        : 'border-[rgba(31,26,18,0.12)] text-[#6A6154] hover:text-[#1F1A12]'
+                        ? 'border-bronze bg-bronze/10 text-ink'
+                        : 'border-line text-muted hover:text-ink'
                     }`}
                   >
                     <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: et.color }} />
@@ -202,13 +150,14 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
           <Labelled id={`${uid}-name`} label="Title" error={errors.title}>
             <input
               ref={titleRef}
+              data-autofocus
               id={`${uid}-name`}
               value={form.title}
               maxLength={120}
               onChange={(e) => set('title', e.target.value)}
               aria-invalid={!!errors.title}
               placeholder={form.type === 'hearing' ? t('e.g. Civil Suit 214/2026: arguments') : t('e.g. Tenancy deposit dispute')}
-              className={`${field} ${errors.title ? '!border-[#B4452B]' : ''}`}
+              className={`${field} ${errors.title ? '!border-danger' : ''}`}
             />
           </Labelled>
 
@@ -220,7 +169,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                 value={form.date}
                 onChange={(e) => set('date', e.target.value)}
                 aria-invalid={!!errors.date}
-                className={`${field} ${errors.date ? '!border-[#B4452B]' : ''}`}
+                className={`${field} ${errors.date ? '!border-danger' : ''}`}
               />
             </Labelled>
             <Labelled id={`${uid}-time`} label="Time">
@@ -236,18 +185,18 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-[#1F1A12]">
+            <label className="flex cursor-pointer items-center gap-2.5 text-small text-ink">
               <input
                 type="checkbox"
                 checked={form.allDay}
                 onChange={(e) => set('allDay', e.target.checked)}
-                className="h-5 w-5 accent-[#8F6A2A]"
+                className="h-5 w-5 accent-bronze"
               />
               {t('All day')}
             </label>
             {!form.allDay && (
               <div className="flex items-center gap-2">
-                <label htmlFor={`${uid}-dur`} className="text-[13px] text-[#6A6154]">
+                <label htmlFor={`${uid}-dur`} className="text-caption text-muted">
                   {t('Length')}
                 </label>
                 <div className="relative">
@@ -263,7 +212,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6A6154]" aria-hidden />
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
                 </div>
               </div>
             )}
@@ -281,7 +230,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
 
           {form.type === 'consultation' && (
             <fieldset>
-              <legend className="mb-2 text-[13px] text-[#6A6154]">{t('Mode')}</legend>
+              <legend className="mb-2 text-caption text-muted">{t('Mode')}</legend>
               <div className="flex flex-wrap gap-2">
                 {CONSULTATION_MODES.map((m) => (
                   <button
@@ -289,11 +238,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                     type="button"
                     aria-pressed={form.mode === m.id}
                     onClick={() => set('mode', form.mode === m.id ? '' : m.id)}
-                    className={`h-11 rounded-full border px-4 text-[14px] sm:h-9 transition-colors ${
-                      form.mode === m.id
-                        ? 'border-[#8F6A2A] bg-[rgba(143,106,42,0.08)] text-[#8F6A2A]'
-                        : 'border-[rgba(31,26,18,0.12)] text-[#6A6154] hover:text-[#1F1A12]'
-                    }`}
+                    className={chipClass(form.mode === m.id)}
                   >
                     {t(m.label)}
                   </button>
@@ -338,12 +283,12 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6A6154]" aria-hidden />
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
               </div>
             </Labelled>
           )}
 
-          <div className="sticky bottom-0 -mx-6 -mb-5 flex flex-col-reverse gap-3 border-t border-[rgba(31,26,18,0.1)] bg-white px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:items-center sm:justify-between sm:px-0 sm:pb-0 sm:pt-5">
+          <div className="sticky bottom-0 -mx-6 -mb-5 flex flex-col-reverse gap-3 border-t border-line-soft bg-raised px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:items-center sm:justify-between sm:px-0 sm:pb-0 sm:pt-5">
             {event ? (
               confirmDelete ? (
                 <div className="flex items-center gap-2">
@@ -358,16 +303,16 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
                         setBusy(false);
                       }
                     }}
-                    className="h-11 rounded-lg bg-[#B4452B] px-4 text-[14px] font-medium text-[#FFFDF8] disabled:opacity-50"
+                    className={buttonClass({ variant: 'danger', size: 'md' })}
                   >
                     {t('Delete event')}
                   </button>
-                  <button type="button" onClick={() => setConfirmDelete(false)} className="h-11 px-3 text-[14px] text-[#6A6154] hover:text-[#1F1A12]">
+                  <button type="button" onClick={() => setConfirmDelete(false)} className={buttonClass({ variant: 'quiet', size: 'md' })}>
                     {t('Keep')}
                   </button>
                 </div>
               ) : (
-                <button type="button" onClick={() => setConfirmDelete(true)} className="h-11 px-1 text-left text-[14px] text-[#A33F27] hover:underline">
+                <button type="button" onClick={() => setConfirmDelete(true)} className="min-h-11 rounded-control px-1 text-left text-small text-danger-deep hover:underline">
                   {t('Delete event')}
                 </button>
               )
@@ -378,14 +323,14 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
               <button
                 type="button"
                 onClick={onClose}
-                className="h-12 flex-1 rounded-lg border border-[rgba(31,26,18,0.16)] px-5 text-[14.5px] text-[#1F1A12] hover:border-[#8F6A2A] sm:flex-none"
+                className={buttonClass({ variant: 'secondary', size: 'lg', className: 'flex-1 sm:flex-none' })}
               >
                 {t('Cancel')}
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="h-12 flex-1 rounded-lg bg-[#8F6A2A] px-6 text-[14.5px] font-medium text-[#FFFDF8] transition-colors hover:bg-[#7A5A22] disabled:opacity-60 sm:flex-none"
+                className={buttonClass({ size: 'lg', className: 'flex-1 sm:flex-none' })}
               >
                 {busy ? t('Saving') : event ? t('Save changes') : t('Add event')}
               </button>
@@ -393,7 +338,7 @@ export function EventDialog({ role, event, defaultDay, onClose, onSave, onDelete
           </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -401,12 +346,12 @@ function Labelled({ id, label, error, children }: { id: string; label: string; e
   const t = useT();
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-[13px] text-[#6A6154]">
+      <label htmlFor={id} className="mb-1.5 block text-caption text-muted">
         {t(label)}
       </label>
       {children}
       {error && (
-        <p role="alert" className="mt-1.5 text-[12.5px] text-[#A33F27]">
+        <p role="alert" className="mt-1.5 text-caption text-danger-deep">
           {t(error)}
         </p>
       )}

@@ -7,6 +7,7 @@ import { AskI18nStrings } from '@/lib/i18n/ask';
 import { LanguageInfo } from '@/lib/languages';
 import { useT } from '@/lib/i18n/locale';
 import { N } from '@/lib/i18n/translate';
+import { buttonClass } from '@/components/primitives/styles';
 
 interface IntakeSummaryCardProps {
   intake: IntakeAssessment;
@@ -51,27 +52,19 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
   const urgencyConfig = {
     low: {
       label: i18n.urgencyLow,
-      bg: 'bg-emerald-50',
-      border: 'border-emerald-700/30',
-      text: 'text-emerald-800',
+      cls: 'border-success/40 bg-success/10 text-success',
     },
     medium: {
       label: i18n.urgencyMedium,
-      bg: 'bg-amber-50',
-      border: 'border-amber-600/30',
-      text: 'text-amber-800',
+      cls: 'border-bronze/40 bg-bronze/10 text-bronze-deep',
     },
     high: {
       label: i18n.urgencyHigh,
-      bg: 'bg-orange-950/40',
-      border: 'border-orange-600/30',
-      text: 'text-orange-300',
+      cls: 'border-warning/50 bg-warning/10 text-warning',
     },
     emergency: {
       label: i18n.urgencyEmergency,
-      bg: 'bg-rose-50',
-      border: 'border-rose-700/30',
-      text: 'text-rose-800 animate-pulse',
+      cls: 'border-danger/50 bg-danger/10 text-danger-deep',
     },
   };
 
@@ -80,27 +73,27 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
   const recommendedHelpLabel = RECOMMENDED_HELP_LABELS[intake.recommended_help] || intake.recommended_help;
 
   return (
-    <div className="w-full mt-6 bg-[#EFE8DA] border border-[rgba(143,106,42,0.25)] rounded-lg p-6 md:p-8 text-left shadow-[0_4px_30px_rgba(60,40,10,0.22)]">
+    <div className="mt-6 w-full rounded-panel border border-line bg-raised p-6 text-left shadow-paper md:p-8">
       {/* Top Header with Category Badge and Urgency */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(143,106,42,0.15)] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
         <div>
-          <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#8F6A2A] block mb-1">
+          <span className="mb-1 block text-caption text-bronze-deep">
             {i18n.intakeSummaryTitle}
           </span>
-          <h3 className="font-serif text-2xl font-medium text-[#1F1A12]">
+          <h3 className="font-display text-h3 font-medium text-ink">
             {t(categoryDisplayName)}
           </h3>
           {intake.lawyer_specialisation && (
-            <span className="text-xs text-[#6A6154] font-mono block mt-1">
+            <span className="mt-1 block text-caption text-muted">
               {t('Field')}: {intake.lawyer_specialisation}
             </span>
           )}
         </div>
 
         <div className="flex items-center space-x-2">
-          <span className="text-xs text-[#6A6154] font-medium">{i18n.urgencyLabel}:</span>
+          <span className="text-caption text-muted">{i18n.urgencyLabel}:</span>
           <span
-            className={`px-3 py-1 text-xs font-semibold uppercase tracking-wider rounded-full border ${urgencyBadge.bg} ${urgencyBadge.border} ${urgencyBadge.text}`}
+            className={`rounded-full border px-3 py-1 text-caption font-medium ${urgencyBadge.cls}`}
           >
             {urgencyBadge.label}
           </span>
@@ -108,22 +101,22 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
       </div>
 
       {/* Summary Section */}
-      <div className="py-5 border-b border-[rgba(143,106,42,0.12)]">
-        <p className="text-[15px] leading-relaxed text-[#1F1A12]/95">
+      <div className="py-5 border-b border-line-soft">
+        <p className="text-body text-ink-soft">
           {intake.summary_en}
         </p>
       </div>
 
       {/* Facts Missing / Questions to Clarify */}
       {intake.facts_missing && intake.facts_missing.length > 0 && (
-        <div className="py-5 border-b border-[rgba(143,106,42,0.12)]">
-          <h4 className="text-xs font-mono uppercase tracking-wider text-[#8F6A2A] mb-3">
+        <div className="py-5 border-b border-line-soft">
+          <h4 className="mb-3 text-caption font-medium text-bronze-deep">
             {t('Key Information to Clarify for Legal Counsel')}
           </h4>
           <ul className="space-y-2">
             {intake.facts_missing.map((q, idx) => (
-              <li key={idx} className="text-sm text-[#6A6154] flex items-start space-x-2">
-                <span className="text-[#8F6A2A] font-serif mr-1">?</span>
+              <li key={idx} className="flex items-start gap-2 text-small text-muted">
+                <span aria-hidden className="font-display text-bronze-deep">?</span>
                 <span className="leading-snug">{q}</span>
               </li>
             ))}
@@ -133,8 +126,8 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
 
       {/* Interactive Document Checklist */}
       {intake.documents_needed && intake.documents_needed.length > 0 && (
-        <div className="py-5 border-b border-[rgba(143,106,42,0.12)]">
-          <h4 className="text-xs font-mono uppercase tracking-wider text-[#8F6A2A] mb-3">
+        <div className="py-5 border-b border-line-soft">
+          <h4 className="mb-3 text-caption font-medium text-bronze-deep">
             {i18n.documentsNeededTitle}
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -144,19 +137,19 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
                 <label
                   key={idx}
                   onClick={() => toggleDoc(idx)}
-                  className={`flex items-start space-x-3 p-2.5 rounded border cursor-pointer transition-colors ${
+                  className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-control border p-3 transition-colors duration-base ${
                     isChecked
-                      ? 'bg-[#8F6A2A]/10 border-[#8F6A2A]/40 text-[#1F1A12]'
-                      : 'bg-[#FAF6EE]/40 border-[rgba(143,106,42,0.15)] text-[#6A6154] hover:border-[#8F6A2A]/30'
+                      ? 'border-bronze/50 bg-bronze/10 text-ink'
+                      : 'border-line bg-paper text-ink-soft hover:border-bronze'
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={isChecked}
                     onChange={() => toggleDoc(idx)}
-                    className="mt-0.5 rounded border-[#8F6A2A]/40 text-[#8F6A2A] focus:ring-[#8F6A2A] bg-transparent"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-bronze"
                   />
-                  <span className={`text-xs leading-snug ${isChecked ? 'line-through text-[#6A6154]' : ''}`}>
+                  <span className={`text-small ${isChecked ? 'text-muted line-through' : ''}`}>
                     {doc}
                   </span>
                 </label>
@@ -169,10 +162,10 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
       {/* Recommended Next Step & Lawyer Matching CTA */}
       <div className="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="max-w-xl">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-[#8F6A2A] block mb-1">
+          <span className="mb-1 block text-caption font-medium text-bronze-deep">
             {i18n.recommendedActionTitle}
           </span>
-          <p className="text-sm text-[#1F1A12] font-medium leading-relaxed">
+          <p className="text-small font-medium text-ink">
             {t(recommendedHelpLabel)}
           </p>
         </div>
@@ -180,10 +173,10 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
         {/* Find a matching advocate button */}
         <Link
           href={`/discover?category=${encodeURIComponent(categoryDisplayName)}&lang=${language.shortCode}`}
-          className="whitespace-nowrap px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#8F6A2A] text-[#FFFDF8] hover:bg-[#8F6A2A] transition-all text-center focus:outline-none focus:ring-2 focus:ring-[#8F6A2A] shadow-[0_0_20px_rgba(143,106,42,0.25)] flex items-center justify-center space-x-2"
+          className={buttonClass({ variant: 'primary', size: 'lg', className: 'whitespace-normal text-center' })}
         >
           <span>{i18n.findLawyerButton}</span>
-          <span>→</span>
+          <span aria-hidden>→</span>
         </Link>
       </div>
     </div>
