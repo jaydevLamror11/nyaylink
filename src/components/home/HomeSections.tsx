@@ -269,7 +269,11 @@ function SiteFooter() {
 
       <div className={`${wrap} mt-12 flex flex-col gap-2 border-t border-[rgba(243,237,226,0.08)] pt-6 text-[12.5px] text-[#A39B8C] sm:flex-row sm:items-center sm:justify-between`}>
         <p>{t('General information, not legal advice. For an emergency, call 112.')}</p>
-        <p>&copy; {new Date().getFullYear()} NyayLink</p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <Link href="/privacy" className="hover:text-[#F3EDE2]">{t('Privacy Policy')}</Link>
+          <Link href="/terms" className="hover:text-[#F3EDE2]">{t('Terms of Use')}</Link>
+          <p>&copy; {new Date().getFullYear()} NyayLink</p>
+        </div>
       </div>
     </footer>
   );

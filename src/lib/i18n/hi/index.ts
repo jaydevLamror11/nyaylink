@@ -2,6 +2,7 @@ import { HOME } from './home';
 import { APP } from './app';
 import { MISC } from './misc';
 import { NAMES } from './names';
+import { LEGAL_HI } from './legal';
 
 /** English text → Hindi. English is the lookup key, so missing entries fall back to English. */
-export const HI: Record<string, string> = { ...HOME, ...APP, ...MISC, ...NAMES };
+export const HI: Record<string, string> = { ...HOME, ...APP, ...MISC, ...NAMES, ...LEGAL_HI };

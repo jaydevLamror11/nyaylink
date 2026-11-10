@@ -15,6 +15,7 @@ import {
   ChipGroup,
   Field,
   FormError,
+  linkCls,
   PasswordInput,
   PhoneInput,
   PrimaryButton,
@@ -48,7 +49,7 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
   });
   const s2 = useAuthForm(advocateStep2Schema, {
     city: '', practiceAreas: [] as string[], languages: [] as string[], fee: '', modes: [] as string[],
-    password: '', confirmPassword: '', declaration: false,
+    password: '', confirmPassword: '', declaration: false, terms: false,
   });
 
   const dirty =
@@ -216,6 +217,13 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
           <Checkbox id="adv-declaration" checked={s2.values.declaration}
             onChange={(v) => { s2.set('declaration', v); }} onBlur={() => s2.blur('declaration')} error={s2.errors.declaration}>
             {t.signup.declaration}
+          </Checkbox>
+          <Checkbox id="adv-terms" checked={s2.values.terms}
+            onChange={(v) => { s2.set('terms', v); }} onBlur={() => s2.blur('terms')} error={s2.errors.terms}>
+            {t.signup.agreePrefix}{' '}
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className={linkCls}>{t.signup.terms}</a>{' '}
+            {t.signup.and}{' '}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className={linkCls}>{t.signup.privacy}</a>
           </Checkbox>
           <div className="flex items-center gap-4">
             <TextButton onClick={() => { setFormError(null); setStep(1); }} disabled={loading} className="shrink-0 px-2 py-3">
