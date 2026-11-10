@@ -89,7 +89,6 @@ const en = {
   toasts: {
     google: 'Google sign-in is coming soon.',
     reset: 'Password reset is coming soon.',
-    terms: 'Terms and Privacy Policy pages are coming soon.',
   },
   strength: {
     length: 'At least 8 characters',
@@ -208,7 +207,6 @@ const hi: AuthStrings = {
   toasts: {
     google: 'Google से साइन इन जल्द ही उपलब्ध होगा।',
     reset: 'पासवर्ड रीसेट जल्द ही उपलब्ध होगा।',
-    terms: 'नियम और गोपनीयता नीति के पृष्ठ जल्द ही उपलब्ध होंगे।',
   },
   strength: {
     length: 'कम से कम 8 अक्षर',

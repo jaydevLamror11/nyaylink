@@ -163,9 +163,9 @@ function ClientSignup({ form, next }: { form: ClientForm; next: string | null })
       </Field>
       <Checkbox id="su-terms" checked={values.terms} onChange={(v) => set('terms', v)} onBlur={() => blur('terms')} error={errors.terms}>
         {t.signup.agreePrefix}{' '}
-        <a href="#" onClick={(e) => { e.preventDefault(); toast(t.toasts.terms); }} className={linkCls}>{t.signup.terms}</a>{' '}
+        <a href="/terms" target="_blank" rel="noopener noreferrer" className={linkCls}>{t.signup.terms}</a>{' '}
         {t.signup.and}{' '}
-        <a href="#" onClick={(e) => { e.preventDefault(); toast(t.toasts.terms); }} className={linkCls}>{t.signup.privacy}</a>
+        <a href="/privacy" target="_blank" rel="noopener noreferrer" className={linkCls}>{t.signup.privacy}</a>
       </Checkbox>
       <PrimaryButton loading={loading} loadingText={t.login.sendingOtp}>
         {t.login.sendOtp}
