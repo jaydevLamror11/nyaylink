@@ -260,14 +260,14 @@ function AskPageContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0E16] text-[#F3EDE2] flex flex-col selection:bg-[#C9A46A]/30 selection:text-[#F3EDE2]">
+    <div className="min-h-screen bg-[#FAF6EE] text-[#1F1A12] flex flex-col selection:bg-[#8F6A2A]/30 selection:text-[#1F1A12]">
       {/* 1. Emergency Banner */}
       <aside
         aria-label="Emergency helpline notice"
-        className="w-full bg-[#180A0A] border-b border-rose-900/40 px-4 py-2.5 text-center text-xs text-rose-200/90 tracking-wide font-medium flex items-center justify-center space-x-2"
+        className="w-full bg-[#FBEAE4] border-b border-rose-300/70 px-4 py-2.5 text-center text-xs text-rose-900 tracking-wide font-medium flex items-center justify-center space-x-2"
       >
         <svg
-          className="w-4 h-4 text-rose-400 shrink-0"
+          className="w-4 h-4 text-rose-700 shrink-0"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -281,16 +281,16 @@ function AskPageContent() {
       </aside>
 
       {/* 2. Top Navigation Bar */}
-      <header className="w-full border-b border-[rgba(201,164,106,0.15)] bg-[#0A0E16]/90 backdrop-blur-md sticky top-0 z-30">
+      <header className="w-full border-b border-[rgba(143,106,42,0.15)] bg-[#FAF6EE]/90 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
           {/* Logo & Brand */}
           <Link href="/" className="flex items-center gap-3 group">
-            <Image src="/logo.svg" alt="" width={30} height={34} priority style={{ width: 30, height: "auto" }} />
+            <Image src="/logo-dark.svg" alt="" width={30} height={34} priority style={{ width: 30, height: "auto" }} />
             <div className="flex flex-col">
-              <span className="font-playfair text-2xl font-medium leading-none tracking-tight text-[#E9CFA0]">
+              <span className="font-playfair text-2xl font-medium leading-none tracking-tight text-[#7A5820]">
                 NyayLink
               </span>
-              <span className="mt-1 text-[10px] font-medium uppercase leading-none tracking-[0.28em] text-[#C9A46A]">
+              <span className="mt-1 text-[10px] font-medium uppercase leading-none tracking-[0.28em] text-[#8F6A2A]">
                 Intake Desk
               </span>
             </div>
@@ -304,13 +304,13 @@ function AskPageContent() {
             />
             <Link
               href="/discover"
-              className="hidden sm:inline-block text-[13px] text-[#A39B8C] hover:text-[#E9CFA0] transition-colors py-1.5 px-3"
+              className="hidden sm:inline-block text-[13px] text-[#6A6154] hover:text-[#7A5820] transition-colors py-1.5 px-3"
             >
               Find an advocate
             </Link>
             <Link
               href="/"
-              className="hidden md:inline-block text-[13px] text-[#A39B8C] hover:text-[#E9CFA0] transition-colors py-1.5 px-3"
+              className="hidden md:inline-block text-[13px] text-[#6A6154] hover:text-[#7A5820] transition-colors py-1.5 px-3"
             >
               Home
             </Link>
@@ -323,16 +323,16 @@ function AskPageContent() {
         {availability && !availability.chat && stage !== 'chat' && (
           <div
             role="status"
-            className="mb-6 flex flex-col gap-3 rounded-xl border border-[rgba(201,164,106,0.3)] bg-[rgba(201,164,106,0.05)] p-4 text-left sm:flex-row sm:items-center sm:justify-between"
+            className="mb-6 flex flex-col gap-3 rounded-xl border border-[rgba(143,106,42,0.3)] bg-[rgba(143,106,42,0.05)] p-4 text-left sm:flex-row sm:items-center sm:justify-between"
           >
-            <p className="text-[13.5px] leading-relaxed text-[#E9CFA0]">
+            <p className="text-[13.5px] leading-relaxed text-[#7A5820]">
               AI guidance is not connected in this preview, so questions cannot
               be answered yet. No legal advice is generated. You can still
               browse advocates.
             </p>
             <Link
               href="/discover"
-              className="shrink-0 rounded-full border border-[#C9A46A] px-4 py-2 text-center text-[13px] text-[#E9CFA0] transition-colors hover:bg-[#C9A46A] hover:text-[#0A0E16]"
+              className="shrink-0 rounded-full border border-[#8F6A2A] px-4 py-2 text-center text-[13px] text-[#7A5820] transition-colors hover:bg-[#8F6A2A] hover:text-[#FFFDF8]"
             >
               Find an advocate
             </Link>
@@ -342,32 +342,32 @@ function AskPageContent() {
         {stage === 'record' && (
           <div className="flex-1 flex flex-col items-center justify-center text-center my-auto py-6 md:py-10">
             <div className="max-w-xl mx-auto mb-8">
-              <span className="text-xs font-medium tracking-[0.3em] uppercase text-[#C9A46A] block mb-3">
+              <span className="text-xs font-medium tracking-[0.3em] uppercase text-[#8F6A2A] block mb-3">
                 Confidential Pre-Consultation
               </span>
-              <h1 className="font-playfair text-3xl md:text-5xl font-medium tracking-tight text-[#F3EDE2] mb-4 leading-[1.15]">
+              <h1 className="font-playfair text-3xl md:text-5xl font-medium tracking-tight text-[#1F1A12] mb-4 leading-[1.15]">
                 {i18n.deskTitle}
               </h1>
-              <p className="text-sm md:text-base text-[#A39B8C] leading-relaxed">
+              <p className="text-sm md:text-base text-[#6A6154] leading-relaxed">
                 {i18n.deskSubtitle}
               </p>
             </div>
 
-            <div className="w-full max-w-xl rounded-2xl border border-[rgba(243,237,226,0.12)] bg-[#111724] px-6 py-9 md:px-10">
+            <div className="w-full max-w-xl rounded-2xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] px-6 py-9 md:px-10">
               <VoiceInput
                 language={language}
                 i18n={i18n}
                 onTranscriptComplete={handleVoiceTranscriptComplete}
                 autoStart={voiceParam === '1'}
               />
-              <div className="mt-7 flex w-full items-center justify-center border-t border-[rgba(243,237,226,0.1)] pt-5">
+              <div className="mt-7 flex w-full items-center justify-center border-t border-[rgba(31,26,18,0.1)] pt-5">
                 <button
                   type="button"
                   onClick={() => {
                     setDraftTranscript('');
                     setStage('review');
                   }}
-                  className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-[14px] text-[#E9CFA0] transition-colors hover:bg-[#C9A46A]/10"
+                  className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-[14px] text-[#7A5820] transition-colors hover:bg-[#8F6A2A]/10"
                 >
                   <PenLine className="h-4 w-4" aria-hidden />
                   <span>{i18n.typeInstead}</span>
@@ -376,7 +376,7 @@ function AskPageContent() {
             </div>
 
             <div className="mt-10 w-full max-w-xl text-left">
-              <p className="text-[13px] text-[#A39B8C]">
+              <p className="text-[13px] text-[#6A6154]">
                 {getAskExamples(language.shortCode).heading}
               </p>
               <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -388,7 +388,7 @@ function AskPageContent() {
                         setDraftTranscript(example);
                         setStage('review');
                       }}
-                      className="h-full w-full rounded-lg border border-[rgba(243,237,226,0.12)] px-4 py-3 text-left text-[14px] leading-snug text-[#F3EDE2]/90 transition-colors hover:border-[#C9A46A] hover:text-[#F3EDE2]"
+                      className="h-full w-full rounded-lg border border-[rgba(31,26,18,0.12)] px-4 py-3 text-left text-[14px] leading-snug text-[#1F1A12]/90 transition-colors hover:border-[#8F6A2A] hover:text-[#1F1A12]"
                     >
                       {example}
                     </button>
@@ -433,8 +433,8 @@ function AskPageContent() {
       </main>
 
       {/* 4. Dignified Footer Disclaimer */}
-      <footer className="w-full border-t border-[rgba(201,164,106,0.1)] py-5 px-4 text-center bg-[#070A10]/60">
-        <p className="text-xs text-[#A39B8C]/80 max-w-2xl mx-auto leading-relaxed">
+      <footer className="w-full border-t border-[rgba(143,106,42,0.1)] py-5 px-4 text-center bg-[#EFE8DA]/60">
+        <p className="text-xs text-[#6A6154]/80 max-w-2xl mx-auto leading-relaxed">
           {i18n.disclaimerFooter}
         </p>
       </footer>
@@ -446,10 +446,10 @@ export default function AskPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#0A0E16] flex items-center justify-center text-[#C9A46A]">
+        <div className="min-h-screen bg-[#FAF6EE] flex items-center justify-center text-[#8F6A2A]">
           <div className="flex flex-col items-center space-y-3">
             <svg
-              className="animate-spin h-6 w-6 text-[#C9A46A]"
+              className="animate-spin h-6 w-6 text-[#8F6A2A]"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -468,7 +468,7 @@ export default function AskPage() {
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               />
             </svg>
-            <span className="font-serif text-sm tracking-wide text-[#E9CFA0]">
+            <span className="font-serif text-sm tracking-wide text-[#7A5820]">
               Opening NyayLink Intake Desk…
             </span>
           </div>
