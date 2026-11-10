@@ -56,17 +56,17 @@ export default function AdminAiStatusPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] text-[#1F1A12] p-6 md:p-12 font-sans selection:bg-[#8F6A2A]/30">
+    <div className="min-h-screen bg-paper text-ink p-6 md:p-12 font-sans selection:bg-bronze/30">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-[rgba(143,106,42,0.18)] gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-bronze/20 gap-4">
           <div>
-            <div className="flex items-center space-x-2 text-xs font-mono uppercase tracking-[0.25em] text-[#8F6A2A] mb-1">
+            <div className="flex items-center space-x-2 text-xs font-mono uppercase tracking-[0.25em] text-bronze-deep mb-1">
               <span>NyayLink Operations</span>
               <span>•</span>
               <span className="text-emerald-700">Dev Monitor</span>
             </div>
-            <h1 className="font-serif text-3xl md:text-4xl font-medium text-[#1F1A12]">
+            <h1 className="font-serif text-3xl md:text-4xl font-medium text-ink">
               AI Provider Health &amp; Quotas
             </h1>
           </div>
@@ -75,7 +75,7 @@ export default function AdminAiStatusPage() {
             <button
               onClick={fetchStatus}
               disabled={loading}
-              className="px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider bg-[#EFE8DA] border border-[rgba(143,106,42,0.3)] text-[#7A5820] hover:bg-[#8F6A2A]/20 transition-all flex items-center space-x-2"
+              className="px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider bg-sunk-deep border border-bronze/30 text-bronze-deep hover:bg-bronze/20 transition-all flex items-center space-x-2"
             >
               <svg
                 className={`w-3.5 h-3.5 stroke-current fill-none ${loading ? 'animate-spin' : ''}`}
@@ -89,7 +89,7 @@ export default function AdminAiStatusPage() {
             </button>
             <Link
               href="/ask"
-              className="px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider bg-[#8F6A2A] text-[#FFFDF8] hover:bg-[#8F6A2A] transition-all"
+              className="px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider bg-bronze text-on-accent hover:bg-bronze transition-all"
             >
               Intake Desk →
             </Link>
@@ -103,10 +103,10 @@ export default function AdminAiStatusPage() {
         )}
 
         {/* Table */}
-        <div className="overflow-x-auto rounded-lg border border-[rgba(143,106,42,0.2)] bg-[#EFE8DA]/80 shadow-2xl">
+        <div className="overflow-x-auto rounded-lg border border-bronze/20 bg-sunk-deep/80 shadow-2xl">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[rgba(143,106,42,0.15)] text-[11px] font-mono uppercase tracking-wider text-[#8F6A2A] bg-[#FAF6EE]">
+              <tr className="border-b border-bronze/20 text-[11px] font-mono uppercase tracking-wider text-bronze-deep bg-paper">
                 <th className="py-3.5 px-4">Service</th>
                 <th className="py-3.5 px-4">Provider</th>
                 <th className="py-3.5 px-4">Configured</th>
@@ -116,7 +116,7 @@ export default function AdminAiStatusPage() {
                 <th className="py-3.5 px-4">Model ID</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[rgba(143,106,42,0.08)] text-sm">
+            <tbody className="divide-y divide-bronze/10 text-sm">
               {providers.map((p) => {
                 const dailyLimit = p.quota.dailyRequests;
                 const monthlyLimit = p.quota.monthlyCharacters;
@@ -135,16 +135,16 @@ export default function AdminAiStatusPage() {
                 }
 
                 return (
-                  <tr key={p.name} className="hover:bg-[#141A24]/40 transition-colors">
+                  <tr key={p.name} className="hover:bg-sunk transition-colors">
                     {/* Service */}
-                    <td className="py-3.5 px-4 font-mono text-xs text-[#6A6154]">
-                      <span className="px-2 py-0.5 rounded bg-[#FAF6EE] border border-[rgba(143,106,42,0.15)]">
+                    <td className="py-3.5 px-4 font-mono text-xs text-muted">
+                      <span className="px-2 py-0.5 rounded bg-paper border border-bronze/20">
                         {p.service}
                       </span>
                     </td>
 
                     {/* Name */}
-                    <td className="py-3.5 px-4 font-medium text-[#1F1A12]">
+                    <td className="py-3.5 px-4 font-medium text-ink">
                       {p.name}
                     </td>
 
@@ -156,7 +156,7 @@ export default function AdminAiStatusPage() {
                           <span>Configured</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center space-x-1.5 text-xs text-[#6A6154]/60">
+                        <span className="inline-flex items-center space-x-1.5 text-xs text-muted">
                           <span className="w-1.5 h-1.5 rounded-full bg-stone-500 inline-block" />
                           <span>Missing Key</span>
                         </span>
@@ -172,7 +172,7 @@ export default function AdminAiStatusPage() {
                             <span>Cooling ({p.coolingRemainingSeconds}s)</span>
                           </span>
                           {p.coolingReason && (
-                            <span className="text-[10px] text-[#6A6154] font-mono truncate max-w-[140px]">
+                            <span className="text-[10px] text-muted font-mono truncate max-w-[140px]">
                               {p.coolingReason}
                             </span>
                           )}
@@ -186,13 +186,13 @@ export default function AdminAiStatusPage() {
                     </td>
 
                     {/* Usage */}
-                    <td className="py-3.5 px-4 font-mono text-xs text-[#7A5820]">
+                    <td className="py-3.5 px-4 font-mono text-xs text-bronze-deep">
                       <div>{usageLabel}</div>
                       {usagePercent > 0 && (
-                        <div className="w-24 bg-[#FAF6EE] h-1.5 rounded-full overflow-hidden mt-1 border border-[rgba(143,106,42,0.15)]">
+                        <div className="w-24 bg-paper h-1.5 rounded-full overflow-hidden mt-1 border border-bronze/20">
                           <div
                             className={`h-full ${
-                              usagePercent > 80 ? 'bg-rose-500' : 'bg-[#8F6A2A]'
+                              usagePercent > 80 ? 'bg-rose-500' : 'bg-bronze'
                             }`}
                             style={{ width: `${usagePercent}%` }}
                           />
@@ -201,13 +201,13 @@ export default function AdminAiStatusPage() {
                     </td>
 
                     {/* Quota Limit */}
-                    <td className="py-3.5 px-4 font-mono text-xs text-[#6A6154]">
+                    <td className="py-3.5 px-4 font-mono text-xs text-muted">
                       {dailyLimit ? `${dailyLimit.toLocaleString()} / day` : ''}
                       {monthlyLimit ? `${monthlyLimit.toLocaleString()} / mo` : ''}
                     </td>
 
                     {/* Model ID */}
-                    <td className="py-3.5 px-4 font-mono text-xs text-[#6A6154]/80 truncate max-w-[180px]">
+                    <td className="py-3.5 px-4 font-mono text-xs text-muted truncate max-w-[180px]">
                       {p.model || '—'}
                     </td>
                   </tr>
@@ -218,11 +218,11 @@ export default function AdminAiStatusPage() {
         </div>
 
         {/* Footer info */}
-        <div className="mt-8 text-xs text-[#6A6154] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <div className="mt-8 text-xs text-muted flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <p>
             Failover order: Primary provider executes first. On 429/5xx/timeout, provider enters cooldown (60s doubling to 15m) and fails over immediately.
           </p>
-          <span className="font-mono text-[11px] text-[#8F6A2A]">
+          <span className="font-mono text-[11px] text-bronze-deep">
             Auto-refreshing every 15s
           </span>
         </div>

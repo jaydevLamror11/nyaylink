@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="min-h-[100dvh] bg-[#FAF6EE]" />}>
+    <Suspense fallback={<div className="min-h-[100dvh] bg-paper" />}>
       <RedirectIfSignedIn>
         <SignupView />
       </RedirectIfSignedIn>

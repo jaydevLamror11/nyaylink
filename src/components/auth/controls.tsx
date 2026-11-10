@@ -12,19 +12,19 @@ import {
 import { Check, ChevronDown, Eye, EyeOff } from 'lucide-react';
 import { useAuthT } from '@/lib/i18n/auth';
 import { useT } from '@/lib/i18n/locale';
+import { buttonClass, chipClass, fieldBase, fieldBorder, fieldHeight, linkCls, quietLinkCls } from '@/components/primitives/styles';
+import { Notice } from '@/components/primitives/Notice';
 import { passwordChecks } from '@/lib/validation/auth';
 import type { Role } from '@/lib/api';
 
-export const inputBase =
-  'h-12 w-full rounded-lg border bg-[#F4EEE2] px-3.5 text-[15px] text-[#1F1A12] placeholder:text-[#6A6154]/70 outline-none transition-[border-color,box-shadow] duration-150 focus:border-[#8F6A2A] focus:shadow-[0_0_0_3px_rgba(143,106,42,0.15)] focus-visible:!outline-none';
-export const borderFor = (error?: string) =>
-  error ? 'border-[#B4452B]' : 'border-[rgba(31,26,18,0.12)]';
+export const inputBase = `${fieldBase} ${fieldHeight}`;
+export const borderFor = fieldBorder;
 
 export function AuthHeading({ title, subtitle }: { title: string; subtitle?: ReactNode }) {
   return (
     <div className="mb-6">
-      <h1 className="font-playfair text-[28px] font-medium leading-tight text-[#1F1A12] sm:text-[32px]">{title}</h1>
-      {subtitle && <p className="mt-2 text-[15px] text-[#6A6154]">{subtitle}</p>}
+      <h1 className="font-display text-h2 font-medium text-ink">{title}</h1>
+      {subtitle && <p className="mt-2 text-body text-muted">{subtitle}</p>}
     </div>
   );
 }
@@ -46,7 +46,7 @@ export function RoleToggle({ value, onChange }: { value: Role; onChange: (r: Rol
       role="tablist"
       aria-label={t.roleLabel}
       onKeyDown={onKey}
-      className="mb-6 grid h-11 grid-cols-2 gap-1 rounded-lg border border-[rgba(31,26,18,0.12)] p-1"
+      className="mb-6 grid h-12 grid-cols-2 gap-1 rounded-control border border-line-strong p-1"
     >
       {roles.map((r) => {
         const active = r === value;
@@ -60,10 +60,10 @@ export function RoleToggle({ value, onChange }: { value: Role; onChange: (r: Rol
             aria-controls="auth-panel"
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(r)}
-            className={`rounded-md border text-[14px] transition-colors ${
+            className={`rounded-[6px] border text-small transition-colors duration-base ${
               active
-                ? 'border-[#8F6A2A] bg-[rgba(143,106,42,0.08)] text-[#8F6A2A]'
-                : 'border-transparent text-[#6A6154] hover:text-[#1F1A12]'
+                ? 'border-bronze bg-bronze/10 text-bronze-deep'
+                : 'border-transparent text-muted hover:text-ink'
             }`}
           >
             {t.roles[r]}
@@ -86,17 +86,17 @@ interface FieldProps {
 export function Field({ id, label, error, hint, children, className = '' }: FieldProps) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-[13px] text-[#6A6154]">
+      <label htmlFor={id} className="mb-1.5 block text-caption text-muted">
         {label}
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="mt-1.5 text-[12.5px] text-[#6A6154]">
+        <p id={`${id}-hint`} className="mt-1.5 text-caption text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-[13px] text-[#B4452B]">
+        <p id={`${id}-error`} className="mt-1.5 text-caption text-danger-deep">
           {error}
         </p>
       )}
@@ -130,11 +130,11 @@ export const PhoneInput = forwardRef<HTMLInputElement, Omit<InputProps, 'onChang
     const t = useAuthT();
     return (
       <div
-        className={`flex h-12 w-full items-stretch overflow-hidden rounded-lg border bg-[#F4EEE2] transition-[border-color,box-shadow] focus-within:border-[#8F6A2A] focus-within:shadow-[0_0_0_3px_rgba(143,106,42,0.15)] ${borderFor(error)}`}
+        className={`flex h-12 w-full items-stretch overflow-hidden rounded-control border bg-sunk transition-colors duration-base focus-within:border-bronze-deep focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[rgb(var(--focus))] ${borderFor(error)}`}
       >
         <span
           aria-hidden
-          className="flex select-none items-center border-r border-[rgba(31,26,18,0.12)] px-3.5 text-[15px] text-[#6A6154]"
+          className="flex select-none items-center border-r border-line-strong px-3.5 text-body text-muted"
         >
           +91
         </span>
@@ -149,7 +149,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, Omit<InputProps, 'onChang
           aria-describedby={describedBy(id ?? '', error)}
           placeholder={t.fields.mobilePlaceholder}
           onChange={(e) => onValue(e.target.value.replace(/\D/g, '').slice(0, 10))}
-          className="h-full w-full bg-transparent px-3.5 text-[15px] tracking-wide text-[#1F1A12] outline-none placeholder:text-[#6A6154]/70 focus-visible:!outline-none"
+          className="h-full w-full bg-transparent px-3.5 text-body tracking-wide text-ink outline-none placeholder:text-muted focus-visible:!outline-none"
           {...rest}
         />
       </div>
@@ -176,7 +176,7 @@ export function PasswordInput(props: InputProps) {
         onClick={() => setShow((s) => !s)}
         aria-label={show ? t.fields.hidePassword : t.fields.showPassword}
         aria-pressed={show}
-        className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#6A6154] transition-colors hover:text-[#1F1A12]"
+        className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-control text-muted transition-colors hover:text-ink"
       >
         {show ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
       </button>
@@ -188,13 +188,13 @@ export function StrengthHints({ password, id }: { password: string; id: string }
   const t = useAuthT();
   const tr = useT();
   return (
-    <ul id={id} className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]" aria-label={tr('Password requirements')}>
+    <ul id={id} className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption" aria-label={tr('Password requirements')}>
       {passwordChecks(password, t).map((c) => (
-        <li key={c.label} className={`flex items-center gap-1.5 ${c.ok ? 'text-[#8F6A2A]' : 'text-[#6A6154]'}`}>
+        <li key={c.label} className={`flex items-center gap-1.5 ${c.ok ? 'text-success' : 'text-muted'}`}>
           <span
             aria-hidden
             className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border ${
-              c.ok ? 'border-[#8F6A2A]' : 'border-[rgba(31,26,18,0.2)]'
+              c.ok ? 'border-success' : 'border-line-strong'
             }`}
           >
             {c.ok && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
@@ -219,12 +219,12 @@ export function SelectInput({
         id={id}
         aria-invalid={!!error}
         aria-describedby={describedBy(id ?? '', error)}
-        className={`${inputBase} ${borderFor(error)} appearance-none pr-10 [&>option]:bg-[#F4EEE2]`}
+        className={`${inputBase} ${borderFor(error)} appearance-none pr-10 [&>option]:bg-raised`}
         {...rest}
       >
         {children}
       </select>
-      <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6A6154]" />
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
     </div>
   );
 }
@@ -233,7 +233,7 @@ export function Spinner() {
   return (
     <span
       aria-hidden
-      className="nl-spin inline-block h-4 w-4 rounded-full border-2 border-[#FAF6EE]/30 border-t-[#FAF6EE]"
+      className="nl-spin inline-block h-4 w-4 rounded-full border-2 border-on-accent/30 border-t-on-accent"
     />
   );
 }
@@ -251,7 +251,7 @@ export function PrimaryButton({
       type="submit"
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`flex h-12 w-full items-center justify-center gap-2.5 rounded-lg bg-[#8F6A2A] text-[15px] font-medium text-[#FFFDF8] transition-colors hover:bg-[#7A5A22] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#8F6A2A] ${className}`}
+      className={buttonClass({ variant: 'primary', size: 'lg', full: true, className })}
       {...rest}
     >
       {loading && <Spinner />}
@@ -266,7 +266,7 @@ export function GoogleButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-[rgba(31,26,18,0.12)] bg-transparent text-[15px] text-[#1F1A12] transition-colors hover:border-[rgba(31,26,18,0.24)] hover:bg-[rgba(31,26,18,0.03)]"
+      className="flex h-12 w-full items-center justify-center gap-3 rounded-control border border-field bg-transparent text-body text-ink transition-colors duration-base hover:bg-sunk"
     >
       <svg aria-hidden width="18" height="18" viewBox="0 0 48 48">
         <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -283,19 +283,18 @@ export function OrDivider() {
   const t = useAuthT();
   return (
     <div className="my-6 flex items-center gap-3" role="separator">
-      <span className="h-px flex-1 bg-[rgba(31,26,18,0.12)]" />
-      <span className="text-[13px] text-[#6A6154]">{t.or}</span>
-      <span className="h-px flex-1 bg-[rgba(31,26,18,0.12)]" />
+      <span className="h-px flex-1 bg-line" />
+      <span className="text-caption text-muted">{t.or}</span>
+      <span className="h-px flex-1 bg-line" />
     </div>
   );
 }
 
-export const linkCls = 'text-[#8F6A2A] underline-offset-4 hover:underline rounded-sm';
-export const quietLinkCls = 'text-[#6A6154] underline-offset-4 hover:text-[#1F1A12] hover:underline rounded-sm';
+export { linkCls, quietLinkCls };
 
 export function TextButton({ children, className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" className={`text-[14px] ${linkCls} disabled:opacity-50 ${className}`} {...rest}>
+    <button type="button" className={`text-small ${linkCls} disabled:opacity-50 ${className}`} {...rest}>
       {children}
     </button>
   );
@@ -328,16 +327,16 @@ export function Checkbox({
             onBlur={onBlur}
             aria-invalid={!!error}
             aria-describedby={error ? `${id}-error` : undefined}
-            className={`peer h-5 w-5 cursor-pointer appearance-none rounded-[5px] border bg-[#F4EEE2] transition-colors checked:border-[#8F6A2A] checked:bg-[#8F6A2A] focus-visible:shadow-[0_0_0_3px_rgba(143,106,42,0.15)] ${borderFor(error)}`}
+            className={`peer h-5 w-5 cursor-pointer appearance-none rounded-[5px] border bg-sunk transition-colors checked:border-bronze checked:bg-bronze ${borderFor(error)}`}
           />
-          <Check aria-hidden className="pointer-events-none absolute inset-0 m-auto h-3.5 w-3.5 text-[#FFFDF8] opacity-0 peer-checked:opacity-100" strokeWidth={3} />
+          <Check aria-hidden className="pointer-events-none absolute inset-0 m-auto h-3.5 w-3.5 text-on-accent opacity-0 peer-checked:opacity-100" strokeWidth={3} />
         </span>
-        <label htmlFor={id} className="cursor-pointer text-[13.5px] leading-relaxed text-[#6A6154]">
+        <label htmlFor={id} className="cursor-pointer text-small text-muted">
           {children}
         </label>
       </div>
       {error && (
-        <p id={`${id}-error`} className="ml-8 mt-1.5 text-[13px] text-[#B4452B]">
+        <p id={`${id}-error`} className="ml-8 mt-1.5 text-caption text-danger-deep">
           {error}
         </p>
       )}
@@ -363,7 +362,7 @@ export function ChipGroup({
   const gid = useId();
   return (
     <fieldset aria-describedby={error ? `${name}-error` : undefined}>
-      <legend id={gid} className="mb-2 block text-[13px] text-[#6A6154]">
+      <legend id={gid} className="mb-2 block text-caption text-muted">
         {label}
       </legend>
       <div className="flex flex-wrap gap-2">
@@ -375,11 +374,7 @@ export function ChipGroup({
               type="button"
               aria-pressed={on}
               onClick={() => onChange(on ? value.filter((v) => v !== o.id) : [...value, o.id])}
-              className={`h-9 rounded-full border px-3.5 text-[13.5px] transition-colors ${
-                on
-                  ? 'border-[#8F6A2A] bg-[rgba(143,106,42,0.08)] text-[#8F6A2A]'
-                  : 'border-[rgba(31,26,18,0.12)] text-[#6A6154] hover:text-[#1F1A12]'
-              }`}
+              className={chipClass(on)}
             >
               <span dir={o.dir} lang={o.lang}>
                 {o.label}
@@ -389,7 +384,7 @@ export function ChipGroup({
         })}
       </div>
       {error && (
-        <p id={`${name}-error`} className="mt-1.5 text-[13px] text-[#B4452B]">
+        <p id={`${name}-error`} className="mt-1.5 text-caption text-danger-deep">
           {error}
         </p>
       )}
@@ -401,8 +396,8 @@ export function FormError({ message }: { message: string | null }) {
   const tr = useT();
   if (!message) return null;
   return (
-    <div role="alert" className="mb-4 rounded-lg border border-[#B4452B]/40 bg-[#B4452B]/[0.07] px-3.5 py-3 text-[13.5px] text-[#F0B3A3]">
+    <Notice tone="danger" className="mb-4">
       {tr.opt(message)}
-    </div>
+    </Notice>
   );
 }

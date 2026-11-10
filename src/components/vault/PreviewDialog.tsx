@@ -6,7 +6,9 @@ import { api, type VaultDocument } from '@/lib/api';
 import { useT } from '@/lib/i18n/locale';
 import { typeOf } from '@/lib/vault/files';
 import { downloadDocument } from './download';
-import { Modal } from './Modal';
+import { Skeleton } from '@/components/primitives/Skeleton';
+import { buttonClass } from '@/components/primitives/styles';
+import { Modal } from '@/components/primitives/Modal';
 
 type Loaded = { url: string; text?: string } | 'error';
 
@@ -34,26 +36,26 @@ export function PreviewDialog({ doc, onClose }: { doc: VaultDocument; onClose: (
 
   return (
     <Modal title={doc.name} onClose={onClose} widthClass="sm:max-w-[860px]">
-      <div className="min-h-[50dvh] flex-1 overflow-auto bg-[#F4EEE2]">
+      <div className="min-h-[50dvh] flex-1 overflow-auto bg-sunk">
         {loaded === null ? (
-          <div className="m-5 h-64 animate-pulse rounded-lg bg-[#FAF6EE]" aria-busy="true" />
+          <div role="status" aria-label={t('Loading')} className="p-5"><Skeleton className="h-64 w-full rounded-panel" /></div>
         ) : loaded === 'error' ? (
-          <p className="p-6 text-[14.5px] text-[#6A6154]">{t('This document could not be opened.')}</p>
+          <p className="p-6 text-small text-muted">{t('This document could not be opened.')}</p>
         ) : kind === 'image' ? (
           <img src={loaded.url} alt={doc.name} className="mx-auto max-h-[70dvh] w-auto max-w-full object-contain p-3" />
         ) : kind === 'pdf' ? (
-          <iframe src={loaded.url} title={doc.name} className="h-[70dvh] w-full bg-white" />
+          <iframe src={loaded.url} title={doc.name} className="h-[70dvh] w-full bg-raised" />
         ) : (
-          <pre className="whitespace-pre-wrap break-words p-5 font-mono text-[13px] leading-relaxed text-[#1F1A12]">{loaded.text}</pre>
+          <pre className="whitespace-pre-wrap break-words p-5 font-mono text-caption leading-relaxed text-ink">{loaded.text}</pre>
         )}
       </div>
-      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[rgba(31,26,18,0.1)] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6">
-        <p className="hidden text-[12.5px] text-[#6A6154] sm:block">{t('If the preview is blank, download the file to open it.')}</p>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line-soft px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6">
+        <p className="hidden text-caption text-muted sm:block">{t('If the preview is blank, download the file to open it.')}</p>
         <div className="ml-auto flex gap-3">
-          <button type="button" onClick={onClose} className="h-11 rounded-lg border border-[rgba(31,26,18,0.16)] px-5 text-[14.5px] hover:border-[#8F6A2A]">
+          <button type="button" onClick={onClose} className={buttonClass({ variant: 'secondary', size: 'md' })}>
             {t('Close')}
           </button>
-          <button type="button" onClick={() => void downloadDocument(doc)} className="flex h-11 items-center gap-2 rounded-lg bg-[#8F6A2A] px-5 text-[14.5px] font-medium text-[#FFFDF8] hover:bg-[#7A5A22]">
+          <button type="button" onClick={() => void downloadDocument(doc)} className={buttonClass({ size: 'md' })}>
             <Download className="h-4 w-4" aria-hidden />
             {t('Download')}
           </button>

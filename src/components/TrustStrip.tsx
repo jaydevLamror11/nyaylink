@@ -18,7 +18,7 @@ export const TrustStrip: React.FC = () => {
       className="hidden sm:flex items-center justify-center gap-3 md:gap-4 text-center select-none px-4"
     >
       {/* Left gold hairline */}
-      <span className="w-[32px] md:w-[64px] h-[1px] bg-[#8F6A2A] shrink-0" aria-hidden="true" />
+      <span className="w-[32px] md:w-[64px] h-[1px] bg-bronze shrink-0" aria-hidden="true" />
 
       {/* Trust Items with thin gold slashes */}
       <div className="flex items-center gap-2.5 md:gap-3 flex-nowrap justify-center">
@@ -29,7 +29,7 @@ export const TrustStrip: React.FC = () => {
             </span>
             {idx < TRUST_ITEMS.length - 1 && (
               <span
-                className="text-[#8F6A2A] font-light text-[11px] md:text-[12px] opacity-90 select-none"
+                className="text-bronze-deep font-light text-[11px] md:text-[12px] opacity-90 select-none"
                 aria-hidden="true"
               >
                 /
@@ -40,7 +40,7 @@ export const TrustStrip: React.FC = () => {
       </div>
 
       {/* Right gold hairline */}
-      <span className="w-[32px] md:w-[64px] h-[1px] bg-[#8F6A2A] shrink-0" aria-hidden="true" />
+      <span className="w-[32px] md:w-[64px] h-[1px] bg-bronze shrink-0" aria-hidden="true" />
     </aside>
   );
 };

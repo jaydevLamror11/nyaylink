@@ -149,4 +149,25 @@ export const HOME: Record<string, string> = {
   'Preferred mode': 'पसंदीदा तरीका',
   'Demo: request not sent. Nothing left this device.': 'डेमो: अनुरोध नहीं भेजा गया। कुछ भी इस डिवाइस से बाहर नहीं गया।',
   'Try the demo request': 'डेमो अनुरोध आज़माएँ',
+  // Home worked example
+  Example: 'उदाहरण',
+  'Illustration only': 'केवल दृष्टांत',
+  'You write': 'आप लिखते हैं',
+  'NyayLink explains': 'NyayLink समझाता है',
+  'Kind of matter': 'मामले का प्रकार',
+  'Keep ready': 'तैयार रखें',
+  'What usually comes next': 'आमतौर पर आगे क्या होता है',
+  'My landlord has not returned my security deposit, three months after I moved out.':
+    'घर खाली किए तीन महीने हो गए, पर मकान मालिक ने मेरी सिक्योरिटी डिपॉज़िट वापस नहीं की।',
+  'The rent agreement, the deposit receipt and your messages with the landlord.':
+    'किराया समझौता, जमा रसीद और मकान मालिक के साथ आपके संदेश।',
+  'A written notice asking for the deposit back, and a talk with an advocate if there is no reply.':
+    'डिपॉज़िट वापस माँगने वाला लिखित नोटिस, और जवाब न मिलने पर किसी अधिवक्ता से बात।',
+  'An example of the format, not advice on any real case.':
+    'यह सिर्फ़ प्रारूप का उदाहरण है, किसी वास्तविक मामले पर सलाह नहीं।',
+
+  // Directory filters and Ask
+  Filters: 'फ़िल्टर',
+  'Loading advocates': 'अधिवक्ता लोड हो रहे हैं',
+  Send: 'भेजें',
 };

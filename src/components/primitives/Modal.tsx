@@ -12,7 +12,14 @@ interface ModalProps {
   widthClass?: string;
 }
 
-/** Bottom sheet on phones, centred dialog on larger screens. Traps focus and closes on Escape. */
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * The one dialog: bottom sheet on phones, centred panel from `sm` up. Traps focus, closes on Escape or a tap on the
+ * backdrop, locks page scroll, and returns focus to the control that opened it. Give an element `data-autofocus`
+ * to choose the first focused control.
+ */
 export function Modal({ title, onClose, children, widthClass = 'sm:max-w-[520px]' }: ModalProps) {
   const t = useT();
   const titleId = useId();
@@ -26,13 +33,12 @@ export function Modal({ title, onClose, children, widthClass = 'sm:max-w-[520px]
     const previous = document.activeElement;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    panelRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    const panel = panelRef.current;
+    (panel?.querySelector<HTMLElement>('[data-autofocus]') ?? panel?.querySelector<HTMLElement>(FOCUSABLE))?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeRef.current();
       if (e.key !== 'Tab' || !panelRef.current) return;
-      const nodes = panelRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
-      );
+      const nodes = panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE);
       if (!nodes.length) return;
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
@@ -54,19 +60,25 @@ export function Modal({ title, onClose, children, widthClass = 'sm:max-w-[520px]
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="presentation">
-      <div className="absolute inset-0 bg-[#1F1A12]/55" onClick={onClose} aria-hidden />
+      <div className="nl-fade-in absolute inset-0 bg-ink/55" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`nl-fade-up relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-[rgba(31,26,18,0.14)] bg-[#FFFFFF] shadow-[0_24px_80px_rgba(60,40,10,0.22)] sm:rounded-2xl ${widthClass}`}
+        className={`nl-sheet-up relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-sheet border border-line bg-raised shadow-sheet sm:rounded-sheet ${widthClass}`}
       >
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[rgba(31,26,18,0.1)] px-5 py-3 sm:px-6">
-          <h2 id={titleId} className="min-w-0 truncate font-playfair text-[21px] font-medium">
+        <div aria-hidden className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line-strong sm:hidden" />
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line-soft px-5 py-3 sm:px-6">
+          <h2 id={titleId} className="min-w-0 truncate font-display text-h3 font-medium">
             {title}
           </h2>
-          <button type="button" onClick={onClose} aria-label={t('Close')} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[#6A6154] hover:text-[#1F1A12]">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('Close')}
+            className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-sunk hover:text-ink"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -75,6 +87,3 @@ export function Modal({ title, onClose, children, widthClass = 'sm:max-w-[520px]
     </div>
   );
 }
-
-export const fieldCls =
-  'h-11 w-full rounded-lg border border-[rgba(31,26,18,0.14)] bg-[#F4EEE2] px-3 text-[14.5px] text-[#1F1A12] placeholder:text-[#6A6154]/70 outline-none transition-[border-color,box-shadow] focus:border-[#8F6A2A] focus:shadow-[0_0_0_3px_rgba(143,106,42,0.15)] [color-scheme:light]';

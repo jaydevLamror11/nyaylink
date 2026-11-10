@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { AskI18nStrings } from '@/lib/i18n/ask';
 import { LanguageInfo } from '@/lib/languages';
 import { useT } from '@/lib/i18n/locale';
+import { buttonClass, fieldBase } from '@/components/primitives/styles';
 
 interface TranscriptReviewProps {
   initialText: string;
@@ -50,10 +51,10 @@ export function TranscriptReview({
   return (
     <div className="w-full max-w-2xl mx-auto flex flex-col">
       <div className="mb-4 text-left">
-        <h2 className="font-serif text-2xl md:text-3xl font-medium text-[#1F1A12] tracking-tight">
+        <h2 className="font-display text-h2 font-medium text-ink">
           {i18n.transcriptHeading}
         </h2>
-        <p className="text-sm text-[#6A6154] mt-1.5 leading-relaxed">
+        <p className="mt-2 text-small text-muted">
           {i18n.transcriptHelper}
         </p>
       </div>
@@ -67,10 +68,10 @@ export function TranscriptReview({
             rows={5}
             dir={language.dir}
             placeholder={i18n.inputPlaceholder}
-            className="w-full rounded-md bg-[#EFE8DA] border border-[rgba(143,106,42,0.22)] p-4 text-[17px] md:text-[18px] leading-relaxed text-[#1F1A12] placeholder-[#6A6154]/40 focus:outline-none focus:ring-1 focus:ring-[#8F6A2A] focus:border-[#8F6A2A] transition-all resize-y min-h-[140px]"
+            className={`${fieldBase} border-field min-h-[160px] resize-y p-4 pb-9 text-lead`}
             autoFocus
           />
-          <div className="absolute bottom-3 right-3 text-[11px] font-mono text-[#6A6154]/60 pointer-events-none">
+          <div className="absolute bottom-3 right-3 text-caption font-mono text-muted pointer-events-none">
             {text.length}/{MAX_LENGTH}
           </div>
         </div>
@@ -81,7 +82,7 @@ export function TranscriptReview({
             type="button"
             onClick={onRecordAgain}
             disabled={isSending}
-            className="text-xs font-medium text-[#6A6154] hover:text-[#7A5820] transition-colors flex items-center space-x-1.5 py-2 px-1 focus:outline-none focus:underline"
+            className={buttonClass({ variant: 'quiet', size: 'md', className: 'gap-1.5' })}
           >
             <svg
               className="w-3.5 h-3.5 stroke-current fill-none"
@@ -100,16 +101,16 @@ export function TranscriptReview({
           <button
             type="submit"
             disabled={!text.trim() || isSending}
-            className={`w-full sm:w-auto px-7 py-3 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-200 flex items-center justify-center space-x-2 focus:outline-none focus:ring-2 focus:ring-[#8F6A2A] ${
+            className={`w-full sm:w-auto px-7 py-3 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-200 flex items-center justify-center space-x-2 ${
               text.trim() && !isSending
-                ? 'bg-[#8F6A2A] text-[#FFFDF8] hover:bg-[#8F6A2A] active:scale-95 shadow-[0_0_16px_rgba(143,106,42,0.25)]'
-                : 'bg-[#8F6A2A]/20 text-[#6A6154]/40 cursor-not-allowed border border-[rgba(143,106,42,0.1)]'
+                ? 'bg-bronze text-on-accent hover:bg-bronze active:scale-95 shadow-[0_0_16px_rgba(143,106,42,0.25)]'
+                : 'bg-bronze/20 text-muted cursor-not-allowed border border-bronze/10'
             }`}
           >
             {isSending ? (
               <>
                 <svg
-                  className="animate-spin h-3.5 w-3.5 text-current"
+                  className="nl-spin h-4 w-4 text-current"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -133,7 +134,7 @@ export function TranscriptReview({
             ) : (
               <>
                 <span>{i18n.sendButton}</span>
-                <span className="text-sm">→</span>
+                <span aria-hidden>→</span>
               </>
             )}
           </button>

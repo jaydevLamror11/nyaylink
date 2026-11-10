@@ -15,7 +15,7 @@ interface Props {
 }
 
 const btn =
-  'flex h-11 w-11 items-center justify-center rounded-lg text-[#6A6154] transition-colors hover:bg-[#F4EEE2] hover:text-[#1F1A12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8F6A2A]';
+  'flex h-11 w-11 items-center justify-center rounded-control text-muted transition-colors hover:bg-sunk hover:text-ink';
 
 export function DocumentRow({ role, doc, onPreview, onDownload, onEdit }: Props) {
   const t = useT();
@@ -24,21 +24,21 @@ export function DocumentRow({ role, doc, onPreview, onDownload, onEdit }: Props)
   const Icon = kind === 'image' ? ImageIcon : kind === 'doc' ? FileIcon : FileText;
   const canPreview = kind !== 'doc';
   return (
-    <li className="flex items-start gap-3 rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] p-4 sm:items-center sm:gap-4 sm:px-5">
-      <span aria-hidden className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[rgba(143,106,42,0.1)] text-[#8F6A2A] sm:mt-0">
+    <li className="flex items-start gap-3 px-4 py-4 sm:items-center sm:gap-4 sm:px-5">
+      <span aria-hidden className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-bronze/10 text-bronze-deep sm:mt-0">
         <Icon className="h-5 w-5" strokeWidth={1.7} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-medium text-[#1F1A12]" title={doc.name}>
+        <p className="truncate text-small font-medium text-ink" title={doc.name}>
           {doc.name}
         </p>
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[#6A6154]">
-          <span className="rounded-full border border-[rgba(143,106,42,0.35)] px-2 py-0.5 text-[11.5px] text-[#7A5820]">{t(categoryLabel(role, doc.category))}</span>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-muted">
+          <span className="rounded-full border border-bronze/40 px-2 py-0.5 text-caption text-bronze-deep">{t(categoryLabel(role, doc.category))}</span>
           <span>{formatBytes(doc.size, locale)}</span>
           <span aria-hidden>·</span>
           <span>{formatDocDate(doc.addedAt, locale)}</span>
         </p>
-        {doc.note && <p className="mt-1.5 line-clamp-2 break-words text-[13.5px] text-[#3B3429]">{doc.note}</p>}
+        {doc.note && <p className="mt-1.5 line-clamp-2 break-words text-small text-ink-soft">{doc.note}</p>}
       </div>
       <div className="-mr-1 flex shrink-0 flex-col items-center sm:flex-row">
         {canPreview && (

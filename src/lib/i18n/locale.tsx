@@ -78,7 +78,7 @@ export function LocaleProvider({
       {notice && (
         <div
           role="status"
-          className="nl-fade-up fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[70] mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border border-[rgba(143,106,42,0.4)] bg-[#FFFDF8] px-4 py-3 text-[14px] text-[#1F1A12] shadow-[0_12px_40px_rgba(60,40,10,0.18)] lg:bottom-6"
+          className="nl-fade-up fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[70] mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border border-bronze/40 bg-raised px-4 py-3 text-[14px] text-ink shadow-[0_12px_40px_rgba(60,40,10,0.18)] lg:bottom-6"
         >
           <span lang="hi">आपके ब्राउज़र की भाषा के अनुसार हिंदी दिखाई जा रही है।</span>
           <button
@@ -88,7 +88,7 @@ export function LocaleProvider({
               setLocale('en');
               setNotice(false);
             }}
-            className="h-10 shrink-0 rounded-lg border border-[#8F6A2A] px-3.5 text-[13.5px] text-[#7A5820] hover:bg-[#8F6A2A] hover:text-[#FFFDF8]"
+            className="h-10 shrink-0 rounded-lg border border-bronze px-3.5 text-[13.5px] text-bronze-deep hover:bg-bronze hover:text-on-accent"
           >
             English
           </button>

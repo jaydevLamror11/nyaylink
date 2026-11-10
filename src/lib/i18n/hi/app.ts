@@ -2,6 +2,7 @@
 export const APP: Record<string, string> = {
   // Dashboard frame
   Overview: 'अवलोकन',
+  Loading: 'लोड हो रहा है',
   Calendar: 'कैलेंडर',
   Advocate: 'अधिवक्ता',
   Client: 'ग्राहक',

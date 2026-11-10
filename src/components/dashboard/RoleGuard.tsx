@@ -26,10 +26,10 @@ export function RoleGuard({ role, children }: { role: Role; children: ReactNode 
   if (isLoginAlias) return <>{children}</>;
   if (!allowed) {
     return (
-      <div className="min-h-[100dvh] bg-[#FAF6EE] px-6 py-24" aria-busy="true">
+      <div className="min-h-[100dvh] bg-paper px-6 py-24" aria-busy="true">
         <div className="mx-auto max-w-3xl space-y-4">
-          <div className="h-8 w-56 animate-pulse rounded bg-[#FFFFFF]" />
-          <div className="h-40 animate-pulse rounded-xl bg-[#FFFFFF]" />
+          <div className="h-8 w-56 nl-skeleton rounded bg-raised" />
+          <div className="h-40 nl-skeleton rounded-xl bg-raised" />
         </div>
       </div>
     );

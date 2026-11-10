@@ -42,7 +42,7 @@ export const RotatingBadge: React.FC = () => {
           <text
             fill="#E9CFA0"
             fontSize="10"
-            fontFamily="var(--font-geist), sans-serif"
+            fontFamily="var(--font-body)"
             letterSpacing={spacing}
             fontWeight="400"
           >
@@ -54,7 +54,7 @@ export const RotatingBadge: React.FC = () => {
           <text
             fill="#E9CFA0"
             fontSize="10"
-            fontFamily="var(--font-geist), sans-serif"
+            fontFamily="var(--font-body)"
             letterSpacing={spacing}
             fontWeight="400"
           >
@@ -69,7 +69,7 @@ export const RotatingBadge: React.FC = () => {
       </div>
 
       {/* Static center scales of justice icon */}
-      <div className="relative z-10 w-[42%] h-[42%] flex items-center justify-center text-[#E9CFA0]">
+      <div className="relative z-10 w-[42%] h-[42%] flex items-center justify-center text-gold-soft">
         <svg viewBox="0 0 40 40" fill="none" className="w-full h-full">
           <line x1="20" y1="6" x2="20" y2="33" stroke="#E9CFA0" strokeWidth="1.5" strokeLinecap="round" />
           <circle cx="20" cy="5.5" r="1.6" fill="#E9CFA0" />

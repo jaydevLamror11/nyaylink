@@ -132,7 +132,7 @@ export function OtpStep({ phone, role, onVerified, onChangeNumber }: OtpStepProp
 
   return (
     <form onSubmit={submit} noValidate className="nl-fade-in">
-      <p className="mb-5 text-[15px] text-[#6A6154]">{t.otp.sentTo(maskPhone(phone))}</p>
+      <p className="mb-5 text-small text-muted">{t.otp.sentTo(maskPhone(phone))}</p>
       <FormError message={error} />
       <fieldset aria-describedby={fieldError ? 'otp-error' : USE_MOCKS ? 'otp-demo' : undefined}>
         <legend className="sr-only">{t.otp.heading}</legend>
@@ -154,20 +154,20 @@ export function OtpStep({ phone, role, onVerified, onChangeNumber }: OtpStepProp
               maxLength={i === 0 ? LENGTH : 1}
               aria-label={t.otp.digit(i + 1)}
               aria-invalid={!!fieldError}
-              className={`h-14 w-full rounded-lg border bg-[#F4EEE2] text-center font-playfair text-[24px] text-[#1F1A12] outline-none transition-[border-color,box-shadow] focus:border-[#8F6A2A] focus:shadow-[0_0_0_3px_rgba(143,106,42,0.15)] focus-visible:!outline-none ${
-                d ? 'border-[rgba(143,106,42,0.45)]' : borderFor(fieldError)
+              className={`h-14 w-full rounded-control border bg-sunk text-center font-display text-[24px] text-ink transition-colors duration-base focus:border-bronze-deep ${
+                d ? 'border-bronze/40' : borderFor(fieldError)
               }`}
             />
           ))}
         </div>
       </fieldset>
       {fieldError && (
-        <p id="otp-error" className="mt-2 text-[13px] text-[#B4452B]">
+        <p id="otp-error" className="mt-2 text-caption text-danger">
           {fieldError}
         </p>
       )}
       {USE_MOCKS && (
-        <p id="otp-demo" className="mt-2.5 text-[12.5px] text-[#6A6154]">
+        <p id="otp-demo" className="mt-2.5 text-caption text-muted">
           {t.otp.demo}
         </p>
       )}
@@ -176,14 +176,14 @@ export function OtpStep({ phone, role, onVerified, onChangeNumber }: OtpStepProp
         {t.otp.verify}
       </PrimaryButton>
 
-      <div className="mt-5 flex items-center justify-between text-[14px]">
+      <div className="mt-5 flex items-center justify-between text-small">
         <TextButton onClick={onChangeNumber}>{t.otp.change}</TextButton>
         {seconds > 0 ? (
-          <span className="text-[#6A6154]" aria-live="off">
+          <span className="text-muted" aria-live="off">
             {t.otp.resendIn(seconds)}
           </span>
         ) : (
-          <button type="button" onClick={resend} disabled={resending} className={`${quietLinkCls} text-[#8F6A2A] disabled:opacity-50`}>
+          <button type="button" onClick={resend} disabled={resending} className={`${quietLinkCls} text-bronze-deep disabled:opacity-50`}>
             {t.otp.resend}
           </button>
         )}
