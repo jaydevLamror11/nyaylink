@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -69,4 +71,39 @@ body {
 *:focus-visible {
   outline: 1.5px solid #C9A46A !important;
   outline-offset: 3px !important;
+}
+
+/* ---------- Auth ---------- */
+.nl-auth-photo {
+  height: 60vh;
+  background-image: url('/hero/court-bg.jpg');
+  background-size: cover;
+  background-position: center top;
+  opacity: 0.15;
+  filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+}
+@media (max-width: 639px) {
+  .nl-auth-photo { height: 200px; }
+}
+
+@keyframes nl-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes nl-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nl-spin {
+  to { transform: rotate(360deg); }
+}
+.nl-fade-up { animation: nl-fade-up 250ms ease-out both; }
+.nl-fade-in { animation: nl-fade-in 200ms ease-out both; }
+.nl-spin { animation: nl-spin 700ms linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nl-fade-up, .nl-fade-in { animation: none; }
+  .nl-spin { animation-duration: 1.6s; }
 }

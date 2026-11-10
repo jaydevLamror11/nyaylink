@@ -38,7 +38,9 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
       >
         <Globe className="w-3.5 h-3.5 text-[#C9A46A]" aria-hidden="true" />
         <span className="font-medium text-[#F3EDE2]">{currentLanguage.nativeName}</span>
-        <span className="text-[#A39B8C] text-[11px] hidden sm:inline">({currentLanguage.englishName})</span>
+        {currentLanguage.englishName !== currentLanguage.nativeName && (
+          <span className="text-[#A39B8C] text-[11px] hidden sm:inline">({currentLanguage.englishName})</span>
+        )}
         <ChevronDown className="w-3 h-3 text-[#C9A46A] opacity-75" aria-hidden="true" />
       </button>
 
@@ -71,7 +73,9 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
               >
                 <div className="flex flex-col">
                   <span className="font-medium">{lang.nativeName}</span>
-                  <span className="text-[11px] text-[#A39B8C]">{lang.englishName}</span>
+                  {lang.englishName !== lang.nativeName && (
+                    <span className="text-[11px] text-[#A39B8C]">{lang.englishName}</span>
+                  )}
                 </div>
                 {isSelected && <Check className="w-4 h-4 text-[#C9A46A]" aria-hidden="true" />}
               </button>

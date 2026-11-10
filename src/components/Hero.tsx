@@ -12,8 +12,9 @@ export const Hero: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <main
-      id="main-content"
+    <section
+      id="home"
+      aria-label="NyayLink"
       className="relative w-full h-[100svh] min-h-[700px] overflow-hidden bg-[#0A0E16]"
     >
       {/* =========================================================================
@@ -45,6 +46,16 @@ export const Hero: React.FC = () => {
           style={{
             background:
               'linear-gradient(to bottom, rgba(8, 12, 20, 0.75) 0%, rgba(8, 12, 20, 0) 100%)',
+          }}
+          aria-hidden="true"
+        />
+
+        {/* 1b. Small screens: darken the upper half so the headline stays legible over the dome */}
+        <div
+          className="absolute inset-x-0 top-0 h-[58vh] pointer-events-none lg:hidden"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(8, 12, 20, 0.82) 0%, rgba(8, 12, 20, 0.55) 55%, rgba(8, 12, 20, 0) 100%)',
           }}
           aria-hidden="true"
         />
@@ -118,7 +129,7 @@ export const Hero: React.FC = () => {
             initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="headline-gradient flex items-baseline justify-center flex-wrap sm:flex-nowrap gap-x-0"
+            className="headline-gradient flex items-baseline justify-center flex-wrap sm:flex-nowrap gap-x-[0.3em] sm:gap-x-0"
             style={{ marginTop: '22.6vh' }}
           >
             <span data-nl="line1-word1">Justice,</span>
@@ -145,7 +156,7 @@ export const Hero: React.FC = () => {
           ROTATING BADGE (center ~88.3% left, ~19% top, diameter ~7vw)
           ========================================================================= */}
       <div
-        className="absolute z-20 pointer-events-none"
+        className="absolute z-20 pointer-events-none hidden lg:block"
         style={{
           left: '88.3%',
           top: '17.9%',
@@ -181,7 +192,7 @@ export const Hero: React.FC = () => {
         initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, delay: 0.48, ease: [0.16, 1, 0.3, 1] }}
-        className="ai-card-container absolute z-30 left-1/2 -translate-x-1/2 lg:translate-x-0 w-[92vw] lg:w-[32.7vw] bottom-[11vh] lg:bottom-auto lg:h-[19vh] min-h-[168px] max-h-[236px]"
+        className="ai-card-container absolute z-30 inset-x-0 mx-auto lg:right-auto lg:mx-0 w-[92vw] lg:w-[32.7vw] bottom-[17vh] sm:bottom-[12vh] lg:bottom-auto h-[176px] lg:h-[19vh] min-h-[168px] max-h-[236px]"
       >
         <AICard />
       </motion.div>
@@ -203,6 +214,6 @@ export const Hero: React.FC = () => {
           BOTTOM TAGLINE (center ~94% vh)
           ========================================================================= */}
       <BottomTagline />
-    </main>
+    </section>
   );
 };

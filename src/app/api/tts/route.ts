@@ -16,6 +16,12 @@ const TTS_QUOTA_MAP = {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!TTS_PROVIDERS.some((provider) => provider.isConfigured())) {
+      return Response.json(
+        { error: 'Voice playback is not configured in this preview. Please read the response on screen.' },
+        { status: 503 }
+      );
+    }
     const body = await req.json();
     const { text, language = 'hi-IN', gender = 'Female' } = body as {
       text: string;

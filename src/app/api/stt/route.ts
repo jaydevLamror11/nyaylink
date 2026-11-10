@@ -17,6 +17,12 @@ const STT_QUOTA_MAP = {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!STT_PROVIDERS.some((provider) => provider.isConfigured())) {
+      return Response.json(
+        { error: 'Voice transcription is not configured in this preview. Please type your question instead.' },
+        { status: 503 }
+      );
+    }
     const formData = await req.formData();
     const audioFile = formData.get('file') as Blob | null;
     const languageParam = (formData.get('language') as string) || 'hi-IN';

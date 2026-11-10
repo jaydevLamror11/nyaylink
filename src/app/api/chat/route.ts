@@ -28,6 +28,12 @@ const LLM_QUOTA_MAP = {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!LLM_PROVIDERS.some((provider) => provider.isConfigured())) {
+      return Response.json(
+        { error: 'AI guidance is not configured in this preview. You can still browse the advocate directory. No legal advice has been generated.' },
+        { status: 503 }
+      );
+    }
     const body = await req.json();
     const { messages, language = 'hi-IN', sessionId } = body as {
       messages: ChatMessage[];
