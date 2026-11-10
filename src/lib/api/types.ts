@@ -75,6 +75,30 @@ export interface VerifyOtpResult {
   session: Session | null;
 }
 
+export type EventType = 'consultation' | 'hearing' | 'deadline' | 'reminder';
+export type EventStatus = 'scheduled' | 'completed' | 'cancelled';
+
+export interface CalendarEvent {
+  id: string;
+  type: EventType;
+  title: string;
+  /** ISO timestamp. For all-day events this is local midnight of the day. */
+  start: string;
+  durationMin: number;
+  allDay: boolean;
+  /** The other party: the client (advocate view) or the advocate (client view). */
+  withName?: string;
+  mode?: string;
+  location?: string;
+  notes?: string;
+  status: EventStatus;
+  /** Illustrative event loaded from the demo schedule, not a real appointment. */
+  sample?: boolean;
+  createdAt: string;
+}
+
+export type CalendarEventInput = Omit<CalendarEvent, 'id' | 'createdAt'>;
+
 export class ApiError extends Error {
   code: string;
   constructor(code: string, message: string) {
@@ -93,4 +117,10 @@ export interface ApiClient {
   getSession(): Promise<Session | null>;
   getProfile(): Promise<AdvocateProfile | ClientProfile | null>;
   listLawyers(filters?: LawyerFilters): Promise<Lawyer[]>;
+  /** Calendar events of the signed-in user. */
+  listEvents(): Promise<CalendarEvent[]>;
+  createEvent(input: CalendarEventInput): Promise<CalendarEvent>;
+  createEvents(inputs: CalendarEventInput[]): Promise<CalendarEvent[]>;
+  updateEvent(id: string, patch: Partial<CalendarEventInput>): Promise<CalendarEvent>;
+  deleteEvent(id: string): Promise<void>;
 }

@@ -4,6 +4,8 @@ import {
   type AdvocateProfile,
   type AdvocateSignupData,
   type ApiClient,
+  type CalendarEvent,
+  type CalendarEventInput,
   type ClientProfile,
   type ClientSignupData,
   type Lawyer,
@@ -68,6 +70,14 @@ function toPublic(a: StoredAdvocate): Lawyer {
     practiceAreas: a.practiceAreas, languages: a.languages, feeInr: a.feeInr,
     modes: a.modes, verificationStatus: a.verificationStatus, createdAt: a.createdAt,
   };
+}
+
+const eventsKey = (userId: string) => `nyaylink:mock:events:${userId}`;
+
+function currentUserId(): string {
+  const s = read<Session | null>(SESSION_KEY, null);
+  if (!s?.userId) throw new ApiError('unauthenticated', 'Please sign in to use the calendar.');
+  return s.userId;
 }
 
 export const mockApi: ApiClient = {
@@ -198,5 +208,37 @@ export const mockApi: ApiClient = {
       if (q && !`${l.name} ${l.city}`.toLowerCase().includes(q)) return false;
       return true;
     });
+  },
+  async listEvents() {
+    return read<CalendarEvent[]>(eventsKey(currentUserId()), []);
+  },
+
+  async createEvent(input: CalendarEventInput) {
+    const key = eventsKey(currentUserId());
+    const event: CalendarEvent = { ...input, id: id('ev'), createdAt: new Date().toISOString() };
+    write(key, [...read<CalendarEvent[]>(key, []), event]);
+    return event;
+  },
+
+  async createEvents(inputs: CalendarEventInput[]) {
+    const key = eventsKey(currentUserId());
+    const created = inputs.map<CalendarEvent>((i) => ({ ...i, id: id('ev'), createdAt: new Date().toISOString() }));
+    write(key, [...read<CalendarEvent[]>(key, []), ...created]);
+    return created;
+  },
+
+  async updateEvent(eventId, patch) {
+    const key = eventsKey(currentUserId());
+    const all = read<CalendarEvent[]>(key, []);
+    const current = all.find((e) => e.id === eventId);
+    if (!current) throw new ApiError('event_not_found', 'This event no longer exists.');
+    const updated = { ...current, ...patch };
+    write(key, all.map((e) => (e.id === eventId ? updated : e)));
+    return updated;
+  },
+
+  async deleteEvent(eventId) {
+    const key = eventsKey(currentUserId());
+    write(key, read<CalendarEvent[]>(key, []).filter((e) => e.id !== eventId));
   },
 };
