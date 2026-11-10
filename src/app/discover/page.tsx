@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function DiscoverPage() {
   return (
-    <Suspense fallback={<div className="min-h-[100dvh] bg-[#0A0E16]" />}>
+    <Suspense fallback={<div className="min-h-[100dvh] bg-[#FAF6EE]" />}>
       <DirectoryView />
     </Suspense>
   );
