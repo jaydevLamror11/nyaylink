@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { AdvocateGuard } from '@/components/dashboard/AdvocateGuard';
+import { RoleGuard } from '@/components/dashboard/RoleGuard';
 
 export const metadata: Metadata = {
   title: 'Advocate dashboard · NyayLink',
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  return <AdvocateGuard>{children}</AdvocateGuard>;
+  return <RoleGuard role="advocate">{children}</RoleGuard>;
 }

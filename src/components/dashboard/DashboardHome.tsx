@@ -1,21 +1,30 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AlertCircle, CalendarCheck, CalendarClock, CalendarDays, Gavel, Plus, X } from 'lucide-react';
 import { api, type AdvocateProfile, type ClientProfile } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-areas';
 import { languageLabel } from '@/lib/language-options';
+import { useEvents } from '@/lib/calendar/use-events';
+import { eventStats, upcomingEvents } from '@/lib/calendar/stats';
+import { formatLongDay } from '@/lib/calendar/dates';
+import { MiniMonth } from '@/components/calendar/MiniMonth';
+import { StatCard, UpcomingList } from '@/components/calendar/summary';
 import { DASHBOARD_BANNER_KEY } from '@/components/auth/AdvocateSignup';
 import { DashboardFrame } from './DashboardFrame';
 
 const isAdvocate = (p: AdvocateProfile | ClientProfile | null): p is AdvocateProfile =>
   !!p && 'enrollmentNumber' in p;
 
+const card = 'rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF]';
+const CAL = '/dashboard/calendar';
+
 export function DashboardHome() {
   const [profile, setProfile] = useState<AdvocateProfile | null | undefined>(undefined);
   const [banner, setBanner] = useState(false);
+  const { events, error } = useEvents();
 
   useEffect(() => {
     // One-time banner: read and clear the flag set at signup.
@@ -26,93 +35,118 @@ export function DashboardHome() {
     api.getProfile().then((p) => setProfile(isAdvocate(p) ? p : null));
   }, []);
 
+  const now = new Date();
+  const stats = useMemo(() => (events ? eventStats(events) : null), [events]);
+  const upcoming = useMemo(() => (events ? upcomingEvents(events) : []), [events]);
   const firstName = profile?.name.split(' ')[0];
 
   return (
-    <DashboardFrame>
+    <DashboardFrame role="advocate">
       {banner && (
-        <div role="status" className="nl-fade-up mb-8 flex items-start justify-between gap-4 rounded-lg border border-[rgba(201,164,106,0.4)] bg-[rgba(201,164,106,0.06)] px-4 py-3.5 text-[14px] text-[#F3EDE2]">
-          <p>Your profile has been submitted. <span className="text-[#A39B8C]">(Demo: enrollment check auto-approved.)</span></p>
-          <button type="button" onClick={() => setBanner(false)} aria-label="Dismiss" className="text-[#A39B8C] hover:text-[#F3EDE2]">
+        <div role="status" className="nl-fade-up mb-6 flex items-start justify-between gap-4 rounded-lg border border-[rgba(143,106,42,0.4)] bg-[rgba(143,106,42,0.06)] px-4 py-3.5 text-[14px] text-[#1F1A12]">
+          <p>Your profile has been submitted. <span className="text-[#6A6154]">(Demo: enrollment check auto-approved.)</span></p>
+          <button type="button" onClick={() => setBanner(false)} aria-label="Dismiss" className="text-[#6A6154] hover:text-[#1F1A12]">
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
-      <p className="text-[12px] uppercase tracking-[0.2em] text-[#C9A46A]">Overview</p>
-      <h1 className="mt-3 font-playfair text-[32px] font-medium leading-tight sm:text-[40px]">
-        {profile === undefined ? <span className="inline-block h-10 w-64 animate-pulse rounded bg-[#111724] align-middle" /> : `Welcome, ${firstName ?? 'Advocate'}`}
-      </h1>
-      <p className="mt-2 max-w-xl text-[15px] text-[#A39B8C]">
-        This is how your listing reads in the directory. Clients find you by practice area, language and mode — never by paid placement.
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[12px] uppercase tracking-[0.2em] text-[#8F6A2A]">{formatLongDay(now)}</p>
+          <h1 className="mt-2 font-playfair text-[30px] font-medium leading-tight sm:text-[38px]">
+            {profile === undefined ? <span className="inline-block h-9 w-60 animate-pulse rounded bg-[#FFFFFF] align-middle" /> : `Welcome, ${firstName ?? 'Advocate'}`}
+          </h1>
+        </div>
+        <Link
+          href={CAL}
+          className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#8F6A2A] px-5 text-[14.5px] font-medium text-[#FFFDF8] transition-colors hover:bg-[#7A5A22]"
+        >
+          <Plus className="h-4 w-4" aria-hidden />
+          Add to calendar
+        </Link>
+      </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <section className="rounded-xl border border-[rgba(243,237,226,0.12)] bg-[#111724] p-6 sm:p-8" aria-labelledby="profile-h">
-          <div className="flex items-start justify-between gap-4">
-            <h2 id="profile-h" className="font-playfair text-[22px] font-medium">Your listing</h2>
-            {profile && (
-              <span className="rounded-full border border-[rgba(201,164,106,0.35)] px-2.5 py-1 text-[11.5px] text-[#C9A46A]">
-                Demo check · not Bar Council verified
-              </span>
-            )}
+      {/* At a glance */}
+      <section aria-label="At a glance" className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <StatCard label="Today" value={stats?.today ?? '–'} hint="Items left on today's schedule" icon={<CalendarClock className="h-[18px] w-[18px]" aria-hidden />} accent />
+        <StatCard label="Next 7 days" value={stats?.next7 ?? '–'} hint="Appointments, hearings and deadlines" icon={<CalendarDays className="h-[18px] w-[18px]" aria-hidden />} />
+        <StatCard label="Consultations" value={stats?.consultations ?? '–'} hint="Upcoming and scheduled" icon={<CalendarCheck className="h-[18px] w-[18px]" aria-hidden />} />
+        <StatCard label="Deadlines this week" value={stats?.deadlines7 ?? '–'} hint="Filings and due dates" icon={<Gavel className="h-[18px] w-[18px]" aria-hidden />} />
+      </section>
+
+      {stats && stats.needsUpdate > 0 && (
+        <Link href={`${CAL}`} className="mt-4 flex items-center gap-3 rounded-lg border border-[rgba(180,69,43,0.4)] bg-[rgba(180,69,43,0.07)] px-4 py-3 text-[14px] text-[#1F1A12] hover:border-[#B4452B]">
+          <AlertCircle className="h-4 w-4 shrink-0 text-[#A33F27]" aria-hidden />
+          <span>
+            {stats.needsUpdate} past {stats.needsUpdate === 1 ? 'event is' : 'events are'} still marked scheduled. <span className="text-[#A33F27] underline-offset-4 hover:underline">Review in calendar</span>
+          </span>
+        </Link>
+      )}
+
+      <div className="mt-8 grid grid-cols-1 gap-5 xl:grid-cols-[1.35fr_1fr]">
+        <section className={`${card} p-5 sm:p-6`} aria-labelledby="up-h">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <h2 id="up-h" className="font-playfair text-[22px] font-medium">Up next</h2>
+            <Link href={CAL} className="text-[13.5px] text-[#8F6A2A] underline-offset-4 hover:underline">
+              Full calendar
+            </Link>
           </div>
-          {profile === undefined ? (
-            <div className="mt-6 space-y-3">
-              {[0, 1, 2, 3].map((i) => <div key={i} className="h-5 animate-pulse rounded bg-[#0E1420]" />)}
+          {error ? (
+            <p className="text-[14px] text-[#6A6154]">Your schedule could not be loaded.</p>
+          ) : events === null ? (
+            <div className="space-y-2.5" aria-busy="true">
+              {[0, 1, 2].map((i) => <div key={i} className="h-16 animate-pulse rounded-lg bg-[#F4EEE2]" />)}
             </div>
-          ) : profile === null ? (
-            <p className="mt-6 text-[14.5px] text-[#A39B8C]">
-              No advocate profile is stored on this device. Profiles live in this browser while NyayLink runs in demo mode.
-            </p>
           ) : (
-            <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-5 text-[14.5px] sm:grid-cols-2">
-              <Item k="Name on roll" v={profile.name} />
-              <Item k="City" v={profile.city} />
-              <Item k="Bar Council" v={barCouncilName(profile.barCouncil)} />
-              <Item k="Enrollment" v={`${profile.enrollmentNumber} · ${profile.enrollmentYear}`} mono />
-              <Item k="Indicative fee" v={`₹${profile.feeInr.toLocaleString('en-IN')}`} />
-              <Item k="Modes" v={profile.modes.map((m) => CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m).join(', ')} />
-              <div className="sm:col-span-2">
-                <dt className="text-[12.5px] text-[#A39B8C]">Practice areas</dt>
-                <dd className="mt-2 flex flex-wrap gap-1.5">
-                  {profile.practiceAreas.map((p) => (
-                    <span key={p} className="rounded-full border border-[rgba(243,237,226,0.12)] px-2.5 py-1 text-[13px]">{practiceAreaLabel(p)}</span>
-                  ))}
-                </dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-[12.5px] text-[#A39B8C]">Languages</dt>
-                <dd className="mt-2 flex flex-wrap gap-1.5">
-                  {profile.languages.map((l) => (
-                    <span key={l} lang={l} className="rounded-full border border-[rgba(243,237,226,0.12)] px-2.5 py-1 text-[13px]">{languageLabel(l)}</span>
-                  ))}
-                </dd>
-              </div>
-            </dl>
+            <UpcomingList events={upcoming} calendarHref={CAL} limit={6} />
           )}
         </section>
 
-        <div className="space-y-6">
-          <section className="rounded-xl border border-[rgba(243,237,226,0.12)] bg-[#111724] p-6" aria-labelledby="req-h">
-            <h2 id="req-h" className="font-playfair text-[20px] font-medium">Consultation requests</h2>
-            <div className="mt-5 rounded-lg border border-dashed border-[rgba(243,237,226,0.14)] px-4 py-6 text-center">
-              <p className="font-playfair text-[30px] text-[#C9A46A]">0</p>
-              <p className="mt-1 text-[13.5px] text-[#A39B8C]">
-                No requests yet. In demo mode, booking requests from the directory are not sent to advocates.
-              </p>
-            </div>
+        <div className="space-y-5">
+          <section className={`${card} p-5`} aria-label="Month overview">
+            <MiniMonth events={events ?? []} calendarHref={CAL} />
           </section>
-          <section className="rounded-xl border border-[rgba(243,237,226,0.12)] p-6" aria-labelledby="ethics-h">
-            <h2 id="ethics-h" className="text-[13px] uppercase tracking-[0.16em] text-[#A39B8C]">Directory rules</h2>
-            <ul className="mt-4 space-y-2.5 text-[14px] leading-relaxed text-[#F3EDE2]/85">
-              <li>Listings are neutral: no ranking for payment, no ratings, no testimonials.</li>
-              <li>Fees are indicative and set by you.</li>
-              <li>Clients contact you; NyayLink does not solicit on your behalf.</li>
-            </ul>
-            <Link href="/discover" className="mt-5 inline-block text-[14px] text-[#C9A46A] underline-offset-4 hover:underline">
-              See the directory
-            </Link>
+
+          <section className={`${card} p-5 sm:p-6`} aria-labelledby="profile-h">
+            <div className="flex items-start justify-between gap-3">
+              <h2 id="profile-h" className="font-playfair text-[20px] font-medium">Your listing</h2>
+              {profile && (
+                <span className="rounded-full border border-[rgba(143,106,42,0.35)] px-2.5 py-1 text-[11px] text-[#8F6A2A]">
+                  Demo check
+                </span>
+              )}
+            </div>
+            {profile === undefined ? (
+              <div className="mt-5 space-y-3">
+                {[0, 1, 2].map((i) => <div key={i} className="h-5 animate-pulse rounded bg-[#F4EEE2]" />)}
+              </div>
+            ) : profile === null ? (
+              <p className="mt-4 text-[14px] leading-relaxed text-[#6A6154]">
+                No advocate profile is stored on this device. Profiles live in this browser while NyayLink runs in demo mode.
+              </p>
+            ) : (
+              <>
+                <dl className="mt-5 space-y-3 text-[14px]">
+                  <Row k="Name on roll" v={profile.name} />
+                  <Row k="City" v={profile.city} />
+                  <Row k="Bar Council" v={barCouncilName(profile.barCouncil)} />
+                  <Row k="Enrollment" v={`${profile.enrollmentNumber} · ${profile.enrollmentYear}`} mono />
+                  <Row k="Indicative fee" v={`₹${profile.feeInr.toLocaleString('en-IN')}`} />
+                  <Row k="Modes" v={profile.modes.map((m) => CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m).join(', ')} />
+                  <Row k="Languages" v={profile.languages.map(languageLabel).join(', ')} />
+                </dl>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {profile.practiceAreas.map((p) => (
+                    <span key={p} className="rounded-full border border-[rgba(143,106,42,0.3)] px-2.5 py-1 text-[12.5px] text-[#7A5820]">{practiceAreaLabel(p)}</span>
+                  ))}
+                </div>
+                <p className="mt-5 border-t border-[rgba(31,26,18,0.08)] pt-4 text-[12.5px] leading-relaxed text-[#6A6154]">
+                  Not verified with any Bar Council. Listings are neutral: no paid ranking, no ratings, no testimonials.{' '}
+                  <Link href="/discover" className="text-[#8F6A2A] underline-offset-4 hover:underline">See the directory</Link>
+                </p>
+              </>
+            )}
           </section>
         </div>
       </div>
@@ -120,11 +154,11 @@ export function DashboardHome() {
   );
 }
 
-function Item({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
+function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   return (
-    <div>
-      <dt className="text-[12.5px] text-[#A39B8C]">{k}</dt>
-      <dd className={`mt-1 text-[#F3EDE2] ${mono ? 'font-mono text-[13.5px]' : ''}`}>{v}</dd>
+    <div className="flex items-baseline justify-between gap-4">
+      <dt className="shrink-0 text-[#6A6154]">{k}</dt>
+      <dd className={`text-right text-[#1F1A12] ${mono ? 'font-mono text-[13px]' : ''}`}>{v}</dd>
     </div>
   );
 }
