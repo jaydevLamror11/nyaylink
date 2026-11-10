@@ -3,6 +3,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Mic } from 'lucide-react';
+import { useT } from '@/lib/i18n/locale';
 
 interface LanguageChip {
   name: string;
@@ -17,6 +18,7 @@ const CHIPS: LanguageChip[] = [
 ];
 
 export const AICard: React.FC = () => {
+  const t = useT();
   const router = useRouter();
 
   const handleLanguageSelect = (lang: string) => {
@@ -65,13 +67,13 @@ export const AICard: React.FC = () => {
               data-nl="card-title"
               className="text-[clamp(18px,1.6vw,21px)] font-medium text-[#F3EDE2] tracking-[-0.01em] leading-tight"
             >
-              Ask NyayLink AI
+              {t('Ask NyayLink AI')}
             </h3>
             <p
               data-nl="card-sub"
               className="text-[clamp(13px,1.15vw,14px)] text-[#F3EDE2]/80 font-normal leading-normal mt-0.5"
             >
-              Get instant legal guidance in your language.
+              {t('Get instant legal guidance in your language.')}
             </p>
           </div>
         </div>
@@ -84,8 +86,8 @@ export const AICard: React.FC = () => {
             background: 'radial-gradient(circle at 40% 40%, #F1D7A1 0%, #C9A46A 100%)',
             boxShadow: '0 0 20px rgba(201, 164, 106, 0.4)',
           }}
-          aria-label="Voice Legal Guidance"
-          title="Speak to NyayLink AI"
+          aria-label={t('Voice Legal Guidance')}
+          title={t('Speak to NyayLink AI')}
         >
           <Mic className="w-6 h-6 text-[#141210]" strokeWidth={2.4} aria-hidden="true" />
         </button>

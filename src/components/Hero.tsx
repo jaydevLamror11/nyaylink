@@ -3,12 +3,14 @@
 import React from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useT } from '@/lib/i18n/locale';
 import { RotatingBadge } from './RotatingBadge';
 import { VerticalScrollIndicator } from './VerticalScrollIndicator';
 import { AICard } from './AICard';
 import { BottomTagline } from './BottomTagline';
 
 export const Hero: React.FC = () => {
+  const t = useT();
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -31,7 +33,7 @@ export const Hero: React.FC = () => {
         <div className="absolute inset-0 w-full h-full" style={{ transform: 'none', filter: 'none' }}>
           <Image
             src="/hero/court-bg.jpg"
-            alt="Supreme Court of India illuminated at dusk"
+            alt={t('Supreme Court of India illuminated at dusk')}
             fill
             priority
             unoptimized
@@ -113,7 +115,7 @@ export const Hero: React.FC = () => {
           data-nl="eyebrow"
           className="text-[12px] sm:text-[14px] uppercase tracking-[0.45em] text-[#C9A46A] text-center font-normal"
         >
-          India’s Legal Access Platform
+          {t('India’s Legal Access Platform')}
         </h2>
         <span className="w-[48px] sm:w-[72px] h-[1px] bg-[#C9A46A] shrink-0" aria-hidden="true" />
       </motion.div>
@@ -132,13 +134,13 @@ export const Hero: React.FC = () => {
             className="headline-gradient flex items-baseline justify-center flex-wrap sm:flex-nowrap gap-x-[0.3em] sm:gap-x-0"
             style={{ marginTop: '22.6vh' }}
           >
-            <span data-nl="line1-word1">Justice,</span>
+            <span data-nl="line1-word1">{t("Justice,")}</span>
             <span
               data-nl="line1-gap"
               className="hidden sm:inline-block w-[clamp(42px,10.9vw,198px)] shrink-0"
               aria-hidden="true"
             />
-            <span data-nl="line1-word2">Made</span>
+            <span data-nl="line1-word2">{t("Made")}</span>
           </motion.div>
 
           <motion.div
@@ -147,7 +149,7 @@ export const Hero: React.FC = () => {
             transition={{ duration: 0.9, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
             className="headline-gradient text-center mt-[1.2vh]"
           >
-            <span data-nl="line2">Accessible.</span>
+            <span data-nl="line2">{t("Accessible.")}</span>
           </motion.div>
         </h1>
       </div>

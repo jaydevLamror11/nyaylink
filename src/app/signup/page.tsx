@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
+import { metaText } from '@/lib/i18n/server';
 import { Suspense } from 'react';
 import { RedirectIfSignedIn } from '@/components/auth/RedirectIfSignedIn';
 import { SignupView } from '@/components/auth/SignupView';
 
-export const metadata: Metadata = {
-  title: 'Create your account · NyayLink',
-  description: 'Create a NyayLink account as a client or an enrolled advocate.',
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    ...(await metaText('Create your account · NyayLink', 'Create a NyayLink account as a client or an enrolled advocate.')),
+    robots: { index: false },
+  };
+}
 
 export default function Page() {
   return (

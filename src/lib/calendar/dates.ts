@@ -22,38 +22,56 @@ export function monthGrid(month: Date): Date[] {
   return Array.from({ length: 42 }, (_, i) => addDays(start, i));
 }
 
-export const WEEKDAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export type DateLocale = 'en' | 'hi';
+const tag = (l: DateLocale) => (l === 'hi' ? 'hi-IN' : 'en-IN');
 
-const LOCALE = 'en-IN';
-const timeFmt = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit', hour12: true });
-const monthFmt = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' });
-const longDayFmt = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
-const shortDayFmt = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
+const fmtCache = new Map<string, Intl.DateTimeFormat>();
+function fmt(l: DateLocale, key: string, opts: Intl.DateTimeFormatOptions) {
+  const id = `${l}:${key}`;
+  let f = fmtCache.get(id);
+  if (!f) {
+    f = new Intl.DateTimeFormat(tag(l), opts);
+    fmtCache.set(id, f);
+  }
+  return f;
+}
 
-export const formatTime = (d: Date) => timeFmt.format(d).toLowerCase();
-export const formatMonth = (d: Date) => monthFmt.format(d);
-export const formatLongDay = (d: Date) => longDayFmt.format(d);
-export const formatShortDay = (d: Date) => shortDayFmt.format(d);
+/** Monday first, to match monthGrid. */
+export const weekdaysShort = (l: DateLocale = 'en') =>
+  Array.from({ length: 7 }, (_, i) => fmt(l, 'wd', { weekday: 'short' }).format(new Date(2024, 0, 1 + i)));
+
+export const formatTime = (d: Date, l: DateLocale = 'en') =>
+  fmt(l, 'time', { hour: 'numeric', minute: '2-digit', hour12: true }).format(d).toLowerCase();
+export const formatMonth = (d: Date, l: DateLocale = 'en') => fmt(l, 'month', { month: 'long', year: 'numeric' }).format(d);
+export const formatLongDay = (d: Date, l: DateLocale = 'en') =>
+  fmt(l, 'long', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+export const formatShortDay = (d: Date, l: DateLocale = 'en') =>
+  fmt(l, 'short', { weekday: 'short', day: 'numeric', month: 'short' }).format(d);
 
 export const eventStart = (e: CalendarEvent) => new Date(e.start);
 export const eventEnd = (e: CalendarEvent) =>
   e.allDay ? addDays(startOfDay(new Date(e.start)), 1) : new Date(new Date(e.start).getTime() + e.durationMin * 60000);
 
-export function formatDuration(min: number) {
-  if (min < 60) return `${min} min`;
+export function formatDuration(min: number, l: DateLocale = 'en') {
+  const hi = l === 'hi';
+  if (min < 60) return hi ? `${min} मिनट` : `${min} min`;
   const h = Math.floor(min / 60);
   const m = min % 60;
+  if (hi) return m ? `${h} घंटा ${m} मिनट` : `${h} घंटा`;
   return m ? `${h} h ${m} min` : `${h} h`;
 }
 
+export type RelativeDay = { kind: 'today' | 'tomorrow' | 'yesterday' | 'ahead' | 'ago'; days: number; label: string };
+
 /** "Today", "Tomorrow", "In 3 days", "2 days ago", or null when far away. */
-export function relativeDay(d: Date, now: Date = new Date()): string | null {
+export function relativeDay(d: Date, l: DateLocale = 'en', now: Date = new Date()): RelativeDay | null {
   const diff = Math.round((startOfDay(d).getTime() - startOfDay(now).getTime()) / 86400000);
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Tomorrow';
-  if (diff === -1) return 'Yesterday';
-  if (diff > 1 && diff <= 14) return `In ${diff} days`;
-  if (diff < -1 && diff >= -14) return `${-diff} days ago`;
+  const hi = l === 'hi';
+  if (diff === 0) return { kind: 'today', days: 0, label: hi ? 'आज' : 'Today' };
+  if (diff === 1) return { kind: 'tomorrow', days: 1, label: hi ? 'कल' : 'Tomorrow' };
+  if (diff === -1) return { kind: 'yesterday', days: -1, label: hi ? 'बीता कल' : 'Yesterday' };
+  if (diff > 1 && diff <= 14) return { kind: 'ahead', days: diff, label: hi ? `${diff} दिन में` : `In ${diff} days` };
+  if (diff < -1 && diff >= -14) return { kind: 'ago', days: diff, label: hi ? `${-diff} दिन पहले` : `${-diff} days ago` };
   return null;
 }
 

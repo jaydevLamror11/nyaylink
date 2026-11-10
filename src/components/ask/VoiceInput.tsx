@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useT } from '@/lib/i18n/locale';
 import { LanguageInfo } from '@/lib/languages';
 import { AskI18nStrings } from '@/lib/i18n/ask';
 
@@ -17,6 +18,7 @@ export function VoiceInput({
   onTranscriptComplete,
   autoStart = false,
 }: VoiceInputProps) {
+  const t = useT();
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState('');
@@ -443,7 +445,7 @@ export function VoiceInput({
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               />
             </svg>
-            <span>Transcribing audio…</span>
+            <span>{t('Transcribing audio…')}</span>
           </div>
         ) : (
           <p className="text-sm font-medium text-[#7A5820]">{i18n.tapToSpeak}</p>
@@ -470,7 +472,7 @@ export function VoiceInput({
 
       {/* Error message if any */}
       {errorMessage && (
-        <p className="mt-3 text-xs text-amber-800 max-w-md">{errorMessage}</p>
+        <p className="mt-3 text-xs text-amber-800 max-w-md">{t.opt(errorMessage)}</p>
       )}
 
       {/* Privacy notice */}

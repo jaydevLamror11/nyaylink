@@ -10,7 +10,8 @@ import {
   type SelectHTMLAttributes,
 } from 'react';
 import { Check, ChevronDown, Eye, EyeOff } from 'lucide-react';
-import { t } from '@/lib/i18n/auth';
+import { useAuthT } from '@/lib/i18n/auth';
+import { useT } from '@/lib/i18n/locale';
 import { passwordChecks } from '@/lib/validation/auth';
 import type { Role } from '@/lib/api';
 
@@ -29,6 +30,7 @@ export function AuthHeading({ title, subtitle }: { title: string; subtitle?: Rea
 }
 
 export function RoleToggle({ value, onChange }: { value: Role; onChange: (r: Role) => void }) {
+  const t = useAuthT();
   const roles: Role[] = ['client', 'advocate'];
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
@@ -125,6 +127,7 @@ export const TextInput = forwardRef<HTMLInputElement, InputProps>(function TextI
 
 export const PhoneInput = forwardRef<HTMLInputElement, Omit<InputProps, 'onChange'> & { onValue: (v: string) => void }>(
   function PhoneInput({ error, id, onValue, ...rest }, ref) {
+    const t = useAuthT();
     return (
       <div
         className={`flex h-12 w-full items-stretch overflow-hidden rounded-lg border bg-[#F4EEE2] transition-[border-color,box-shadow] focus-within:border-[#8F6A2A] focus-within:shadow-[0_0_0_3px_rgba(143,106,42,0.15)] ${borderFor(error)}`}
@@ -155,6 +158,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, Omit<InputProps, 'onChang
 );
 
 export function PasswordInput(props: InputProps) {
+  const t = useAuthT();
   const [show, setShow] = useState(false);
   const { error, id, className = '', hasHint, ...rest } = props;
   return (
@@ -181,9 +185,11 @@ export function PasswordInput(props: InputProps) {
 }
 
 export function StrengthHints({ password, id }: { password: string; id: string }) {
+  const t = useAuthT();
+  const tr = useT();
   return (
-    <ul id={id} className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]" aria-label="Password requirements">
-      {passwordChecks(password).map((c) => (
+    <ul id={id} className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]" aria-label={tr('Password requirements')}>
+      {passwordChecks(password, t).map((c) => (
         <li key={c.label} className={`flex items-center gap-1.5 ${c.ok ? 'text-[#8F6A2A]' : 'text-[#6A6154]'}`}>
           <span
             aria-hidden
@@ -194,7 +200,7 @@ export function StrengthHints({ password, id }: { password: string; id: string }
             {c.ok && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
           </span>
           {c.label}
-          <span className="sr-only">{c.ok ? ' met' : ' not met'}</span>
+          <span className="sr-only">{c.ok ? tr(' met') : tr(' not met')}</span>
         </li>
       ))}
     </ul>
@@ -255,6 +261,7 @@ export function PrimaryButton({
 }
 
 export function GoogleButton({ onClick }: { onClick: () => void }) {
+  const t = useAuthT();
   return (
     <button
       type="button"
@@ -273,6 +280,7 @@ export function GoogleButton({ onClick }: { onClick: () => void }) {
 }
 
 export function OrDivider() {
+  const t = useAuthT();
   return (
     <div className="my-6 flex items-center gap-3" role="separator">
       <span className="h-px flex-1 bg-[rgba(31,26,18,0.12)]" />
@@ -390,10 +398,11 @@ export function ChipGroup({
 }
 
 export function FormError({ message }: { message: string | null }) {
+  const tr = useT();
   if (!message) return null;
   return (
     <div role="alert" className="mb-4 rounded-lg border border-[#B4452B]/40 bg-[#B4452B]/[0.07] px-3.5 py-3 text-[13.5px] text-[#F0B3A3]">
-      {message}
+      {tr.opt(message)}
     </div>
   );
 }

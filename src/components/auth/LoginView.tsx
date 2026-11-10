@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, USE_MOCKS, type Role, type VerifyOtpResult } from '@/lib/api';
 import { safeNext } from '@/lib/auth/redirect';
-import { t } from '@/lib/i18n/auth';
-import { advocateLoginSchema, phoneLoginSchema } from '@/lib/validation/auth';
+import { useAuthT } from '@/lib/i18n/auth';
+import { useAuthSchemas } from '@/lib/validation/auth';
 import { AuthShell } from './AuthShell';
 import {
   AuthHeading,
@@ -31,6 +31,8 @@ import { useRoleParam } from './use-role-param';
 type Stage = 'form' | 'otp';
 
 export function LoginView() {
+  const t = useAuthT();
+  const { advocateLoginSchema, phoneLoginSchema } = useAuthSchemas();
   const { role, next, setRole, withParams } = useRoleParam();
   const router = useRouter();
   const [stage, setStage] = useState<Stage>('form');

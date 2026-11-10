@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { metaText } from '@/lib/i18n/server';
 import { Suspense } from 'react';
 import { DirectoryView } from '@/components/discover/DirectoryView';
 
-export const metadata: Metadata = {
-  title: 'Advocate directory · NyayLink',
-  description: 'A neutral directory of advocates, filterable by practice area, language and consultation mode.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    ...(await metaText('Advocate directory · NyayLink', 'A neutral directory of advocates, filterable by practice area, language and consultation mode.')),
+  };
+}
 
 export default function DiscoverPage() {
   return (

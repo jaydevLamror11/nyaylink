@@ -1,15 +1,17 @@
+import { N } from '@/lib/i18n/translate';
+
 /** Intake categories (see lib/ai/prompts.ts IntakeSchema) with plain-language labels. */
 export const PRACTICE_AREAS = [
-  { id: 'property', label: 'Property & land' },
-  { id: 'family', label: 'Family & marriage' },
-  { id: 'criminal', label: 'Police & criminal matters' },
-  { id: 'consumer', label: 'Consumer complaints' },
-  { id: 'labour', label: 'Work & salary' },
-  { id: 'cyber', label: 'Online fraud & cyber' },
-  { id: 'business', label: 'Business & contracts' },
-  { id: 'tenancy', label: 'Renting & tenancy' },
-  { id: 'documents', label: 'Documents & affidavits' },
-  { id: 'other', label: 'Something else' },
+  { id: 'property', label: N('Property & land') },
+  { id: 'family', label: N('Family & marriage') },
+  { id: 'criminal', label: N('Police & criminal matters') },
+  { id: 'consumer', label: N('Consumer complaints') },
+  { id: 'labour', label: N('Work & salary') },
+  { id: 'cyber', label: N('Online fraud & cyber') },
+  { id: 'business', label: N('Business & contracts') },
+  { id: 'tenancy', label: N('Renting & tenancy') },
+  { id: 'documents', label: N('Documents & affidavits') },
+  { id: 'other', label: N('Something else') },
 ] as const;
 
 export type PracticeAreaId = (typeof PRACTICE_AREAS)[number]['id'];
@@ -29,9 +31,9 @@ export function resolvePracticeArea(input?: string | null): PracticeAreaId | nul
 }
 
 export const CONSULTATION_MODES = [
-  { id: 'video', label: 'Video' },
-  { id: 'phone', label: 'Phone' },
-  { id: 'in_person', label: 'In person' },
+  { id: 'video', label: N('Video') },
+  { id: 'phone', label: N('Phone') },
+  { id: 'in_person', label: N('In person') },
 ] as const;
 
 export type ConsultationMode = (typeof CONSULTATION_MODES)[number]['id'];

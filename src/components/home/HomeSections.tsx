@@ -16,6 +16,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { PRACTICE_AREAS } from '@/lib/constants/practice-areas';
+import { useT } from '@/lib/i18n/locale';
+import { N } from '@/lib/i18n/translate';
 
 function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
   const reduce = useReducedMotion();
@@ -33,11 +35,12 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
 }
 
 function SectionHeading({ eyebrow, title, intro }: { eyebrow: string; title: string; intro?: string }) {
+  const t = useT();
   return (
     <div className="max-w-2xl">
-      <p className="text-[12px] uppercase tracking-[0.3em] text-[#8F6A2A]">{eyebrow}</p>
-      <h2 className="mt-4 font-playfair text-[32px] font-medium leading-[1.15] text-[#1F1A12] sm:text-[44px]">{title}</h2>
-      {intro && <p className="mt-4 text-[16px] leading-relaxed text-[#6A6154]">{intro}</p>}
+      <p className="text-[12px] uppercase tracking-[0.3em] text-[#8F6A2A]">{t(eyebrow)}</p>
+      <h2 className="mt-4 font-playfair text-[32px] font-medium leading-[1.15] text-[#1F1A12] sm:text-[44px]">{t(title)}</h2>
+      {intro && <p className="mt-4 text-[16px] leading-relaxed text-[#6A6154]">{t(intro)}</p>}
     </div>
   );
 }
@@ -47,31 +50,32 @@ const wrap = 'mx-auto w-full max-w-6xl px-5 sm:px-8';
 const STEPS = [
   {
     n: '01',
-    title: 'Describe your situation',
-    body: 'Speak or type in the language you are most comfortable with. Nothing needs to be in legal vocabulary.',
+    title: N('Describe your situation'),
+    body: N('Speak or type in the language you are most comfortable with. Nothing needs to be in legal vocabulary.'),
   },
   {
     n: '02',
-    title: 'Understand your options',
-    body: 'Get a plain-language overview of the kind of matter it is, which documents to keep ready and what usually comes next.',
+    title: N('Understand your options'),
+    body: N('Get a plain-language overview of the kind of matter it is, which documents to keep ready and what usually comes next.'),
   },
   {
     n: '03',
-    title: 'Talk to an advocate',
-    body: 'Browse advocates by practice area, language and consultation mode, then request a consultation.',
+    title: N('Talk to an advocate'),
+    body: N('Browse advocates by practice area, language and consultation mode, then request a consultation.'),
   },
 ];
 
 const FEATURES = [
-  { icon: Mic, title: 'Speak in your language', body: 'Voice and text intake in Hindi, English and ten more Indian languages.' },
-  { icon: FileText, title: 'Plain-language guidance', body: 'General information about your rights, written to be understood, not to impress.' },
-  { icon: Search, title: 'A neutral directory', body: 'Advocates are listed newest first. Position is never sold and profiles cannot advertise.' },
-  { icon: Wallet, title: 'Fees shown up front', body: 'Each profile shows an indicative consultation fee before you request anything.' },
-  { icon: CalendarClock, title: 'Video, phone or in person', body: 'Choose the way you want to speak with an advocate and filter the directory by it.' },
-  { icon: Lock, title: 'Private by default', body: 'Voice is turned into text for your review and is not recorded. You decide what is sent.' },
+  { icon: Mic, title: N('Speak in your language'), body: N('Voice and text intake in Hindi, English and ten more Indian languages.') },
+  { icon: FileText, title: N('Plain-language guidance'), body: N('General information about your rights, written to be understood, not to impress.') },
+  { icon: Search, title: N('A neutral directory'), body: N('Advocates are listed newest first. Position is never sold and profiles cannot advertise.') },
+  { icon: Wallet, title: N('Fees shown up front'), body: N('Each profile shows an indicative consultation fee before you request anything.') },
+  { icon: CalendarClock, title: N('Video, phone or in person'), body: N('Choose the way you want to speak with an advocate and filter the directory by it.') },
+  { icon: Lock, title: N('Private by default'), body: N('Voice is turned into text for your review and is not recorded. You decide what is sent.') },
 ];
 
 export function HomeSections() {
+  const t = useT();
   return (
     <>
       {/* About */}
@@ -79,9 +83,9 @@ export function HomeSections() {
         <div className={wrap}>
           <Reveal>
             <SectionHeading
-              eyebrow="About NyayLink"
-              title="Most people do not know where to start. We help with the first step."
-              intro="A legal problem usually begins with questions: Is this serious? Do I need a lawyer? Who can I trust? NyayLink gives you a calm place to ask, and a straight path to a real advocate when you need one."
+              eyebrow={N('About NyayLink')}
+              title={N('Most people do not know where to start. We help with the first step.')}
+              intro={N('A legal problem usually begins with questions: Is this serious? Do I need a lawyer? Who can I trust? NyayLink gives you a calm place to ask, and a straight path to a real advocate when you need one.')}
             />
           </Reveal>
 
@@ -91,8 +95,8 @@ export function HomeSections() {
                 <Reveal delay={i * 0.08} className="h-full">
                   <div className="h-full rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] p-7">
                     <span className="font-playfair text-[40px] leading-none text-[#8F6A2A]/80">{s.n}</span>
-                    <h3 className="mt-5 text-[19px] font-medium text-[#1F1A12]">{s.title}</h3>
-                    <p className="mt-2.5 text-[15px] leading-relaxed text-[#6A6154]">{s.body}</p>
+                    <h3 className="mt-5 text-[19px] font-medium text-[#1F1A12]">{t(s.title)}</h3>
+                    <p className="mt-2.5 text-[15px] leading-relaxed text-[#6A6154]">{t(s.body)}</p>
                   </div>
                 </Reveal>
               </li>
@@ -106,9 +110,9 @@ export function HomeSections() {
         <div className={wrap}>
           <Reveal>
             <SectionHeading
-              eyebrow="What you get"
-              title="Built for people, not for paperwork."
-              intro="Every part of NyayLink is designed around one idea: you should understand what is happening and what it will cost before you commit to anything."
+              eyebrow={N('What you get')}
+              title={N('Built for people, not for paperwork.')}
+              intro={N('Every part of NyayLink is designed around one idea: you should understand what is happening and what it will cost before you commit to anything.')}
             />
           </Reveal>
 
@@ -119,8 +123,8 @@ export function HomeSections() {
                   <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(143,106,42,0.4)] text-[#8F6A2A]">
                     <f.icon className="h-5 w-5" strokeWidth={1.6} aria-hidden />
                   </div>
-                  <h3 className="mt-5 text-[18px] font-medium text-[#1F1A12]">{f.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#6A6154]">{f.body}</p>
+                  <h3 className="mt-5 text-[18px] font-medium text-[#1F1A12]">{t(f.title)}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#6A6154]">{t(f.body)}</p>
                 </Reveal>
               </li>
             ))}
@@ -131,10 +135,9 @@ export function HomeSections() {
               <div className="flex items-start gap-4">
                 <BadgeCheck className="mt-0.5 h-6 w-6 shrink-0 text-[#8F6A2A]" strokeWidth={1.6} aria-hidden />
                 <div>
-                  <p className="text-[16px] font-medium text-[#1F1A12]">NyayLink is currently a preview</p>
+                  <p className="text-[16px] font-medium text-[#1F1A12]">{t('NyayLink is currently a preview')}</p>
                   <p className="mt-1 text-[14.5px] leading-relaxed text-[#6A6154]">
-                    The directory shows sample profiles, booking is a demonstration and no advocate has been verified with a
-                    Bar Council yet. We will say so plainly until that changes.
+                    {t('The directory shows sample profiles, booking is a demonstration and no advocate has been verified with a Bar Council yet. We will say so plainly until that changes.')}
                   </p>
                 </div>
               </div>
@@ -142,7 +145,7 @@ export function HomeSections() {
                 href="/discover"
                 className="shrink-0 rounded-full border border-[#8F6A2A] px-5 py-2.5 text-center text-[14.5px] text-[#7A5820] transition-colors hover:bg-[#8F6A2A] hover:text-[#FFFDF8]"
               >
-                Browse the directory
+                {t('Browse the directory')}
               </Link>
             </div>
           </Reveal>
@@ -154,9 +157,9 @@ export function HomeSections() {
         <div className={wrap}>
           <Reveal>
             <SectionHeading
-              eyebrow="Practice areas"
-              title="Find help for the problem you actually have."
-              intro="Pick the area closest to your situation. You can narrow by language and consultation mode once you are in the directory."
+              eyebrow={N('Practice areas')}
+              title={N('Find help for the problem you actually have.')}
+              intro={N('Pick the area closest to your situation. You can narrow by language and consultation mode once you are in the directory.')}
             />
           </Reveal>
 
@@ -170,7 +173,7 @@ export function HomeSections() {
                   >
                     <span className="flex items-center gap-4">
                       <Scale className="h-5 w-5 shrink-0 text-[#8F6A2A]" strokeWidth={1.5} aria-hidden />
-                      <span className="text-[16px] text-[#1F1A12]">{p.label}</span>
+                      <span className="text-[16px] text-[#1F1A12]">{t(p.label)}</span>
                     </span>
                     <span aria-hidden className="text-[#8F6A2A] transition-transform group-hover:translate-x-1">
                       &rarr;
@@ -189,16 +192,16 @@ export function HomeSections() {
           <Reveal className="h-full">
             <div className="flex h-full flex-col rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] p-8 sm:p-10">
               <Languages className="h-7 w-7 text-[#8F6A2A]" strokeWidth={1.5} aria-hidden />
-              <h2 className="mt-6 font-playfair text-[28px] font-medium leading-tight text-[#1F1A12]">Have a question right now?</h2>
+              <h2 className="mt-6 font-playfair text-[28px] font-medium leading-tight text-[#1F1A12]">{t('Have a question right now?')}</h2>
               <p className="mt-3 text-[15.5px] leading-relaxed text-[#6A6154]">
-                Describe your situation in your own words. No account is needed to ask.
+                {t('Describe your situation in your own words. No account is needed to ask.')}
               </p>
               <div className="mt-auto pt-8">
                 <Link
                   href="/ask"
                   className="inline-flex h-12 items-center rounded-lg bg-[#8F6A2A] px-6 text-[15px] font-medium text-[#FFFDF8] transition-colors hover:bg-[#7A5A22]"
                 >
-                  Ask NyayLink
+                  {t('Ask NyayLink')}
                 </Link>
               </div>
             </div>
@@ -206,20 +209,19 @@ export function HomeSections() {
           <Reveal delay={0.08} className="h-full">
             <div className="flex h-full flex-col rounded-xl border border-[rgba(143,106,42,0.3)] bg-[#FFFFFF] p-8 sm:p-10">
               <Scale className="h-7 w-7 text-[#8F6A2A]" strokeWidth={1.5} aria-hidden />
-              <h2 className="mt-6 font-playfair text-[28px] font-medium leading-tight text-[#1F1A12]">Are you an advocate?</h2>
+              <h2 className="mt-6 font-playfair text-[28px] font-medium leading-tight text-[#1F1A12]">{t('Are you an advocate?')}</h2>
               <p className="mt-3 text-[15.5px] leading-relaxed text-[#6A6154]">
-                Create a profile with your Bar Council enrolment details and be found by people who need your practice area
-                and language. No paid placement, no advertising.
+                {t('Create a profile with your Bar Council enrolment details and be found by people who need your practice area and language. No paid placement, no advertising.')}
               </p>
               <div className="mt-auto flex flex-wrap items-center gap-4 pt-8">
                 <Link
                   href="/signup?role=advocate"
                   className="inline-flex h-12 items-center rounded-lg border border-[#8F6A2A] px-6 text-[15px] text-[#7A5820] transition-colors hover:bg-[#8F6A2A] hover:text-[#FFFDF8]"
                 >
-                  Create an advocate profile
+                  {t('Create an advocate profile')}
                 </Link>
                 <Link href="/login?role=advocate" className="text-[14.5px] text-[#6A6154] underline-offset-4 hover:text-[#1F1A12] hover:underline">
-                  Advocate sign in
+                  {t('Advocate sign in')}
                 </Link>
               </div>
             </div>
@@ -233,6 +235,7 @@ export function HomeSections() {
 }
 
 function SiteFooter() {
+  const t = useT();
   return (
     <footer className="border-t border-[rgba(201,164,106,0.15)] bg-[#0E0C0A] py-14">
       <div className={`${wrap} grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]`}>
@@ -242,30 +245,30 @@ function SiteFooter() {
             <span className="font-playfair text-[24px] font-medium text-[#E9CFA0]">NyayLink</span>
           </Link>
           <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-[#A39B8C]">
-            India&rsquo;s legal access platform. Plain-language information and a neutral directory of advocates.
+            {t('India’s legal access platform. Plain-language information and a neutral directory of advocates.')}
           </p>
         </div>
 
-        <nav aria-label="Product">
-          <h2 className="text-[12px] uppercase tracking-[0.25em] text-[#C9A46A]">Product</h2>
+        <nav aria-label={t('Product')}>
+          <h2 className="text-[12px] uppercase tracking-[0.25em] text-[#C9A46A]">{t('Product')}</h2>
           <ul className="mt-4 space-y-2.5 text-[14.5px]">
-            <li><Link href="/ask" className="text-[#A39B8C] hover:text-[#F3EDE2]">Ask a question</Link></li>
-            <li><Link href="/discover" className="text-[#A39B8C] hover:text-[#F3EDE2]">Find an advocate</Link></li>
-            <li><Link href="/signup?role=advocate" className="text-[#A39B8C] hover:text-[#F3EDE2]">For advocates</Link></li>
+            <li><Link href="/ask" className="text-[#A39B8C] hover:text-[#F3EDE2]">{t('Ask a question')}</Link></li>
+            <li><Link href="/discover" className="text-[#A39B8C] hover:text-[#F3EDE2]">{t('Find an advocate')}</Link></li>
+            <li><Link href="/signup?role=advocate" className="text-[#A39B8C] hover:text-[#F3EDE2]">{t('For advocates')}</Link></li>
           </ul>
         </nav>
 
-        <nav aria-label="Account">
-          <h2 className="text-[12px] uppercase tracking-[0.25em] text-[#C9A46A]">Account</h2>
+        <nav aria-label={t('Account')}>
+          <h2 className="text-[12px] uppercase tracking-[0.25em] text-[#C9A46A]">{t('Account')}</h2>
           <ul className="mt-4 space-y-2.5 text-[14.5px]">
-            <li><Link href="/login" className="text-[#A39B8C] hover:text-[#F3EDE2]">Sign in</Link></li>
-            <li><Link href="/signup" className="text-[#A39B8C] hover:text-[#F3EDE2]">Create an account</Link></li>
+            <li><Link href="/login" className="text-[#A39B8C] hover:text-[#F3EDE2]">{t('Sign in')}</Link></li>
+            <li><Link href="/signup" className="text-[#A39B8C] hover:text-[#F3EDE2]">{t('Create an account')}</Link></li>
           </ul>
         </nav>
       </div>
 
       <div className={`${wrap} mt-12 flex flex-col gap-2 border-t border-[rgba(243,237,226,0.08)] pt-6 text-[12.5px] text-[#A39B8C] sm:flex-row sm:items-center sm:justify-between`}>
-        <p>General information, not legal advice. For an emergency, call 112.</p>
+        <p>{t('General information, not legal advice. For an emergency, call 112.')}</p>
         <p>&copy; {new Date().getFullYear()} NyayLink</p>
       </div>
     </footer>

@@ -4,12 +4,15 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CalendarEvent } from '@/lib/api';
-import { addMonths, dayKey, formatMonth, groupByDay, isSameMonth, monthGrid, startOfMonth, WEEKDAYS_SHORT } from '@/lib/calendar/dates';
+import { addMonths, dayKey, formatLongDay, formatMonth, groupByDay, isSameMonth, monthGrid, startOfMonth, weekdaysShort } from '@/lib/calendar/dates';
 import { eventTypeMeta } from '@/lib/calendar/event-meta';
+import { useLocale, useT } from '@/lib/i18n/locale';
 
 /** Compact month overview. Selecting a day opens the full calendar on that date. */
 export function MiniMonth({ events, calendarHref }: { events: CalendarEvent[]; calendarHref: string }) {
   const router = useRouter();
+  const t = useT();
+  const { locale } = useLocale();
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const byDay = groupByDay(events.filter((e) => e.status !== 'cancelled'));
   const todayKey = dayKey(new Date());
@@ -17,20 +20,20 @@ export function MiniMonth({ events, calendarHref }: { events: CalendarEvent[]; c
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-[15px] font-medium">{formatMonth(month)}</h3>
+        <h3 className="text-[15px] font-medium">{formatMonth(month, locale)}</h3>
         <div className="flex gap-1">
-          <button type="button" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))} className="flex h-8 w-8 items-center justify-center rounded-md text-[#6A6154] hover:text-[#1F1A12]">
+          <button type="button" aria-label={t('Previous month')} onClick={() => setMonth(addMonths(month, -1))} className="flex h-8 w-8 items-center justify-center rounded-md text-[#6A6154] hover:text-[#1F1A12]">
             <ChevronLeft className="h-4 w-4" aria-hidden />
           </button>
-          <button type="button" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))} className="flex h-8 w-8 items-center justify-center rounded-md text-[#6A6154] hover:text-[#1F1A12]">
+          <button type="button" aria-label={t('Next month')} onClick={() => setMonth(addMonths(month, 1))} className="flex h-8 w-8 items-center justify-center rounded-md text-[#6A6154] hover:text-[#1F1A12]">
             <ChevronRight className="h-4 w-4" aria-hidden />
           </button>
         </div>
       </div>
       <div className="grid grid-cols-7 text-center text-[10.5px] uppercase tracking-wider text-[#6A6154]" aria-hidden>
-        {WEEKDAYS_SHORT.map((w) => (
+        {weekdaysShort(locale).map((w) => (
           <div key={w} className="pb-1.5">
-            {w.slice(0, 2)}
+            {locale === 'hi' ? w : w.slice(0, 2)}
           </div>
         ))}
       </div>
@@ -45,7 +48,7 @@ export function MiniMonth({ events, calendarHref }: { events: CalendarEvent[]; c
               key={k}
               type="button"
               onClick={() => router.push(`${calendarHref}?date=${k}`)}
-              aria-label={`${d.toDateString()}, ${list.length} event${list.length === 1 ? '' : 's'}`}
+              aria-label={`${formatLongDay(d, locale)}, ${list.length === 1 ? t('1 event') : t('{n} events', { n: list.length })}`}
               className="group flex h-10 flex-col items-center justify-center gap-0.5 rounded-md hover:bg-[#EDE5D3]"
             >
               <span
