@@ -15,7 +15,7 @@ export const Hero: React.FC = () => {
     <section
       id="home"
       aria-label="NyayLink"
-      className="relative w-full h-[100svh] min-h-[700px] overflow-hidden bg-[#0A0E16]"
+      className="relative w-full h-[100svh] min-h-[700px] overflow-hidden bg-[#141210]"
     >
       {/* =========================================================================
           BACKGROUND IMAGE & MINIMAL OVERLAYS
@@ -40,12 +40,12 @@ export const Hero: React.FC = () => {
           />
         </div>
 
-        {/* 1. Top darkening for navbar: linear-gradient(to bottom, rgba(8,12,20,0.75) 0%, rgba(8,12,20,0) 22%) */}
+        {/* 1. Top darkening for navbar: linear-gradient(to bottom, rgba(14, 12, 10,0.75) 0%, rgba(14, 12, 10,0) 22%) */}
         <div
           className="absolute inset-x-0 top-0 h-[22vh] pointer-events-none"
           style={{
             background:
-              'linear-gradient(to bottom, rgba(8, 12, 20, 0.75) 0%, rgba(8, 12, 20, 0) 100%)',
+              'linear-gradient(to bottom, rgba(14, 12, 10, 0.75) 0%, rgba(14, 12, 10, 0) 100%)',
           }}
           aria-hidden="true"
         />
@@ -55,17 +55,17 @@ export const Hero: React.FC = () => {
           className="absolute inset-x-0 top-0 h-[58vh] pointer-events-none lg:hidden"
           style={{
             background:
-              'linear-gradient(to bottom, rgba(8, 12, 20, 0.82) 0%, rgba(8, 12, 20, 0.55) 55%, rgba(8, 12, 20, 0) 100%)',
+              'linear-gradient(to bottom, rgba(14, 12, 10, 0.82) 0%, rgba(14, 12, 10, 0.55) 55%, rgba(14, 12, 10, 0) 100%)',
           }}
           aria-hidden="true"
         />
 
-        {/* 2. Bottom fade: linear-gradient(to top, rgba(8,12,20,0.85) 0%, rgba(8,12,20,0) 14%) */}
+        {/* 2. Bottom fade: linear-gradient(to top, rgba(14, 12, 10,0.85) 0%, rgba(14, 12, 10,0) 14%) */}
         <div
           className="absolute inset-x-0 bottom-0 h-[14vh] pointer-events-none"
           style={{
             background:
-              'linear-gradient(to top, rgba(8, 12, 20, 0.85) 0%, rgba(8, 12, 20, 0) 100%)',
+              'linear-gradient(to top, rgba(14, 12, 10, 0.85) 0%, rgba(14, 12, 10, 0) 100%)',
           }}
           aria-hidden="true"
         />

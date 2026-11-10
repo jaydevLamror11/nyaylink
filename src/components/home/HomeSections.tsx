@@ -35,9 +35,9 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
 function SectionHeading({ eyebrow, title, intro }: { eyebrow: string; title: string; intro?: string }) {
   return (
     <div className="max-w-2xl">
-      <p className="text-[12px] uppercase tracking-[0.3em] text-[#C9A46A]">{eyebrow}</p>
-      <h2 className="mt-4 font-playfair text-[32px] font-medium leading-[1.15] text-[#F3EDE2] sm:text-[44px]">{title}</h2>
-      {intro && <p className="mt-4 text-[16px] leading-relaxed text-[#A39B8C]">{intro}</p>}
+      <p className="text-[12px] uppercase tracking-[0.3em] text-[#8F6A2A]">{eyebrow}</p>
+      <h2 className="mt-4 font-playfair text-[32px] font-medium leading-[1.15] text-[#1F1A12] sm:text-[44px]">{title}</h2>
+      {intro && <p className="mt-4 text-[16px] leading-relaxed text-[#6A6154]">{intro}</p>}
     </div>
   );
 }
@@ -75,7 +75,7 @@ export function HomeSections() {
   return (
     <>
       {/* About */}
-      <section id="about" className="scroll-mt-20 border-t border-[rgba(201,164,106,0.15)] bg-[#0A0E16] py-24 sm:py-32">
+      <section id="about" className="scroll-mt-20 border-t border-[rgba(143,106,42,0.15)] bg-[#FAF6EE] py-24 sm:py-32">
         <div className={wrap}>
           <Reveal>
             <SectionHeading
@@ -89,10 +89,10 @@ export function HomeSections() {
             {STEPS.map((s, i) => (
               <li key={s.n}>
                 <Reveal delay={i * 0.08} className="h-full">
-                  <div className="h-full rounded-xl border border-[rgba(243,237,226,0.12)] bg-[#111724] p-7">
-                    <span className="font-playfair text-[40px] leading-none text-[#C9A46A]/80">{s.n}</span>
-                    <h3 className="mt-5 text-[19px] font-medium text-[#F3EDE2]">{s.title}</h3>
-                    <p className="mt-2.5 text-[15px] leading-relaxed text-[#A39B8C]">{s.body}</p>
+                  <div className="h-full rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] p-7">
+                    <span className="font-playfair text-[40px] leading-none text-[#8F6A2A]/80">{s.n}</span>
+                    <h3 className="mt-5 text-[19px] font-medium text-[#1F1A12]">{s.title}</h3>
+                    <p className="mt-2.5 text-[15px] leading-relaxed text-[#6A6154]">{s.body}</p>
                   </div>
                 </Reveal>
               </li>
@@ -102,7 +102,7 @@ export function HomeSections() {
       </section>
 
       {/* Features */}
-      <section id="features" className="scroll-mt-20 border-t border-[rgba(201,164,106,0.15)] bg-[#0C111B] py-24 sm:py-32">
+      <section id="features" className="scroll-mt-20 border-t border-[rgba(143,106,42,0.15)] bg-[#F5EFE3] py-24 sm:py-32">
         <div className={wrap}>
           <Reveal>
             <SectionHeading
@@ -116,23 +116,23 @@ export function HomeSections() {
             {FEATURES.map((f, i) => (
               <li key={f.title}>
                 <Reveal delay={(i % 3) * 0.07}>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(201,164,106,0.4)] text-[#C9A46A]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(143,106,42,0.4)] text-[#8F6A2A]">
                     <f.icon className="h-5 w-5" strokeWidth={1.6} aria-hidden />
                   </div>
-                  <h3 className="mt-5 text-[18px] font-medium text-[#F3EDE2]">{f.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#A39B8C]">{f.body}</p>
+                  <h3 className="mt-5 text-[18px] font-medium text-[#1F1A12]">{f.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#6A6154]">{f.body}</p>
                 </Reveal>
               </li>
             ))}
           </ul>
 
           <Reveal className="mt-16">
-            <div className="flex flex-col gap-4 rounded-xl border border-[rgba(201,164,106,0.3)] bg-[rgba(201,164,106,0.05)] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+            <div className="flex flex-col gap-4 rounded-xl border border-[rgba(143,106,42,0.3)] bg-[rgba(143,106,42,0.05)] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
               <div className="flex items-start gap-4">
-                <BadgeCheck className="mt-0.5 h-6 w-6 shrink-0 text-[#C9A46A]" strokeWidth={1.6} aria-hidden />
+                <BadgeCheck className="mt-0.5 h-6 w-6 shrink-0 text-[#8F6A2A]" strokeWidth={1.6} aria-hidden />
                 <div>
-                  <p className="text-[16px] font-medium text-[#F3EDE2]">NyayLink is currently a preview</p>
-                  <p className="mt-1 text-[14.5px] leading-relaxed text-[#A39B8C]">
+                  <p className="text-[16px] font-medium text-[#1F1A12]">NyayLink is currently a preview</p>
+                  <p className="mt-1 text-[14.5px] leading-relaxed text-[#6A6154]">
                     The directory shows sample profiles, booking is a demonstration and no advocate has been verified with a
                     Bar Council yet. We will say so plainly until that changes.
                   </p>
@@ -140,7 +140,7 @@ export function HomeSections() {
               </div>
               <Link
                 href="/discover"
-                className="shrink-0 rounded-full border border-[#C9A46A] px-5 py-2.5 text-center text-[14.5px] text-[#E9CFA0] transition-colors hover:bg-[#C9A46A] hover:text-[#0A0E16]"
+                className="shrink-0 rounded-full border border-[#8F6A2A] px-5 py-2.5 text-center text-[14.5px] text-[#7A5820] transition-colors hover:bg-[#8F6A2A] hover:text-[#FFFDF8]"
               >
                 Browse the directory
               </Link>
@@ -150,7 +150,7 @@ export function HomeSections() {
       </section>
 
       {/* Practice areas */}
-      <section id="areas" className="scroll-mt-20 border-t border-[rgba(201,164,106,0.15)] bg-[#0A0E16] py-24 sm:py-32">
+      <section id="areas" className="scroll-mt-20 border-t border-[rgba(143,106,42,0.15)] bg-[#FAF6EE] py-24 sm:py-32">
         <div className={wrap}>
           <Reveal>
             <SectionHeading
@@ -166,13 +166,13 @@ export function HomeSections() {
                 <Reveal delay={(i % 3) * 0.05}>
                   <Link
                     href={`/discover?category=${p.id}`}
-                    className="group flex items-center justify-between gap-4 rounded-xl border border-[rgba(243,237,226,0.12)] bg-[#111724] px-5 py-5 transition-colors hover:border-[#C9A46A]"
+                    className="group flex items-center justify-between gap-4 rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] px-5 py-5 transition-colors hover:border-[#8F6A2A]"
                   >
                     <span className="flex items-center gap-4">
-                      <Scale className="h-5 w-5 shrink-0 text-[#C9A46A]" strokeWidth={1.5} aria-hidden />
-                      <span className="text-[16px] text-[#F3EDE2]">{p.label}</span>
+                      <Scale className="h-5 w-5 shrink-0 text-[#8F6A2A]" strokeWidth={1.5} aria-hidden />
+                      <span className="text-[16px] text-[#1F1A12]">{p.label}</span>
                     </span>
-                    <span aria-hidden className="text-[#C9A46A] transition-transform group-hover:translate-x-1">
+                    <span aria-hidden className="text-[#8F6A2A] transition-transform group-hover:translate-x-1">
                       &rarr;
                     </span>
                   </Link>
@@ -184,19 +184,19 @@ export function HomeSections() {
       </section>
 
       {/* Advocate + AI CTAs */}
-      <section id="contact" className="scroll-mt-20 border-t border-[rgba(201,164,106,0.15)] bg-[#0C111B] py-24 sm:py-28">
+      <section id="contact" className="scroll-mt-20 border-t border-[rgba(143,106,42,0.15)] bg-[#F5EFE3] py-24 sm:py-28">
         <div className={`${wrap} grid gap-5 lg:grid-cols-2`}>
           <Reveal className="h-full">
-            <div className="flex h-full flex-col rounded-xl border border-[rgba(243,237,226,0.12)] bg-[#111724] p-8 sm:p-10">
-              <Languages className="h-7 w-7 text-[#C9A46A]" strokeWidth={1.5} aria-hidden />
-              <h2 className="mt-6 font-playfair text-[28px] font-medium leading-tight text-[#F3EDE2]">Have a question right now?</h2>
-              <p className="mt-3 text-[15.5px] leading-relaxed text-[#A39B8C]">
+            <div className="flex h-full flex-col rounded-xl border border-[rgba(31,26,18,0.12)] bg-[#FFFFFF] p-8 sm:p-10">
+              <Languages className="h-7 w-7 text-[#8F6A2A]" strokeWidth={1.5} aria-hidden />
+              <h2 className="mt-6 font-playfair text-[28px] font-medium leading-tight text-[#1F1A12]">Have a question right now?</h2>
+              <p className="mt-3 text-[15.5px] leading-relaxed text-[#6A6154]">
                 Describe your situation in your own words. No account is needed to ask.
               </p>
               <div className="mt-auto pt-8">
                 <Link
                   href="/ask"
-                  className="inline-flex h-12 items-center rounded-lg bg-[#C9A46A] px-6 text-[15px] font-medium text-[#0A0E16] transition-colors hover:bg-[#D4B47E]"
+                  className="inline-flex h-12 items-center rounded-lg bg-[#8F6A2A] px-6 text-[15px] font-medium text-[#FFFDF8] transition-colors hover:bg-[#7A5A22]"
                 >
                   Ask NyayLink
                 </Link>
@@ -204,21 +204,21 @@ export function HomeSections() {
             </div>
           </Reveal>
           <Reveal delay={0.08} className="h-full">
-            <div className="flex h-full flex-col rounded-xl border border-[rgba(201,164,106,0.3)] bg-[#111724] p-8 sm:p-10">
-              <Scale className="h-7 w-7 text-[#C9A46A]" strokeWidth={1.5} aria-hidden />
-              <h2 className="mt-6 font-playfair text-[28px] font-medium leading-tight text-[#F3EDE2]">Are you an advocate?</h2>
-              <p className="mt-3 text-[15.5px] leading-relaxed text-[#A39B8C]">
+            <div className="flex h-full flex-col rounded-xl border border-[rgba(143,106,42,0.3)] bg-[#FFFFFF] p-8 sm:p-10">
+              <Scale className="h-7 w-7 text-[#8F6A2A]" strokeWidth={1.5} aria-hidden />
+              <h2 className="mt-6 font-playfair text-[28px] font-medium leading-tight text-[#1F1A12]">Are you an advocate?</h2>
+              <p className="mt-3 text-[15.5px] leading-relaxed text-[#6A6154]">
                 Create a profile with your Bar Council enrolment details and be found by people who need your practice area
                 and language. No paid placement, no advertising.
               </p>
               <div className="mt-auto flex flex-wrap items-center gap-4 pt-8">
                 <Link
                   href="/signup?role=advocate"
-                  className="inline-flex h-12 items-center rounded-lg border border-[#C9A46A] px-6 text-[15px] text-[#E9CFA0] transition-colors hover:bg-[#C9A46A] hover:text-[#0A0E16]"
+                  className="inline-flex h-12 items-center rounded-lg border border-[#8F6A2A] px-6 text-[15px] text-[#7A5820] transition-colors hover:bg-[#8F6A2A] hover:text-[#FFFDF8]"
                 >
                   Create an advocate profile
                 </Link>
-                <Link href="/login?role=advocate" className="text-[14.5px] text-[#A39B8C] underline-offset-4 hover:text-[#F3EDE2] hover:underline">
+                <Link href="/login?role=advocate" className="text-[14.5px] text-[#6A6154] underline-offset-4 hover:text-[#1F1A12] hover:underline">
                   Advocate sign in
                 </Link>
               </div>
@@ -234,7 +234,7 @@ export function HomeSections() {
 
 function SiteFooter() {
   return (
-    <footer className="border-t border-[rgba(201,164,106,0.15)] bg-[#070A10] py-14">
+    <footer className="border-t border-[rgba(201,164,106,0.15)] bg-[#0E0C0A] py-14">
       <div className={`${wrap} grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]`}>
         <div>
           <Link href="/" className="inline-flex items-center gap-3">

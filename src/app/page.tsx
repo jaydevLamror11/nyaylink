@@ -5,7 +5,7 @@ import { HomeSections } from '@/components/home/HomeSections';
 
 export default function HomePage() {
   return (
-    <div className="relative w-full min-h-screen bg-[#0A0E16] overflow-x-hidden">
+    <div className="relative w-full min-h-screen bg-[#FAF6EE] overflow-x-hidden">
       <Navbar />
       <main id="main-content">
         <Hero />

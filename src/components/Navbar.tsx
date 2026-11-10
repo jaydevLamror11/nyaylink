@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
+import { homeForRole } from '@/lib/auth/redirect';
+import { useSession } from '@/lib/auth/use-session';
 
 interface NavItem {
   label: string;
@@ -26,6 +28,8 @@ export const Navbar: React.FC = () => {
   const [activeSection, setActiveSection] = useState('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const session = useSession();
+  const dashboardHref = session ? homeForRole(session.role) : null;
 
   useEffect(() => {
     const onScroll = () => {
@@ -71,7 +75,7 @@ export const Navbar: React.FC = () => {
     <header
       className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${
         scrolled || mobileMenuOpen
-          ? 'border-[rgba(201,164,106,0.18)] bg-[#0A0E16]/95 backdrop-blur-md'
+          ? 'border-[rgba(201,164,106,0.18)] bg-[#141210]/95 backdrop-blur-md'
           : 'border-[rgba(201,164,106,0.15)] bg-transparent'
       }`}
     >
@@ -114,18 +118,29 @@ export const Navbar: React.FC = () => {
         </ul>
 
         <div className="flex items-center gap-3">
-          <Link
-            href="/login"
-            className="hidden px-2 py-2 text-[14.5px] text-[#F3EDE2]/80 transition-colors hover:text-[#F3EDE2] sm:inline-block"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/signup"
-            className="hidden rounded-full border border-[#C9A46A] px-5 py-2.5 text-[14.5px] text-[#E9CFA0] transition-all duration-200 hover:bg-[#C9A46A] hover:text-[#0A0E16] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A] sm:inline-block"
-          >
-            <span data-nl="nav-cta">Get Started &rarr;</span>
-          </Link>
+          {dashboardHref ? (
+            <Link
+              href={dashboardHref}
+              className="hidden rounded-full border border-[#C9A46A] px-5 py-2.5 text-[14.5px] text-[#E9CFA0] transition-all duration-200 hover:bg-[#C9A46A] hover:text-[#141210] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A] sm:inline-block"
+            >
+              <span data-nl="nav-cta">My dashboard &rarr;</span>
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden px-2 py-2 text-[14.5px] text-[#F3EDE2]/80 transition-colors hover:text-[#F3EDE2] sm:inline-block"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/signup"
+                className="hidden rounded-full border border-[#C9A46A] px-5 py-2.5 text-[14.5px] text-[#E9CFA0] transition-all duration-200 hover:bg-[#C9A46A] hover:text-[#141210] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A46A] sm:inline-block"
+              >
+                <span data-nl="nav-cta">Get Started &rarr;</span>
+              </Link>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((o) => !o)}
@@ -142,7 +157,7 @@ export const Navbar: React.FC = () => {
       {mobileMenuOpen && (
         <div
           id="mobile-menu"
-          className="fixed inset-x-0 bottom-0 top-[76px] z-50 flex flex-col justify-between overflow-y-auto bg-[#0A0E16] p-6 sm:p-8 lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-[76px] z-50 flex flex-col justify-between overflow-y-auto bg-[#141210] p-6 sm:p-8 lg:hidden"
         >
           <ul className="flex flex-col">
             {NAV_ITEMS.map((item) => (
@@ -162,20 +177,32 @@ export const Navbar: React.FC = () => {
           </ul>
 
           <div className="flex flex-col gap-3 pt-8">
-            <Link
-              href="/signup"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full rounded-lg bg-[#C9A46A] py-3.5 text-center text-[15px] font-medium text-[#0A0E16] transition-colors hover:bg-[#D4B47E]"
-            >
-              Get Started
-            </Link>
-            <Link
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full rounded-lg border border-[rgba(243,237,226,0.16)] py-3.5 text-center text-[15px] text-[#F3EDE2] transition-colors hover:border-[#C9A46A]"
-            >
-              Sign in
-            </Link>
+            {dashboardHref ? (
+              <Link
+                href={dashboardHref}
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full rounded-lg bg-[#C9A46A] py-3.5 text-center text-[15px] font-medium text-[#141210] transition-colors hover:bg-[#D4B47E]"
+              >
+                My dashboard
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/signup"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full rounded-lg bg-[#C9A46A] py-3.5 text-center text-[15px] font-medium text-[#141210] transition-colors hover:bg-[#D4B47E]"
+                >
+                  Get Started
+                </Link>
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full rounded-lg border border-[rgba(243,237,226,0.16)] py-3.5 text-center text-[15px] text-[#F3EDE2] transition-colors hover:border-[#C9A46A]"
+                >
+                  Sign in
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
