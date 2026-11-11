@@ -1,0 +1,41 @@
+import logging
+
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.config import Settings, get_settings
+from app.errors import install_error_handlers
+from app.routers import health
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+
+    app = FastAPI(
+        title="NyayLink API",
+        docs_url=None if settings.is_production else f"{settings.api_root_path}/docs",
+        redoc_url=None,
+        openapi_url=None if settings.is_production else f"{settings.api_root_path}/openapi.json",
+    )
+    app.state.settings = settings
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_origin_regex=None if settings.is_production else r"https://[a-z0-9.-]+\.(replit\.dev|repl\.co)",
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "X-Cleanup-Secret"],
+    )
+    install_error_handlers(app)
+
+    # API_ROOT_PATH lets the Replit preview proxy mount the API under a prefix
+    # (e.g. /v1). In production it is empty and routes live at the root.
+    root = APIRouter(prefix=settings.api_root_path)
+    root.include_router(health.router)
+    app.include_router(root)
+    return app
+
+
+app = create_app()

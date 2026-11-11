@@ -1,0 +1,83 @@
+"""Application settings, read from environment variables only."""
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_REQUIRED_IN_PRODUCTION = (
+    "database_url",
+    "jwt_secret",
+    "file_encryption_key",
+    "storage_endpoint_url",
+    "storage_access_key_id",
+    "storage_secret_access_key",
+    "upstash_redis_rest_url",
+    "upstash_redis_rest_token",
+    "cleanup_secret",
+    "frontend_origin",
+    "cookie_domain",
+)
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
+
+    environment: Literal["development", "production"] = "development"
+
+    database_url: str | None = None
+    database_url_direct: str | None = None
+
+    storage_endpoint_url: str | None = None
+    storage_region: str = "auto"
+    storage_access_key_id: str | None = None
+    storage_secret_access_key: str | None = None
+    storage_bucket_documents: str = "documents"
+    storage_bucket_audio: str = "audio"
+
+    upstash_redis_rest_url: str | None = None
+    upstash_redis_rest_token: str | None = None
+
+    jwt_secret: str | None = None
+    file_encryption_key: str | None = None
+    cleanup_secret: str | None = None
+    admin_emails: str = ""
+
+    otp_demo_mode: bool = False
+    otp_demo_code: str = "123456"
+
+    frontend_origin: str = "http://localhost:3000"
+    cookie_domain: str | None = Field(default=None)
+    api_root_path: str = ""
+
+    session_ttl_days: int = 30
+
+    @model_validator(mode="after")
+    def _check(self) -> "Settings":
+        self.cookie_domain = self.cookie_domain or None
+        root = self.api_root_path.strip().strip("/")
+        self.api_root_path = f"/{root}" if root else ""
+        if self.environment == "production":
+            missing = [n.upper() for n in _REQUIRED_IN_PRODUCTION if not getattr(self, n)]
+            if missing:
+                raise ValueError(f"Missing required settings in production: {', '.join(missing)}")
+            if self.otp_demo_mode:
+                raise ValueError("OTP_DEMO_MODE must be false in production")
+        return self
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment == "production"
+
+    @property
+    def admin_email_set(self) -> frozenset[str]:
+        return frozenset(e.strip().lower() for e in self.admin_emails.split(",") if e.strip())
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [self.frontend_origin.rstrip("/")]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
