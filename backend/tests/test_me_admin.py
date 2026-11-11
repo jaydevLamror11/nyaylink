@@ -136,7 +136,7 @@ async def test_client_sees_only_their_own_bookings(client, sm, new_client):
     await client_login(alice, "9876500001", "Alice A")
     await client_login(bob, "9876500002", "Bob B")
     assert (await book(alice, lawyer, slot(1, 10))).status_code == 201
-    assert (await book(alice, lawyer, slot(1, 11), consentShared=False)).status_code == 201
+    assert (await book(alice, lawyer, slot(1, 11), consentShareSummary=False)).status_code == 201
     assert (await book(bob, lawyer, slot(1, 14))).status_code == 201
     assert (await book(anon, lawyer, slot(1, 15 - 1, 30))).status_code == 201  # signed out: belongs to nobody
 

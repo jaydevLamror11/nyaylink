@@ -82,7 +82,8 @@ def day(day_offset: int) -> str:
 def booking_body(lawyer_id, start, **over):
     body = {
         "lawyerId": lawyer_id, "slotStart": start, "mode": "video", "citizenName": "Ravi Kumar",
-        "citizenPhone": "9876543210", "consentShared": True, "intake": INTAKE,
+        "citizenPhone": "9876543210", "consentContact": True, "consentShareSummary": True,
+        "intake": INTAKE,
     }
     body.update(over)
     return body

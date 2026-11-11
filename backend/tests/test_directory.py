@@ -59,10 +59,10 @@ async def test_matching_order_and_reasons(client, sm):
                                 langs=("en-IN",), years=1)  # 40+10 state+10 slot = 60
     g, *_ = await make_advocate(sm, name="Adv G", city="Chennai", state="Tamil Nadu", areas=("labour",),
                                 langs=("ta-IN",), years=9, rules=[])  # 5
-    r = await lawyers(client, category="property", lang="hi-IN", city="New Delhi")
+    r = await lawyers(client, category="property", lang="hi-IN", city="New Delhi", state="Delhi", rank="true")
     data = r.json()
     assert [x["name"] for x in data] == ["Adv A", "Adv B", "Adv C", "Adv F", "Adv G"]  # B beats C on soonest slot
-    assert r.headers["x-total-count"] == "5"  # category, lang and city rank; they never filter anyone out
+    assert r.headers["x-total-count"] == "5"  # with rank=true category, lang and city only rank
     assert data[0]["reasons"] == [
         "Handles property matters", "Speaks Hindi", "Same city", "Open slot in the next 7 days", "5+ years of experience",
     ]
@@ -80,9 +80,9 @@ async def test_booked_out_advocate_loses_the_slot_points(client, sm, new_client)
         if dt.datetime.fromisoformat(start) <= FIXED_NOW:
             continue
         c = await new_client()
-        assert (await c.post("/bookings", json=booking_body(a, start, intake=None, consentShared=False),
+        assert (await c.post("/bookings", json=booking_body(a, start, intake=None, consentShareSummary=False),
                              headers={"x-forwarded-for": f"7.7.7.{d}"})).status_code == 201
-    data = (await lawyers(client, category="property")).json()
+    data = (await lawyers(client, category="property", rank="true")).json()
     assert "Open slot in the next 7 days" not in data[0]["reasons"]
 
 
@@ -107,7 +107,8 @@ async def test_pagination_12_per_page(client, sm):
     assert p1.headers["x-total-count"] == "13" and p2.headers["x-page"] == "2"
     assert not {x["id"] for x in p1.json()} & {x["id"] for x in p2.json()}
     # the same applies when ranking
-    r1, r2 = await lawyers(client, category="property", page=1), await lawyers(client, category="property", page=2)
+    r1 = await lawyers(client, category="property", rank="true", page=1)
+    r2 = await lawyers(client, category="property", rank="true", page=2)
     assert len(r1.json()) == 12 and len(r2.json()) == 1 and r2.headers["x-total-count"] == "13"
 
 
@@ -145,3 +146,32 @@ async def test_public_routes_are_limited_to_60_per_minute(client, sm, fake_redis
     assert (await client.get("/lawyers", headers=hdr)).status_code == 200
     r = await client.get("/lawyers", headers=hdr)
     assert r.status_code == 429 and r.json()["error"]["code"] == "rate_limited"
+
+
+async def test_directory_filters_are_hard_but_city_and_rank_are_soft(client, sm):
+    await make_advocate(sm, name="Prop Hindi", areas=("property",), langs=("hi-IN",))
+    await make_advocate(sm, name="Prop English", areas=("property",), langs=("en-IN",), city="Pune", state="Maharashtra")
+    await make_advocate(sm, name="Family Hindi", areas=("family",), langs=("hi-IN",), city="Pune", state="Maharashtra")
+    names = lambda r: [x["name"] for x in r.json()]
+    # explicit directory filters: category and language remove advocates
+    assert sorted(names(await lawyers(client, category="property"))) == ["Prop English", "Prop Hindi"]
+    assert names(await lawyers(client, category="property", lang="hi-IN")) == ["Prop Hindi"]
+    assert names(await lawyers(client, category="family", lang="en-IN")) == []
+    # city never removes anyone, it only adds score and the reason
+    r = await lawyers(client, city="Pune")
+    assert r.headers["x-total-count"] == "3" and names(r)[:2] != ["Prop Hindi"] and "Same city" in r.json()[0]["reasons"]
+    assert (await lawyers(client, city="Atlantis")).headers["x-total-count"] == "3"
+    # an intake handoff (rank=true) ranks instead of filtering
+    r = await lawyers(client, category="family", lang="en-IN", rank="true")
+    assert r.headers["x-total-count"] == "3" and names(r)[0] in ("Family Hindi", "Prop English")
+    assert (await client.get("/lawyers", params={"rank": "maybe"})).status_code == 422
+
+
+async def test_same_state_scoring_uses_the_state_parameter_only(client, sm):
+    await make_advocate(sm, name="Delhi Lawyer", city="Dwarka", state="Delhi", areas=("labour",))
+    await make_advocate(sm, name="Pune Lawyer", city="Pune", state="Maharashtra", areas=("labour",))
+    r = await lawyers(client, city="Rohini", state="Delhi")
+    assert [x["name"] for x in r.json()][0] == "Delhi Lawyer" and "Same state" in r.json()[0]["reasons"]
+    # without it nothing is inferred from the city, so neither gets the state points
+    r = await lawyers(client, city="Dwarka")
+    assert all("Same state" not in x["reasons"] for x in r.json())

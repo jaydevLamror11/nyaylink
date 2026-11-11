@@ -34,12 +34,12 @@ async def setup_lead(sm, new_client, start=None, **adv):
 
 # ---- Creating bookings -------------------------------------------------------------------------
 
-async def test_booking_with_consent_creates_a_linked_lead(client, sm):
+async def test_booking_with_summary_consent_creates_a_lead_with_the_summary(client, sm):
     lawyer, *_ = await make_advocate(sm)
     r = await book(client, lawyer, slot(1, 10))
     assert r.status_code == 201
     body = r.json()
-    assert body["status"] == "requested" and body["leadCreated"] is True and body["slotStart"] == slot(1, 10)
+    assert body["status"] == "requested" and body["summaryShared"] is True and body["leadId"] and body["slotStart"] == slot(1, 10)
     async with sm() as s:
         booking = (await s.execute(select(Booking))).scalar_one()
         lead = (await s.execute(select(Lead))).scalar_one()
@@ -49,20 +49,51 @@ async def test_booking_with_consent_creates_a_linked_lead(client, sm):
         assert booking.slot_end - booking.slot_start == dt.timedelta(minutes=30) and booking.client_user_id is None
 
 
-async def test_booking_without_consent_creates_no_lead(client, sm):
+async def test_contact_consent_is_required_and_creates_nothing_without_it(client, sm):
     lawyer, *_ = await make_advocate(sm)
-    # even a garbage intake is ignored (and never stored) without consent
-    r = await book(client, lawyer, slot(1, 10), consentShared=False, intake={"category": "nonsense"})
-    assert r.status_code == 201 and r.json()["leadCreated"] is False
+    for over in ({"consentContact": False}, {"consentShared": False}):
+        body = booking_body(lawyer, slot(1, 10))
+        body.pop("consentContact")
+        r = await client.post("/bookings", json={**body, **over})
+        assert r.status_code == 422 and r.json()["error"]["code"] == "validation_error", over
+    body = booking_body(lawyer, slot(1, 10))
+    del body["consentContact"]
+    r = await client.post("/bookings", json=body)  # field missing altogether
+    assert r.status_code == 422
     async with sm() as s:
-        assert (await s.execute(select(Lead))).first() is None
-        assert (await s.execute(select(Booking.consent_shared))).scalar_one() is False
+        assert (await s.execute(select(Booking))).first() is None and (await s.execute(select(Lead))).first() is None
 
 
-async def test_consent_without_intake_is_booking_only(client, sm):
+async def test_old_consent_shared_name_still_works(client, sm):
+    lawyer, *_ = await make_advocate(sm)
+    body = booking_body(lawyer, slot(1, 10))
+    body["consentShared"] = body.pop("consentContact")
+    assert (await client.post("/bookings", json=body)).status_code == 201
+
+
+async def test_without_summary_consent_a_lead_is_created_with_no_summary(client, sm, new_client):
+    lawyer, _, email = await make_advocate(sm)
+    # even a garbage intake is ignored (and never stored) without the summary consent
+    r = await book(client, lawyer, slot(1, 10), consentShareSummary=False, intake={"category": "nonsense"})
+    assert r.status_code == 201 and r.json()["summaryShared"] is False and r.json()["leadId"]
+    async with sm() as s:
+        lead = (await s.execute(select(Lead))).scalar_one()
+        assert lead.intake is None and lead.category is None and lead.document_checklist == []
+        booking = (await s.execute(select(Booking))).scalar_one()
+        assert booking.lead_id == lead.id and booking.consent_shared is True
+    advocate = await new_client()
+    await sign_in_advocate(advocate, email)
+    seen = (await advocate.get("/leads")).json()[0]
+    assert seen["summaryShared"] is False and "summary" not in seen and "category" not in seen and "citizenName" not in seen
+    assert seen["booking"]["mode"] == "video"
+    accepted = (await advocate.post(f"/leads/{seen['id']}/accept")).json()
+    assert accepted["citizenName"] == "Ravi Kumar" and "summary" not in accepted
+
+
+async def test_summary_consent_without_an_intake_still_creates_the_lead(client, sm):
     lawyer, *_ = await make_advocate(sm)
     r = await book(client, lawyer, slot(1, 10), intake=None)
-    assert r.status_code == 201 and r.json()["leadCreated"] is False
+    assert r.status_code == 201 and r.json()["summaryShared"] is False and r.json()["leadId"]
 
 
 async def test_invalid_intake_is_422_and_nothing_is_created(client, sm):
@@ -178,16 +209,6 @@ async def test_identity_hidden_until_accept_then_shown(sm, new_client):
     assert (await advocate.get(f"/leads/{lead_id}")).json()["citizenName"] == "Ravi Kumar"
     week = (await advocate.get("/bookings", params={"weekStart": "2026-03-09"})).json()
     assert week[0]["status"] == "confirmed" and week[0]["citizenName"] == "Ravi Kumar"
-
-
-async def test_no_contact_details_without_consent(client, sm, new_client):
-    lawyer, _, email = await make_advocate(sm)
-    await book(client, lawyer, slot(1, 10), consentShared=False)
-    advocate = await new_client()
-    await sign_in_advocate(advocate, email)
-    week = (await advocate.get("/bookings", params={"weekStart": "2026-03-09"})).json()
-    assert len(week) == 1 and "citizenName" not in week[0] and "citizenPhone" not in week[0]
-    assert (await advocate.get("/leads")).json() == []
 
 
 async def test_decline_frees_the_slot(client, sm, new_client):

@@ -355,3 +355,10 @@ async def test_otp_lookups_are_capped_per_ip_per_hour(client, fake_redis):
     r = await client.post("/auth/otp/verify", json={"phone": "9111111111", "code": "123456", "role": "advocate"},
                           headers={"x-forwarded-for": "203.0.113.7"})
     assert r.status_code == 429
+
+
+async def test_advocate_state_defaults_from_the_bar_council_and_is_editable(client):
+    assert (await client.post("/auth/signup/advocate", json=ADVOCATE)).status_code == 201
+    assert (await client.get("/me/profile")).json()["state"] == "Delhi"  # signup signs the advocate in; bar council is DL
+    r = await client.patch("/me/profile", json={"state": "Haryana"})
+    assert r.json()["state"] == "Haryana"
