@@ -108,3 +108,34 @@ async def authenticate_advocate(db: AsyncSession, email: str, password: str) -> 
     if not verify_password(user.password_hash, password):
         raise INVALID_LOGIN
     return user
+
+
+async def google_sign_in(db: AsyncSession, identity, admin_emails: frozenset[str], create_client_if_missing: bool) -> User:
+    """Find or create the user for a verified Google identity.
+
+    Emails in ADMIN_EMAILS become role='admin' (this is the only way an admin account is created).
+    Advocates are never promoted: they stay advocates.
+    """
+    is_admin_email = identity.email in admin_emails
+    user = (await db.execute(select(User).where(User.google_sub == identity.sub))).scalar_one_or_none()
+    if user is None:
+        user = await get_user_by_email(db, identity.email)
+        if user is not None:
+            user.google_sub = identity.sub  # Google verified this email
+    if user is None:
+        if is_admin_email:
+            user = User(role="admin", full_name=identity.name, email=identity.email, google_sub=identity.sub)
+            db.add(user)
+        elif create_client_if_missing:
+            user = User(role="client", full_name=identity.name, email=identity.email, google_sub=identity.sub)
+            db.add(user)
+        else:
+            raise AppError(404, "account_not_found", "No account found. Please sign up first.")
+    elif is_admin_email and user.role == "client":
+        user.role = "admin"
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise AppError(409, "conflict", "Please try again.") from None
+    return user

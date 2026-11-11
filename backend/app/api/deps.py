@@ -26,16 +26,31 @@ def redis_dep() -> Redis:
 
 
 def client_ip(request: Request) -> str:
+    """Client address as seen by our outermost trusted proxy.
+
+    Each trusted proxy appends the address it received the request from, so with N trusted proxies the
+    client is the Nth entry from the right. Entries further left are supplied by the client and can be
+    spoofed, so they are never used.
+    """
+    peer = request.client.host if request.client else "unknown"
+    n = get_settings().trusted_proxy_count
     forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
+    if n == 0 or not forwarded:
+        return peer
+    hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+    return hops[-n] if len(hops) >= n else hops[0] if hops else peer
 
 
 async def auth_ip_limit(request: Request, redis: Redis = Depends(redis_dep)) -> None:
     """Sign-in, signup and OTP routes: 10 requests per minute per IP."""
     await ratelimit.hit(redis, f"rl:auth-ip:{client_ip(request)}", 10, 60,
                         "Too many attempts. Please wait a minute and try again.")
+
+
+async def otp_ip_limit(request: Request, redis: Redis = Depends(redis_dep)) -> None:
+    """OTP routes also answer "is this number an advocate?", so cap lookups per IP per hour."""
+    await ratelimit.hit(redis, f"rl:otp-ip:{client_ip(request)}", 30, 3600,
+                        "Too many code requests from this network. Please try again later.")
 
 
 async def auth_ip_limit_light(request: Request, redis: Redis = Depends(redis_dep)) -> None:
@@ -91,6 +106,7 @@ async def require_advocate(user: User = Depends(get_current_user)) -> User:
 async def require_admin(
     user: User = Depends(get_current_user), settings: Settings = Depends(settings_dep)
 ) -> User:
-    if not user.email or user.email.lower() not in settings.admin_email_set:
+    # Both must hold: the stored role (set only by Google sign-in) and the email still being allow-listed.
+    if user.role != "admin" or not user.email or user.email.lower() not in settings.admin_email_set:
         raise AppError(403, "forbidden", "Admin access is required.")
     return user

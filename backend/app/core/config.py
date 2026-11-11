@@ -54,6 +54,10 @@ class Settings(BaseSettings):
 
     session_ttl_days: int = 7
 
+    # How many reverse proxies (Render, the Replit proxy, ...) sit in front of the API and append to
+    # X-Forwarded-For. 0 means "trust no header; use the socket address".
+    trusted_proxy_count: int = Field(default=1, ge=0, le=5)
+
     @model_validator(mode="after")
     def _check(self) -> "Settings":
         self.cookie_domain = self.cookie_domain or None

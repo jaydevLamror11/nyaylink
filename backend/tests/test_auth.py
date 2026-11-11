@@ -236,7 +236,7 @@ async def test_google_not_configured_is_501(client):
 
 # ---- Role dependencies --------------------------------------------------------
 
-async def test_role_dependencies(app):
+async def test_role_dependencies(app, google_on):
     @app.get("/t/client")
     async def _c(u=Depends(require_client)):
         return {"ok": True}
@@ -263,6 +263,95 @@ async def test_role_dependencies(app):
         await c.post("/auth/signup/advocate", json=ADVOCATE)
         assert [await status(c, p) for p in ("/t/client", "/t/advocate", "/t/admin")] == [403, 200, 403]
 
+    # An advocate whose email is in ADMIN_EMAILS is still not an admin: the role is only set by Google sign-in.
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         await c.post("/auth/signup/advocate", json={**ADVOCATE, "email": "boss@example.com", "phone": "9000000009"})
-        assert await status(c, "/t/admin") == 200  # email in ADMIN_EMAILS
+        assert await status(c, "/t/admin") == 403
+
+    google_on.setenv("ADMIN_EMAILS", "boss@example.com,root@example.com")
+    get_settings.cache_clear()
+    _fake_google(google_on, "root@example.com", "sub-root")
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        r = await c.post("/auth/google", json={"idToken": "t" * 30})
+        assert r.status_code == 200 and r.json()["role"] == "admin"
+        assert [await status(c, p) for p in ("/t/client", "/t/advocate", "/t/admin")] == [403, 403, 200]
+
+
+def _fake_google(mp, email, sub, name="Boss Person"):
+    from app.services import google
+    from app.services.google import GoogleIdentity
+
+    async def fake(token, client_id):
+        return GoogleIdentity(sub=sub, email=email, name=name)
+
+    mp.setattr(google, "verify_id_token", fake)
+    return mp
+
+
+@pytest.fixture
+def google_on(monkeypatch):
+    monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_ID", "client-id.apps.googleusercontent.com")
+    get_settings.cache_clear()
+    return monkeypatch
+
+
+async def test_google_creates_client_only_when_asked(client, google_on):
+    _fake_google(google_on, "new@example.com", "sub-1", "New Person")
+    r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "advocate"})
+    assert r.status_code == 404 and r.json()["error"]["code"] == "account_not_found"
+    r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "client"})
+    assert r.status_code == 200 and r.json()["role"] == "client" and r.json()["name"] == "New Person"
+    # second time signs in to the same account
+    again = await client.post("/auth/google", json={"idToken": "t" * 30})
+    assert again.json()["userId"] == r.json()["userId"]
+
+
+async def test_google_admin_from_allow_list(client, google_on):
+    _fake_google(google_on, "Boss@Example.com".lower(), "sub-boss")
+    r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "advocate"})
+    assert r.status_code == 200 and r.json()["role"] == "admin"  # created even without role=client
+    _fake_google(google_on, "other@example.com", "sub-other")
+    r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "client"})
+    assert r.json()["role"] == "client"  # not on the list: never admin
+
+
+async def test_google_links_advocate_by_email_without_promoting(client, google_on):
+    await client.post("/auth/signup/advocate", json={**ADVOCATE, "email": "boss@example.com"})
+    await client.post("/auth/logout")
+    _fake_google(google_on, "boss@example.com", "sub-boss")
+    r = await client.post("/auth/google", json={"idToken": "t" * 30})
+    assert r.status_code == 200 and r.json()["role"] == "advocate" and r.json()["verificationStatus"] == "pending"
+
+
+# ---- Client IP and OTP enumeration limits --------------------------------------
+
+async def test_spoofed_forwarded_for_entries_do_not_bypass_limit(client):
+    # trusted_proxy_count=1: only the LAST entry (added by our proxy) counts, so changing the
+    # client-supplied left part must not give a fresh rate-limit bucket.
+    codes = []
+    for i in range(11):
+        r = await client.post("/auth/login", json={"email": "a@b.co", "password": "x"},
+                              headers={"x-forwarded-for": f"6.6.6.{i}, 203.0.113.7"})
+        codes.append(r.status_code)
+    assert codes[:10] == [401] * 10 and codes[10] == 429
+
+
+async def test_zero_trusted_proxies_ignores_header(client, monkeypatch):
+    monkeypatch.setenv("TRUSTED_PROXY_COUNT", "0")
+    get_settings.cache_clear()
+    codes = []
+    for i in range(11):
+        r = await client.post("/auth/login", json={"email": "a@b.co", "password": "x"},
+                              headers={"x-forwarded-for": f"6.6.6.{i}"})
+        codes.append(r.status_code)
+    assert codes[10] == 429
+
+
+async def test_otp_lookups_are_capped_per_ip_per_hour(client, fake_redis):
+    fake_redis.store["rl:otp-ip:203.0.113.7"] = "30"
+    r = await client.post("/auth/otp/request", json={"phone": "9111111111", "role": "advocate"},
+                          headers={"x-forwarded-for": "203.0.113.7"})
+    assert r.status_code == 429 and r.json()["error"]["code"] == "rate_limited"
+    r = await client.post("/auth/otp/verify", json={"phone": "9111111111", "code": "123456", "role": "advocate"},
+                          headers={"x-forwarded-for": "203.0.113.7"})
+    assert r.status_code == 429

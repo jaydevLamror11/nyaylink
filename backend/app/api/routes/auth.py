@@ -1,11 +1,10 @@
 import hashlib
 
 from fastapi import APIRouter, Depends, Request, Response
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import (
-    auth_ip_limit, auth_ip_limit_light, clear_session_cookie, get_current_user, redis_dep, set_session_cookie, settings_dep,
+    auth_ip_limit, auth_ip_limit_light, clear_session_cookie, otp_ip_limit, get_current_user, redis_dep, set_session_cookie, settings_dep,
 )
 from app.core.config import Settings
 from app.core.db import get_session
@@ -35,7 +34,7 @@ def _json(model) -> dict:
     return model.model_dump(by_alias=True, exclude_none=True)
 
 
-@router.post("/otp/request")
+@router.post("/otp/request", dependencies=[Depends(otp_ip_limit)])
 async def otp_request(
     body: OtpRequest,
     redis: Redis = Depends(redis_dep),
@@ -50,7 +49,7 @@ async def otp_request(
     return _json(OtpSent())
 
 
-@router.post("/otp/verify")
+@router.post("/otp/verify", dependencies=[Depends(otp_ip_limit)])
 async def otp_verify(
     body: OtpVerify,
     response: Response,
@@ -134,17 +133,7 @@ async def google_login(
     if not settings.google_oauth_client_id:
         raise AppError(501, "google_not_configured", "Google sign-in is not available yet.")
     identity = await google.verify_id_token(body.id_token, settings.google_oauth_client_id)
-
-    user = (await db.execute(select(User).where(User.google_sub == identity.sub))).scalar_one_or_none()
-    if user is None:
-        user = await accounts.get_user_by_email(db, identity.email)
-        if user is not None:
-            user.google_sub = identity.sub  # link: Google verified this email
-            await db.commit()
-    if user is None:
-        if body.role != "client":
-            raise AppError(404, "account_not_found", "No account found. Please sign up first.")
-        user = await accounts.create_client(db, identity.name, None, None, email=identity.email, google_sub=identity.sub)
+    user = await accounts.google_sign_in(db, identity, settings.admin_email_set, body.role == "client")
     set_session_cookie(response, settings, user)
     return _json(await session_out(db, user))
 
