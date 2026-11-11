@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
-from app.api.routes import health
+from app.api.routes import auth, health
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -35,6 +35,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # (e.g. /v1). In production it is empty and routes live at the root.
     root = APIRouter(prefix=settings.api_root_path)
     root.include_router(health.router)
+    root.include_router(auth.router)
+    root.include_router(auth.light)
     app.include_router(root)
     return app
 

@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     cookie_domain: str | None = Field(default=None)
     api_root_path: str = ""
 
-    session_ttl_days: int = 30
+    session_ttl_days: int = 7
 
     @model_validator(mode="after")
     def _check(self) -> "Settings":
@@ -70,6 +70,11 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    @property
+    def cookie_secure(self) -> bool:
+        """Secure cookies everywhere except development over plain http."""
+        return not (self.is_development and self.frontend_origin.startswith("http://"))
 
     @property
     def is_development(self) -> bool:

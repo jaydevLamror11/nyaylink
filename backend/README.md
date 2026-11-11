@@ -32,3 +32,11 @@ In production routes live at the root (`/health`, `/lawyers`, ...). Set `API_ROO
 ## Errors
 
 Every error is `{"error": {"code": "...", "message": "..."}}`. Messages never contain request values.
+
+## Auth
+
+Sessions are a JWT (HS256, `JWT_SECRET`) in an httpOnly, SameSite=Lax cookie `nl_session` (7 days). `Secure` is on everywhere except development over plain http; the domain is `COOKIE_DOMAIN`. Routes: `/auth/otp/request`, `/auth/otp/verify`, `/auth/signup/client`, `/auth/signup/advocate`, `/auth/login` (advocates), `/auth/google`, `/auth/logout`, `/auth/session`. OTP codes are HMAC-hashed in Upstash (5 min TTL, 5 requests per hour per phone, 5 verify attempts per code). Sign-in routes allow 10 requests per minute per IP. Real SMS is not wired up: set `OTP_DEMO_MODE=true` for demo codes, otherwise `/auth/otp/request` returns 503 (`services/sms.py`).
+
+## Tests
+
+`python -m pytest`. Unit tests run anywhere. API tests use a fake Redis and need a migrated Postgres in `TEST_DATABASE_URL` (a scratch database, never Neon production); without it they are skipped. They truncate `users CASCADE` when done.

@@ -1,0 +1,96 @@
+import uuid
+
+from fastapi import Depends, Request, Response
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import Settings, get_settings
+from app.core.db import get_session
+from app.core.errors import AppError
+from app.core.redis import Redis, get_redis
+from app.core.security import create_token, decode_token
+from app.models import User
+from app.services import ratelimit
+
+SESSION_COOKIE = "nl_session"
+
+
+def settings_dep() -> Settings:
+    return get_settings()
+
+
+def redis_dep() -> Redis:
+    try:
+        return get_redis()
+    except RuntimeError:
+        raise AppError(503, "service_unavailable", "Service temporarily unavailable. Please try again.") from None
+
+
+def client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+async def auth_ip_limit(request: Request, redis: Redis = Depends(redis_dep)) -> None:
+    """Sign-in, signup and OTP routes: 10 requests per minute per IP."""
+    await ratelimit.hit(redis, f"rl:auth-ip:{client_ip(request)}", 10, 60,
+                        "Too many attempts. Please wait a minute and try again.")
+
+
+async def auth_ip_limit_light(request: Request, redis: Redis = Depends(redis_dep)) -> None:
+    """Session check and logout: 120 requests per minute per IP."""
+    await ratelimit.hit(redis, f"rl:auth-session-ip:{client_ip(request)}", 120, 60,
+                        "Too many requests. Please wait a minute and try again.")
+
+
+def set_session_cookie(response: Response, settings: Settings, user: User) -> None:
+    ttl = settings.session_ttl_days * 86400
+    token = create_token({"sub": str(user.id), "role": user.role}, ttl)
+    response.set_cookie(
+        SESSION_COOKIE, token, max_age=ttl, httponly=True, secure=settings.cookie_secure,
+        samesite="lax", domain=settings.cookie_domain, path="/",
+    )
+
+
+def clear_session_cookie(response: Response, settings: Settings) -> None:
+    response.delete_cookie(
+        SESSION_COOKIE, httponly=True, secure=settings.cookie_secure, samesite="lax",
+        domain=settings.cookie_domain, path="/",
+    )
+
+
+async def get_current_user(request: Request, db: AsyncSession = Depends(get_session)) -> User:
+    unauth = AppError(401, "unauthenticated", "Please sign in to continue.")
+    token = request.cookies.get(SESSION_COOKIE)
+    claims = decode_token(token) if token else None
+    if not claims:
+        raise unauth
+    try:
+        user_id = uuid.UUID(str(claims.get("sub")))
+    except ValueError:
+        raise unauth from None
+    user = await db.get(User, user_id)
+    if user is None:
+        raise unauth
+    return user
+
+
+async def require_client(user: User = Depends(get_current_user)) -> User:
+    if user.role != "client":
+        raise AppError(403, "forbidden", "This is only available to clients.")
+    return user
+
+
+async def require_advocate(user: User = Depends(get_current_user)) -> User:
+    if user.role != "advocate":
+        raise AppError(403, "forbidden", "This is only available to advocates.")
+    return user
+
+
+async def require_admin(
+    user: User = Depends(get_current_user), settings: Settings = Depends(settings_dep)
+) -> User:
+    if not user.email or user.email.lower() not in settings.admin_email_set:
+        raise AppError(403, "forbidden", "Admin access is required.")
+    return user

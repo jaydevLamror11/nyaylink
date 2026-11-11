@@ -1,0 +1,268 @@
+import pytest
+from fastapi import Depends
+from httpx import ASGITransport, AsyncClient
+
+from app.api.deps import require_admin, require_advocate, require_client
+from app.core.config import get_settings
+
+PHONE = "9876543210"
+
+ADVOCATE = {
+    "name": "Asha Verma", "phone": "9123456780", "email": "Asha@Example.com", "password": "Secret123",
+    "barCouncil": "DL", "enrollmentNumber": "D/123/2015", "enrollmentYear": 2015, "city": "New Delhi",
+    "practiceAreas": ["property", "family"], "languages": ["hi-IN", "en-IN"], "feeInr": 1500,
+    "modes": ["video", "phone"], "declaration": True,
+}
+
+
+async def otp_login(c, phone=PHONE, role="client", **extra):
+    assert (await c.post("/auth/otp/request", json={"phone": phone, "role": role})).status_code == 200
+    return await c.post("/auth/otp/verify", json={"phone": phone, "code": "123456", "role": role, **extra})
+
+
+# ---- OTP -------------------------------------------------------------------
+
+async def test_otp_demo_flow_creates_client_and_session(client, fake_redis):
+    r = await client.post("/auth/otp/request", json={"phone": PHONE, "role": "client"})
+    assert r.status_code == 200 and r.json() == {"sent": True}
+    stored = fake_redis.store[f"otp:code:{PHONE}"]
+    assert "123456" not in stored and len(stored) == 64  # hashed, never plain
+    assert fake_redis.ttl[f"otp:code:{PHONE}"] == 300
+
+    r = await client.post("/auth/otp/verify", json={
+        "phone": PHONE, "code": "123456", "role": "client", "fullName": "Ravi Kumar", "preferredLanguage": "hi-IN"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["verified"] is True and body["session"]["role"] == "client"
+    assert body["session"]["name"] == "Ravi Kumar"
+
+    s = await client.get("/auth/session")
+    assert s.status_code == 200 and s.json()["userId"] == body["session"]["userId"]
+    assert f"otp:code:{PHONE}" not in fake_redis.store  # code is single-use
+
+
+async def test_returning_client_logs_in_without_name(client):
+    await otp_login(client, fullName="Ravi Kumar")
+    await client.post("/auth/logout")
+    r = await otp_login(client)
+    assert r.json()["session"]["name"] == "Ravi Kumar"
+
+
+async def test_verify_without_account_then_signup_client(client):
+    r = await otp_login(client)
+    assert r.json() == {"verified": True, "session": None}
+    r = await client.post("/auth/signup/client", json={"name": "Meena", "phone": PHONE, "language": "ta-IN"})
+    assert r.status_code == 201 and r.json()["name"] == "Meena"
+    assert (await client.get("/auth/session")).json()["role"] == "client"
+
+
+async def test_signup_client_requires_verified_phone(client):
+    r = await client.post("/auth/signup/client", json={"name": "Meena", "phone": PHONE, "language": "ta-IN"})
+    assert r.status_code == 403 and r.json()["error"]["code"] == "phone_unverified"
+
+
+async def test_wrong_code_then_attempt_limit(client, fake_redis):
+    await client.post("/auth/otp/request", json={"phone": PHONE, "role": "client"})
+    bad = {"phone": PHONE, "code": "000000", "role": "client"}
+    for _ in range(4):
+        r = await client.post("/auth/otp/verify", json=bad)
+        assert r.status_code == 400 and r.json()["error"]["code"] == "otp_invalid"
+    r = await client.post("/auth/otp/verify", json=bad)  # 5th wrong attempt locks the code
+    assert r.status_code == 429 and r.json()["error"]["code"] == "otp_attempts_exceeded"
+    # even the right code no longer works
+    r = await client.post("/auth/otp/verify", json={**bad, "code": "123456"})
+    assert r.status_code == 400 and r.json()["error"]["code"] == "otp_not_requested"
+
+
+async def test_verify_without_request(client):
+    r = await client.post("/auth/otp/verify", json={"phone": PHONE, "code": "123456", "role": "client"})
+    assert r.status_code == 400 and r.json()["error"]["code"] == "otp_not_requested"
+
+
+async def test_otp_request_limit_is_5_per_hour(client):
+    # different forwarded IPs keep the per-IP limit out of the way
+    for i in range(5):
+        r = await client.post("/auth/otp/request", json={"phone": PHONE, "role": "client"},
+                              headers={"x-forwarded-for": f"10.0.0.{i}"})
+        assert r.status_code == 200
+    r = await client.post("/auth/otp/request", json={"phone": PHONE, "role": "client"},
+                          headers={"x-forwarded-for": "10.0.0.99"})
+    assert r.status_code == 429 and r.json()["error"]["code"] == "rate_limited"
+
+
+@pytest.mark.parametrize("phone", ["1234567890", "98765", "5876543210", "abcdefghij"])
+async def test_invalid_phone_rejected(client, phone):
+    r = await client.post("/auth/otp/request", json={"phone": phone, "role": "client"})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "validation_error"
+
+
+async def test_phone_prefixes_are_normalised(client, fake_redis):
+    await client.post("/auth/otp/request", json={"phone": "+91 98765-43210", "role": "client"})
+    assert f"otp:code:{PHONE}" in fake_redis.store
+
+
+async def test_no_sms_provider_outside_demo_mode_is_503(client, monkeypatch):
+    monkeypatch.setenv("OTP_DEMO_MODE", "false")
+    get_settings.cache_clear()
+    r = await client.post("/auth/otp/request", json={"phone": PHONE, "role": "client"})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "sms_unavailable"
+    assert "not available yet" in r.json()["error"]["message"]
+
+
+# ---- Advocate signup and login ----------------------------------------------
+
+async def test_advocate_signup_is_pending(client):
+    r = await client.post("/auth/signup/advocate", json=ADVOCATE)
+    assert r.status_code == 201
+    assert r.json()["role"] == "advocate" and r.json()["verificationStatus"] == "pending"
+    s = await client.get("/auth/session")
+    assert s.json()["verificationStatus"] == "pending" and s.json()["name"] == "Asha Verma"
+
+
+async def test_advocate_slug_is_unique(client, app):
+    await client.post("/auth/signup/advocate", json=ADVOCATE)
+    other = {**ADVOCATE, "email": "b@example.com", "phone": "9000000001"}
+    assert (await client.post("/auth/signup/advocate", json=other)).status_code == 201
+    from sqlalchemy import select
+
+    from app.core.db import get_session
+    from app.models import AdvocateProfile
+    async for db in app.dependency_overrides[get_session]():
+        slugs = (await db.execute(select(AdvocateProfile.slug))).scalars().all()
+    assert len(set(slugs)) == 2 and all(s.startswith("asha-verma-new-delhi") for s in slugs)
+
+
+async def test_advocate_signup_rejects_duplicates_and_bad_input(client):
+    await client.post("/auth/signup/advocate", json=ADVOCATE)
+    r = await client.post("/auth/signup/advocate", json={**ADVOCATE, "phone": "9000000002", "email": "asha@example.com"})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "email_taken"
+    r = await client.post("/auth/signup/advocate", json={**ADVOCATE, "email": "c@example.com"})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "phone_taken"
+    for i, bad in enumerate(({"declaration": False}, {"password": "short"}, {"password": "onlyletters"}, {"barCouncil": "XX"},
+                {"practiceAreas": ["nonsense"]}, {"enrollmentYear": 1900}, {"modes": []}, {"feeInr": 99999})):
+        r = await client.post("/auth/signup/advocate", headers={"x-forwarded-for": f"10.1.0.{i}"},
+                              json={**ADVOCATE, "email": "d@example.com", "phone": "9000000003", **bad})
+        assert r.status_code == 422, bad
+
+
+async def test_advocate_login_success_and_generic_failure(client):
+    await client.post("/auth/signup/advocate", json=ADVOCATE)
+    await client.post("/auth/logout")
+    r = await client.post("/auth/login", json={"email": "ASHA@example.com", "password": "Secret123"})
+    assert r.status_code == 200 and r.json()["role"] == "advocate"
+
+    messages = set()
+    for body in ({"email": "asha@example.com", "password": "Wrong1234"},
+                 {"email": "nobody@example.com", "password": "Secret123"}):
+        r = await client.post("/auth/login", json=body)
+        assert r.status_code == 401
+        messages.add((r.json()["error"]["code"], r.json()["error"]["message"]))
+    assert messages == {("invalid_credentials", "Invalid email or password")}
+
+
+async def test_login_does_not_work_for_clients(client):
+    await otp_login(client, fullName="Ravi", phone="9876500000")
+    r = await client.post("/auth/login", json={"email": "ravi@example.com", "password": "Secret123"})
+    assert r.status_code == 401
+
+
+async def test_advocate_can_log_in_by_otp(client):
+    await client.post("/auth/signup/advocate", json=ADVOCATE)
+    await client.post("/auth/logout")
+    r = await otp_login(client, phone=ADVOCATE["phone"], role="advocate")
+    assert r.status_code == 200 and r.json()["session"]["role"] == "advocate"
+    r = await client.post("/auth/otp/request", json={"phone": "9111111111", "role": "advocate"})
+    assert r.status_code == 404 and r.json()["error"]["code"] == "advocate_not_found"
+
+
+async def test_client_otp_on_advocate_number_is_refused(client):
+    await client.post("/auth/signup/advocate", json=ADVOCATE)
+    await client.post("/auth/logout")
+    r = await otp_login(client, phone=ADVOCATE["phone"], role="client", fullName="X Y")
+    assert r.status_code == 409 and r.json()["error"]["code"] == "phone_taken"
+
+
+# ---- Session, cookie, logout ------------------------------------------------
+
+async def test_session_requires_cookie(client):
+    r = await client.get("/auth/session")
+    assert r.status_code == 401 and r.json()["error"]["code"] == "unauthenticated"
+
+
+async def test_cookie_attributes_and_logout(client):
+    r = await otp_login(client, fullName="Ravi Kumar")
+    cookie = r.headers["set-cookie"].lower()
+    assert "nl_session=" in cookie and "httponly" in cookie and "samesite=lax" in cookie
+    assert "max-age=604800" in cookie and "path=/" in cookie
+    assert "secure" not in cookie.replace("samesite", "")  # dev over plain http
+    assert (await client.get("/auth/session")).status_code == 200
+
+    r = await client.post("/auth/logout")
+    assert r.status_code == 204 and "max-age=0" in r.headers["set-cookie"].lower()
+    assert (await client.get("/auth/session")).status_code == 401
+
+
+async def test_cookie_is_secure_and_scoped_in_production_config(client, monkeypatch):
+    monkeypatch.setenv("FRONTEND_ORIGIN", "https://www.nyay.link")
+    monkeypatch.setenv("COOKIE_DOMAIN", ".nyay.link")
+    get_settings.cache_clear()
+    r = await otp_login(client, fullName="Ravi Kumar")
+    cookie = r.headers["set-cookie"].lower()
+    assert "secure" in cookie.replace("samesite", "") and "domain=.nyay.link" in cookie
+
+
+async def test_tampered_or_deleted_user_session_is_rejected(client):
+    await otp_login(client, fullName="Ravi Kumar")
+    client.cookies.set("nl_session", "garbage")
+    assert (await client.get("/auth/session")).status_code == 401
+
+
+async def test_session_check_is_not_limited_like_login(client):
+    for _ in range(15):
+        assert (await client.get("/auth/session")).status_code == 401  # not 429
+
+
+async def test_auth_ip_limit(client):
+    codes = [(await client.post("/auth/login", json={"email": "a@b.co", "password": "x"})).status_code for _ in range(11)]
+    assert codes[:10] == [401] * 10 and codes[10] == 429
+
+
+# ---- Google -----------------------------------------------------------------
+
+async def test_google_not_configured_is_501(client):
+    r = await client.post("/auth/google", json={"idToken": "x" * 30})
+    assert r.status_code == 501 and r.json()["error"]["code"] == "google_not_configured"
+
+
+# ---- Role dependencies --------------------------------------------------------
+
+async def test_role_dependencies(app):
+    @app.get("/t/client")
+    async def _c(u=Depends(require_client)):
+        return {"ok": True}
+
+    @app.get("/t/advocate")
+    async def _a(u=Depends(require_advocate)):
+        return {"ok": True}
+
+    @app.get("/t/admin")
+    async def _m(u=Depends(require_admin)):
+        return {"ok": True}
+
+    async def status(c, path):
+        return (await c.get(path)).status_code
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as anon:
+        assert [await status(anon, p) for p in ("/t/client", "/t/advocate", "/t/admin")] == [401, 401, 401]
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        await otp_login(c, fullName="Ravi Kumar")
+        assert [await status(c, p) for p in ("/t/client", "/t/advocate", "/t/admin")] == [200, 403, 403]
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        await c.post("/auth/signup/advocate", json=ADVOCATE)
+        assert [await status(c, p) for p in ("/t/client", "/t/advocate", "/t/admin")] == [403, 200, 403]
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        await c.post("/auth/signup/advocate", json={**ADVOCATE, "email": "boss@example.com", "phone": "9000000009"})
+        assert await status(c, "/t/admin") == 200  # email in ADMIN_EMAILS
