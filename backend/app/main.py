@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
-from app.api.routes import auth, health, lawyers
+from app.api.routes import auth, health, lawyers, bookings, leads
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -38,7 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     root.include_router(health.router)
     root.include_router(auth.router)
     root.include_router(auth.light)
-    for module in (lawyers, ):
+    for module in (lawyers, bookings, leads, ):
         root.include_router(module.router)
     app.include_router(root)
     return app
