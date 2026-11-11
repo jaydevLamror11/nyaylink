@@ -1,0 +1,88 @@
+import pytest
+from botocore.config import Config
+
+from app.core import storage
+from app.core.config import Settings
+from app.core.db import to_asyncpg_url
+from app.core.security import create_token, decode_token, hash_password, verify_password
+
+
+def test_asyncpg_url_translation():
+    url, ssl = to_asyncpg_url("postgresql://u:p@h.neon.tech/db?sslmode=require&channel_binding=require")
+    assert url == "postgresql+asyncpg://u:p@h.neon.tech/db"
+    assert ssl is True
+    url, ssl = to_asyncpg_url("postgresql+asyncpg://u:p@h/db?ssl=require")
+    assert url == "postgresql+asyncpg://u:p@h/db" and ssl is True
+    assert to_asyncpg_url("postgresql://u:p@h/db")[1] is False
+
+
+def test_empty_env_values_are_unset(monkeypatch):
+    monkeypatch.setenv("ENVIRONMENT", "")
+    monkeypatch.setenv("COOKIE_DOMAIN", "")
+    s = Settings(_env_file=None)
+    assert s.environment == "development" and s.cookie_domain is None
+
+
+def test_development_cors_includes_localhost():
+    s = Settings(_env_file=None, frontend_origin="https://www.nyay.link")
+    assert s.cors_origins == ["https://www.nyay.link", "http://localhost:3000"]
+
+
+def test_production_cors_is_frontend_only():
+    s = Settings(
+        _env_file=None, environment="production", frontend_origin="https://www.nyay.link/",
+        cookie_domain=".nyay.link", otp_demo_mode=False, database_url="x", jwt_secret="x", file_encryption_key="x",
+        storage_endpoint_url="x", storage_access_key_id="x", storage_secret_access_key="x",
+        upstash_redis_rest_url="x", upstash_redis_rest_token="x", cleanup_secret="x",
+    )
+    assert s.cors_origins == ["https://www.nyay.link"]
+
+
+def test_password_and_token_roundtrip(monkeypatch):
+    monkeypatch.setenv("JWT_SECRET", "test-secret-test-secret-test-secret")
+    from app.core.config import get_settings
+    get_settings.cache_clear()
+    try:
+        h = hash_password("correct horse")
+        assert verify_password(h, "correct horse") and not verify_password(h, "wrong")
+        assert not verify_password("not-a-hash", "x")
+        t = create_token({"sub": "u1"}, 60)
+        assert decode_token(t)["sub"] == "u1"
+        assert decode_token(t + "x") is None
+        assert decode_token(create_token({"sub": "u1"}, -10)) is None
+    finally:
+        get_settings.cache_clear()
+
+
+def test_storage_client_config_and_presign(monkeypatch):
+    monkeypatch.setenv("STORAGE_ENDPOINT_URL", "https://storage.example.com")
+    monkeypatch.setenv("STORAGE_ACCESS_KEY_ID", "AKIDEXAMPLE")
+    monkeypatch.setenv("STORAGE_SECRET_ACCESS_KEY", "secret")
+    monkeypatch.setenv("STORAGE_REGION", "ap-southeast-1")
+    from app.core.config import get_settings
+    get_settings.cache_clear(); storage.get_s3_client.cache_clear()
+    try:
+        c = storage.get_s3_client()
+        cfg: Config = c.meta.config
+        assert cfg.s3["addressing_style"] == "path"
+        assert cfg.signature_version == "s3v4"
+        assert cfg.request_checksum_calculation == "when_required"
+        put = storage.presigned_put("documents", "u1/a.pdf", "application/pdf")
+        assert put.startswith("https://storage.example.com/documents/u1/a.pdf?")
+        assert "X-Amz-Expires=600" in put
+        get = storage.presigned_get("documents", "u1/a.pdf", 'we"ird.pdf')
+        assert "X-Amz-Expires=300" in get and "attachment" in get
+    finally:
+        get_settings.cache_clear(); storage.get_s3_client.cache_clear()
+
+
+def test_missing_storage_settings_fail_loudly(monkeypatch):
+    for k in ("STORAGE_ENDPOINT_URL", "STORAGE_ACCESS_KEY_ID", "STORAGE_SECRET_ACCESS_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    from app.core.config import get_settings
+    get_settings.cache_clear(); storage.get_s3_client.cache_clear()
+    try:
+        with pytest.raises(RuntimeError):
+            storage.get_s3_client()
+    finally:
+        get_settings.cache_clear()

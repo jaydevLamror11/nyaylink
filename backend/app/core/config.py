@@ -21,7 +21,7 @@ _REQUIRED_IN_PRODUCTION = (
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False, env_ignore_empty=True)
 
     environment: Literal["development", "production"] = "development"
 
@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     file_encryption_key: str | None = None
     cleanup_secret: str | None = None
     admin_emails: str = ""
+
+    google_oauth_client_id: str | None = None
 
     otp_demo_mode: bool = False
     otp_demo_code: str = "123456"
@@ -70,12 +72,19 @@ class Settings(BaseSettings):
         return self.environment == "production"
 
     @property
+    def is_development(self) -> bool:
+        return self.environment == "development"
+
+    @property
     def admin_email_set(self) -> frozenset[str]:
         return frozenset(e.strip().lower() for e in self.admin_emails.split(",") if e.strip())
 
     @property
     def cors_origins(self) -> list[str]:
-        return [self.frontend_origin.rstrip("/")]
+        origins = [self.frontend_origin.rstrip("/")]
+        if self.is_development and "http://localhost:3000" not in origins:
+            origins.append("http://localhost:3000")
+        return origins
 
 
 @lru_cache

@@ -3,27 +3,28 @@ import logging
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import Settings, get_settings
-from app.errors import install_error_handlers
-from app.routers import health
+from app.core.config import Settings, get_settings
+from app.core.errors import install_error_handlers
+from app.api.routes import health
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
+    docs = settings.is_development
     app = FastAPI(
         title="NyayLink API",
-        docs_url=None if settings.is_production else f"{settings.api_root_path}/docs",
+        docs_url=f"{settings.api_root_path}/docs" if docs else None,
         redoc_url=None,
-        openapi_url=None if settings.is_production else f"{settings.api_root_path}/openapi.json",
+        openapi_url=f"{settings.api_root_path}/openapi.json" if docs else None,
     )
     app.state.settings = settings
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_origin_regex=None if settings.is_production else r"https://[a-z0-9.-]+\.(replit\.dev|repl\.co)",
+        allow_origin_regex=r"https://[a-z0-9.-]+\.(replit\.dev|repl\.co)" if settings.is_development else None,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "X-Cleanup-Secret"],
