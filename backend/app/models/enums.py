@@ -12,6 +12,8 @@ CONSULT_MODES = ("video", "phone", "in_person")
 BOOKING_STATUSES = ("requested", "confirmed", "declined", "cancelled", "completed")
 LEAD_STATUSES = ("new", "accepted", "declined")
 TURN_ROLES = ("user", "assistant")
+EVENT_TYPES = ("consultation", "hearing", "deadline", "reminder")
+EVENT_STATUSES = ("scheduled", "completed", "cancelled")
 
 
 def sql_in(column: str, values: tuple[str, ...]) -> str:
