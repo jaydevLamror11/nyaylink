@@ -1,3 +1,4 @@
+import datetime as dt
 import os
 
 import pytest
@@ -5,13 +6,15 @@ import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
-from app.api.deps import redis_dep
+from app.api.deps import now_dep, redis_dep
 from app.core import db as dbmod
 from app.core.config import get_settings
 from app.core.db import get_session, make_engine
 from app.main import create_app
 
 TEST_DB = os.environ.get("TEST_DATABASE_URL")
+# Tuesday 2026-03-10, noon IST. API tests pin the clock here so slot maths is deterministic.
+FIXED_NOW = dt.datetime(2026, 3, 10, 12, 0, tzinfo=dt.timezone(dt.timedelta(hours=5, minutes=30)))
 
 
 class FakeRedis:
@@ -75,6 +78,8 @@ async def app(fake_redis):
     application = create_app()
     application.dependency_overrides[get_session] = _session
     application.dependency_overrides[redis_dep] = lambda: fake_redis
+    application.dependency_overrides[now_dep] = lambda: FIXED_NOW
+    application.state.sessionmaker = sessionmaker
     yield application
     async with engine.begin() as conn:
         await conn.execute(text("TRUNCATE users CASCADE"))
@@ -85,3 +90,24 @@ async def app(fake_redis):
 async def client(app):
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
+
+
+@pytest_asyncio.fixture
+async def sm(app):
+    """Session factory for arranging data directly in the scratch database."""
+    return app.state.sessionmaker
+
+
+@pytest_asyncio.fixture
+async def new_client(app):
+    """Factory for extra HTTP clients with their own cookie jars (one per signed-in person)."""
+    clients = []
+
+    async def make():
+        c = AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
+        clients.append(c)
+        return c
+
+    yield make
+    for c in clients:
+        await c.aclose()

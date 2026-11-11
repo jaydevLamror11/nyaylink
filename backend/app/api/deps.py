@@ -1,6 +1,8 @@
 import uuid
+from datetime import datetime, timezone
 
 from fastapi import Depends, Request, Response
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
@@ -8,7 +10,7 @@ from app.core.db import get_session
 from app.core.errors import AppError
 from app.core.redis import Redis, get_redis
 from app.core.security import create_token, decode_token
-from app.models import User
+from app.models import AdvocateProfile, User
 from app.services import ratelimit
 
 SESSION_COOKIE = "nl_session"
@@ -110,3 +112,47 @@ async def require_admin(
     if user.role != "admin" or not user.email or user.email.lower() not in settings.admin_email_set:
         raise AppError(403, "forbidden", "Admin access is required.")
     return user
+
+
+async def optional_user(request: Request, db: AsyncSession = Depends(get_session)) -> User | None:
+    """The signed-in user if there is a valid session, otherwise None (public routes that personalise)."""
+    if not request.cookies.get(SESSION_COOKIE):
+        return None
+    try:
+        return await get_current_user(request, db)
+    except AppError:
+        return None
+
+
+async def current_advocate(
+    user: User = Depends(require_advocate), db: AsyncSession = Depends(get_session)
+) -> tuple[User, AdvocateProfile]:
+    profile = (await db.execute(select(AdvocateProfile).where(AdvocateProfile.user_id == user.id))).scalar_one_or_none()
+    if profile is None:
+        raise AppError(404, "not_found", "Advocate profile not found.")
+    return user, profile
+
+
+def now_dep() -> datetime:
+    """The current time. A dependency so tests can pin it."""
+    return datetime.now(timezone.utc)
+
+
+async def public_ip_limit(request: Request, redis: Redis = Depends(redis_dep)) -> None:
+    """Public directory routes: 60 requests per minute per IP."""
+    await ratelimit.hit(redis, f"rl:public-ip:{client_ip(request)}", 60, 60,
+                        "Too many requests. Please wait a minute and try again.")
+
+
+async def booking_ip_limit(request: Request, redis: Redis = Depends(redis_dep)) -> None:
+    """Creating bookings: 10 per hour per IP."""
+    await ratelimit.hit(redis, f"rl:booking-ip:{client_ip(request)}", 10, 3600,
+                        "Too many booking requests from this network. Please try again later.")
+
+
+def parse_id(raw: str) -> uuid.UUID:
+    """Path ids are UUIDs; anything else is simply not found."""
+    try:
+        return uuid.UUID(raw)
+    except ValueError:
+        raise AppError(404, "not_found", "Not found.") from None
