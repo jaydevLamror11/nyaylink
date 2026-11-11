@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
-import { api, ApiError, USE_MOCKS, type Role, type VerifyOtpResult } from '@/lib/api';
+import { api, ApiError, USE_MOCKS, type AppRole, type Role, type VerifyOtpResult } from '@/lib/api';
 import { safeNext } from '@/lib/auth/redirect';
 import { useAuthT } from '@/lib/i18n/auth';
 import { useAuthSchemas } from '@/lib/validation/auth';
@@ -48,7 +48,7 @@ export function LoginView() {
   const usingOtp = role === 'client' || advocateMethod === 'otp';
   const done = (r: Role) => router.push(safeNext(next, r === 'advocate' ? '/dashboard' : '/account'));
 
-  const switchRole = (r: Role) => {
+  const switchRole = (r: AppRole) => {
     setRole(r);
     setStage('form');
     setFormError(null);

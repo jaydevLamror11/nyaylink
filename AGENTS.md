@@ -40,7 +40,7 @@ Business model: advocates pay only for SOFTWARE (practice management tools). Nev
 
 ## 2. Core user journey
 
-A citizen opens /ask, describes a problem by voice in Hindi → the AI explains their rights simply, lists documents and recommends the type of help → "Find a matching lawyer" → /discover pre-filtered → a factual advocate profile with an indicative fee → requests a consultation slot, explicitly consenting to share their case summary → the advocate sees a structured lead in /dashboard, accepts it (only then is the citizen's identity revealed), and manages the booking and documents.
+A citizen opens /ask, describes a problem by voice in Hindi → the AI explains their rights simply, lists documents and recommends the type of help → "Find a matching lawyer" → /discover pre-filtered → a factual advocate profile with an indicative fee → requests a consultation slot, explicitly consenting to share their contact details (and, optionally, their case summary) → the advocate sees a structured lead in /dashboard, accepts it (only then is the citizen's identity revealed), and manages the booking and documents.
 
 Not built yet (roadmap): payments, real SMS OTP, video calls, reviews/complaints, SME plans, lawyer SaaS billing, a custom-trained AI model.
 
@@ -107,8 +107,11 @@ Verification:
 
 Privacy (India's DPDP Act 2023 + DPDP Rules 2025):
 - Citizens can use /ask without an account (anonymity is a core promise).
-- A booking requires an explicit consent checkbox: "Share my case summary and contact details with this advocate." Without consent, no lead is created.
-- Advocates see only the case summary until they accept a lead; the citizen's name and phone are revealed only after acceptance.
+- Booking consent is two separate checkboxes on the booking form:
+  1. Required, `consentContact` (the old name `consentShared` is still accepted): "Share my name and phone number with this advocate so they can arrange the consultation." Without it POST /bookings returns 422 and nothing is created.
+  2. Optional, `consentShareSummary`: "Also share my case summary from NyayLink AI." It is ticked by default only when an intake exists. The intake is stored on the lead only when this is true.
+- Every booking creates a lead (the request the advocate accepts or declines). A lead without a shared summary has no category, urgency, language or summary.
+- Advocates see only the case summary (if shared) until they accept a lead; the citizen's name and phone are revealed only after acceptance.
 - Audio recordings are stored only with explicit consent and deleted after 30 days by our cleanup job (Neon does not enforce lifecycle rules).
 - Files are encrypted at the application level (per-file AES-256-GCM key wrapped with FILE_ENCRYPTION_KEY). Buckets are private; access only via short-lived presigned URLs.
 - Never log request bodies, case text, transcripts, phone numbers or emails.
@@ -136,13 +139,18 @@ Validate with zod (frontend) and Pydantic (backend) as IntakeSchema:
   "city": string | null
 }
 
-Handoff /ask → /discover: /ask saves the intake to sessionStorage key "nyaylink:intake" and navigates to /discover?category=<category>&lang=<language>&city=<city>.
+Handoff /ask → /discover: /ask saves the intake to sessionStorage key "nyaylink:intake" and navigates to /discover?category=<category>&lang=<language>&city=<city>&rank=true. The `rank=true` flag tells the directory to rank by these values instead of filtering by them (section 8).
 
 Supported languages: en-IN, hi-IN, bn-IN, ta-IN, te-IN, mr-IN, gu-IN, kn-IN, ml-IN, pa-IN, or-IN, ur-IN (ur is RTL). Always show language names in native script.
 
 ---
 
 ## 8. Matching (directory ranking)
+
+Filters versus ranking:
+- Hard filters (they remove advocates): mode, max fee, name query, and category and language when the user picked them in the /discover UI.
+- Soft ranking: with `rank=true` (intake handoff from /ask) category and language only affect the score and reasons. City is never a hard filter, at any time: it only adds score.
+- Same state needs a `state` request parameter; it is never inferred from the city. Advocates' `state` defaults to their Bar Council's principal state at signup and is editable in the profile.
 
 When the user arrives with a category, language or city, rank verified advocates by:
 - Specialisation matches the category: +40

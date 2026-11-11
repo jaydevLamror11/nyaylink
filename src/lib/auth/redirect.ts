@@ -1,4 +1,4 @@
-import type { Role } from '@/lib/api/types';
+import type { AppRole, Role } from '@/lib/api/types';
 
 /** Only allow same-origin, path-absolute redirects. */
 export function safeNext(next: string | null | undefined, fallback: string): string {
@@ -19,6 +19,6 @@ export function homeForRole(role: Role): string {
   return role === 'advocate' ? '/dashboard' : '/account';
 }
 
-export function parseRole(v: string | null | undefined): Role {
+export function parseRole(v: string | null | undefined): AppRole {
   return v === 'advocate' ? 'advocate' : 'client';
 }

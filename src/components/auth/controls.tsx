@@ -15,7 +15,7 @@ import { useT } from '@/lib/i18n/locale';
 import { buttonClass, chipClass, fieldBase, fieldBorder, fieldHeight, linkCls, quietLinkCls } from '@/components/primitives/styles';
 import { Notice } from '@/components/primitives/Notice';
 import { passwordChecks } from '@/lib/validation/auth';
-import type { Role } from '@/lib/api';
+import type { AppRole } from '@/lib/api';
 
 export const inputBase = `${fieldBase} ${fieldHeight}`;
 export const borderFor = fieldBorder;
@@ -29,9 +29,9 @@ export function AuthHeading({ title, subtitle }: { title: string; subtitle?: Rea
   );
 }
 
-export function RoleToggle({ value, onChange }: { value: Role; onChange: (r: Role) => void }) {
+export function RoleToggle({ value, onChange }: { value: AppRole; onChange: (r: AppRole) => void }) {
   const t = useAuthT();
-  const roles: Role[] = ['client', 'advocate'];
+  const roles: AppRole[] = ['client', 'advocate'];
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
       e.preventDefault();

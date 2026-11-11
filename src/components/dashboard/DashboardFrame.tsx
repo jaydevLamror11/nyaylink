@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { CalendarDays, FolderLock, Home, LayoutDashboard, LogOut, MessageSquareText, Search } from 'lucide-react';
-import { api, type Role } from '@/lib/api';
+import { api, type AppRole } from '@/lib/api';
 import { useSession } from '@/lib/auth/use-session';
 import { Toaster } from '@/components/auth/toast';
 import { LanguageToggle } from '@/components/LanguageToggle';
@@ -20,7 +20,7 @@ interface NavLink {
   exact?: boolean;
 }
 
-const NAV: Record<Role, { main: NavLink[]; more: NavLink[] }> = {
+const NAV: Record<AppRole, { main: NavLink[]; more: NavLink[] }> = {
   advocate: {
     main: [
       { href: '/dashboard', label: N('Overview'), icon: LayoutDashboard, exact: true },
@@ -56,7 +56,7 @@ const initials = (name?: string) =>
     .join('')
     .toUpperCase() || 'N';
 
-export function DashboardFrame({ role, children }: { role: Role; children: ReactNode }) {
+export function DashboardFrame({ role, children }: { role: AppRole; children: ReactNode }) {
   const t = useT();
   const session = useSession();
   const pathname = usePathname();

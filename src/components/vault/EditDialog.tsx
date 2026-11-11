@@ -4,14 +4,14 @@ import { Notice } from '@/components/primitives/Notice';
 
 import { useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import type { Role, VaultDocument, VaultDocumentMeta } from '@/lib/api';
+import type { AppRole, VaultDocument, VaultDocumentMeta } from '@/lib/api';
 import { useT } from '@/lib/i18n/locale';
 import { VAULT_CATEGORIES } from '@/lib/vault/categories';
 import { Modal } from '@/components/primitives/Modal';
 import { buttonClass, fieldCls } from '@/components/primitives/styles';
 
 interface EditDialogProps {
-  role: Role;
+  role: AppRole;
   doc: VaultDocument;
   onClose: () => void;
   onSave: (patch: VaultDocumentMeta) => Promise<void>;

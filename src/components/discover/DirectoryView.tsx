@@ -13,6 +13,7 @@ import {
 import { resolveLanguage } from '@/lib/languages';
 import { LANGUAGE_OPTIONS, languageLabel } from '@/lib/language-options';
 import { Toaster, toast } from '@/components/auth/toast';
+import { Checkbox } from '@/components/auth/controls';
 import { Navbar } from '@/components/Navbar';
 import { englishFromHindi } from '@/lib/i18n/hi/names';
 import { useT } from '@/lib/i18n/locale';
@@ -37,6 +38,7 @@ export function DirectoryView() {
   const langParam = params.get('lang');
   const language = langParam ? resolveLanguage(langParam).code : '';
   const mode = params.get('mode') ?? '';
+  const rank = params.get('rank') === 'true'; // set by the /ask handoff: category and language rank instead of filter
   const city = params.get('city') ?? '';
   const maxFeeParam = Number(params.get('maxFee'));
   const maxFee = FEE_STEPS.includes(maxFeeParam) ? maxFeeParam : 0;
@@ -53,6 +55,7 @@ export function DirectoryView() {
       const q = new URLSearchParams(params.toString());
       if (value) q.set(key, value);
       else q.delete(key);
+      if (key === 'category' || key === 'lang') q.delete('rank'); // an explicit choice becomes a hard filter
       router.replace(`${pathname}?${q.toString()}`, { scroll: false });
     },
     [params, pathname, router],
@@ -69,10 +72,11 @@ export function DirectoryView() {
         language: language || null,
         mode: mode || null,
         query: englishFromHindi(query),
+        rank,
       })
       .then(setLawyers)
       .catch(() => setError(true));
-  }, [city, maxFee, area, language, mode, query]);
+  }, [city, maxFee, area, language, mode, query, rank]);
 
   // The city list comes from every listed advocate, so it also includes cities from demo sign-ups.
   useEffect(() => {
@@ -108,7 +112,7 @@ export function DirectoryView() {
         <header className="max-w-prose">
           <h1 className="font-display text-h1 font-medium">{t('Find an advocate')}</h1>
           <p className="mt-4 text-small text-muted">
-            {t('A neutral list. Order is newest first, never paid. NyayLink is in demo mode: profiles below are either sample data or demo sign-ups, and none has been verified with a Bar Council yet.')}
+            {t('A neutral list. Order is newest first, never paid. NyayLink is in demo mode: booking is a demonstration and no advocate is contacted.')}
           </p>
         </header>
 
@@ -220,13 +224,11 @@ export function DirectoryView() {
 function StatusLabel({ status }: { status: Lawyer['verificationStatus'] }) {
   const t = useT();
   const text =
-    status === 'checked_demo'
-      ? t('Demo sign-up · enrollment auto-approved, not verified')
-      : status === 'verified'
-        ? t('Enrollment verified')
-        : status === 'pending'
-          ? t('Enrollment check pending')
-          : t('Sample profile · not a real advocate');
+    status === 'verified'
+      ? t('Enrollment verified')
+      : status === 'pending'
+        ? t('Enrollment check pending')
+        : t('Enrollment not verified');
   return (
     <span className="inline-block rounded-full border border-line px-2.5 py-1 text-caption text-muted">
       {text}
@@ -237,6 +239,16 @@ function StatusLabel({ status }: { status: Lawyer['verificationStatus'] }) {
 function LawyerRow({ lawyer: l, open, onToggle, index }: { lawyer: Lawyer; open: boolean; onToggle: () => void; index: number }) {
   const t = useT();
   const [mode, setMode] = useState(l.modes[0] ?? '');
+  const [consentContact, setConsentContact] = useState(false);
+  const [consentSummary, setConsentSummary] = useState(false);
+  const [hasIntake, setHasIntake] = useState(false);
+  const [consentError, setConsentError] = useState(false);
+  // The optional summary consent starts ticked only when the visitor came from an /ask intake.
+  useEffect(() => {
+    const has = !!window.sessionStorage.getItem('nyaylink:intake');
+    setHasIntake(has);
+    setConsentSummary(has);
+  }, []);
   const years = new Date().getFullYear() - l.enrollmentYear;
   const initials = l.name.replace(/^(adv\.?|advocate|dr\.?|mr\.?|ms\.?|mrs\.?)\s+/i, '').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   return (
@@ -292,9 +304,28 @@ function LawyerRow({ lawyer: l, open, onToggle, index }: { lawyer: Lawyer; open:
               ))}
             </div>
           </fieldset>
+          <div className="mt-4 space-y-3">
+            <Checkbox
+              id={`consent-contact-${l.id}`}
+              checked={consentContact}
+              onChange={(v) => { setConsentContact(v); if (v) setConsentError(false); }}
+              error={consentError ? t('Please agree to share your contact details to request a consultation.') : undefined}
+            >
+              {t('Share my name and phone number with this advocate so they can arrange the consultation.')}
+            </Checkbox>
+            {hasIntake && (
+              <Checkbox id={`consent-summary-${l.id}`} checked={consentSummary} onChange={setConsentSummary}>
+                {t('Also share my case summary from NyayLink AI.')}
+              </Checkbox>
+            )}
+          </div>
           <button
             type="button"
-            onClick={() => { toast(t('Demo: request not sent. Nothing left this device.')); onToggle(); }}
+            onClick={() => {
+              if (!consentContact) { setConsentError(true); return; }
+              toast(t('Demo: request not sent. Nothing left this device.'));
+              onToggle();
+            }}
             className={buttonClass({ variant: 'primary', size: 'md', className: 'mt-4' })}
           >
             {t('Try the demo request')}

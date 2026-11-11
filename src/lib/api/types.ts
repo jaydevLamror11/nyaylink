@@ -1,19 +1,24 @@
-export type Role = 'client' | 'advocate';
+/** `admin` accounts exist on the backend only (created by Google sign-in); the web app has no admin screens yet. */
+export type Role = 'client' | 'advocate' | 'admin';
+/** The roles that have screens in the web app. */
+export type AppRole = Exclude<Role, 'admin'>;
 
 export interface Session {
   role: Role;
+  /** The account (user) id. Not the same as Lawyer.id, which is the advocate profile id. */
   userId: string;
   name: string;
 }
 
 /**
- * sample_profile: illustrative seed data, not a real advocate.
- * checked_demo: signed up in demo mode; enrollment check auto-approved, NOT verified with any Bar Council.
- * verified: reserved for the real backend.
+ * pending: enrollment not checked yet (hidden from the public directory).
+ * verified: an admin checked the enrollment details; shown as "Enrollment verified".
+ * rejected: the check failed; hidden from the public directory.
  */
-export type VerificationStatus = 'sample_profile' | 'checked_demo' | 'pending' | 'verified';
+export type VerificationStatus = 'pending' | 'verified' | 'rejected';
 
 export interface Lawyer {
+  /** The advocate profile id (what bookings and slots use). Differs from Session.userId on the real backend. */
   id: string;
   name: string;
   city: string;
@@ -28,9 +33,19 @@ export interface Lawyer {
   createdAt: string;
 }
 
+/**
+ * Hard filters (remove advocates): practiceArea and language when chosen in the /discover UI, plus mode,
+ * maxFeeInr and query. `city` is never a hard filter: it only adds to the match score.
+ * With `rank: true` (an intake handoff from /ask) practiceArea and language stop filtering too and only affect
+ * the score and the "why this advocate" reasons.
+ * Backend: GET /lawyers?category&lang&city&state&mode&maxFee&query&rank&page. The total count is in the
+ * X-Total-Count response header.
+ */
 export interface LawyerFilters {
-  /** Exact city, compared case-insensitively. */
+  /** Adds score for the same city (case-insensitive). Never removes an advocate. */
   city?: string | null;
+  /** Soft filter: set when the request comes from an AI intake handoff (the URL carries rank=true). */
+  rank?: boolean;
   /** Indicative consultation fee must be at or below this amount, in rupees. */
   maxFeeInr?: number | null;
   practiceArea?: string | null;

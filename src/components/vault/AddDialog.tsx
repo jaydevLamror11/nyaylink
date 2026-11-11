@@ -4,7 +4,7 @@ import { Notice } from '@/components/primitives/Notice';
 
 import { useId, useState } from 'react';
 import { ChevronDown, FileText } from 'lucide-react';
-import { ApiError, type Role } from '@/lib/api';
+import { ApiError, type AppRole } from '@/lib/api';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { VAULT_CATEGORIES } from '@/lib/vault/categories';
 import { formatBytes } from '@/lib/vault/files';
@@ -12,7 +12,7 @@ import { Modal } from '@/components/primitives/Modal';
 import { buttonClass, fieldCls } from '@/components/primitives/styles';
 
 interface AddDialogProps {
-  role: Role;
+  role: AppRole;
   files: File[];
   defaultCategory: string;
   /** Saves one file. Rejects with ApiError. */

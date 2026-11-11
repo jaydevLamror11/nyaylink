@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import type { Role } from '@/lib/api';
+import type { AppRole } from '@/lib/api';
 import { homeForRole } from '@/lib/auth/redirect';
 import { useSession } from '@/lib/auth/use-session';
 
@@ -10,7 +10,7 @@ import { useSession } from '@/lib/auth/use-session';
  * Protects a dashboard area. Signed-out visitors go to /login?role=<role>&next=<path>;
  * visitors signed in with the other role go to their own home.
  */
-export function RoleGuard({ role, children }: { role: Role; children: ReactNode }) {
+export function RoleGuard({ role, children }: { role: AppRole; children: ReactNode }) {
   const session = useSession();
   const router = useRouter();
   const pathname = usePathname();

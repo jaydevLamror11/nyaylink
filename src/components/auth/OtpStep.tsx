@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
-import { api, ApiError, USE_MOCKS, type Role, type VerifyOtpResult } from '@/lib/api';
+import { api, ApiError, USE_MOCKS, type AppRole, type VerifyOtpResult } from '@/lib/api';
 import { useAuthT } from '@/lib/i18n/auth';
 import { FormError, PrimaryButton, TextButton, borderFor, quietLinkCls } from './controls';
 
@@ -12,7 +12,7 @@ export const maskPhone = (p: string) => `+91 XXXXX X${p.slice(-4)}`;
 
 interface OtpStepProps {
   phone: string;
-  role: Role;
+  role: AppRole;
   onVerified: (result: VerifyOtpResult) => Promise<void> | void;
   onChangeNumber: () => void;
 }

@@ -161,7 +161,7 @@ export const mockApi: ApiClient = {
       languages: data.languages,
       feeInr: data.feeInr,
       modes: data.modes,
-      verificationStatus: 'checked_demo',
+      verificationStatus: 'pending',
       createdAt: new Date().toISOString(),
       passwordHash: await hashPassword(email, data.password),
     };
@@ -199,6 +199,7 @@ export const mockApi: ApiClient = {
     const s = await mockApi.getSession();
     if (!s) return null;
     if (s.role === 'advocate') {
+      // Mock only: the mock gives an advocate's profile id and user id the same value. The real backend does not.
       const adv = read<StoredAdvocate[]>(ADVOCATES_KEY, []).find((a) => a.id === s.userId);
       if (!adv) return null;
       const { passwordHash, ...profile } = adv;
@@ -212,15 +213,22 @@ export const mockApi: ApiClient = {
     const created = read<StoredAdvocate[]>(ADVOCATES_KEY, []).map(toPublic).reverse();
     const all = [...created, ...SEED_LAWYERS];
     const q = filters.query?.trim().toLowerCase();
-    return all.filter((l) => {
-      if (filters.city && l.city.trim().toLowerCase() !== filters.city.trim().toLowerCase()) return false;
+    const hard = !filters.rank; // an intake handoff ranks by category and language instead of filtering
+    const matches = all.filter((l) => {
       if (filters.maxFeeInr != null && l.feeInr > filters.maxFeeInr) return false;
-      if (filters.practiceArea && !l.practiceAreas.includes(filters.practiceArea)) return false;
-      if (filters.language && !l.languages.includes(filters.language)) return false;
+      if (hard && filters.practiceArea && !l.practiceAreas.includes(filters.practiceArea)) return false;
+      if (hard && filters.language && !l.languages.includes(filters.language)) return false;
       if (filters.mode && !l.modes.includes(filters.mode)) return false;
       if (q && !l.name.toLowerCase().includes(q)) return false;
       return true;
     });
+    // Same weights as the backend (AGENTS.md section 8); city only ever adds score. Stable sort keeps newest first.
+    const city = filters.city?.trim().toLowerCase();
+    const score = (l: Lawyer) =>
+      (filters.practiceArea && l.practiceAreas.includes(filters.practiceArea) ? 40 : 0) +
+      (filters.language && l.languages.includes(filters.language) ? 25 : 0) +
+      (city && l.city.trim().toLowerCase() === city ? 20 : 0);
+    return matches.map((l, i) => ({ l, i, s: score(l) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.l);
   },
   async listEvents() {
     return read<CalendarEvent[]>(eventsKey(currentUserId()), []);

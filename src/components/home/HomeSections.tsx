@@ -137,7 +137,7 @@ export function HomeSections() {
             <Notice tone="info" title={t('NyayLink is currently a preview')} className="p-5 sm:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="max-w-2xl text-small text-muted">
-                  {t('The directory shows sample profiles, booking is a demonstration and no advocate has been verified with a Bar Council yet. We will say so plainly until that changes.')}
+                  {t('Booking is a demonstration for now and no request is sent to an advocate. We will say so plainly until that changes.')}
                 </p>
                 <Link href="/discover" className={buttonClass({ variant: 'secondary', size: 'md', className: 'shrink-0' })}>
                   {t('Browse the directory')}

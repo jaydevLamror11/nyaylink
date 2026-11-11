@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { parseRole } from '@/lib/auth/redirect';
-import type { Role } from '@/lib/api';
+import type { AppRole } from '@/lib/api';
 
 /** Reads ?role= and ?next=, and switches role without a full reload. */
 export function useRoleParam() {
@@ -14,7 +14,7 @@ export function useRoleParam() {
   const next = params.get('next');
 
   const setRole = useCallback(
-    (r: Role) => {
+    (r: AppRole) => {
       const q = new URLSearchParams(params.toString());
       q.set('role', r);
       router.replace(`${pathname}?${q.toString()}`, { scroll: false });
@@ -23,7 +23,7 @@ export function useRoleParam() {
   );
 
   const withParams = useCallback(
-    (path: string, r: Role = role) => {
+    (path: string, r: AppRole = role) => {
       const q = new URLSearchParams();
       q.set('role', r);
       if (next) q.set('next', next);

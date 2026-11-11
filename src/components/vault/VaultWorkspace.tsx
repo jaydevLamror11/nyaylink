@@ -4,7 +4,7 @@ import { Notice } from '@/components/primitives/Notice';
 
 import { useMemo, useRef, useState } from 'react';
 import { ChevronDown, FolderLock, Plus, Search, Upload } from 'lucide-react';
-import type { Role, VaultDocument } from '@/lib/api';
+import type { AppRole, VaultDocument } from '@/lib/api';
 import { toast } from '@/components/auth/toast';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { categoryLabel, VAULT_CATEGORIES } from '@/lib/vault/categories';
@@ -22,7 +22,7 @@ const NONE: VaultDocument[] = [];
 
 type Sort = 'newest' | 'oldest' | 'name' | 'size';
 
-export function VaultWorkspace({ role }: { role: Role }) {
+export function VaultWorkspace({ role }: { role: AppRole }) {
   const t = useT();
   const { locale } = useLocale();
   const { docs, error, reload, add, update, remove } = useDocuments();
