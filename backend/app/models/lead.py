@@ -24,10 +24,11 @@ class Lead(Base):
     booking_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("bookings.id", ondelete="SET NULL"), index=True
     )
-    intake: Mapped[dict] = mapped_column(JSONB, nullable=False)  # IntakeSchema, AGENTS.md section 7
-    category: Mapped[str] = mapped_column(String(16), nullable=False)
-    urgency: Mapped[str] = mapped_column(String(16), nullable=False)
-    language: Mapped[str] = mapped_column(String(16), nullable=False)
+    # IntakeSchema (AGENTS.md section 7). Null unless the citizen consented to share their case summary.
+    intake: Mapped[dict | None] = mapped_column(JSONB)
+    category: Mapped[str | None] = mapped_column(String(16))
+    urgency: Mapped[str | None] = mapped_column(String(16))
+    language: Mapped[str | None] = mapped_column(String(16))
     status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="new")
     decline_reason: Mapped[str | None] = mapped_column(Text)
     document_checklist: Mapped[list] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))

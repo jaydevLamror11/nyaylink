@@ -14,11 +14,12 @@ router = APIRouter(prefix="/leads", tags=["leads"])
 
 
 def lead_out(lead: Lead, booking: Booking | None) -> LeadOut:
-    intake = lead.intake
+    intake = lead.intake or {}
     out = LeadOut(
         id=str(lead.id), status=lead.status, category=lead.category, urgency=lead.urgency, language=lead.language,
-        summary=intake["summary_en"], facts_missing=intake.get("facts_missing", []),
-        documents_needed=intake.get("documents_needed", []), recommended_help=intake["recommended_help"],
+        summary=intake.get("summary_en"), facts_missing=intake.get("facts_missing", []),
+        documents_needed=intake.get("documents_needed", []), recommended_help=intake.get("recommended_help"),
+        summary_shared=lead.intake is not None,
         lawyer_specialisation=intake.get("lawyer_specialisation"), city=intake.get("city"),
         document_checklist=[ChecklistItem(**i) for i in lead.document_checklist],
         decline_reason=lead.decline_reason, created_at=lead.created_at,

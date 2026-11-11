@@ -15,13 +15,15 @@ class LeadBookingOut(CamelModel):
 class LeadOut(CamelModel):
     id: str
     status: str
-    category: str
-    urgency: str
-    language: str
-    summary: str
-    facts_missing: list[str]
-    documents_needed: list[str]
-    recommended_help: str
+    # The four summary fields below are absent when the citizen did not share their case summary.
+    category: str | None = None
+    urgency: str | None = None
+    language: str | None = None
+    summary: str | None = None
+    facts_missing: list[str] = []
+    documents_needed: list[str] = []
+    recommended_help: str | None = None
+    summary_shared: bool
     lawyer_specialisation: str | None = None
     city: str | None = None
     document_checklist: list[ChecklistItem]

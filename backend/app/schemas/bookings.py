@@ -1,7 +1,7 @@
 import datetime as dt
 import uuid
 
-from pydantic import Field, field_validator
+from pydantic import AliasChoices, Field, field_validator
 
 from app.core.constants import normalize_indian_mobile
 from app.models.enums import CONSULT_MODES
@@ -15,9 +15,20 @@ class BookingCreate(CamelModel):
     mode: str
     citizen_name: Name
     citizen_phone: Phone
-    consent_shared: bool
-    # Validated against IntakeSchema in the handler, and only when consent_shared is true.
+    # Required, and must be true: without it the advocate cannot arrange the consultation. `consentShared` is the
+    # old name of this field and is still accepted.
+    consent_contact: bool = Field(validation_alias=AliasChoices("consentContact", "consentShared", "consent_contact"))
+    # Optional, separate consent to attach the AI case summary to the lead.
+    consent_share_summary: bool = False
+    # Validated against IntakeSchema in the handler, and only used when consent_share_summary is true.
     intake: dict | None = None
+
+    @field_validator("consent_contact")
+    @classmethod
+    def _contact_consent(cls, v: bool) -> bool:
+        if v is not True:
+            raise ValueError("Consent to share your contact details is required to book.")
+        return v
 
     @field_validator("slot_start")
     @classmethod
@@ -42,7 +53,8 @@ class BookingCreated(CamelModel):
     mode: str
     lawyer_name: str
     lawyer_slug: str
-    lead_created: bool
+    lead_id: str
+    summary_shared: bool
 
 
 class AdvocateBookingOut(CamelModel):
@@ -52,7 +64,7 @@ class AdvocateBookingOut(CamelModel):
     slot_end: IstDateTime
     mode: str
     lead_id: str | None = None
-    # Present only once the citizen has consented and the booking is confirmed.
+    # Revealed once the advocate has accepted the booking.
     citizen_name: str | None = None
     citizen_phone: str | None = None
 

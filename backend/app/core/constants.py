@@ -2,9 +2,13 @@
 import re
 
 # State Bar Council codes, src/lib/constants/bar-councils.ts
-BAR_COUNCIL_CODES = frozenset(
-    "AP AS BR CG DL GJ HP JK JH KA KL MP MH OR PH RJ TN TS UP UK WB".split()
-)
+BAR_COUNCIL_STATES = {
+    "AP": "Andhra Pradesh", "AS": "Assam", "BR": "Bihar", "CG": "Chhattisgarh", "DL": "Delhi", "GJ": "Gujarat",
+    "HP": "Himachal Pradesh", "JK": "Jammu & Kashmir", "JH": "Jharkhand", "KA": "Karnataka", "KL": "Kerala",
+    "MP": "Madhya Pradesh", "MH": "Maharashtra", "OR": "Odisha", "PH": "Punjab", "RJ": "Rajasthan",
+    "TN": "Tamil Nadu", "TS": "Telangana", "UP": "Uttar Pradesh", "UK": "Uttarakhand", "WB": "West Bengal",
+}  # the principal state of each council; advocates can edit their own state afterwards
+BAR_COUNCIL_CODES = frozenset(BAR_COUNCIL_STATES)
 # Supported languages, AGENTS.md section 7
 LANGUAGE_CODES = frozenset(
     "en-IN hi-IN bn-IN ta-IN te-IN mr-IN gu-IN kn-IN ml-IN pa-IN or-IN ur-IN".split()

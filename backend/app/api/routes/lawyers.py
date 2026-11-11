@@ -3,7 +3,7 @@ import re
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query, Response
-from sqlalchemy import func, select
+from sqlalchemy import any_, func, literal, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import now_dep, parse_id, public_ip_limit
@@ -38,6 +38,8 @@ async def list_lawyers(
     lang: str | None = None,
     language: str | None = None,
     city: str | None = Query(None, max_length=120),
+    state: str | None = Query(None, max_length=120),
+    rank: bool = False,
     mode: str | None = None,
     max_fee: int | None = Query(None, alias="maxFee", ge=0),
     max_fee_inr: int | None = Query(None, alias="maxFeeInr", ge=0),
@@ -57,17 +59,24 @@ async def list_lawyers(
         raise _bad("mode")
     city = city.strip() if city else None
 
-    # Hard filters. Category, language and city are not filters: they only rank (AGENTS.md section 8).
+    # Mode, max fee and name are always hard filters. Category and language are hard filters when the user chose
+    # them in the directory, and only rank (rank=true) when they come from an AI intake handoff. City never filters.
     stmt = _verified_pair()
+    if not rank:
+        if category:
+            stmt = stmt.where(literal(category) == any_(AdvocateProfile.specialisations))
+        if lang:
+            stmt = stmt.where(literal(lang) == any_(AdvocateProfile.languages))
     if mode:
-        stmt = stmt.where(AdvocateProfile.consult_modes.any(mode))
+        stmt = stmt.where(literal(mode) == any_(AdvocateProfile.consult_modes))
     if max_fee is not None:
         stmt = stmt.where(AdvocateProfile.consult_fee_inr <= max_fee)
     if query and query.strip():
         like = "%" + re.sub(r"([\\%_])", r"\\\1", query.strip()) + "%"
         stmt = stmt.where(User.full_name.ilike(like, escape="\\"))
 
-    need = matching.Need(category=category, language=lang, city=city)
+    state = state.strip() if state else None
+    need = matching.Need(category=category, language=lang, city=city, state=state)
     response.headers["X-Page"] = str(page)
     response.headers["X-Page-Size"] = str(PAGE_SIZE)
 
@@ -79,10 +88,6 @@ async def list_lawyers(
         response.headers["X-Total-Count"] = str(total)
         return [lawyer_out(p, u) for p, u in rows]
 
-    if city:
-        need.state = (await db.execute(
-            select(AdvocateProfile.state).where(func.lower(AdvocateProfile.city) == city.lower(), AdvocateProfile.state.is_not(None)).limit(1)
-        )).scalar_one_or_none()
     rows = (await db.execute(stmt)).all()
     soonest = await availability.soonest_free_slots(db, [p.id for p, _ in rows], now)
     far = datetime.max.replace(tzinfo=dt.timezone.utc)

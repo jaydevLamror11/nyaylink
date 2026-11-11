@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.constants import BAR_COUNCIL_STATES
 from app.core.errors import AppError
 from app.core.security import hash_password, verify_password
 from app.models import AdvocateProfile, User
@@ -80,6 +81,7 @@ async def create_advocate(db: AsyncSession, data: AdvocateSignup) -> tuple[User,
         verification_status="pending",
         years_experience=max(0, dt.date.today().year - data.enrollment_year),
         city=data.city,
+        state=BAR_COUNCIL_STATES[data.bar_council],
         specialisations=data.practice_areas,
         languages=data.languages,
         consult_fee_inr=data.fee_inr,

@@ -127,7 +127,7 @@ async def my_bookings(user: User = Depends(require_client), db: AsyncSession = D
     out = []
     for booking, profile, advocate_user, lead in rows:
         intake = None
-        if lead is not None:
+        if lead is not None and lead.intake is not None:
             intake = ClientIntakeOut(
                 summary=lead.intake["summary_en"], documents_needed=lead.intake.get("documents_needed", []),
                 document_checklist=[ChecklistItem(**i) for i in lead.document_checklist],

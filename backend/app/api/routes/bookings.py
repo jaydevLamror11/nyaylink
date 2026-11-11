@@ -26,7 +26,7 @@ def booking_for_advocate(b: Booking) -> AdvocateBookingOut:
         id=str(b.id), status=b.status, slot_start=b.slot_start, slot_end=b.slot_end, mode=b.mode,
         lead_id=str(b.lead_id) if b.lead_id else None,
     )
-    # Contact details only exist for the advocate if the citizen consented, and only after acceptance.
+    # Every booking carries contact consent; the details are still hidden until the advocate accepts.
     if b.consent_shared and b.status in REVEALED:
         out.citizen_name, out.citizen_phone = b.citizen_name, b.citizen_phone
     return out
@@ -62,7 +62,7 @@ async def create_booking(
         raise AppError(409, "slot_taken", "That slot is no longer available. Please choose another.")
 
     intake: IntakeSchema | None = None
-    if body.consent_shared and body.intake is not None:
+    if body.consent_share_summary and body.intake is not None:
         try:
             intake = IntakeSchema.model_validate(body.intake)
         except ValidationError as exc:
@@ -75,20 +75,25 @@ async def create_booking(
         slot_start=start.astimezone(timezone.utc),
         slot_end=(start + availability.SLOT).astimezone(timezone.utc),
         mode=body.mode, status="requested", citizen_name=body.citizen_name, citizen_phone=body.citizen_phone,
-        consent_shared=body.consent_shared,
+        consent_shared=True,  # contact consent is required to get this far
     )
     db.add(booking)
     try:
         await db.flush()  # the partial unique index rejects a concurrent double booking here
-        if intake is not None:
-            lead = Lead(
-                advocate_id=profile.id, booking_id=booking.id, intake=intake.model_dump(), category=intake.category,
-                urgency=intake.urgency, language=intake.language, status="new",
-                document_checklist=[{"label": d, "done": False} for d in intake.documents_needed],
-            )
-            db.add(lead)
-            await db.flush()
-            booking.lead_id = lead.id
+        # Every booking is a lead: the request the advocate accepts or declines. The AI summary is attached
+        # only with the separate summary consent.
+        lead = Lead(
+            advocate_id=profile.id, booking_id=booking.id, status="new",
+            **(
+                dict(
+                    intake=intake.model_dump(), category=intake.category, urgency=intake.urgency,
+                    language=intake.language, document_checklist=[{"label": d, "done": False} for d in intake.documents_needed],
+                ) if intake is not None else {}
+            ),
+        )
+        db.add(lead)
+        await db.flush()
+        booking.lead_id = lead.id
         await db.commit()
     except IntegrityError:
         await db.rollback()
@@ -97,7 +102,7 @@ async def create_booking(
     return BookingCreated(
         id=str(booking.id), status=booking.status, slot_start=booking.slot_start, slot_end=booking.slot_end,
         mode=booking.mode, lawyer_name=advocate_user.full_name, lawyer_slug=profile.slug,
-        lead_created=booking.lead_id is not None,
+        lead_id=str(booking.lead_id), summary_shared=intake is not None,
     )
 
 

@@ -21,11 +21,11 @@ class Need:
     category: str | None = None
     language: str | None = None
     city: str | None = None
-    state: str | None = None  # state of the requested city, when we can tell
+    state: str | None = None  # optional `state` request parameter; never inferred from the city
 
     @property
     def active(self) -> bool:
-        return bool(self.category or self.language or self.city)
+        return bool(self.category or self.language or self.city or self.state)
 
 
 def score(profile: AdvocateProfile, need: Need, soonest: datetime | None) -> tuple[int, list[str]]:
