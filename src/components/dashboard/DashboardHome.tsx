@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { api, type AdvocateProfile, type ClientProfile } from '@/lib/api';
+import { api, USE_MOCKS, type AdvocateProfile, type ClientProfile } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-areas';
 import { languageLabel } from '@/lib/language-options';
@@ -16,7 +16,9 @@ import { useLocale, useT } from '@/lib/i18n/locale';
 import { Notice } from '@/components/primitives/Notice';
 import { Skeleton, SkeletonRows } from '@/components/primitives/Skeleton';
 import { buttonClass, linkCls, panelCls } from '@/components/primitives/styles';
+import { AvailabilityPanel } from './AvailabilityPanel';
 import { DashboardFrame } from './DashboardFrame';
+import { LeadsPanel } from './LeadsPanel';
 
 const isAdvocate = (p: AdvocateProfile | ClientProfile | null): p is AdvocateProfile =>
   !!p && 'enrollmentNumber' in p;
@@ -88,6 +90,10 @@ export function DashboardHome() {
         />
       </div>
 
+      <div className="mt-6">
+        <LeadsPanel />
+      </div>
+
       <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-[1.35fr_1fr]">
         <section className={`${panelCls} p-5 sm:p-6`} aria-labelledby="up-h">
           <div className="mb-5 flex items-center justify-between gap-3">
@@ -115,7 +121,7 @@ export function DashboardHome() {
               <h2 id="profile-h" className="font-display text-h3 font-medium">{t('Your listing')}</h2>
               {profile && (
                 <span className="rounded-full border border-bronze/40 px-2.5 py-1 text-caption text-bronze-deep">
-                  {t('Demo check')}
+                  {USE_MOCKS ? t('Demo check') : profile.verificationStatus === 'verified' ? t('Enrollment verified') : profile.verificationStatus === 'rejected' ? t('Not verified') : t('Under review')}
                 </span>
               )}
             </div>
@@ -125,7 +131,7 @@ export function DashboardHome() {
               </div>
             ) : profile === null ? (
               <p className="mt-4 text-small text-muted">
-                {t('No advocate profile is stored on this device. Profiles live in this browser while NyayLink runs in demo mode.')}
+                {USE_MOCKS ? t('No advocate profile is stored on this device. Profiles live in this browser while NyayLink runs in demo mode.') : t('Your profile could not be loaded.')}
               </p>
             ) : (
               <>
@@ -144,12 +150,14 @@ export function DashboardHome() {
                   ))}
                 </div>
                 <p className="mt-5 border-t border-line-soft pt-4 text-caption text-muted">
-                  {t('Not verified with any Bar Council. Listings are neutral: no paid ranking, no ratings, no testimonials.')}{' '}
+                  {USE_MOCKS ? t('Not verified with any Bar Council. Listings are neutral: no paid ranking, no ratings, no testimonials.') : t('Listings are neutral: no paid ranking, no ratings, no testimonials.')}{' '}
                   <Link href="/discover" className={linkCls}>{t('See the directory')}</Link>
                 </p>
               </>
             )}
           </section>
+
+          <AvailabilityPanel />
         </div>
       </div>
     </DashboardFrame>
