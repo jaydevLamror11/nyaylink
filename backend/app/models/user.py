@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, String, Text, func, text
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, String, Text, func, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -21,4 +21,7 @@ class User(Base):
     password_hash: Mapped[str | None] = mapped_column(Text)
     preferred_language: Mapped[str | None] = mapped_column(String(16))
     google_sub: Mapped[str | None] = mapped_column(String(255), unique=True)
+    # Document vault usage for clients (advocates keep theirs on the advocate profile). Client quota: 50 MB.
+    storage_used_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default="0")
+    storage_quota_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default="52428800")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())

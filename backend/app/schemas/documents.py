@@ -59,6 +59,10 @@ class DocumentPatch(CamelModel):
         return v
 
 
+class ShareIn(CamelModel):
+    lead_id: str = Field(max_length=64)
+
+
 class DocumentOut(CamelModel):
     """types.ts VaultDocument, plus leadId."""
 
@@ -69,5 +73,7 @@ class DocumentOut(CamelModel):
     size: int
     mime_type: str
     lead_id: str | None = None
+    # Clients only: the leads this document is shared with.
+    shared_with: list[str] | None = None
     added_at: IstDateTime
     updated_at: IstDateTime

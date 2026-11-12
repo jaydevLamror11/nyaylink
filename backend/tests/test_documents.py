@@ -10,7 +10,7 @@ from app.core import crypto
 from app.core.config import get_settings
 from app.models import AdvocateProfile, Document, Lead
 from app.services.filetypes import DOCX_MIME, detect_mime
-from tests.helpers import make_advocate, sign_in_advocate, client_login
+from tests.helpers import make_advocate, sign_in_advocate
 
 PDF = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n" + b"A secret clause about the tenant. " * 20
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
@@ -98,10 +98,11 @@ async def test_upload_url_enforces_the_quota(client, sm):
     assert r.status_code == 409 and r.json()["error"]["code"] == "vault_full"
 
 
-async def test_documents_are_for_advocates_only(client, sm):
+async def test_documents_need_a_signed_in_advocate_or_client(client, sm):
     assert (await client.post("/documents/upload-url", json=body())).status_code == 401
-    await client_login(client)
-    assert (await client.post("/documents/upload-url", json=body())).status_code == 403
+    assert (await client.get("/documents")).status_code == 401
+    from tests.helpers import make_admin, sign_in_as
+    sign_in_as(client, await make_admin(sm), "admin")
     assert (await client.get("/documents")).status_code == 403
 
 
