@@ -14,7 +14,8 @@ Browser ── Vercel (Next.js, www.nyay.link)
               ├── Upstash Redis (REST) rate limits and OTP codes, called over httpx
               └── Google               ID tokens verified through Google's tokeninfo endpoint
 
-GitHub Actions: daily /internal/cleanup (20:30 UTC) and nightly encrypted pg_dump to Backblaze B2 (21:30 UTC)
+GitHub Actions: daily /internal/cleanup (20:30 UTC), nightly encrypted pg_dump to Backblaze B2 (21:30 UTC),
+                weekly copy of the documents bucket to B2 (Sunday 22:00 UTC)
 ```
 
 Sign-in: clients use phone OTP or Google, advocates use email and password, admins use Google with an email listed in `ADMIN_EMAILS`. Sessions are an httpOnly cookie (`nl_session`), `Secure` outside local development, on `COOKIE_DOMAIN`.
@@ -31,7 +32,7 @@ pip install -r requirements.txt
 cp .env.example .env        # fill in values; never commit .env
 alembic upgrade head        # needs DATABASE_URL_DIRECT
 ENVIRONMENT=development python -m scripts.seed_dev      # optional sample advocates, see "Dev seed"
-python -m uvicorn app.main:app --reload --port 8000
+python -m uvicorn app.main:app --reload --port 8000 --no-access-log
 ```
 
 Use a Neon `dev` branch (or a local Postgres) for development, never the production branch. Settings come from environment variables only. For the frontend, set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` and `FRONTEND_ORIGIN=http://localhost:3000`. `/docs` exists only when `ENVIRONMENT=development`.
@@ -69,7 +70,11 @@ Unit tests run anywhere. API tests use a fake Redis, fake object storage and a m
 
 **Frontend (Vercel).** Set the Vercel variables below and deploy the `main` branch.
 
-**Startup checks.** With `ENVIRONMENT=production` the app refuses to start, logging which setting is wrong (never its value), when: a required setting is missing; `FRONTEND_ORIGIN` is not https; `COOKIE_DOMAIN` is unset; `GOOGLE_OAUTH_CLIENT_ID` is unset; or `OTP_DEMO_MODE` is on and `OTP_DEMO_CODE` is empty or `123456`.
+**Startup checks.** With `ENVIRONMENT=production` the app refuses to start, logging which setting is wrong (never its value), when: a required setting is missing; `FRONTEND_ORIGIN` has any entry that is not an https origin (it may be a comma-separated list; see below); `COOKIE_DOMAIN` is unset; `GOOGLE_OAUTH_CLIENT_ID` is unset; or `OTP_DEMO_MODE` is on and `OTP_DEMO_CODE` is empty or `123456`.
+
+**Several frontend origins.** `FRONTEND_ORIGIN` is one origin or a comma-separated list, for example `https://www.nyay.link,https://nyay.link,https://preview.nyay.link`. Every entry is allowed by CORS (with credentials); the first is the one used in links the API sends. In production each entry must be `https://host[:port]` with no path. The session cookie is shared across subdomains through `COOKIE_DOMAIN` (`.nyay.link`); an origin outside that domain can call the API with CORS but will not receive the cookie.
+
+**Access logs.** The API does not use uvicorn's access log, which records the full request target including the query string (for example `/lawyers?query=...`). `render.yaml` starts uvicorn with `--no-access-log` (and the app silences uvicorn's access logger even if the flag is forgotten). Instead `app/core/accesslog.py` logs one line per request: `GET /lawyers/some-slug 200 12ms`: method, path without the query, status, duration. No headers, bodies or client IPs. When you run uvicorn yourself, add `--no-access-log`.
 
 **Real client IPs.** Rate limits use the Nth entry from the right of `X-Forwarded-For`, N = `TRUSTED_PROXY_COUNT`. Render adds one hop, so the value is `1`. If you put Cloudflare or another proxy in front of Render, check the value (see the launch checklist).
 
@@ -116,13 +121,16 @@ GitHub Actions secrets (repository settings).
 | `CLEANUP_SECRET` | cleanup | same as on Render |
 | `DATABASE_URL_DIRECT_PROD` | db-backup | Neon direct URL of the production branch |
 | `BACKUP_PASSPHRASE` | db-backup | long random passphrase; store a copy in a password manager |
-| `B2_ENDPOINT` | db-backup | e.g. `s3.us-west-004.backblazeb2.com` |
-| `B2_KEY_ID`, `B2_APP_KEY` | db-backup | Backblaze application key limited to the backup bucket |
-| `B2_BUCKET` | db-backup | backup bucket name |
+| `B2_ENDPOINT` | db-backup, storage-backup | e.g. `s3.us-west-004.backblazeb2.com` |
+| `B2_KEY_ID`, `B2_APP_KEY` | db-backup, storage-backup | Backblaze application key limited to the backup bucket |
+| `B2_BUCKET` | db-backup, storage-backup | backup bucket name |
+| `NEON_STORAGE_ENDPOINT_PROD` | storage-backup | Neon Object Storage endpoint of the production branch (with or without `https://`) |
+| `NEON_STORAGE_KEY_ID_PROD`, `NEON_STORAGE_SECRET_PROD` | storage-backup | access key for the production branch's `documents` bucket (read-only is enough) |
+| `NEON_STORAGE_REGION_PROD` | storage-backup | optional; set only if Neon rejects the default region name `auto` |
 
 ## Backups and restoring one
 
-`db-backup.yml` writes `nyaylink-YYYY-MM-DD.sql.gz.gpg` to B2 every night: a plain-SQL `pg_dump --no-owner`, gzipped, encrypted with GPG (AES-256, symmetric, `BACKUP_PASSPHRASE`). Set a B2 lifecycle rule to keep 30 days. **The dump holds the database only.** The uploaded documents live encrypted in Neon Object Storage and are not in the backup (see TODOs in the launch checklist).
+`db-backup.yml` writes `nyaylink-YYYY-MM-DD.sql.gz.gpg` to B2 every night: a plain-SQL `pg_dump --no-owner`, gzipped, encrypted with GPG (AES-256, symmetric, `BACKUP_PASSPHRASE`). Set a B2 lifecycle rule to keep 30 days. **The dump holds the database only.** The uploaded documents are backed up separately (next section).
 
 To restore, always into a new empty database first, never over production:
 
@@ -146,6 +154,20 @@ To restore, always into a new empty database first, never over production:
 7. Delete `restore.sql` (it is plaintext personal data).
 
 Do a test restore into a scratch Neon branch before launch and every quarter.
+
+## Documents backup
+
+`storage-backup.yml` runs every Sunday at 22:00 UTC (and from the Actions tab) and copies the production `documents` bucket (Neon Object Storage) to the B2 bucket under the `documents/` prefix with `rclone copy`. The files are already encrypted by the API, so the backup holds ciphertext only; it is useless without both `FILE_ENCRYPTION_KEY` and the wrapped keys in the database. Object names are `vault/<owner id>/<document id>` (no file names). The job logs counts and bytes only, and fails if the backup holds fewer objects than the source.
+
+- **It never deletes.** The job uses `rclone copy`, never `sync`, so a mistake cannot remove backups. Documents deleted by users therefore stay in the backup as unreadable ciphertext (their keys disappear from the database, and old database backups expire). Do not turn the job into `sync`.
+- **B2 lifecycle.** Keep a 30-day rule for the database dumps (`nyaylink-*` files) only. Do not set an age-based expiry on the `documents/` prefix: files are copied once and not re-uploaded, so an age rule would delete the backup of every document older than the limit.
+- **Secrets.** `NEON_STORAGE_ENDPOINT_PROD`, `NEON_STORAGE_KEY_ID_PROD`, `NEON_STORAGE_SECRET_PROD` (plus the existing `B2_*`). Use a read-only key for the Neon side, and a B2 application key limited to the backup bucket. The remotes are configured through environment variables, so no config file is written. The workflow installs rclone from Ubuntu's package archive.
+- **Restoring files.** Restore the database first (above), then copy the objects back into an empty `documents` bucket of the restored Neon branch:
+  ```bash
+  rclone copy b2:<B2_BUCKET>/documents neon:documents --transfers 4     # remotes configured like the workflow, or with rclone config
+  ```
+  The object keys must be unchanged: `documents.object_key` in the database points at them, and each file is bound to its document id and decrypts only with its own wrapped key and the same `FILE_ENCRYPTION_KEY` (or the rotated one, if you rotated after the backup: restore the matching database dump).
+- Include it in the pre-launch test restore: restore one document and open it.
 
 ## Rotating FILE_ENCRYPTION_KEY
 
@@ -188,9 +210,10 @@ Anonymous bookings get a confirmation token (random, only its hash stored, valid
 - [ ] `ADMIN_EMAILS` contains the real admin Google account; sign in and verify a test advocate from `/admin`.
 - [ ] `TRUSTED_PROXY_COUNT` verified: send a request with a forged `X-Forwarded-For` and confirm rate limiting still keys on your real IP. It must be `1` behind Render alone; add one per extra proxy (for example Cloudflare).
 - [ ] Backups verified by a test restore into a scratch Neon branch (steps above), and a B2 lifecycle rule keeps 30 days.
+- [ ] The documents backup workflow ran from "Run workflow" and is green (B2 has a `documents/` prefix with objects), and one restored document opened.
 - [ ] The cleanup workflow ran from "Run workflow" and is green; `CLEANUP_SECRET` matches Render.
 - [ ] The production database holds no seed data (the seed refuses outside development, but check `select count(*) from users`).
 - [ ] 2FA is on for every provider account: GitHub, Render, Vercel, Neon, Upstash, Backblaze, Google Cloud, the domain registrar.
 - [ ] Vercel variables set (`NEXT_PUBLIC_USE_MOCKS=false`); a booking made on the live site reaches an advocate.
 
-Known gaps: uploaded documents (Neon Object Storage) are not backed up; email (password reset) and SMS (OTP) providers are not wired up; uvicorn access logs include query strings such as `/lawyers?query=`; the Python 3.13.5 pin has not been run on Render yet.
+Known gaps: email (password reset) and SMS (OTP) providers are not wired up; the Python 3.13.5 pin has not been run on Render yet; the storage-backup workflow has not run against the real buckets yet.

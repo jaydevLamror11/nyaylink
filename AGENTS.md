@@ -53,7 +53,7 @@ Not built yet (roadmap): payments, real SMS OTP, video calls, reviews/complaints
 - Database: Neon Postgres (Singapore). Branches: "production" (live) and "dev" (development). Pooled URL for the app, direct URL for migrations.
 - File storage: Neon Object Storage (S3-compatible, path-style, per-branch endpoint). Buckets: "documents" (advocate vault) and "audio" (consultation recordings). Must stay provider-agnostic (may move to Cloudflare R2).
 - Cache / OTP / rate limits: Upstash Redis (Singapore), REST API.
-- Backups: nightly encrypted pg_dump to Backblaze B2 via GitHub Actions (30-day retention).
+- Backups: nightly encrypted pg_dump to Backblaze B2 via GitHub Actions (30-day retention), plus a weekly copy of the (already encrypted) documents bucket under the `documents/` prefix.
 - AI pre-consultation: currently Next.js API routes (/api/chat, /api/stt, /api/tts); will move into FastAPI later.
 - Do NOT use Replit's database, storage, auth or deployments in any form.
 
@@ -257,11 +257,11 @@ Both implementations must satisfy the same ApiClient interface.
 
 ## 12. Backend (architecture and operations)
 
-Architecture: Vercel (Next.js, https://www.nyay.link) → Render (FastAPI, https://api.nyay.link, Singapore) → Neon Postgres (pooled URL for the app, direct URL for Alembic) and Neon Object Storage (S3, private buckets `documents` and `audio`), with Upstash Redis (REST, over httpx) for rate limits and OTP codes. Sign-in is phone OTP (clients), email and password (advocates), or Google (clients, and admins from `ADMIN_EMAILS`). Nightly encrypted `pg_dump` backups go to Backblaze B2 from GitHub Actions; a second workflow runs the daily cleanup.
+Architecture: Vercel (Next.js, https://www.nyay.link) → Render (FastAPI, https://api.nyay.link, Singapore) → Neon Postgres (pooled URL for the app, direct URL for Alembic) and Neon Object Storage (S3, private buckets `documents` and `audio`), with Upstash Redis (REST, over httpx) for rate limits and OTP codes. Sign-in is phone OTP (clients), email and password (advocates), or Google (clients, and admins from `ADMIN_EMAILS`). Nightly encrypted `pg_dump` backups and a weekly `rclone copy` of the documents bucket (ciphertext) go to Backblaze B2 from GitHub Actions; another workflow runs the daily cleanup.
 
-Where things are: `backend/README.md` has local setup, migrations, the dev seed, tests, deploy to Render, restoring a backup step by step, rotating `FILE_ENCRYPTION_KEY`, and the production launch checklist. `backend/render.yaml` is the Render blueprint, `.github/workflows/cleanup.yml` and `db-backup.yml` are the scheduled jobs.
+Where things are: `backend/README.md` has local setup, migrations, the dev seed, tests, deploy to Render, restoring a backup step by step, rotating `FILE_ENCRYPTION_KEY`, and the production launch checklist. `backend/render.yaml` is the Render blueprint, `.github/workflows/cleanup.yml`, `db-backup.yml` and `storage-backup.yml` are the scheduled jobs.
 
-Production safety (the API refuses to start when `ENVIRONMENT=production` and any of these is wrong; the log names the setting, never its value): a required setting is missing, `FRONTEND_ORIGIN` is not https, `COOKIE_DOMAIN` is unset, `GOOGLE_OAUTH_CLIENT_ID` is unset, or `OTP_DEMO_MODE` is on with an empty or the public default (`123456`) `OTP_DEMO_CODE`. `/docs` and `/openapi.json` exist only in development. The dev seed refuses to run unless `ENVIRONMENT=development` is set explicitly.
+Production safety (the API refuses to start when `ENVIRONMENT=production` and any of these is wrong; the log names the setting, never its value): a required setting is missing, any `FRONTEND_ORIGIN` entry is not https (it may be a comma-separated list; all are allowed by CORS), `COOKIE_DOMAIN` is unset, `GOOGLE_OAUTH_CLIENT_ID` is unset, or `OTP_DEMO_MODE` is on with an empty or the public default (`123456`) `OTP_DEMO_CODE`. `/docs` and `/openapi.json` exist only in development. Access logs are one line per request (method, path without the query, status, duration); uvicorn runs with `--no-access-log`. The dev seed refuses to run unless `ENVIRONMENT=development` is set explicitly.
 
 Environment variables: the lists for Render, Vercel and GitHub Actions are in `backend/README.md` ("Environment variables").
 

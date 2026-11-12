@@ -1,0 +1,82 @@
+name: Weekly documents backup
+
+# Copies the production "documents" bucket (Neon Object Storage) to the Backblaze B2 backup bucket under the
+# "documents/" prefix. The files are already encrypted by the API (AES-256-GCM), so only ciphertext is copied.
+# Sundays 22:00 UTC = Monday 03:30 IST.
+#
+# "rclone copy" only adds and updates files at the destination; it never deletes. A document the user deletes stays
+# in the backup (as unreadable ciphertext: its key lives in the database, and old database backups expire).
+# Never change this to "rclone sync".
+on:
+  schedule:
+    - cron: "0 22 * * 0"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: storage-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      # Must match STORAGE_BUCKET_DOCUMENTS on Render.
+      SOURCE_BUCKET: documents
+    steps:
+      - name: Install rclone
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone
+          rclone version | head -1
+
+      - name: Copy documents to B2
+        env:
+          NEON_STORAGE_ENDPOINT_PROD: ${{ secrets.NEON_STORAGE_ENDPOINT_PROD }}
+          NEON_STORAGE_KEY_ID_PROD: ${{ secrets.NEON_STORAGE_KEY_ID_PROD }}
+          NEON_STORAGE_SECRET_PROD: ${{ secrets.NEON_STORAGE_SECRET_PROD }}
+          # Optional. Only needed if Neon rejects the default region name.
+          NEON_STORAGE_REGION_PROD: ${{ secrets.NEON_STORAGE_REGION_PROD }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+        run: |
+          set -euo pipefail
+          set +x
+          for v in NEON_STORAGE_ENDPOINT_PROD NEON_STORAGE_KEY_ID_PROD NEON_STORAGE_SECRET_PROD B2_KEY_ID B2_APP_KEY B2_ENDPOINT B2_BUCKET; do
+            test -n "${!v}" || { echo "Secret for $v is not set"; exit 1; }
+          done
+
+          # Both remotes are configured through environment variables, so no config file (and no secret) is written to disk.
+          # The endpoint secrets may or may not include the scheme.
+          case "${NEON_STORAGE_ENDPOINT_PROD}" in http*) NEON_URL="${NEON_STORAGE_ENDPOINT_PROD}" ;; *) NEON_URL="https://${NEON_STORAGE_ENDPOINT_PROD}" ;; esac
+          case "${B2_ENDPOINT}" in http*) B2_URL="${B2_ENDPOINT}" ;; *) B2_URL="https://${B2_ENDPOINT}" ;; esac
+          # Backblaze signs requests with the region in its endpoint name (s3.<region>.backblazeb2.com).
+          B2_REGION="$(printf '%s' "${B2_URL}" | sed -E 's#^https?://s3\.([^.]+)\.backblazeb2\.com.*#\1#')"
+
+          export RCLONE_CONFIG_NEON_TYPE=s3 RCLONE_CONFIG_NEON_PROVIDER=Other RCLONE_CONFIG_NEON_ENV_AUTH=false
+          export RCLONE_CONFIG_NEON_ENDPOINT="${NEON_URL}" RCLONE_CONFIG_NEON_REGION="${NEON_STORAGE_REGION_PROD:-auto}"
+          export RCLONE_CONFIG_NEON_ACCESS_KEY_ID="${NEON_STORAGE_KEY_ID_PROD}" RCLONE_CONFIG_NEON_SECRET_ACCESS_KEY="${NEON_STORAGE_SECRET_PROD}"
+          export RCLONE_CONFIG_NEON_FORCE_PATH_STYLE=true RCLONE_CONFIG_NEON_NO_CHECK_BUCKET=true
+
+          export RCLONE_CONFIG_B2_TYPE=s3 RCLONE_CONFIG_B2_PROVIDER=Other RCLONE_CONFIG_B2_ENV_AUTH=false
+          export RCLONE_CONFIG_B2_ENDPOINT="${B2_URL}" RCLONE_CONFIG_B2_REGION="${B2_REGION}"
+          export RCLONE_CONFIG_B2_ACCESS_KEY_ID="${B2_KEY_ID}" RCLONE_CONFIG_B2_SECRET_ACCESS_KEY="${B2_APP_KEY}"
+          export RCLONE_CONFIG_B2_NO_CHECK_BUCKET=true
+
+          SRC="neon:${SOURCE_BUCKET}"
+          DST="b2:${B2_BUCKET}/documents"
+
+          # NOTICE level plus a one-line summary: counts and bytes only. Object names are never printed.
+          rclone copy "${SRC}" "${DST}" --transfers 4 --checkers 8 --retries 3 --low-level-retries 5 \
+            --log-level NOTICE --stats 60s --stats-one-line
+
+          # Every object in the source must now exist in the backup (the backup may hold more: copy never deletes).
+          src_count="$(rclone size "${SRC}" --json | jq -r .count)"
+          dst_count="$(rclone size "${DST}" --json | jq -r .count)"
+          echo "Objects in source: ${src_count}; in backup: ${dst_count}"
+          test "${dst_count}" -ge "${src_count}" || { echo "Backup holds fewer objects than the source"; exit 1; }

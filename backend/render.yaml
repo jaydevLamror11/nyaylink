@@ -9,7 +9,7 @@ services:
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     preDeployCommand: alembic upgrade head && python scripts/setup_storage.py
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log
     healthCheckPath: /health
     envVars:
       # Not a secret: the interpreter the backend was tested on.
@@ -17,7 +17,7 @@ services:
         value: 3.13.5
       - key: ENVIRONMENT # production
         sync: false
-      - key: FRONTEND_ORIGIN # https://www.nyay.link
+      - key: FRONTEND_ORIGIN # https://www.nyay.link, or a comma-separated list of https origins
         sync: false
       - key: COOKIE_DOMAIN # .nyay.link
         sync: false
