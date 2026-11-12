@@ -1,9 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, GOOGLE_CLIENT_ID, USE_MOCKS, type AppRole, type Session } from '@/lib/api';
+import { useT } from '@/lib/i18n/locale';
+import { useErrorText } from '@/lib/i18n/use-error-text';
+import { Notice } from '@/components/primitives/Notice';
+import { linkCls } from '@/components/primitives/styles';
 import { OrDivider } from './controls';
-import { toast } from './toast';
 
 interface Gis {
   accounts: {
@@ -39,11 +43,22 @@ function loadGis(): Promise<Gis> {
  * it. Renders nothing when NEXT_PUBLIC_GOOGLE_CLIENT_ID is not set (or on the mock), divider included.
  */
 export function GoogleSignIn({ role, onDone }: { role: AppRole; onDone: (session: Session) => void }) {
+  const t = useT();
+  const errorText = useErrorText();
   const box = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<{ text: string; needsSignup: boolean } | null>(null);
   const enabled = !USE_MOCKS && GOOGLE_CLIENT_ID !== '';
   const done = useRef(onDone);
-  done.current = onDone;
+  const fail = useRef<(err: unknown) => void>(() => undefined);
+  useEffect(() => {
+    done.current = onDone;
+    fail.current = (err) =>
+      setProblem({
+        text: errorText(err, t('Google sign-in did not work. Please try again.')),
+        needsSignup: err instanceof ApiError && err.code === 'advocate_signup_required',
+      });
+  });
 
   useEffect(() => {
     if (!enabled) return;
@@ -55,10 +70,11 @@ export function GoogleSignIn({ role, onDone }: { role: AppRole; onDone: (session
           client_id: GOOGLE_CLIENT_ID,
           callback: async ({ credential }) => {
             if (!credential) return;
+            setProblem(null);
             try {
               done.current(await api.signInWithGoogle(credential, role));
             } catch (err) {
-              toast(err instanceof ApiError ? err.message : 'Google sign-in did not work. Please try again.');
+              fail.current(err);
             }
           },
         });
@@ -75,6 +91,17 @@ export function GoogleSignIn({ role, onDone }: { role: AppRole; onDone: (session
     <>
       <OrDivider />
       <div ref={box} className="flex min-h-[44px] w-full justify-center" />
+      {problem && (
+        <Notice tone="danger" role="alert" className="mt-4">
+          {problem.text}
+          {problem.needsSignup && (
+            <>
+              {' '}
+              <Link href="/signup?role=advocate" className={linkCls}>{t('Sign up as an advocate')}</Link>
+            </>
+          )}
+        </Notice>
+      )}
     </>
   );
 }
