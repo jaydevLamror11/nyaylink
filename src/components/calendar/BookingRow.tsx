@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Video } from 'lucide-react';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
 import type { BookingMarker, CalendarItem } from '@/lib/calendar/bookings';
-import { eventStart, formatDuration, formatShortDay, formatTime } from '@/lib/calendar/dates';
+import { eventStart, formatDuration, formatShortDay } from '@/lib/calendar/dates';
+import { istTime } from '@/lib/booking/ist';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { BookingStatusBadge } from '@/components/booking/BookingStatusBadge';
 
@@ -30,7 +31,7 @@ export function BookingRow({ item, showDate, onComplete, completing }: Props) {
     <>
       <span className="w-[64px] shrink-0 text-left sm:w-[70px]">
         {showDate && <span className="block text-caption text-muted">{formatShortDay(start, locale)}</span>}
-        <span className="block text-small font-medium text-ink">{formatTime(start, locale)}</span>
+        <span className="block text-small font-medium text-ink">{istTime(start.toISOString(), locale)} IST</span>
         <span className="block text-caption text-muted">{formatDuration(item.durationMin, locale)}</span>
       </span>
       <span className="min-w-0 flex-1 text-left">
