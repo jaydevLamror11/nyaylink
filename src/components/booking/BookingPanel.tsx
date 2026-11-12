@@ -149,8 +149,11 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
         consentShareSummary: shareSummary,
         ...(shareSummary ? { intake: intake! } : {}),
       });
-      saveConfirmed({ booking, documents: shareSummary ? documentsNeeded(intake) : [] });
-      router.push(`/book/confirmed/${encodeURIComponent(booking.id)}`);
+      const { confirmationToken, ...stored } = booking;
+      // The checklist stays on this device (sessionStorage); the server never returns it on the confirmation page.
+      saveConfirmed({ booking: stored, documents: shareSummary ? documentsNeeded(intake) : [] });
+      const link = `/book/confirmed/${encodeURIComponent(booking.id)}`;
+      router.push(confirmationToken ? `${link}?t=${encodeURIComponent(confirmationToken)}` : link);
     } catch (err) {
       if (err instanceof ApiError && (err.code === 'slot_taken' || err.code === 'slot_unavailable' || err.code === 'date_out_of_range')) {
         setSlot('');

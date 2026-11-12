@@ -69,8 +69,8 @@ Regenerate the numbers with `npx eslint . -f json`. Do not fix these as part of 
 
 ### `src/components/booking/BookingPanel.tsx` (3)
 - line 52: `react-hooks/set-state-in-effect`: Error: Calling setState synchronously within an effect can trigger cascading renders
-- line 207: `react-hooks/refs`: Error: Cannot access refs during render
-- line 207: `react-hooks/refs`: Error: Cannot access refs during render
+- line 210: `react-hooks/refs`: Error: Cannot access refs during render
+- line 210: `react-hooks/refs`: Error: Cannot access refs during render
 
 ### `src/components/booking/LawyerProfileView.tsx` (1)
 - line 32: `react-hooks/set-state-in-effect`: Error: Calling setState synchronously within an effect can trigger cascading renders

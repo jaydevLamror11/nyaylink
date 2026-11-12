@@ -227,6 +227,25 @@ export interface BookingCreated {
   lawyerSlug: string;
   leadId: string;
   summaryShared: boolean;
+  /**
+   * Only for a booking made without an account, and only in the response to POST /bookings: the secret that opens
+   * /book/confirmed/<id>?t=<token>. The server keeps only its hash and it expires after 7 days.
+   */
+  confirmationToken?: string;
+}
+
+/**
+ * GET /bookings/{id}/confirmation: the only fields that endpoint returns. Never the citizen's name, phone, case
+ * summary or checklist.
+ */
+export interface BookingConfirmation {
+  id: string;
+  status: string;
+  slotStart: string;
+  slotEnd: string;
+  mode: string;
+  lawyerName: string;
+  lawyerSlug: string;
 }
 
 /** A client's own booking (GET /me/bookings). */

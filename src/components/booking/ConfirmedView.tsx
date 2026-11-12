@@ -3,20 +3,22 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import { api, type BookingCreated, type Session } from '@/lib/api';
+import { api, type BookingConfirmation, type BookingCreated, type Session } from '@/lib/api';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
 import { istDateTime } from '@/lib/booking/ist';
-import { loadConfirmed, type ConfirmedBooking } from '@/lib/booking/intake';
+import { loadConfirmed } from '@/lib/booking/intake';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { BookingStatusBadge } from './BookingStatusBadge';
 import { buttonClass, linkCls, panelCls } from '@/components/primitives/styles';
 
-type Found = ConfirmedBooking | 'missing' | null;
+/** What the page can show. `booking.summaryShared` is only known on the device that made the booking. */
+type Shown = { booking: Omit<BookingCreated, 'leadId' | 'summaryShared'> & { summaryShared?: boolean }; documents: string[] };
+type Found = Shown | 'missing' | null;
 
 /** What a visitor sees after sending a consultation request. */
-export function ConfirmedView({ bookingId, initial }: { bookingId: string; initial?: BookingCreated }) {
+export function ConfirmedView({ bookingId, initial }: { bookingId: string; initial?: BookingConfirmation }) {
   const t = useT();
   const { locale } = useLocale();
   const [found, setFound] = useState<Found>(null);
@@ -28,32 +30,15 @@ export function ConfirmedView({ bookingId, initial }: { bookingId: string; initi
       const s = await api.getSession().catch(() => null);
       if (!alive) return;
       setSession(s);
+      // The "documents to gather" list and the "summary shared" flag come only from this device's sessionStorage,
+      // saved when the booking was made. The server never returns them on the confirmation endpoint.
       const stored = loadConfirmed(bookingId);
-      // The server already checked that this booking exists and is the viewer's to see.
       if (initial) {
-        let documents = stored?.documents ?? [];
-        if (!stored && s?.role === 'client') {
-          const mine = (await api.listMyBookings().catch(() => [])).find((b) => b.id === bookingId);
-          documents = mine?.intake?.documentsNeeded ?? [];
-        }
-        if (alive) setFound({ booking: initial, documents });
-        return;
+        // The server vouched for this link: show its slot, advocate, mode and status (they may have changed since).
+        setFound({ booking: { ...initial, summaryShared: stored?.booking.summaryShared }, documents: stored?.documents ?? [] });
+      } else {
+        setFound(stored ?? 'missing');
       }
-      if (stored) return setFound(stored);
-      // Opened in another tab: a signed-in client can still read their own booking.
-      if (s?.role === 'client') {
-        const mine = (await api.listMyBookings().catch(() => [])).find((b) => b.id === bookingId);
-        if (mine && alive) {
-          return setFound({
-            booking: {
-              id: mine.id, status: mine.status, slotStart: mine.slotStart, slotEnd: mine.slotEnd, mode: mine.mode,
-              lawyerName: mine.advocateName, lawyerSlug: mine.advocateSlug, leadId: mine.leadId ?? '', summaryShared: !!mine.intake,
-            },
-            documents: mine.intake?.documentsNeeded ?? [],
-          });
-        }
-      }
-      if (alive) setFound('missing');
     })();
     return () => {
       alive = false;
@@ -95,7 +80,9 @@ export function ConfirmedView({ bookingId, initial }: { bookingId: string; initi
                     <div className="flex justify-between gap-6"><dt className="text-muted">{t('When')}</dt><dd className="text-right">{istDateTime(found.booking.slotStart, locale)}</dd></div>
                     <div className="flex justify-between gap-6"><dt className="text-muted">{t('Mode')}</dt><dd className="text-right">{modeLabel(found.booking.mode)}</dd></div>
                     <div className="flex justify-between gap-6"><dt className="text-muted">{t('Status')}</dt><dd className="text-right"><BookingStatusBadge status={found.booking.status} /></dd></div>
-                    <div className="flex justify-between gap-6"><dt className="text-muted">{t('Case summary shared')}</dt><dd className="text-right">{found.booking.summaryShared ? t('Yes') : t('No')}</dd></div>
+                    {found.booking.summaryShared !== undefined && (
+                      <div className="flex justify-between gap-6"><dt className="text-muted">{t('Case summary shared')}</dt><dd className="text-right">{found.booking.summaryShared ? t('Yes') : t('No')}</dd></div>
+                    )}
                   </dl>
                 </section>
 

@@ -6,13 +6,18 @@ import { fetchConfirmation } from '@/lib/api/server';
 import { ConfirmedView } from '@/components/booking/ConfirmedView';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { ...(await metaText('Request sent · NyayLink')), robots: { index: false } };
+  // The link carries a secret (?t=): keep it out of Referer headers and search indexes.
+  return { ...(await metaText('Request sent · NyayLink')), robots: { index: false }, referrer: 'no-referrer' };
 }
 
-export default async function ConfirmedPage({ params }: { params: Promise<{ bookingId: string }> }) {
+export default async function ConfirmedPage({
+  params, searchParams,
+}: { params: Promise<{ bookingId: string }>; searchParams: Promise<{ t?: string | string[] }> }) {
   const { bookingId } = await params;
-  // A booking that does not exist, or belongs to another signed-in client, is a real HTTP 404.
-  const found = USE_MOCKS ? null : await fetchConfirmation(bookingId);
+  const { t } = await searchParams;
+  const token = typeof t === 'string' && t.length > 0 && t.length <= 200 ? t : undefined;
+  // Without a valid token (or the signed-in owner's cookie) the API answers 404, and so does this page.
+  const found = USE_MOCKS ? null : await fetchConfirmation(bookingId, token);
   if (found?.kind === 'missing') notFound();
   return <ConfirmedView bookingId={bookingId} initial={found?.kind === 'found' ? found.value : undefined} />;
 }
