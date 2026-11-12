@@ -1,10 +1,17 @@
 import { SEED_LAWYERS } from './seed';
-import { MAX_FILE_BYTES, MAX_TOTAL_BYTES, checkFile, typeOf } from '@/lib/vault/files';
+import { MAX_FILE_BYTES, checkFile, quotaFor, typeOf } from '@/lib/vault/files';
 import { deleteDoc, getDoc, getFile, listDocs, putDoc, type StoredDoc } from '@/lib/vault/idb';
 import {
   ApiError,
+  type AdminAdvocate,
+  type AdvocateBooking,
   type AdvocateProfile,
   type AdvocateSignupData,
+  type AvailabilityRule,
+  type BookingCreated,
+  type ChecklistItem,
+  type ClientBooking,
+  type Lead,
   type ApiClient,
   type CalendarEvent,
   type CalendarEventInput,
@@ -75,12 +82,48 @@ function toPublic(a: StoredAdvocate): Lawyer {
   };
 }
 
+/** Mock-only stores for bookings and leads (the demo has no real advocates to receive them). */
+interface MockBooking extends ClientBooking {
+  advocateId: string;
+  clientUserId: string | null;
+  citizenName: string;
+  citizenPhone: string;
+}
+interface MockLead extends Lead {
+  advocateId: string;
+}
+const BOOKINGS_KEY = 'nyaylink:mock:bookings';
+const LEADS_KEY = 'nyaylink:mock:leads';
+const availabilityKey = (userId: string) => `nyaylink:mock:availability:${userId}`;
+const DEFAULT_RULES: AvailabilityRule[] = [1, 2, 3, 4, 5].map((weekday) => ({ weekday, startTime: '10:00', endTime: '13:00' }));
+const allLawyers = () => [...read<StoredAdvocate[]>(ADVOCATES_KEY, []).map(toPublic).reverse(), ...SEED_LAWYERS];
+
 const eventsKey = (userId: string) => `nyaylink:mock:events:${userId}`;
 
 function currentUserId(): string {
   const s = read<Session | null>(SESSION_KEY, null);
   if (!s?.userId) throw new ApiError('unauthenticated', 'Please sign in to use the calendar.');
   return s.userId;
+}
+
+const currentSession = () => read<Session | null>(SESSION_KEY, null);
+function requireRole(role: 'advocate' | 'client'): Session {
+  const s = currentSession();
+  if (!s) throw new ApiError('unauthenticated', 'Please sign in to continue.');
+  if (s.role !== role) throw new ApiError('forbidden', 'This is not available for your account.');
+  return s;
+}
+function ownLead(leadId: string): { lead: MockLead; all: MockLead[] } {
+  const s = requireRole('advocate');
+  const all = read<MockLead[]>(LEADS_KEY, []);
+  const lead = all.find((l) => l.id === leadId && l.advocateId === s.userId);
+  if (!lead) throw new ApiError('not_found', 'Lead not found.');
+  return { lead, all };
+}
+function saveLead(next: MockLead, all: MockLead[]): Lead {
+  write(LEADS_KEY, all.map((l) => (l.id === next.id ? next : l)));
+  const { advocateId: _a, ...lead } = next;
+  return lead;
 }
 
 const toDocument = ({ userId: _userId, ...doc }: StoredDoc): VaultDocument => doc;
@@ -185,6 +228,10 @@ export const mockApi: ApiClient = {
     return session;
   },
 
+  async signInWithGoogle() {
+    throw new ApiError('google_not_configured', 'Google sign-in is not available in demo mode.');
+  },
+
   async signOut() {
     await delay();
     setSession(null);
@@ -207,6 +254,144 @@ export const mockApi: ApiClient = {
       return profile;
     }
     return read<ClientProfile[]>(CLIENTS_KEY, []).find((c) => c.id === s.userId) ?? null;
+  },
+
+  async updateProfile(patch) {
+    const s = requireRole('advocate');
+    const all = read<StoredAdvocate[]>(ADVOCATES_KEY, []);
+    const adv = all.find((a) => a.id === s.userId);
+    if (!adv) throw new ApiError('not_found', 'Advocate profile not found.');
+    const next = { ...adv, ...patch };
+    write(ADVOCATES_KEY, all.map((a) => (a.id === adv.id ? next : a)));
+    const { passwordHash: _p, ...profile } = next;
+    return profile;
+  },
+
+  async searchLawyers(filters) {
+    const items = await mockApi.listLawyers(filters);
+    return { items, total: items.length };
+  },
+
+  async getLawyer(slug) {
+    const found = allLawyers().find((l) => l.id === slug || l.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === slug);
+    if (!found) throw new ApiError('not_found', 'Advocate not found.');
+    return found;
+  },
+
+  async getSlots(lawyerId, date) {
+    await delay();
+    const day = new Date(`${date}T00:00:00+05:30`);
+    if (Number.isNaN(day.getTime())) throw new ApiError('validation_error', 'Choose a valid date.');
+    const rules = read<AvailabilityRule[]>(availabilityKey(lawyerId), DEFAULT_RULES).filter((r) => r.weekday === day.getUTCDay() || r.weekday === new Date(day.getTime() + 5.5 * 3600e3).getUTCDay());
+    const taken = new Set(read<MockBooking[]>(BOOKINGS_KEY, []).filter((b) => b.advocateId === lawyerId).map((b) => b.slotStart));
+    const out: string[] = [];
+    for (const r of rules) {
+      const [h1, m1] = r.startTime.split(':').map(Number);
+      const [h2, m2] = r.endTime.split(':').map(Number);
+      for (let m = h1 * 60 + m1; m < h2 * 60 + m2; m += 30) {
+        const iso = `${date}T${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00+05:30`;
+        if (!taken.has(iso) && new Date(iso).getTime() > Date.now()) out.push(iso);
+      }
+    }
+    return out;
+  },
+
+  async createBooking(input) {
+    await delay();
+    const lawyer = allLawyers().find((l) => l.id === input.lawyerId);
+    if (!lawyer) throw new ApiError('not_found', 'Advocate not found.');
+    const bookings = read<MockBooking[]>(BOOKINGS_KEY, []);
+    if (bookings.some((b) => b.advocateId === lawyer.id && b.slotStart === input.slotStart)) {
+      throw new ApiError('slot_taken', 'That time was just booked. Please choose another.');
+    }
+    const end = new Date(new Date(input.slotStart).getTime() + 30 * 60000).toISOString();
+    const leadId = id('lead');
+    const booking: MockBooking = {
+      id: id('bk'), status: 'requested', slotStart: input.slotStart, slotEnd: end, mode: input.mode,
+      advocateName: lawyer.name, advocateSlug: lawyer.id, leadId, createdAt: new Date().toISOString(),
+      advocateId: lawyer.id, clientUserId: currentSession()?.role === 'client' ? currentSession()!.userId : null,
+      citizenName: input.citizenName, citizenPhone: input.citizenPhone,
+    };
+    const lead: MockLead = {
+      id: leadId, advocateId: lawyer.id, status: 'new', factsMissing: [], documentsNeeded: [],
+      summaryShared: !!input.consentShareSummary && !!input.intake, documentChecklist: [],
+      booking: { id: booking.id, slotStart: booking.slotStart, slotEnd: end, mode: input.mode, status: 'requested' },
+      createdAt: booking.createdAt,
+    };
+    write(BOOKINGS_KEY, [...bookings, booking]);
+    write(LEADS_KEY, [...read<MockLead[]>(LEADS_KEY, []), lead]);
+    const out: BookingCreated = {
+      id: booking.id, status: booking.status, slotStart: booking.slotStart, slotEnd: end, mode: booking.mode,
+      lawyerName: lawyer.name, lawyerSlug: lawyer.id, leadId, summaryShared: lead.summaryShared,
+    };
+    return out;
+  },
+
+  async listMyBookings() {
+    const s = requireRole('client');
+    return read<MockBooking[]>(BOOKINGS_KEY, [])
+      .filter((b) => b.clientUserId === s.userId)
+      .map(({ advocateId: _a, clientUserId: _c, citizenName: _n, citizenPhone: _p, ...b }) => b);
+  },
+
+  async listLeads(status) {
+    const s = requireRole('advocate');
+    return read<MockLead[]>(LEADS_KEY, [])
+      .filter((l) => l.advocateId === s.userId && (!status || l.status === status))
+      .map(({ advocateId: _a, ...l }) => l)
+      .reverse();
+  },
+  async getLead(leadId) {
+    const { advocateId: _a, ...lead } = ownLead(leadId).lead;
+    return lead;
+  },
+  async acceptLead(leadId) {
+    const { lead, all } = ownLead(leadId);
+    const booking = read<MockBooking[]>(BOOKINGS_KEY, []).find((b) => b.id === lead.booking?.id);
+    return saveLead({ ...lead, status: 'accepted', citizenName: booking?.citizenName, citizenPhone: booking?.citizenPhone }, all);
+  },
+  async declineLead(leadId, reason) {
+    const { lead, all } = ownLead(leadId);
+    return saveLead({ ...lead, status: 'declined', declineReason: reason?.trim() || undefined }, all);
+  },
+  async updateChecklist(leadId, items: ChecklistItem[]) {
+    const { lead, all } = ownLead(leadId);
+    return saveLead({ ...lead, documentChecklist: items }, all);
+  },
+
+  async listWeekBookings(weekStart) {
+    const s = requireRole('advocate');
+    const lo = weekStart ? new Date(`${weekStart}T00:00:00+05:30`).getTime() : 0;
+    return read<MockBooking[]>(BOOKINGS_KEY, [])
+      .filter((b) => b.advocateId === s.userId && (!weekStart || (new Date(b.slotStart).getTime() >= lo && new Date(b.slotStart).getTime() < lo + 7 * 864e5)))
+      .map<AdvocateBooking>((b) => ({ id: b.id, status: b.status, slotStart: b.slotStart, slotEnd: b.slotEnd, mode: b.mode, leadId: b.leadId }));
+  },
+  async completeBooking(bookingId) {
+    const s = requireRole('advocate');
+    const all = read<MockBooking[]>(BOOKINGS_KEY, []);
+    const b = all.find((x) => x.id === bookingId && x.advocateId === s.userId);
+    if (!b) throw new ApiError('not_found', 'Booking not found.');
+    write(BOOKINGS_KEY, all.map((x) => (x.id === b.id ? { ...x, status: 'completed' } : x)));
+    return { id: b.id, status: 'completed', slotStart: b.slotStart, slotEnd: b.slotEnd, mode: b.mode, leadId: b.leadId };
+  },
+
+  async getAvailability() {
+    return read<AvailabilityRule[]>(availabilityKey(requireRole('advocate').userId), DEFAULT_RULES);
+  },
+  async setAvailability(rules) {
+    write(availabilityKey(requireRole('advocate').userId), rules);
+    return rules;
+  },
+
+  // The demo has no admin accounts.
+  async listAdvocatesForReview(): Promise<AdminAdvocate[]> {
+    throw new ApiError('forbidden', 'Admin screens need the real backend.');
+  },
+  async verifyAdvocate(): Promise<AdminAdvocate> {
+    throw new ApiError('forbidden', 'Admin screens need the real backend.');
+  },
+  async rejectAdvocate(): Promise<AdminAdvocate> {
+    throw new ApiError('forbidden', 'Admin screens need the real backend.');
   },
 
   async listLawyers(filters: LawyerFilters = {}) {
@@ -273,7 +458,7 @@ export const mockApi: ApiClient = {
     if (problem === 'size') throw new ApiError('file_too_large', `Files can be up to ${MAX_FILE_BYTES / 1024 / 1024} MB.`);
     if (problem) throw new ApiError('file_type', 'This file type is not supported.');
     const used = (await listDocs(userId)).reduce((sum, d) => sum + d.size, 0);
-    if (used + file.size > MAX_TOTAL_BYTES) throw new ApiError('vault_full', 'Your vault is full. Delete something to add more.');
+    if (used + file.size > quotaFor(currentSession()?.role === 'client' ? 'client' : 'advocate')) throw new ApiError('vault_full', 'Your vault is full. Delete something to add more.');
     const now = new Date().toISOString();
     const doc: StoredDoc = {
       id: id('doc'),
@@ -313,5 +498,27 @@ export const mockApi: ApiClient = {
     const blob = await getFile(docId);
     if (!blob) throw new ApiError('document_not_found', 'This document no longer exists.');
     return new Blob([blob], { type: doc.mimeType });
+  },
+
+  async shareDocument(docId, leadId) {
+    const doc = await ownDoc(docId);
+    const next: StoredDoc = { ...doc, sharedWith: [...new Set([...(doc.sharedWith ?? []), leadId])] };
+    await putDoc(next);
+    return toDocument(next);
+  },
+
+  async unshareDocument(docId, leadId) {
+    const doc = await ownDoc(docId);
+    const next: StoredDoc = { ...doc, sharedWith: (doc.sharedWith ?? []).filter((l) => l !== leadId) };
+    await putDoc(next);
+    return toDocument(next);
+  },
+
+  // Documents live in the client's own browser in demo mode, so an advocate can never read them.
+  async listLeadDocuments() {
+    return [];
+  },
+  async getLeadDocumentFile() {
+    throw new ApiError('document_not_found', 'Document not found.');
   },
 };

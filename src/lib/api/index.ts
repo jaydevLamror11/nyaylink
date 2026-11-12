@@ -1,18 +1,21 @@
-import { API_URL, httpDocuments } from './http';
+import { API_URL, httpApi } from './http';
 import { mockApi } from './mock';
 import type { ApiClient } from './types';
 
 export * from './types';
 export { SESSION_KEY, SESSION_EVENT } from './mock';
 
-/** True when demo affordances (e.g. the OTP hint) should be shown. */
+/** NEXT_PUBLIC_USE_MOCKS=true runs on the in-browser mock (UI work only); anything else uses the real backend. */
 export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === 'true';
 
-/** True when documents are stored by the FastAPI backend (NEXT_PUBLIC_API_BASE_URL is set) instead of in the browser. */
-export const DOCUMENTS_REMOTE = API_URL !== '' && !USE_MOCKS;
+/** True when documents are stored by the FastAPI backend instead of in the browser. */
+export const DOCUMENTS_REMOTE = !USE_MOCKS;
 
-/**
- * Single entry point for data access. Everything is mocked except the document vault, which uses the
- * FastAPI backend when NEXT_PUBLIC_API_BASE_URL is set (see lib/api/http.ts).
- */
-export const api: ApiClient = DOCUMENTS_REMOTE ? { ...mockApi, ...httpDocuments } : mockApi;
+/** The base URL of the backend (empty when it is unset; then real-backend calls fail with a network error). */
+export { API_URL };
+
+/** Google Identity Services client id. The Google button is hidden when it is not set (or on the mock). */
+export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+
+/** Single entry point for data access: both implementations satisfy ApiClient (see lib/api/types.ts). */
+export const api: ApiClient = USE_MOCKS ? mockApi : httpApi;
