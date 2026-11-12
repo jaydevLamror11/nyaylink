@@ -113,3 +113,40 @@ def test_production_cors_is_the_frontend_only():
         google_oauth_client_id="g", otp_demo_mode=False,
     )
     assert s.cors_origins == ["https://www.nyay.link"]
+
+
+def test_cors_allows_each_listed_origin_and_no_other():
+    c = client(frontend_origin="http://localhost:3000,http://localhost:3001")
+    for origin, allowed in (("http://localhost:3000", True), ("http://localhost:3001", True), ("http://evil.example", False)):
+        r = c.options("/health", headers={"Origin": origin, "Access-Control-Request-Method": "GET"})
+        assert (r.headers.get("access-control-allow-origin") == origin) is allowed, origin
+
+
+def test_access_log_has_method_path_status_duration_and_never_the_query(caplog):
+    import logging
+    caplog.set_level(logging.INFO)
+    c = client()
+    assert c.get("/health?secret=hunter2&query=my+landlord").status_code == 200
+    assert c.get("/nope?token=abc123").status_code == 404
+    lines = [r.getMessage() for r in caplog.records if r.name == "nyaylink.access"]
+    import re
+    assert len(lines) == 2
+    assert re.fullmatch(r"GET /health 200 \d+ms", lines[0]) and re.fullmatch(r"GET /nope 404 \d+ms", lines[1])
+    text = caplog.text
+    for leaked in ("hunter2", "landlord", "abc123", "?", "testclient", "127.0.0.1"):
+        assert leaked not in "\n".join(lines), leaked
+
+
+def test_access_log_records_a_500_and_uvicorns_own_access_log_is_off(caplog):
+    import logging
+    app = create_app(Settings(_env_file=None))
+
+    @app.get("/boom2")
+    async def boom():
+        raise RuntimeError("x")
+
+    caplog.set_level(logging.INFO)
+    assert TestClient(app, raise_server_exceptions=False).get("/boom2?a=1").status_code == 500
+    assert [r.getMessage()[:15] for r in caplog.records if r.name == "nyaylink.access"] == ["GET /boom2 500 "]
+    uv = logging.getLogger("uvicorn.access")
+    assert uv.disabled and not uv.propagate

@@ -2,6 +2,7 @@
 import logging
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlparse
 
 from pydantic import Field, ValidationError, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -25,6 +26,12 @@ _REQUIRED_IN_PRODUCTION = (
 _PUBLIC_DEMO_CODE = "123456"
 
 log = logging.getLogger("nyaylink.config")
+
+
+def _is_https_origin(origin: str) -> bool:
+    """https://host[:port] and nothing else (no path, query or fragment)."""
+    u = urlparse(origin)
+    return u.scheme == "https" and bool(u.hostname) and u.path in ("", "/") and not u.query and not u.fragment and not u.params
 
 
 class ConfigError(RuntimeError):
@@ -80,8 +87,8 @@ class Settings(BaseSettings):
                 raise ValueError(f"Missing required settings in production: {', '.join(missing)}")
             if self.otp_demo_mode and (not self.otp_demo_code.strip() or self.otp_demo_code.strip() == _PUBLIC_DEMO_CODE):
                 raise ValueError("OTP_DEMO_MODE is on in production, so OTP_DEMO_CODE must be set to a secret code (not empty or the public default)")
-            if not self.frontend_origin.startswith("https://"):
-                raise ValueError("FRONTEND_ORIGIN must be an https:// URL in production")
+            if not self.frontend_origins or not all(_is_https_origin(o) for o in self.frontend_origins):
+                raise ValueError("FRONTEND_ORIGIN must be one or more comma-separated https:// origins in production")
         return self
 
     @property
@@ -89,9 +96,19 @@ class Settings(BaseSettings):
         return self.environment == "production"
 
     @property
+    def frontend_origins(self) -> list[str]:
+        """FRONTEND_ORIGIN is one origin or a comma-separated list; every one is allowed by CORS."""
+        return list(dict.fromkeys(o.strip().rstrip("/") for o in self.frontend_origin.split(",") if o.strip()))
+
+    @property
+    def primary_origin(self) -> str:
+        """The first origin: used for links the API sends (such as password reset)."""
+        return (self.frontend_origins or ["http://localhost:3000"])[0]
+
+    @property
     def cookie_secure(self) -> bool:
         """Secure cookies everywhere except development over plain http."""
-        return not (self.is_development and self.frontend_origin.startswith("http://"))
+        return not (self.is_development and self.primary_origin.startswith("http://"))
 
     @property
     def is_development(self) -> bool:
@@ -103,7 +120,7 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self) -> list[str]:
-        origins = [self.frontend_origin.rstrip("/")]
+        origins = list(self.frontend_origins)
         if self.is_development and "http://localhost:3000" not in origins:
             origins.append("http://localhost:3000")
         return origins

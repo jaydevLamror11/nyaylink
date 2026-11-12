@@ -3,6 +3,7 @@ import logging
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.accesslog import AccessLogMiddleware, silence_uvicorn_access_log
 from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
 from app.api.routes import admin, auth, bookings, documents, health, internal, shared_documents, lawyers, leads, me, stubs
@@ -11,6 +12,7 @@ from app.api.routes import admin, auth, bookings, documents, health, internal, s
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    silence_uvicorn_access_log()
 
     docs = settings.is_development
     app = FastAPI(
@@ -30,6 +32,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Content-Type", "X-Confirmation-Token"],
         expose_headers=["X-Total-Count", "X-Page", "X-Page-Size"],
     )
+    app.add_middleware(AccessLogMiddleware)  # added last, so it is outermost and sees CORS preflights and errors too
     install_error_handlers(app)
 
     # API_ROOT_PATH lets the Replit preview proxy mount the API under a prefix

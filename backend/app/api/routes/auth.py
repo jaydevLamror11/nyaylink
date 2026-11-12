@@ -165,7 +165,7 @@ async def password_forgot(
     token = secrets.token_urlsafe(32)
     db.add(PasswordResetToken(user_id=user.id, token_hash=_token_hash(token), expires_at=datetime.now(timezone.utc) + RESET_TTL))
     await db.commit()
-    link = f"{settings.frontend_origin.rstrip('/')}/reset-password?token={token}"
+    link = f"{settings.primary_origin}/reset-password?token={token}"
     if provider is not None:
         await provider.send_password_reset(email, link)
     else:

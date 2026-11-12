@@ -13,8 +13,8 @@ from app.core.config import get_settings
 from app.core.storage import get_s3_client
 
 
-def cors_rules(frontend_origin: str) -> dict:
-    origins = list(dict.fromkeys([frontend_origin.rstrip("/"), "http://localhost:3000"]))
+def cors_rules(frontend_origins: list[str]) -> dict:
+    origins = list(dict.fromkeys([*frontend_origins, "http://localhost:3000"]))
     return {
         "CORSRules": [
             {
@@ -50,7 +50,7 @@ def main() -> int:
             else:
                 client.create_bucket(Bucket=bucket)  # buckets are private by default
                 print(f"{bucket}: created")
-            client.put_bucket_cors(Bucket=bucket, CORSConfiguration=cors_rules(s.frontend_origin))
+            client.put_bucket_cors(Bucket=bucket, CORSConfiguration=cors_rules(s.frontend_origins))
             print(f"{bucket}: CORS applied")
         except ClientError as exc:
             ok = False

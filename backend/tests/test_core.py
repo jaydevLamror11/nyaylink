@@ -181,3 +181,19 @@ def test_dev_seed_covers_the_agreed_spread():
     for a in ads:
         assert a["bar"] in BAR_COUNCIL_CODES and set(a["modes"]) <= set(CONSULT_MODES)
         assert state_for_city(a["city"]) in (a["state"], None) or a["city"] == "Chandigarh"
+
+
+def test_frontend_origin_accepts_a_comma_separated_list():
+    s = Settings(**{**PROD, "frontend_origin": " https://www.nyay.link/, https://nyay.link ,https://preview.nyay.link,https://nyay.link"})
+    assert s.frontend_origins == ["https://www.nyay.link", "https://nyay.link", "https://preview.nyay.link"]
+    assert s.primary_origin == "https://www.nyay.link" and s.cors_origins == s.frontend_origins
+    assert Settings(_env_file=None).cors_origins == ["http://localhost:3000"]
+
+
+def test_production_requires_every_listed_origin_to_be_https():
+    for bad in (
+        "https://www.nyay.link,http://nyay.link", "http://www.nyay.link,https://nyay.link", "https://www.nyay.link,nyay.link",
+        "https://www.nyay.link/app", "https://www.nyay.link?x=1", "*", "https://",
+    ):
+        assert "FRONTEND_ORIGIN" in _refused(frontend_origin=bad), bad
+    assert "FRONTEND_ORIGIN" in _refused(frontend_origin=",")  # nothing usable
