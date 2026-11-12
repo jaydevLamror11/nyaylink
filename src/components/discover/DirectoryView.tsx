@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { AdvocateMonogram } from '@/components/booking/AdvocateMonogram';
 import { Navbar } from '@/components/Navbar';
 import { englishFromHindi } from '@/lib/i18n/hi/names';
+import { reasonText } from '@/lib/i18n/reasons';
 import { useT } from '@/lib/i18n/locale';
 import { Search, SearchX, SlidersHorizontal } from 'lucide-react';
 import { buttonClass, fieldCls } from '@/components/primitives/styles';
@@ -268,7 +269,7 @@ function LawyerRow({ lawyer: l, index }: { lawyer: Lawyer; index: number }) {
               <p className="text-caption text-muted">{t('Why this matched')}</p>
               <ul className="mt-1.5 flex flex-wrap gap-1.5">
                 {l.reasons.map((r) => (
-                  <li key={r} className="rounded-full border border-bronze/30 bg-bronze/[0.06] px-2.5 py-1 text-caption text-bronze-deep">{t.opt(r)}</li>
+                  <li key={r.code + (r.value ?? '')} className="rounded-full border border-bronze/30 bg-bronze/[0.06] px-2.5 py-1 text-caption text-bronze-deep">{reasonText(t, r)}</li>
                 ))}
               </ul>
             </div>

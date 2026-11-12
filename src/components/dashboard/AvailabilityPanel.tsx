@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { Plus, X } from 'lucide-react';
-import { api, ApiError, type AvailabilityRule } from '@/lib/api';
+import { api, type AvailabilityRule } from '@/lib/api';
 import { useT } from '@/lib/i18n/locale';
 import { Button } from '@/components/primitives/Button';
 import { Notice } from '@/components/primitives/Notice';
 import { Skeleton } from '@/components/primitives/Skeleton';
 import { fieldCls, panelCls } from '@/components/primitives/styles';
+import { useErrorText } from '@/lib/i18n/use-error-text';
 
 // Monday first. weekday: 0 = Sunday .. 6 = Saturday (the API's numbering).
 const DAYS: { weekday: number; label: string }[] = [
@@ -19,6 +20,7 @@ const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).
 /** The weekly hours clients can book. Slots are 30 minutes; existing bookings are not touched. */
 export function AvailabilityPanel() {
   const t = useT();
+  const errorText = useErrorText();
   const [rules, setRules] = useState<AvailabilityRule[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
@@ -39,7 +41,7 @@ export function AvailabilityPanel() {
       setRules(await api.setAvailability(rules ?? []));
       setMessage({ tone: 'success', text: t('Availability saved.') });
     } catch (e) {
-      setMessage({ tone: 'danger', text: e instanceof ApiError ? e.message : t('Something went wrong. Please try again.') });
+      setMessage({ tone: 'danger', text: errorText(e, t('Something went wrong. Please try again.')) });
     } finally {
       setSaving(false);
     }

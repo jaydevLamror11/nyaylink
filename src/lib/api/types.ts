@@ -42,8 +42,17 @@ export interface Lawyer {
   feeNotes?: string;
   education?: string;
   bio?: string;
-  /** Why this advocate matched (only with rank=true). */
-  reasons?: string[];
+  /** Why this advocate matched (only with rank=true). Structured, so each language words it itself. */
+  reasons?: MatchReason[];
+}
+
+/**
+ * handles_category (value: category id), speaks_language (value: language tag), same_city, same_state,
+ * available_soon, experienced. Render with lib/i18n/reasons.ts.
+ */
+export interface MatchReason {
+  code: 'handles_category' | 'speaks_language' | 'same_city' | 'same_state' | 'available_soon' | 'experienced';
+  value?: string;
 }
 
 /**

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
-import { api, ApiError, USE_MOCKS, type AppRole, type Role, type VerifyOtpResult } from '@/lib/api';
+import { api, USE_MOCKS, type AppRole, type Role, type VerifyOtpResult } from '@/lib/api';
 import { safeNext } from '@/lib/auth/redirect';
 import { useAuthT } from '@/lib/i18n/auth';
 import { useAuthSchemas } from '@/lib/validation/auth';
@@ -25,11 +25,13 @@ import {
 import { OtpStep } from './OtpStep';
 import { useAuthForm } from './use-auth-form';
 import { useRoleParam } from './use-role-param';
+import { useErrorText } from '@/lib/i18n/use-error-text';
 
 type Stage = 'form' | 'otp';
 
 export function LoginView() {
   const t = useAuthT();
+  const errorText = useErrorText();
   const { advocateLoginSchema, phoneLoginSchema } = useAuthSchemas();
   const { role, next, setRole, withParams } = useRoleParam();
   const router = useRouter();
@@ -63,7 +65,7 @@ export function LoginView() {
       setStage('otp');
       setAnnounce(t.otp.announce);
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : t.errors.generic);
+      setFormError(errorText(err, t.errors.generic));
     } finally {
       setLoading(false);
       busy.current = false;
@@ -87,7 +89,7 @@ export function LoginView() {
       await api.signInAdvocate(emailForm.values.email, emailForm.values.password);
       done('advocate');
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : t.errors.generic);
+      setFormError(errorText(err, t.errors.generic));
       setLoading(false);
       busy.current = false;
     }

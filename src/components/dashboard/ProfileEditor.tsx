@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { api, ApiError, type AdvocateProfile, type AdvocateProfilePatch } from '@/lib/api';
+import { api, type AdvocateProfile, type AdvocateProfilePatch } from '@/lib/api';
 import { BAR_COUNCILS, practiceStates } from '@/lib/constants/bar-councils';
 import { CONSULTATION_MODES, PRACTICE_AREAS } from '@/lib/constants/practice-areas';
 import { LANGUAGE_OPTIONS } from '@/lib/language-options';
@@ -12,12 +12,14 @@ import { Button } from '@/components/primitives/Button';
 import { Modal } from '@/components/primitives/Modal';
 import { Notice } from '@/components/primitives/Notice';
 import { fieldBase } from '@/components/primitives/styles';
+import { useErrorText } from '@/lib/i18n/use-error-text';
 
 const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|');
 
 /** Edit the factual listing fields. Changing the enrollment details sends the profile back to verification. */
 export function ProfileEditor({ profile, onClose, onSaved }: { profile: AdvocateProfile; onClose: () => void; onSaved: (p: AdvocateProfile) => void }) {
   const t = useT();
+  const errorText = useErrorText();
   const [v, setV] = useState({
     name: profile.name,
     city: profile.city,
@@ -107,7 +109,7 @@ export function ProfileEditor({ profile, onClose, onSaved }: { profile: Advocate
       onSaved(saved);
       onClose();
     } catch (err) {
-      setProblem(err instanceof ApiError && err.code !== 'network_error' ? err.message : t('Your profile could not be saved. Please try again.'));
+      setProblem(errorText(err, t('Your profile could not be saved. Please try again.')));
       setConfirming(false);
       setSaving(false);
     }

@@ -25,6 +25,7 @@ import {
   TextInput,
 } from './controls';
 import { useAuthForm } from './use-auth-form';
+import { useErrorText } from '@/lib/i18n/use-error-text';
 
 interface Props {
   next: string | null;
@@ -34,6 +35,7 @@ interface Props {
 
 export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
   const t = useAuthT();
+  const errorText = useErrorText();
   const tr = useT();
   const { advocateStep1Schema, advocateStep2Schema } = useAuthSchemas();
   const router = useRouter();
@@ -106,7 +108,7 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
       onDirtyRef.current(false);
       router.push(safeNext(next && next.startsWith('/dashboard') ? next : null, '/dashboard'));
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : t.errors.generic);
+      setFormError(errorText(err, t.errors.generic));
       if (err instanceof ApiError && (err.code === 'email_taken' || err.code === 'phone_taken')) setStep(1);
       setLoading(false);
       busy.current = false;

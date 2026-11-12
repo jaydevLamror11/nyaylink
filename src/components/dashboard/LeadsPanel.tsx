@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, FileText, Phone } from 'lucide-react';
-import { api, ApiError, type Lead, type VaultDocument } from '@/lib/api';
+import { api, type Lead, type VaultDocument } from '@/lib/api';
 import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-areas';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { downloadName, formatBytes } from '@/lib/vault/files';
@@ -10,6 +10,7 @@ import { Button } from '@/components/primitives/Button';
 import { Notice } from '@/components/primitives/Notice';
 import { SkeletonRows } from '@/components/primitives/Skeleton';
 import { fieldCls, panelCls } from '@/components/primitives/styles';
+import { useErrorText } from '@/lib/i18n/use-error-text';
 
 const slotFormat = (iso: string, hi: boolean) =>
   new Intl.DateTimeFormat(hi ? 'hi-IN' : 'en-IN', {
@@ -19,6 +20,7 @@ const slotFormat = (iso: string, hi: boolean) =>
 /** Consultation requests (leads) for the signed-in advocate: accept, decline, checklist and shared client files. */
 export function LeadsPanel() {
   const t = useT();
+  const errorText = useErrorText();
   const { locale } = useLocale();
   const [leads, setLeads] = useState<Lead[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +30,7 @@ export function LeadsPanel() {
 
   const load = useCallback(() => {
     setError(null);
-    api.listLeads().then(setLeads).catch((e) => setError(e instanceof ApiError ? e.message : t('Your requests could not be loaded.')));
+    api.listLeads().then(setLeads).catch((e) => setError(errorText(e, t('Your requests could not be loaded.'))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(load, [load]);
@@ -56,6 +58,7 @@ export function LeadsPanel() {
 
 function LeadCard({ lead, hi, onChange, focused }: { lead: Lead; hi: boolean; onChange: (l: Lead) => void; focused: boolean }) {
   const t = useT();
+  const errorText = useErrorText();
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!focused) return;
@@ -74,7 +77,7 @@ function LeadCard({ lead, hi, onChange, focused }: { lead: Lead; hi: boolean; on
       onChange(await fn());
       setDeclining(false);
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : t('Something went wrong. Please try again.'));
+      setProblem(errorText(e, t('Something went wrong. Please try again.')));
     } finally {
       setBusy(false);
     }
@@ -166,6 +169,7 @@ function LeadCard({ lead, hi, onChange, focused }: { lead: Lead; hi: boolean; on
 /** Client files shared with an accepted lead. Read-only: view and download. */
 function SharedDocuments({ leadId }: { leadId: string }) {
   const t = useT();
+  const errorText = useErrorText();
   const { locale } = useLocale();
   const [docs, setDocs] = useState<VaultDocument[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -186,7 +190,7 @@ function SharedDocuments({ leadId }: { leadId: string }) {
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : t('The file could not be opened.'));
+      setProblem(errorText(e, t('The file could not be opened.')));
     }
   };
 

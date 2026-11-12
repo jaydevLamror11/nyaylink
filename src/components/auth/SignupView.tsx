@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { api, ApiError } from '@/lib/api';
+import { api } from '@/lib/api';
 import { homeForRole, safeNext } from '@/lib/auth/redirect';
 import { useAuthT } from '@/lib/i18n/auth';
 import { LANGUAGE_OPTIONS } from '@/lib/language-options';
@@ -26,6 +26,7 @@ import {
 import { OtpStep } from './OtpStep';
 import { useAuthForm } from './use-auth-form';
 import { useRoleParam } from './use-role-param';
+import { useErrorText } from '@/lib/i18n/use-error-text';
 
 export function SignupView() {
   const t = useAuthT();
@@ -73,6 +74,7 @@ type ClientForm = ReturnType<typeof useAuthForm<{ name: string; phone: string; l
 
 function ClientSignup({ form, next }: { form: ClientForm; next: string | null }) {
   const t = useAuthT();
+  const errorText = useErrorText();
   const router = useRouter();
   const [stage, setStage] = useState<'form' | 'otp'>('form');
   const [loading, setLoading] = useState(false);
@@ -93,7 +95,7 @@ function ClientSignup({ form, next }: { form: ClientForm; next: string | null })
       setStage('otp');
       setAnnounce(t.otp.announce);
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : t.errors.generic);
+      setFormError(errorText(err, t.errors.generic));
     } finally {
       setLoading(false);
       busy.current = false;
