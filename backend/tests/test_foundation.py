@@ -69,3 +69,47 @@ def test_cors_allows_frontend_origin_with_credentials():
     )
     assert r.headers["access-control-allow-origin"] == "http://localhost:3000"
     assert r.headers["access-control-allow-credentials"] == "true"
+
+
+def test_health_touches_no_database_redis_or_storage():
+    # No dependency overrides and no DATABASE_URL, UPSTASH_* or STORAGE_* here: any call to them would fail.
+    app = create_app(Settings(_env_file=None))
+    from app.api.routes.health import health
+    import inspect
+    assert not inspect.signature(health).parameters  # nothing is injected into /health
+    assert TestClient(app).get("/health").json() == {"status": "ok"}
+
+
+def test_api_docs_exist_only_in_development():
+    dev = client(environment="development")
+    assert dev.get("/docs").status_code == 200 and dev.get("/openapi.json").status_code == 200
+    prod = TestClient(create_app(Settings(
+        _env_file=None, environment="production", frontend_origin="https://www.nyay.link", cookie_domain=".nyay.link",
+        database_url="x", jwt_secret="x", file_encryption_key="x", storage_endpoint_url="x", storage_access_key_id="x",
+        storage_secret_access_key="x", upstash_redis_rest_url="x", upstash_redis_rest_token="x", cleanup_secret="x",
+        google_oauth_client_id="g", otp_demo_mode=False,
+    )), raise_server_exceptions=False)
+    for path in ("/docs", "/openapi.json", "/redoc"):
+        assert prod.get(path).status_code == 404, path
+
+
+def test_dev_seed_refuses_outside_development(monkeypatch, capsys):
+    import asyncio
+    from scripts import seed_dev
+    for value in (None, "", "production", "Development "):
+        if value is None:
+            monkeypatch.delenv("ENVIRONMENT", raising=False)
+        else:
+            monkeypatch.setenv("ENVIRONMENT", value)
+        assert asyncio.run(seed_dev.main()) == 1
+    assert "Refusing" in capsys.readouterr().out
+
+
+def test_production_cors_is_the_frontend_only():
+    s = Settings(
+        _env_file=None, environment="production", frontend_origin="https://www.nyay.link", cookie_domain=".nyay.link",
+        database_url="x", jwt_secret="x", file_encryption_key="x", storage_endpoint_url="x", storage_access_key_id="x",
+        storage_secret_access_key="x", upstash_redis_rest_url="x", upstash_redis_rest_token="x", cleanup_secret="x",
+        google_oauth_client_id="g", otp_demo_mode=False,
+    )
+    assert s.cors_origins == ["https://www.nyay.link"]
