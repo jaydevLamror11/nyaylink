@@ -67,7 +67,7 @@ Ownership:
 
 Frontend: Next.js App Router + TypeScript (strict) + Tailwind CSS, zod, lucide-react, date-fns (display times in Asia/Kolkata / IST). No other UI component libraries or state libraries. Server Components by default.
 
-Backend: Python 3.12, FastAPI, Pydantic v2 + pydantic-settings, SQLAlchemy 2.0 async + asyncpg, Alembic, argon2-cffi, PyJWT, httpx (also used for the Upstash REST API), boto3, cryptography, python-multipart, pytest + pytest-asyncio, email-validator.
+Backend: Python 3.13 (pinned on Render by `PYTHON_VERSION`), FastAPI, Pydantic v2 + pydantic-settings, SQLAlchemy 2.0 async + asyncpg, Alembic, argon2-cffi, PyJWT, httpx (also used for the Upstash REST API), boto3, cryptography, python-multipart, pytest + pytest-asyncio, email-validator.
 
 Ask before adding any package not listed here. Secrets only in environment variables, never in code or git. Keep .env.example files up to date.
 
@@ -95,7 +95,7 @@ Gold (night) and bronze (paper) are the same accent adjusted for the background:
 Which pages use which:
 - Night: the landing page `/` hero and its navbar (the page below the hero returns to paper). Nothing else.
 - Paper: the rest of the landing page, the auth pages (/login, /signup, /forgot-password, /reset-password), /ask, /discover, /lawyers/[slug], /book, /account, /dashboard, /admin, /my-cases, /privacy and /terms.
-- Status for the owner: the original brief called for dark navy auth pages (#0A0E16 / #111724 in `src/tokens/index.ts`). The code never shipped them: the auth pages have been paper since the accessibility pass. `src/tokens/index.ts` is unused. Making the auth pages dark is a restyle, not a bug fix.
+- Status for the owner: the original brief called for dark navy auth pages (#0A0E16 / #111724 in `src/tokens/index.ts`). The code never shipped them, and the owner decided to keep the auth pages light. The unused navy token file (`src/tokens/index.ts`) has been removed.
 
 Typography: headings Playfair Display 500 (`font-display`); UI/body Geist Sans; eyebrow labels 12px uppercase, wide letter-spacing, in the theme's accent.
 
@@ -203,8 +203,8 @@ Final for everything that exists. The frontend implements it in `src/lib/api/htt
 - `GET /lawyers/{slug}` → Lawyer (404 for unknown and for unverified advocates). The page `/lawyers/[slug]` fetches this on the server and calls `notFound()`, so an unknown slug returns a real HTTP 404; `/book/confirmed/[id]` does the same with the confirmation endpoint (the viewer's cookie is forwarded). If the backend is unreachable the page still renders and the browser retries. `GET /lawyers/{id}/slots?date=YYYY-MM-DD` → `{date, slots: [ISO]}` (id = advocate profile id; at most 30 days ahead).
 
 **Bookings and leads**
-- `POST /bookings {lawyerId, slotStart, mode, citizenName, citizenPhone, consentContact: true, consentShareSummary?, intake?}` → 201 `{id, status, slotStart, slotEnd, mode, lawyerName, lawyerSlug, leadId, summaryShared}`. Works signed out; when signed in as a client the booking is linked to them. `consentShared` is accepted as the old name of `consentContact`. The AI summary is attached to the lead only with `consentShareSummary`.
-- `GET /bookings/{id}/confirmation` → the same shape as the 201 above, with no personal details. A booking made while signed in is visible to that client only (404 otherwise). A booking made signed out is readable by anyone holding its id (an unguessable UUID, used by the confirmation page). A malformed id is 404.
+- `POST /bookings {lawyerId, slotStart, mode, citizenName, citizenPhone, consentContact: true, consentShareSummary?, intake?}` → 201 `{id, status, slotStart, slotEnd, mode, lawyerName, lawyerSlug, leadId, summaryShared, confirmationToken?}`. Works signed out; when signed in as a client the booking is linked to them. `consentShared` is accepted as the old name of `consentContact`. The AI summary is attached to the lead only with `consentShareSummary`. `confirmationToken` is returned only for a booking made without a client account, only in this response: a random secret (the server stores its SHA-256 and a 7-day expiry). The frontend sends the visitor to `/book/confirmed/<id>?t=<token>`.
+- `GET /bookings/{id}/confirmation` (header `X-Confirmation-Token` for signed-out bookings) → `{id, status, slotStart, slotEnd, mode, lawyerName, lawyerSlug}` and nothing else, whoever asks: never the citizen's name, phone, case summary or checklist. A booking made while signed in is visible to that client alone (no token needed, 404 for anyone else). A booking made signed out needs its valid, unexpired token; with none, a wrong one or an expired one the answer is 404, and so is a malformed or unknown id. The token is a header, not a query parameter, so it stays out of access logs. The page's "documents to gather" list comes only from the booking device's sessionStorage.
 - `GET /me/bookings` (client) → bookings with `leadId`, advocate name/slug and the client's own intake summary and checklist.
 - Advocate: `GET /leads?status=` · `GET /leads/{id}` · `POST /leads/{id}/accept` · `POST /leads/{id}/decline {reason?}` · `PATCH /leads/{id}/checklist {items: [{label, done}]}` → Lead. The citizen's name and phone appear only after accept.
 - Advocate calendar: `GET /bookings?weekStart=YYYY-MM-DD` (a Monday) · `POST /bookings/{id}/complete`.
@@ -231,7 +231,7 @@ Final for everything that exists. The frontend implements it in `src/lib/api/htt
 - `POST /consultations/{id}/handoff` → the intake summary used by `/discover?rank=true` and `POST /bookings`.
 - `DELETE /consultations/{id}` → 204 (removes turns and any stored audio).
 
-**Internal** · `POST /internal/cleanup` (header `X-Cleanup-Secret`; removes `incoming/` objects and pending documents older than 1 hour) · `GET /health` (touches no database, Redis or storage).
+**Internal** · `POST /internal/cleanup` (header `X-Cleanup-Secret`, 403 without it, 503 if `CLEANUP_SECRET` is unset). Idempotent; answers counts only: `{pendingRowsDeleted, orphanObjectsDeleted, consultationsDeleted, consultationAudioDeleted, passwordResetTokensDeleted, confirmationTokensCleared}`. It removes stale `incoming/` uploads and their pending rows (older than 1 hour), orphan `incoming/` objects, consultations past `delete_after` with their audio (a consultation whose audio cannot be deleted is kept and retried), expired password-reset tokens, and the hash of expired booking confirmation tokens. Run daily by `.github/workflows/cleanup.yml`. · `GET /health` (touches no database, Redis or storage; used by Render).
 
 ---
 
@@ -255,7 +255,19 @@ Both implementations must satisfy the same ApiClient interface.
 
 ---
 
-## 12. Working rules for agents
+## 12. Backend (architecture and operations)
+
+Architecture: Vercel (Next.js, https://www.nyay.link) → Render (FastAPI, https://api.nyay.link, Singapore) → Neon Postgres (pooled URL for the app, direct URL for Alembic) and Neon Object Storage (S3, private buckets `documents` and `audio`), with Upstash Redis (REST, over httpx) for rate limits and OTP codes. Sign-in is phone OTP (clients), email and password (advocates), or Google (clients, and admins from `ADMIN_EMAILS`). Nightly encrypted `pg_dump` backups go to Backblaze B2 from GitHub Actions; a second workflow runs the daily cleanup.
+
+Where things are: `backend/README.md` has local setup, migrations, the dev seed, tests, deploy to Render, restoring a backup step by step, rotating `FILE_ENCRYPTION_KEY`, and the production launch checklist. `backend/render.yaml` is the Render blueprint, `.github/workflows/cleanup.yml` and `db-backup.yml` are the scheduled jobs.
+
+Production safety (the API refuses to start when `ENVIRONMENT=production` and any of these is wrong; the log names the setting, never its value): a required setting is missing, `FRONTEND_ORIGIN` is not https, `COOKIE_DOMAIN` is unset, `GOOGLE_OAUTH_CLIENT_ID` is unset, or `OTP_DEMO_MODE` is on with an empty or the public default (`123456`) `OTP_DEMO_CODE`. `/docs` and `/openapi.json` exist only in development. The dev seed refuses to run unless `ENVIRONMENT=development` is set explicitly.
+
+Environment variables: the lists for Render, Vercel and GitHub Actions are in `backend/README.md` ("Environment variables").
+
+---
+
+## 13. Working rules for agents
 
 - Work on a feature branch. Never push to main. Never force-push. Commit in small logical steps.
 - Don't modify files owned by other features (section 3) unless the task says so.
