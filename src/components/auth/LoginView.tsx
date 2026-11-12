@@ -23,7 +23,6 @@ import {
   quietLinkCls,
 } from './controls';
 import { OtpStep } from './OtpStep';
-import { toast } from './toast';
 import { useAuthForm } from './use-auth-form';
 import { useRoleParam } from './use-role-param';
 
@@ -163,9 +162,9 @@ export function LoginView() {
                 />
               </Field>
               <div className="mt-2 text-right">
-                <TextButton className="text-caption" onClick={() => toast(t.toasts.reset)}>
+                <Link href="/forgot-password" className={`${quietLinkCls} text-caption`}>
                   {t.login.forgot}
-                </TextButton>
+                </Link>
               </div>
             </div>
             <PrimaryButton loading={loading} loadingText={t.login.signingIn}>
