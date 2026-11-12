@@ -105,3 +105,24 @@ def test_database_url_is_parsed_explicitly(monkeypatch):
         parse_database_url("mysql://u@h/db")
     with pytest.raises(RuntimeError):
         parse_database_url("postgresql://u@h")
+
+
+def test_dev_seed_covers_the_agreed_spread():
+    from collections import Counter
+    from app.core.cities import state_for_city
+    from app.core.constants import BAR_COUNCIL_CODES, LANGUAGE_CODES
+    from app.models.enums import CATEGORIES, CONSULT_MODES
+    from scripts.seed_dev import SAMPLE_ADVOCATES as ads, slugify
+
+    assert len(ads) == 20 and len({slugify(a["name"], a["city"]) for a in ads}) == 20
+    areas = Counter(x for a in ads for x in a["areas"])
+    assert all(areas[c] >= 2 for c in CATEGORIES), areas
+    assert {l for a in ads for l in a["langs"]} == LANGUAGE_CODES
+    near_kanpur_lucknow = [a for a in ads if a["city"] in ("Kanpur", "Lucknow", "Unnao")
+                           and "property" in a["areas"] and "hi-IN" in a["langs"]]
+    assert len(near_kanpur_lucknow) >= 3
+    for city in ("New Delhi", "Hyderabad", "Chennai", "Chandigarh", "Kolkata"):  # the frontend mock's cities
+        assert any(a["city"] == city for a in ads)
+    for a in ads:
+        assert a["bar"] in BAR_COUNCIL_CODES and set(a["modes"]) <= set(CONSULT_MODES)
+        assert state_for_city(a["city"]) in (a["state"], None) or a["city"] == "Chandigarh"
