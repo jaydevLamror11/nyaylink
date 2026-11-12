@@ -150,6 +150,7 @@ async def test_client_sees_only_their_own_bookings(client, sm, new_client):
     assert first["intake"]["documentChecklist"] == [{"label": "Rent agreement", "done": False}, {"label": "Payment receipts", "done": False}]
     assert "intake" not in next(m for m in mine if m["slotStart"][11:16] == "11:00")  # no consent, no intake
     assert "citizenPhone" not in str(mine)
+    assert first["leadId"] and "declineReason" not in first
     assert len((await bob.get("/me/bookings")).json()) == 1
 
     # status follows the advocate's decision
@@ -158,6 +159,10 @@ async def test_client_sees_only_their_own_bookings(client, sm, new_client):
     lead_id = next(l["id"] for l in (await adv.get("/leads")).json() if l["booking"]["slotStart"][11:16] == "10:00" and l["id"])
     await adv.post(f"/leads/{lead_id}/accept")
     assert {m["status"] for m in (await alice.get("/me/bookings")).json()} == {"confirmed", "requested"}
+    other = next(l["id"] for l in (await adv.get("/leads")).json() if l["booking"]["slotStart"][11:16] == "11:00")
+    await adv.post(f"/leads/{other}/decline", json={"reason": "Not my area"})
+    declined = next(m for m in (await alice.get("/me/bookings")).json() if m["status"] == "declined")
+    assert declined["declineReason"] == "Not my area"
 
 
 async def test_me_bookings_requires_a_client(client, sm, new_client):

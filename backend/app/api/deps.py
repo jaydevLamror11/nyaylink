@@ -72,7 +72,7 @@ async def auth_ip_limit_light(request: Request, redis: Redis = Depends(redis_dep
 
 def set_session_cookie(response: Response, settings: Settings, user: User) -> None:
     ttl = settings.session_ttl_days * 86400
-    token = create_token({"sub": str(user.id), "role": user.role}, ttl)
+    token = create_token({"sub": str(user.id), "role": user.role, "sv": user.session_version}, ttl)
     response.set_cookie(
         SESSION_COOKIE, token, max_age=ttl, httponly=True, secure=settings.cookie_secure,
         samesite="lax", domain=settings.cookie_domain, path="/",
@@ -97,8 +97,8 @@ async def get_current_user(request: Request, db: AsyncSession = Depends(get_sess
     except ValueError:
         raise unauth from None
     user = await db.get(User, user_id)
-    if user is None:
-        raise unauth
+    if user is None or claims.get("sv", 0) != user.session_version:
+        raise unauth  # a password reset invalidates every session issued before it
     return user
 
 

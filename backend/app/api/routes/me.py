@@ -135,6 +135,8 @@ async def my_bookings(user: User = Depends(require_client), db: AsyncSession = D
         out.append(ClientBookingOut(
             id=str(booking.id), status=booking.status, slot_start=booking.slot_start, slot_end=booking.slot_end,
             mode=booking.mode, advocate_name=advocate_user.full_name, advocate_slug=profile.slug,
+            lead_id=str(booking.lead_id) if booking.lead_id else None,
+            decline_reason=lead.decline_reason if lead is not None and booking.status == "declined" else None,
             created_at=booking.created_at, intake=intake,
         ))
     return out

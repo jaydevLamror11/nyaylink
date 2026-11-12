@@ -88,6 +88,8 @@ class ClientBookingOut(CamelModel):
     mode: str
     advocate_name: str
     advocate_slug: str
+    lead_id: str | None = None
+    decline_reason: str | None = None
     created_at: IstDateTime
     intake: ClientIntakeOut | None = None
 

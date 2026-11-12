@@ -129,6 +129,22 @@ class LoginRequest(CamelModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class ForgotPassword(CamelModel):
+    email: EmailStr
+
+
+class ResetPassword(CamelModel):
+    token: str = Field(min_length=20, max_length=200)
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def _password(cls, v: str) -> str:
+        if not re.search(r"[A-Za-z]", v) or not re.search(r"\d", v):
+            raise ValueError("Use at least 8 characters with a letter and a number.")
+        return v
+
+
 class GoogleLogin(CamelModel):
     id_token: str = Field(min_length=20, max_length=4096)
     role: Literal["client", "advocate"] = "client"

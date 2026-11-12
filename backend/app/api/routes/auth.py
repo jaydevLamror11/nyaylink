@@ -1,6 +1,10 @@
 import hashlib
+import logging
+import secrets
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Request, Response
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import (
@@ -10,11 +14,17 @@ from app.core.config import Settings
 from app.core.db import get_session
 from app.core.errors import AppError
 from app.core.redis import Redis
-from app.models import User
+from app.core.security import hash_password
+from app.models import PasswordResetToken, User
 from app.schemas.auth import (
-    AdvocateSignup, ClientSignup, GoogleLogin, LoginRequest, OtpRequest, OtpSent, OtpVerify, SessionOut,
+    AdvocateSignup, ClientSignup, ForgotPassword, GoogleLogin, ResetPassword, LoginRequest, OtpRequest, OtpSent, OtpVerify, SessionOut,
 )
 from app.services import accounts, google, otp, ratelimit
+from app.services.email import get_email_provider
+
+RESET_TTL = timedelta(minutes=30)
+# Written through uvicorn's logger so the development link shows up in the server console.
+console = logging.getLogger("uvicorn.error")
 
 # Strict limit (10/min per IP) on everything that takes credentials or sends codes.
 router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(auth_ip_limit)])
@@ -121,6 +131,70 @@ async def login(
     user = await accounts.authenticate_advocate(db, email, body.password)
     set_session_cookie(response, settings, user)
     return _json(await session_out(db, user))
+
+
+def _token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+@router.post("/password/forgot")
+async def password_forgot(
+    body: ForgotPassword,
+    redis: Redis = Depends(redis_dep),
+    settings: Settings = Depends(settings_dep),
+    db: AsyncSession = Depends(get_session),
+) -> dict:
+    """Always answers 200 so the response never reveals whether an email has an account."""
+    provider = get_email_provider(settings)
+    if provider is None and settings.is_production:
+        raise AppError(
+            503, "email_unavailable",
+            "Password reset by email isn't available yet. Sign in with Google or contact support.",
+        )
+    email = body.email.lower()
+    key = "rl:forgot:" + hashlib.sha256(email.encode()).hexdigest()[:32]
+    try:
+        await ratelimit.hit(redis, key, 3, 3600, "Too many reset requests.")
+    except AppError as exc:
+        if exc.status_code != 429:
+            raise
+        return {"sent": True}  # over the per-address limit: stay silent, send nothing
+    user = await accounts.get_user_by_email(db, email)
+    if user is None or user.role != "advocate" or not user.password_hash:
+        return {"sent": True}
+    token = secrets.token_urlsafe(32)
+    db.add(PasswordResetToken(user_id=user.id, token_hash=_token_hash(token), expires_at=datetime.now(timezone.utc) + RESET_TTL))
+    await db.commit()
+    link = f"{settings.frontend_origin.rstrip('/')}/reset-password?token={token}"
+    if provider is not None:
+        await provider.send_password_reset(email, link)
+    else:
+        console.warning("DEV ONLY - password reset link (not sent by email): %s", link)
+    return {"sent": True}
+
+
+@router.post("/password/reset")
+async def password_reset(body: ResetPassword, db: AsyncSession = Depends(get_session)) -> dict:
+    invalid = AppError(400, "invalid_token", "This reset link is invalid or has expired. Please request a new one.")
+    now = datetime.now(timezone.utc)
+    row = (await db.execute(
+        select(PasswordResetToken).where(PasswordResetToken.token_hash == _token_hash(body.token)).with_for_update()
+    )).scalar_one_or_none()
+    if row is None or row.used_at is not None or row.expires_at <= now:
+        raise invalid
+    user = await db.get(User, row.user_id)
+    if user is None or user.role != "advocate":
+        raise invalid
+    user.password_hash = hash_password(body.new_password)
+    user.session_version += 1  # signs out every existing session
+    # This link and any other outstanding ones for the user are now spent.
+    await db.execute(
+        update(PasswordResetToken)
+        .where(PasswordResetToken.user_id == user.id, PasswordResetToken.used_at.is_(None))
+        .values(used_at=now)
+    )
+    await db.commit()
+    return {"reset": True}
 
 
 @router.post("/google")

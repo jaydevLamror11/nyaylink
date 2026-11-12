@@ -11,6 +11,7 @@ from app.models.enums import CATEGORIES
 EXPECTED_TABLES = {
     "users", "advocate_profiles", "availability_rules", "bookings",
     "leads", "documents", "consultations", "consultation_turns", "calendar_events", "document_shares",
+    "password_reset_tokens",
 }
 
 
