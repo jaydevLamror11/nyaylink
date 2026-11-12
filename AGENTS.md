@@ -166,18 +166,53 @@ Sort by score, then the soonest available slot. Return the reasons as a list (sh
 
 ## 9. REST contract
 
-To be finalised by the backend work: the backend implements the ApiClient interface in src/lib/api/types.ts, plus the endpoints below. Keep this section updated with the final list.
+Final for everything that exists. The frontend implements it in `src/lib/api/http.ts` (real backend) and `src/lib/api/mock.ts` (`NEXT_PUBLIC_USE_MOCKS=true`); both satisfy the `ApiClient` interface in `src/lib/api/types.ts`, which wins over this file on any conflict. JSON uses camelCase. Errors: `{"error": {"code": "...", "message": "..."}}` (validation failures use code `validation_error`, 422). Timestamps are ISO-8601 with an IST offset. Anything marked "planned (501)" answers `501 not_implemented`.
 
-Auth: POST /auth/otp/request · POST /auth/otp/verify · POST /auth/signup/client · POST /auth/signup/advocate · POST /auth/login · POST /auth/google · POST /auth/logout · GET /auth/session
-Directory: GET /lawyers (category, lang, city, mode, maxFee, page; verified only) · GET /lawyers/{slug} · GET /lawyers/{id}/slots?date=
-Bookings & leads: POST /bookings · GET /me/bookings (client) · GET /leads?status= · GET /leads/{id} · POST /leads/{id}/accept · POST /leads/{id}/decline · PATCH /leads/{id}/checklist · GET /bookings?weekStart= · POST /bookings/{id}/complete
-Advocate profile & calendar: GET/PATCH /me/profile · GET/PUT /me/availability · events endpoints as defined in types.ts
-Documents (advocates only; other advocates' documents answer 404): POST /documents/upload-url {leadId?, fileName, mimeType, sizeBytes, category?, note?} → {documentId, uploadUrl, method, headers, expiresIn} · browser PUTs the file to uploadUrl · POST /documents/{id}/complete (checks real size and magic bytes, encrypts, files it as vault/<advocateProfileId>/<documentId>) · GET /documents?leadId= (from the database) · GET /documents/{id}/download (decrypted by the API, Cache-Control: no-store) · PATCH /documents/{id} {name?, category?, note?} · DELETE /documents/{id}. Codes: file_type 415, file_too_large 413, vault_full 409, size_mismatch 422, upload_missing 400, document_not_found 404, lead_not_found 404.
-Admin: GET /admin/advocates?status=pending · POST /admin/advocates/{id}/verify · POST /admin/advocates/{id}/reject
-Internal: POST /internal/cleanup (header X-Cleanup-Secret; removes incoming/ objects and pending documents older than 1 hour)
-Health: GET /health (must not touch the database, Redis or storage)
+**Sessions.** An httpOnly, Secure, SameSite=Lax cookie `nl_session` (domain .nyay.link in production). The frontend always calls with `credentials: "include"`. Roles: `client`, `advocate`, `admin` (admin accounts come from Google sign-in with an email in ADMIN_EMAILS). Anything the caller may not see answers 404, not 403, so ids cannot be probed.
 
-Sessions: an httpOnly, Secure, SameSite=Lax cookie with domain .nyay.link in production. The frontend calls the API with credentials: "include". Errors: {"error": {"code": "...", "message": "..."}}.
+**Auth** (10 requests/min per IP; session and logout have a looser limit)
+- `POST /auth/otp/request {phone, role}` → `{sent: true}`. Role `advocate` needs an existing advocate account (404 `advocate_not_found`).
+- `POST /auth/otp/verify {phone, code, role?, fullName?, preferredLanguage?}` → `{verified: true, session}`. `session` is null when the number has no account yet; the number is then marked verified for `signup/client`. Sets the cookie when there is a session.
+- `POST /auth/signup/client {name, phone, language}` → 201 session (needs a verified number, else 403 `phone_unverified`).
+- `POST /auth/signup/advocate {name, phone, email, password, barCouncil, enrollmentNumber, enrollmentYear, city, state?, practiceAreas, languages, feeInr, modes, declaration: true}` → 201 session with `verificationStatus: "pending"`. `state` is the state of practice and defaults from the Bar Council.
+- `POST /auth/login {email, password}` (advocates) → session. 10 attempts per email per 15 minutes.
+- `POST /auth/google {idToken, role?}` → session (501 `google_not_configured` until GOOGLE_OAUTH_CLIENT_ID is set).
+- `POST /auth/logout` → 204. `GET /auth/session` → session, or 401.
+- Session = `{role, userId, name, verificationStatus?}`. `verificationStatus` (pending | verified | rejected) is set for advocates only.
+
+**Directory** (public; verified advocates only)
+- `GET /lawyers?category|practiceArea&lang|language&city&state&mode&maxFee|maxFeeInr&query&rank&page` → Lawyer[]; total in the `X-Total-Count` header; 20 per page. Hard filters: category, lang, mode, maxFee, query, and state when given; with `rank=true` category and lang only score. `city` only adds score. Each item may carry `reasons`.
+- `GET /lawyers/{slug}` → Lawyer. `GET /lawyers/{id}/slots?date=YYYY-MM-DD` → `{date, slots: [ISO]}` (id = advocate profile id; at most 30 days ahead).
+
+**Bookings and leads**
+- `POST /bookings {lawyerId, slotStart, mode, citizenName, citizenPhone, consentContact: true, consentShareSummary?, intake?}` → 201 `{id, status, slotStart, slotEnd, mode, lawyerName, lawyerSlug, leadId, summaryShared}`. Works signed out; when signed in as a client the booking is linked to them. `consentShared` is accepted as the old name of `consentContact`. The AI summary is attached to the lead only with `consentShareSummary`.
+- `GET /me/bookings` (client) → bookings with `leadId`, advocate name/slug and the client's own intake summary and checklist.
+- Advocate: `GET /leads?status=` · `GET /leads/{id}` · `POST /leads/{id}/accept` · `POST /leads/{id}/decline {reason?}` · `PATCH /leads/{id}/checklist {items: [{label, done}]}` → Lead. The citizen's name and phone appear only after accept.
+- Advocate calendar: `GET /bookings?weekStart=YYYY-MM-DD` (a Monday) · `POST /bookings/{id}/complete`.
+
+**Advocate profile, availability, events**
+- `GET /me/profile` (advocate: AdvocateProfile; client: ClientProfile) · `PATCH /me/profile` (factual fields; changing enrollment details sets the status back to pending).
+- `GET /me/availability` · `PUT /me/availability {rules: [{weekday 0=Sunday, startTime, endTime}]}` (replaces the schedule).
+- `GET /me/events` · `POST /me/events` · `POST /me/events/bulk` · `PATCH /me/events/{id}` · `DELETE /me/events/{id}` (shapes as CalendarEvent / CalendarEventInput).
+
+**Documents** (advocate and client vaults; admins have none). Quota: advocate 200 MB, client 50 MB. Types PDF, JPG, PNG, DOCX, 10 MB each. Files are encrypted by the API (AES-256-GCM, per-file key) and stored as `vault/<advocateProfileId or userId>/<documentId>`.
+- `POST /documents/upload-url {fileName, mimeType, sizeBytes, category?, note?, leadId?}` → 201 `{documentId, uploadUrl, method, headers, expiresIn}`. `leadId` (advocates only) files the document under one of their leads. The browser PUTs the file to `uploadUrl`.
+- `POST /documents/{id}/complete` (checks real size and magic bytes, encrypts) → Document. `GET /documents?leadId=` · `GET /documents/{id}/download` (decrypted by the API, `Cache-Control: no-store`) · `PATCH /documents/{id} {name?, category?, note?}` · `DELETE /documents/{id}` → 204.
+- Categories: advocate `pleadings orders client_docs agreements research templates other`; client `identity property agreements notices receipts evidence other` (422 for the wrong role's).
+- Document = `{id, name, category, note?, size, mimeType, leadId?, sharedWith?, addedAt, updatedAt}`; `sharedWith` (client documents only) lists lead ids.
+- A client's documents are private. Sharing, clients only: `POST /documents/{id}/share {leadId}` · `DELETE /documents/{id}/share/{leadId}` → Document. The lead must come from the client's own booking.
+- Advocate, read-only: `GET /leads/{leadId}/documents` and `GET /leads/{leadId}/documents/{documentId}/download`. Works only when the lead is theirs, they have accepted it, and the client has shared that document with it (the client's note and category are not shown). Otherwise 404. Unsharing revokes access at once. Advocates can never list, change or delete a client's files.
+- Codes: file_type 415, file_too_large 413, vault_full 409, size_mismatch 422, upload_missing 400, document_not_found 404, lead_not_found 404, storage_unavailable 502.
+
+**Admin** (role admin) · `GET /admin/advocates?status=` · `POST /admin/advocates/{id}/verify` · `POST /admin/advocates/{id}/reject {reason}` (reason required) → AdminAdvocate (name, email, phone, city, barCouncil, enrollmentNumber, enrollmentYear, practiceAreas, languages, verificationStatus, rejectionReason?).
+
+**AI consultations: planned (501)** (all routes under `/consultations` answer 501 `not_implemented` today; intended shape)
+- `POST /consultations {language, consentStoreAudio?}` → `{id}` (signed in or an anonymous session id; transcripts are deleted after `deleteAfter` unless saved).
+- `POST /consultations/{id}/turns {text}` → `{reply, intake?}`; `GET /consultations/{id}` → `{id, language, turns, intake?}`.
+- `POST /consultations/{id}/handoff` → the intake summary used by `/discover?rank=true` and `POST /bookings`.
+- `DELETE /consultations/{id}` → 204 (removes turns and any stored audio).
+
+**Internal** · `POST /internal/cleanup` (header `X-Cleanup-Secret`; removes `incoming/` objects and pending documents older than 1 hour) · `GET /health` (touches no database, Redis or storage).
 
 ---
 
