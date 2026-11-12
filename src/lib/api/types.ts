@@ -230,6 +230,10 @@ export interface ClientBooking {
   advocateName: string;
   advocateSlug: string;
   leadId?: string;
+  /** Why the advocate declined, when they gave a reason. */
+  declineReason?: string;
+  /** The case summary the client chose to share. Absent when no summary was shared. */
+  intake?: { summary: string; documentsNeeded: string[]; documentChecklist: ChecklistItem[] };
   createdAt: string;
 }
 
@@ -252,8 +256,16 @@ export interface AvailabilityRule {
   endTime: string;
 }
 
+/**
+ * Changing enrollmentNumber, barCouncil or enrollmentYear sends the profile back to 'pending' until the enrollment
+ * is checked again (the response carries the new verificationStatus).
+ */
 export type AdvocateProfilePatch = Partial<
-  Pick<AdvocateProfile, 'name' | 'city' | 'state' | 'courts' | 'practiceAreas' | 'languages' | 'feeInr' | 'feeNotes' | 'modes' | 'education' | 'bio'>
+  Pick<
+    AdvocateProfile,
+    'name' | 'city' | 'state' | 'courts' | 'practiceAreas' | 'languages' | 'feeInr' | 'feeNotes' | 'modes' | 'education' | 'bio' |
+      'enrollmentNumber' | 'barCouncil' | 'enrollmentYear'
+  >
 >;
 
 /** One advocate in the admin review list. */
@@ -290,10 +302,14 @@ export interface ApiClient {
   signInAdvocate(email: string, password: string): Promise<Session>;
   /** Google Identity Services credential (an ID token). Needs NEXT_PUBLIC_GOOGLE_CLIENT_ID and the real backend. */
   signInWithGoogle(idToken: string, role: AppRole): Promise<Session>;
+  /** Advocates: emails a reset link. Always resolves for any address; rejects only when email is unavailable (503). */
+  forgotPassword(email: string): Promise<void>;
+  /** Sets a new password from an emailed token and signs out every existing session. Does not sign in. */
+  resetPassword(token: string, newPassword: string): Promise<void>;
   signOut(): Promise<void>;
   getSession(): Promise<Session | null>;
   getProfile(): Promise<AdvocateProfile | ClientProfile | null>;
-  /** Profile changes: factual fields only. Changing enrollment details needs re-verification (not exposed here). */
+  /** Profile changes: factual fields only. Changing enrollment details sends the profile back to 'pending'. */
   updateProfile(patch: AdvocateProfilePatch): Promise<AdvocateProfile>;
   /** Every matching advocate (the real backend is paged; this collects all pages). */
   listLawyers(filters?: LawyerFilters): Promise<Lawyer[]>;

@@ -41,6 +41,8 @@ export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const session = useSession();
   const dashboardHref = session ? homeForRole(session.role) : null;
+  // Clients get their cases, advocates their dashboard, admins the admin screen.
+  const homeLabel = session?.role === 'advocate' ? 'Dashboard' : session?.role === 'admin' ? 'Admin' : 'My cases';
 
   useEffect(() => {
     if (!onHome) return;
@@ -153,7 +155,7 @@ export const Navbar: React.FC = () => {
           <LanguageToggle tone={solid ? 'light' : 'dark'} />
           {dashboardHref ? (
             <Link href={dashboardHref} className={`hidden sm:inline-flex ${ctaCls}`}>
-              <span data-nl="nav-cta">{t('My dashboard')} &rarr;</span>
+              <span data-nl="nav-cta">{t(homeLabel)} &rarr;</span>
             </Link>
           ) : (
             <>
@@ -221,7 +223,7 @@ export const Navbar: React.FC = () => {
           <div className="mx-auto mt-8 flex w-full max-w-prose flex-col gap-3">
             {dashboardHref ? (
               <Link href={dashboardHref} onClick={close} className={buttonClass({ variant: 'primary', size: 'lg', full: true })}>
-                {t('My dashboard')}
+                {t(homeLabel)}
               </Link>
             ) : (
               <>

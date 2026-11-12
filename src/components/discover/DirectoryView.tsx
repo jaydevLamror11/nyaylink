@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { api, type Lawyer } from '@/lib/api';
+import { api, USE_MOCKS, type Lawyer } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import {
   CONSULTATION_MODES,
@@ -12,13 +12,13 @@ import {
 } from '@/lib/constants/practice-areas';
 import { resolveLanguage } from '@/lib/languages';
 import { LANGUAGE_OPTIONS, languageLabel } from '@/lib/language-options';
-import { Toaster, toast } from '@/components/auth/toast';
-import { Checkbox } from '@/components/auth/controls';
+import Link from 'next/link';
+import { AdvocateMonogram } from '@/components/booking/AdvocateMonogram';
 import { Navbar } from '@/components/Navbar';
 import { englishFromHindi } from '@/lib/i18n/hi/names';
 import { useT } from '@/lib/i18n/locale';
 import { Search, SearchX, SlidersHorizontal } from 'lucide-react';
-import { buttonClass, chipClass, fieldCls } from '@/components/primitives/styles';
+import { buttonClass, fieldCls } from '@/components/primitives/styles';
 import { Notice } from '@/components/primitives/Notice';
 import { SkeletonRows } from '@/components/primitives/Skeleton';
 import { EmptyState } from '@/components/primitives/EmptyState';
@@ -47,7 +47,6 @@ export function DirectoryView() {
   const [lawyers, setLawyers] = useState<Lawyer[] | null>(null);
   const [error, setError] = useState(false);
   const [cities, setCities] = useState<string[]>([]);
-  const [openId, setOpenId] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const setParam = useCallback(
@@ -112,7 +111,7 @@ export function DirectoryView() {
         <header className="max-w-prose">
           <h1 className="font-display text-h1 font-medium">{t('Find an advocate')}</h1>
           <p className="mt-4 text-small text-muted">
-            {t('A neutral list. Order is newest first, never paid. NyayLink is in demo mode: booking is a demonstration and no advocate is contacted.')}
+            {rank ? t('Ranked by how well each advocate fits your question. Order is never paid.') : USE_MOCKS ? t('A neutral list. Order is newest first, never paid. NyayLink is in demo mode: booking is a demonstration and no advocate is contacted.') : t('A neutral list. Order is newest first, never paid.')}
           </p>
         </header>
 
@@ -208,7 +207,7 @@ export function DirectoryView() {
               <p className="mb-2 text-caption text-muted">{lawyers.length} {lawyers.length === 1 ? t('advocate') : t('advocates')}</p>
               <ul className="border-t border-line">
                 {lawyers.map((l, i) => (
-                  <LawyerRow key={l.id} index={i} lawyer={l} open={openId === l.id} onToggle={() => setOpenId(openId === l.id ? null : l.id)} />
+                  <LawyerRow key={l.id} index={i} lawyer={l} />
                 ))}
               </ul>
             </>
@@ -216,7 +215,6 @@ export function DirectoryView() {
         </div>
         <p className="mt-12 text-center text-caption text-muted">{t('General information, not legal advice.')}</p>
       </main>
-      <Toaster />
     </div>
   );
 }
@@ -236,30 +234,19 @@ function StatusLabel({ status }: { status: Lawyer['verificationStatus'] }) {
   );
 }
 
-function LawyerRow({ lawyer: l, open, onToggle, index }: { lawyer: Lawyer; open: boolean; onToggle: () => void; index: number }) {
+function LawyerRow({ lawyer: l, index }: { lawyer: Lawyer; index: number }) {
   const t = useT();
-  const [mode, setMode] = useState(l.modes[0] ?? '');
-  const [consentContact, setConsentContact] = useState(false);
-  const [consentSummary, setConsentSummary] = useState(false);
-  const [hasIntake, setHasIntake] = useState(false);
-  const [consentError, setConsentError] = useState(false);
-  // The optional summary consent starts ticked only when the visitor came from an /ask intake.
-  useEffect(() => {
-    const has = !!window.sessionStorage.getItem('nyaylink:intake');
-    setHasIntake(has);
-    setConsentSummary(has);
-  }, []);
   const years = new Date().getFullYear() - l.enrollmentYear;
-  const initials = l.name.replace(/^(adv\.?|advocate|dr\.?|mr\.?|ms\.?|mrs\.?)\s+/i, '').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const href = `/lawyers/${encodeURIComponent(l.slug ?? l.id)}`;
   return (
     <li className="nl-fade-up border-b border-line py-7" style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}>
       <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_auto]">
         <div className="flex items-start gap-4">
-          <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-bronze/40 bg-sunk font-display text-lead text-bronze-deep">
-            {initials}
-          </span>
+          <AdvocateMonogram name={l.name} size="md" />
           <div className="min-w-0">
-            <h2 className="font-display text-h3 font-medium">{t.opt(l.name)}</h2>
+            <h2 className="font-display text-h3 font-medium">
+              <Link href={href} className="rounded-sm hover:text-bronze-deep hover:underline underline-offset-4">{t.opt(l.name)}</Link>
+            </h2>
             <p className="mt-1 text-small text-muted">
               {t.opt(l.city)} · {t('enrolled {year}', { year: l.enrollmentYear })}{years > 0 ? ` (${t('{n} yrs', { n: years })})` : ''}
             </p>
@@ -276,6 +263,16 @@ function LawyerRow({ lawyer: l, open, onToggle, index }: { lawyer: Lawyer; open:
             <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted">{t('Languages')}</dt><dd>{l.languages.map(languageLabel).join(', ')}</dd></div>
             <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted">{t('Modes')}</dt><dd>{l.modes.map((m) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)).join(', ')}</dd></div>
           </dl>
+          {l.reasons && l.reasons.length > 0 && (
+            <div className="mt-3">
+              <p className="text-caption text-muted">{t('Why this matched')}</p>
+              <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                {l.reasons.map((r) => (
+                  <li key={r} className="rounded-full border border-bronze/30 bg-bronze/[0.06] px-2.5 py-1 text-caption text-bronze-deep">{t.opt(r)}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between gap-5 lg:flex-col lg:items-end lg:justify-start">
@@ -283,55 +280,11 @@ function LawyerRow({ lawyer: l, open, onToggle, index }: { lawyer: Lawyer; open:
             <p className="text-caption text-muted">{t('Indicative fee')}</p>
             <p className="font-display text-h3 text-ink">₹{l.feeInr.toLocaleString('en-IN')}</p>
           </div>
-          <button type="button" onClick={onToggle} aria-expanded={open} className={buttonClass({ variant: 'secondary', size: 'md' })}>
-            {open ? t('Close') : t('Request a consultation')}
-          </button>
+          <Link href={href} className={buttonClass({ variant: 'secondary', size: 'md' })}>
+            {t('View profile and book')}
+          </Link>
         </div>
       </div>
-
-      {open && (
-        <div className="nl-fade-up mt-5 rounded-panel border border-line bg-sunk p-4 sm:p-5">
-          <p className="text-small text-muted">
-            {t('Demo only: no request is sent and the advocate is not contacted. Booking opens once the backend is connected.')}
-          </p>
-          <fieldset className="mt-4">
-            <legend className="mb-2 text-caption text-muted">{t('Preferred mode')}</legend>
-            <div className="flex flex-wrap gap-2">
-              {l.modes.map((m) => (
-                <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={chipClass(mode === m)}>
-                  {t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <div className="mt-4 space-y-3">
-            <Checkbox
-              id={`consent-contact-${l.id}`}
-              checked={consentContact}
-              onChange={(v) => { setConsentContact(v); if (v) setConsentError(false); }}
-              error={consentError ? t('Please agree to share your contact details to request a consultation.') : undefined}
-            >
-              {t('Share my name and phone number with this advocate so they can arrange the consultation.')}
-            </Checkbox>
-            {hasIntake && (
-              <Checkbox id={`consent-summary-${l.id}`} checked={consentSummary} onChange={setConsentSummary}>
-                {t('Also share my case summary from NyayLink AI.')}
-              </Checkbox>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (!consentContact) { setConsentError(true); return; }
-              toast(t('Demo: request not sent. Nothing left this device.'));
-              onToggle();
-            }}
-            className={buttonClass({ variant: 'primary', size: 'md', className: 'mt-4' })}
-          >
-            {t('Try the demo request')}
-          </button>
-        </div>
-      )}
     </li>
   );
 }

@@ -211,6 +211,14 @@ export const httpApi: ApiClient = {
     return session;
   },
 
+  async forgotPassword(email) {
+    await send<void>('POST', '/auth/password/forgot', { email });
+  },
+
+  async resetPassword(token, newPassword) {
+    await send<void>('POST', '/auth/password/reset', { token, newPassword });
+  },
+
   async signOut() {
     await send<void>('POST', '/auth/logout');
     sessionChanged();
