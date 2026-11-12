@@ -16,6 +16,7 @@ export interface StoredDoc {
   note?: string;
   size: number;
   mimeType: string;
+  sharedWith?: string[];
   addedAt: string;
   updatedAt: string;
 }

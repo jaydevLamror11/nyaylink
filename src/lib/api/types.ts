@@ -1,4 +1,4 @@
-/** `admin` accounts exist on the backend only (created by Google sign-in); the web app has no admin screens yet. */
+/** `admin` accounts exist on the backend only (created by Google sign-in); the web app has one admin screen, /admin. */
 export type Role = 'client' | 'advocate' | 'admin';
 /** The roles that have screens in the web app. */
 export type AppRole = Exclude<Role, 'admin'>;
@@ -8,6 +8,8 @@ export interface Session {
   /** The account (user) id. Not the same as Lawyer.id, which is the advocate profile id. */
   userId: string;
   name: string;
+  /** Advocates only. */
+  verificationStatus?: VerificationStatus;
 }
 
 /**
@@ -33,6 +35,15 @@ export interface Lawyer {
   modes: string[];
   verificationStatus: VerificationStatus;
   createdAt: string;
+  /** Only the real backend sends the fields below. */
+  slug?: string;
+  yearsExperience?: number;
+  courts?: string[];
+  feeNotes?: string;
+  education?: string;
+  bio?: string;
+  /** Why this advocate matched (only with rank=true). */
+  reasons?: string[];
 }
 
 /**
@@ -55,6 +66,10 @@ export interface LawyerFilters {
   mode?: string | null;
   /** Matches the advocate's name. */
   query?: string | null;
+  /** State of practice (a hard filter when set). */
+  state?: string | null;
+  /** 1-based page, 12 per page. Only searchLawyers uses it; listLawyers collects every page. */
+  page?: number;
 }
 
 export interface AdvocateProfile extends Lawyer {
@@ -138,6 +153,8 @@ export interface VaultDocument {
   mimeType: string;
   /** The lead (case) this file belongs to, if any. */
   leadId?: string;
+  /** Client documents only: the leads (cases) this file is shared with. */
+  sharedWith?: string[];
   addedAt: string;
   updatedAt: string;
 }
@@ -148,6 +165,113 @@ export interface VaultDocumentMeta {
   note?: string;
   /** Files the document under one of the advocate's leads. */
   leadId?: string;
+}
+
+export type LeadStatus = 'new' | 'accepted' | 'declined';
+
+export interface ChecklistItem {
+  label: string;
+  done: boolean;
+}
+
+export interface Lead {
+  id: string;
+  status: LeadStatus;
+  /** Case summary fields: absent when the client did not share their AI summary. */
+  category?: string;
+  urgency?: string;
+  language?: string;
+  summary?: string;
+  factsMissing: string[];
+  documentsNeeded: string[];
+  recommendedHelp?: string;
+  summaryShared: boolean;
+  documentChecklist: ChecklistItem[];
+  declineReason?: string;
+  booking?: { id: string; slotStart: string; slotEnd: string; mode: string; status: string };
+  createdAt: string;
+  /** Revealed only after the advocate accepts the lead. */
+  citizenName?: string;
+  citizenPhone?: string;
+}
+
+export interface BookingInput {
+  lawyerId: string;
+  /** ISO timestamp with an offset, one of getSlots(). */
+  slotStart: string;
+  mode: string;
+  citizenName: string;
+  citizenPhone: string;
+  /** Must be true. */
+  consentContact: true;
+  consentShareSummary?: boolean;
+  intake?: Record<string, unknown>;
+}
+
+export interface BookingCreated {
+  id: string;
+  status: string;
+  slotStart: string;
+  slotEnd: string;
+  mode: string;
+  lawyerName: string;
+  lawyerSlug: string;
+  leadId: string;
+  summaryShared: boolean;
+}
+
+/** A client's own booking (GET /me/bookings). */
+export interface ClientBooking {
+  id: string;
+  status: string;
+  slotStart: string;
+  slotEnd: string;
+  mode: string;
+  advocateName: string;
+  advocateSlug: string;
+  leadId?: string;
+  createdAt: string;
+}
+
+/** A booking on the advocate's calendar. Name and phone appear once the lead is accepted. */
+export interface AdvocateBooking {
+  id: string;
+  status: string;
+  slotStart: string;
+  slotEnd: string;
+  mode: string;
+  leadId?: string;
+  citizenName?: string;
+  citizenPhone?: string;
+}
+
+/** weekday: 0 = Sunday .. 6 = Saturday. Times are "HH:MM" on the half hour. */
+export interface AvailabilityRule {
+  weekday: number;
+  startTime: string;
+  endTime: string;
+}
+
+export type AdvocateProfilePatch = Partial<
+  Pick<AdvocateProfile, 'name' | 'city' | 'state' | 'courts' | 'practiceAreas' | 'languages' | 'feeInr' | 'feeNotes' | 'modes' | 'education' | 'bio'>
+>;
+
+/** One advocate in the admin review list. */
+export interface AdminAdvocate {
+  id: string;
+  userId: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  city: string;
+  barCouncil: string;
+  enrollmentNumber: string;
+  enrollmentYear: number;
+  practiceAreas: string[];
+  languages: string[];
+  verificationStatus: VerificationStatus;
+  rejectionReason?: string;
+  createdAt: string;
 }
 
 export class ApiError extends Error {
@@ -164,10 +288,41 @@ export interface ApiClient {
   signUpClient(data: ClientSignupData): Promise<Session>;
   signUpAdvocate(data: AdvocateSignupData): Promise<Session>;
   signInAdvocate(email: string, password: string): Promise<Session>;
+  /** Google Identity Services credential (an ID token). Needs NEXT_PUBLIC_GOOGLE_CLIENT_ID and the real backend. */
+  signInWithGoogle(idToken: string, role: AppRole): Promise<Session>;
   signOut(): Promise<void>;
   getSession(): Promise<Session | null>;
   getProfile(): Promise<AdvocateProfile | ClientProfile | null>;
+  /** Profile changes: factual fields only. Changing enrollment details needs re-verification (not exposed here). */
+  updateProfile(patch: AdvocateProfilePatch): Promise<AdvocateProfile>;
+  /** Every matching advocate (the real backend is paged; this collects all pages). */
   listLawyers(filters?: LawyerFilters): Promise<Lawyer[]>;
+  /** One page plus the total count (X-Total-Count). */
+  searchLawyers(filters?: LawyerFilters): Promise<{ items: Lawyer[]; total: number }>;
+  getLawyer(slug: string): Promise<Lawyer>;
+  /** Bookable slot starts (ISO) on a day, `YYYY-MM-DD`, up to 14 days ahead. */
+  getSlots(lawyerId: string, date: string): Promise<string[]>;
+  /** Works signed out. A signed-in client's booking is linked to their account. */
+  createBooking(input: BookingInput): Promise<BookingCreated>;
+  /** The signed-in client's bookings. */
+  listMyBookings(): Promise<ClientBooking[]>;
+  /** Advocate: leads, newest first. */
+  listLeads(status?: LeadStatus): Promise<Lead[]>;
+  getLead(id: string): Promise<Lead>;
+  acceptLead(id: string): Promise<Lead>;
+  declineLead(id: string, reason?: string): Promise<Lead>;
+  updateChecklist(id: string, items: ChecklistItem[]): Promise<Lead>;
+  /** Advocate: bookings in the week starting on this Monday (default: this week). */
+  listWeekBookings(weekStart?: string): Promise<AdvocateBooking[]>;
+  completeBooking(id: string): Promise<AdvocateBooking>;
+  getAvailability(): Promise<AvailabilityRule[]>;
+  /** Replaces the whole weekly schedule. */
+  setAvailability(rules: AvailabilityRule[]): Promise<AvailabilityRule[]>;
+  /** Admin: advocates for enrollment review. */
+  listAdvocatesForReview(status?: VerificationStatus): Promise<AdminAdvocate[]>;
+  verifyAdvocate(id: string): Promise<AdminAdvocate>;
+  /** The reason is required. */
+  rejectAdvocate(id: string, reason: string): Promise<AdminAdvocate>;
   /** Calendar events of the signed-in user. */
   listEvents(): Promise<CalendarEvent[]>;
   createEvent(input: CalendarEventInput): Promise<CalendarEvent>;
@@ -180,4 +335,10 @@ export interface ApiClient {
   updateDocument(id: string, patch: Partial<VaultDocumentMeta>): Promise<VaultDocument>;
   deleteDocument(id: string): Promise<void>;
   getDocumentFile(id: string): Promise<Blob>;
+  /** Client: share a document with one of your leads (the advocate sees it once they accept the lead). */
+  shareDocument(id: string, leadId: string): Promise<VaultDocument>;
+  unshareDocument(id: string, leadId: string): Promise<VaultDocument>;
+  /** Advocate, read-only: client documents shared with an accepted lead. */
+  listLeadDocuments(leadId: string): Promise<VaultDocument[]>;
+  getLeadDocumentFile(leadId: string, documentId: string): Promise<Blob>;
 }
