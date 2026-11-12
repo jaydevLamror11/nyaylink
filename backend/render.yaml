@@ -1,0 +1,61 @@
+# Render blueprint for the NyayLink API (https://api.nyay.link). Every value is entered in the Render dashboard
+# (sync: false); nothing secret lives in this file. See backend/README.md for what each variable is.
+services:
+  - type: web
+    name: nyaylink-api
+    runtime: python
+    region: singapore
+    plan: starter
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: alembic upgrade head && python scripts/setup_storage.py
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      # Not a secret: the interpreter the backend was tested on.
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: ENVIRONMENT # production
+        sync: false
+      - key: FRONTEND_ORIGIN # https://www.nyay.link
+        sync: false
+      - key: COOKIE_DOMAIN # .nyay.link
+        sync: false
+      - key: API_ROOT_PATH # leave empty in production
+        sync: false
+      - key: TRUSTED_PROXY_COUNT # 1
+        sync: false
+      - key: DATABASE_URL # Neon pooled URL (production branch)
+        sync: false
+      - key: DATABASE_URL_DIRECT # Neon direct URL (used by alembic)
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: FILE_ENCRYPTION_KEY
+        sync: false
+      - key: CLEANUP_SECRET
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      - key: STORAGE_ENDPOINT_URL
+        sync: false
+      - key: STORAGE_REGION
+        sync: false
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
+        sync: false
+      - key: STORAGE_BUCKET_DOCUMENTS # documents
+        sync: false
+      - key: STORAGE_BUCKET_AUDIO # audio
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: OTP_DEMO_MODE # false (or true with a secret OTP_DEMO_CODE until real SMS exists)
+        sync: false
+      - key: OTP_DEMO_CODE
+        sync: false

@@ -1,8 +1,11 @@
 """Create the private buckets and apply CORS. Safe to run repeatedly.
 
-Run from /backend:  python -m scripts.setup_storage
+Run from /backend:  python scripts/setup_storage.py   (or python -m scripts.setup_storage)
 """
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # so `app` imports when run as a file
 
 from botocore.exceptions import ClientError
 

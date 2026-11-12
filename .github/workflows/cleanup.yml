@@ -1,0 +1,32 @@
+name: Daily cleanup
+
+# Calls the API's housekeeping endpoint: stale uploads, expired consultation audio and records,
+# expired password-reset and booking confirmation tokens. Idempotent; the response is counts only.
+on:
+  schedule:
+    - cron: "30 20 * * *" # 20:30 UTC = 02:00 IST
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call /internal/cleanup
+        env:
+          CLEANUP_SECRET: ${{ secrets.CLEANUP_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$CLEANUP_SECRET" || { echo "CLEANUP_SECRET is not set"; exit 1; }
+          # --fail-with-body: a non-2xx response fails the job. The secret is passed from the environment and
+          # never printed; curl runs without -v so headers are not echoed.
+          curl --silent --show-error --fail-with-body --max-time 120 --retry 2 --retry-connrefused \
+            -X POST "https://api.nyay.link/internal/cleanup" \
+            -H "X-Cleanup-Secret: ${CLEANUP_SECRET}"
+          echo
