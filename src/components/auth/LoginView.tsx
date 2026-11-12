@@ -7,13 +7,12 @@ import { api, ApiError, USE_MOCKS, type AppRole, type Role, type VerifyOtpResult
 import { safeNext } from '@/lib/auth/redirect';
 import { useAuthT } from '@/lib/i18n/auth';
 import { useAuthSchemas } from '@/lib/validation/auth';
+import { GoogleSignIn } from './GoogleSignIn';
 import { AuthShell } from './AuthShell';
 import {
   AuthHeading,
   Field,
   FormError,
-  GoogleButton,
-  OrDivider,
   PasswordInput,
   PhoneInput,
   PrimaryButton,
@@ -180,10 +179,7 @@ export function LoginView() {
         )}
 
         {!(stage === 'otp' && usingOtp) && (
-          <>
-            <OrDivider />
-            <GoogleButton onClick={() => toast(t.toasts.google)} />
-          </>
+          <GoogleSignIn role={role} onDone={(session) => done(session.role)} />
         )}
 
         <div className="mt-7 space-y-3 text-center text-small text-muted">
