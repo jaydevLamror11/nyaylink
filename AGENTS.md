@@ -73,22 +73,35 @@ Ask before adding any package not listed here. Secrets only in environment varia
 
 ---
 
-## 5. Design system (must match the landing page)
+## 5. Design system
 
 Direction: cinematic, restrained, premium; like a serious law institution, not a startup template. NO glassmorphism (except the existing landing hero card), NO sparkle icons, NO gradient blobs, NO emoji in UI, NO generic "AI product" styling.
 
-Colors:
-- bg #0A0E16 · surface #111724 · surface-2 #161E2E
-- ink #F3EDE2 (primary text) · muted #A39B8C (secondary text)
-- gold #C9A46A (accents, active states, primary buttons, focus rings) · gold hover #D4B47E
-- hairline rgba(243,237,226,0.12) · urgent #E07A5F · ok #7FB685
+**Two themes, one accent.** The values live as RGB channels in `src/app/globals.css` and are exposed as Tailwind names in `tailwind.config.ts`. Use the names in components, never raw hex.
+
+Paper theme (the default; every page except the landing hero):
+- paper #FAF6EE (page) · sunk #F4EEE2 / sunk-deep #EBE3D2 (fields, bands) · raised #FFFDF8 (cards, dialogs)
+- ink #1F1A12 · ink-soft #3B3429 · muted #6A6154 · hairlines are ink at 8 / 14 / 24 % (`line-soft`, `line`, `line-strong`)
+- bronze #8F6A2A (fills, borders, icons) · bronze-deep #7A5820 (accent text, AA on paper) · on-accent #FFFDF8 (text on bronze)
+- danger #B4452B / danger-deep #A33F27 · success #2F7A55 · warning #9A5B10
+
+Night theme (dark surfaces only: the landing hero, the navbar while it sits over the hero, the hero card):
+- night #141210 · night-deep #0E0C0A · cream #F3EDE2 (text) · stone #A39B8C (secondary text)
+- gold #C9A46A (accents, active states) · gold-bright #D4B47E (hover) · gold-soft #E9CFA0 (focus ring, `[data-surface='dark']`)
 - Headline gold gradient: #FFF6E4 → #F3DDB0 → #D9B477 (vertical, background-clip text)
 
-Typography: headings Playfair Display 500; UI/body Geist Sans; eyebrow labels Geist 12–14px uppercase, letter-spacing 0.35em, gold.
+Gold (night) and bronze (paper) are the same accent adjusted for the background: gold on dark, bronze on light. Do not use gold tokens on paper or bronze on night.
 
-Components: cards on surface with a 1px hairline border, radius 12px. Inputs 48px, hairline border, radius 8px, gold focus ring. Primary button: solid gold with navy text (auth pages) or a gold-outline pill (landing style). Avatars: monogram initials only. NEVER real or AI-generated photos of people. Mobile-first (Android Chrome, slow networks).
+Which pages use which:
+- Night: the landing page `/` hero and its navbar (the page below the hero returns to paper). Nothing else.
+- Paper: the rest of the landing page, the auth pages (/login, /signup, /forgot-password, /reset-password), /ask, /discover, /lawyers/[slug], /book, /account, /dashboard, /admin, /my-cases, /privacy and /terms.
+- Status for the owner: the original brief called for dark navy auth pages (#0A0E16 / #111724 in `src/tokens/index.ts`). The code never shipped them: the auth pages have been paper since the accessibility pass. `src/tokens/index.ts` is unused. Making the auth pages dark is a restyle, not a bug fix.
 
-Auth pages (/login, /signup): a centered card on navy with the court photo very faint at the top, a Client | Advocate segmented toggle, clients use phone + OTP, advocates use email + password (or OTP), and advocate signup has 2 steps (enrollment details, then practice details).
+Typography: headings Playfair Display 500 (`font-display`); UI/body Geist Sans; eyebrow labels 12px uppercase, wide letter-spacing, in the theme's accent.
+
+Components: cards on `raised` with a 1px `line` border, radius `panel` (12px) or `sheet` (20px) for dialogs. Inputs 44px+, border `field`, radius `control` (8px), focus ring in `--focus`. Primary button: solid bronze with `on-accent` text on paper; a gold outline on night. Avatars: monogram initials only. NEVER real or AI-generated photos of people. Mobile-first (Android Chrome, slow networks).
+
+Auth pages (/login, /signup): a centered card on paper with the court photo very faint at the top, a Client | Advocate segmented toggle, clients use phone + OTP, advocates use email + password (or OTP), and advocate signup has 2 steps (enrollment details, then practice details).
 
 ---
 
@@ -160,7 +173,7 @@ When the user arrives with a category, language or city, rank verified advocates
 - Same city: +20 (or same state: +10)
 - Has an open slot in the next 7 days: +10
 - 5+ years of experience: +5
-Sort by score, then the soonest available slot. Return the reasons as a list (shown as chips). No other factors, ever. With no filters, order newest verified first.
+Sort by score, then the soonest available slot. Return the reasons as a list of structured objects `{code, value?}` (never display text); the frontend renders them as chips through i18n (`lib/i18n/reasons.ts`, English and Hindi). Codes: `handles_category` (value = category id), `speaks_language` (value = language code), `same_city`, `same_state`, `available_soon`, `experienced`. No other factors, ever. With no filters, order newest verified first.
 
 ---
 
@@ -177,16 +190,21 @@ Final for everything that exists. The frontend implements it in `src/lib/api/htt
 - `POST /auth/signup/advocate {name, phone, email, password, barCouncil, enrollmentNumber, enrollmentYear, city, state?, practiceAreas, languages, feeInr, modes, declaration: true}` → 201 session with `verificationStatus: "pending"`. `state` is the state of practice and defaults from the Bar Council.
 - `POST /auth/login {email, password}` (advocates) → session. 10 attempts per email per 15 minutes.
 - `POST /auth/password/forgot {email}` (advocates) → `{sent: true}` whatever the address (never says whether an account exists; 3 per email per hour, silently nothing sent beyond that). 503 `email_unavailable` in production until an email provider is wired up (`services/email.py`); in development the link `FRONTEND_ORIGIN/reset-password?token=…` is written to the server log. `POST /auth/password/reset {token, password}` → `{reset: true}`; the token works once for 30 minutes (400 `invalid_token`), and a reset signs the account out everywhere (`session_version`) without signing it in.
-- `POST /auth/google {idToken, role?}` → session (501 `google_not_configured` until GOOGLE_OAUTH_CLIENT_ID is set).
+- `POST /auth/google {idToken, role?}` → session (501 `google_not_configured` until GOOGLE_OAUTH_CLIENT_ID is set). The server checks the ID token's audience (our client id), issuer, expiry and `email_verified=true`. A new email creates a client account (or admin, when the email is in ADMIN_EMAILS); an email that already belongs to an advocate signs in to that advocate account; an email already linked to a different Google account is refused (401 `invalid_google_token`, never re-linked). With `role: "advocate"` an unknown email gets 404 `advocate_signup_required`: advocates must sign up with enrollment details first.
 - `POST /auth/logout` → 204. `GET /auth/session` → session, or 401.
 - Session = `{role, userId, name, verificationStatus?}`. `verificationStatus` (pending | verified | rejected) is set for advocates only.
 
+**Error codes.** Every error is `{code, message}`. The frontend maps common codes to translated text (`lib/i18n/errors.ts`, English and Hindi) and falls back to the server `message` for any other code. `validation_error` is not mapped because its message names the fields. Add new user-facing codes to that table and to `lib/i18n/hi/errors.ts`.
+
+**Time.** The calendar shows every booking and event by its Asia/Kolkata date and time, whatever the browser's timezone (`lib/calendar/dates.ts`: "wall" dates carry IST in their UTC fields). `npm run test:tz` runs the checks under UTC, America/New_York, Pacific/Auckland and Asia/Kolkata.
+
 **Directory** (public; verified advocates only)
 - `GET /lawyers?category|practiceArea&lang|language&city&state&mode&maxFee|maxFeeInr&query&rank&page` → Lawyer[]; total in the `X-Total-Count` header; 12 per page. Hard filters: category, lang, mode, maxFee, query, and state when given; with `rank=true` category and lang only score. `city` only adds score. Each item may carry `reasons`.
-- `GET /lawyers/{slug}` → Lawyer. `GET /lawyers/{id}/slots?date=YYYY-MM-DD` → `{date, slots: [ISO]}` (id = advocate profile id; at most 30 days ahead).
+- `GET /lawyers/{slug}` → Lawyer (404 for unknown and for unverified advocates). The page `/lawyers/[slug]` fetches this on the server and calls `notFound()`, so an unknown slug returns a real HTTP 404; `/book/confirmed/[id]` does the same with the confirmation endpoint (the viewer's cookie is forwarded). If the backend is unreachable the page still renders and the browser retries. `GET /lawyers/{id}/slots?date=YYYY-MM-DD` → `{date, slots: [ISO]}` (id = advocate profile id; at most 30 days ahead).
 
 **Bookings and leads**
 - `POST /bookings {lawyerId, slotStart, mode, citizenName, citizenPhone, consentContact: true, consentShareSummary?, intake?}` → 201 `{id, status, slotStart, slotEnd, mode, lawyerName, lawyerSlug, leadId, summaryShared}`. Works signed out; when signed in as a client the booking is linked to them. `consentShared` is accepted as the old name of `consentContact`. The AI summary is attached to the lead only with `consentShareSummary`.
+- `GET /bookings/{id}/confirmation` → the same shape as the 201 above, with no personal details. A booking made while signed in is visible to that client only (404 otherwise). A booking made signed out is readable by anyone holding its id (an unguessable UUID, used by the confirmation page). A malformed id is 404.
 - `GET /me/bookings` (client) → bookings with `leadId`, advocate name/slug and the client's own intake summary and checklist.
 - Advocate: `GET /leads?status=` · `GET /leads/{id}` · `POST /leads/{id}/accept` · `POST /leads/{id}/decline {reason?}` · `PATCH /leads/{id}/checklist {items: [{label, done}]}` → Lead. The citizen's name and phone appear only after accept.
 - Advocate calendar: `GET /bookings?weekStart=YYYY-MM-DD` (a Monday) · `POST /bookings/{id}/complete`.
