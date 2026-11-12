@@ -181,7 +181,7 @@ Final for everything that exists. The frontend implements it in `src/lib/api/htt
 - Session = `{role, userId, name, verificationStatus?}`. `verificationStatus` (pending | verified | rejected) is set for advocates only.
 
 **Directory** (public; verified advocates only)
-- `GET /lawyers?category|practiceArea&lang|language&city&state&mode&maxFee|maxFeeInr&query&rank&page` → Lawyer[]; total in the `X-Total-Count` header; 20 per page. Hard filters: category, lang, mode, maxFee, query, and state when given; with `rank=true` category and lang only score. `city` only adds score. Each item may carry `reasons`.
+- `GET /lawyers?category|practiceArea&lang|language&city&state&mode&maxFee|maxFeeInr&query&rank&page` → Lawyer[]; total in the `X-Total-Count` header; 12 per page. Hard filters: category, lang, mode, maxFee, query, and state when given; with `rank=true` category and lang only score. `city` only adds score. Each item may carry `reasons`.
 - `GET /lawyers/{slug}` → Lawyer. `GET /lawyers/{id}/slots?date=YYYY-MM-DD` → `{date, slots: [ISO]}` (id = advocate profile id; at most 30 days ahead).
 
 **Bookings and leads**
