@@ -114,7 +114,7 @@ Privacy (India's DPDP Act 2023 + DPDP Rules 2025):
 - Every booking creates a lead (the request the advocate accepts or declines). A lead without a shared summary has no category, urgency, language or summary.
 - Advocates see only the case summary (if shared) until they accept a lead; the citizen's name and phone are revealed only after acceptance.
 - Audio recordings are stored only with explicit consent and deleted after 30 days by our cleanup job (Neon does not enforce lifecycle rules).
-- Files are encrypted at the application level (per-file AES-256-GCM key wrapped with FILE_ENCRYPTION_KEY). Buckets are private; access only via short-lived presigned URLs.
+- Files are encrypted at the application level (per-file AES-256-GCM key wrapped with FILE_ENCRYPTION_KEY). Buckets are private. The browser may only PUT a new file to a short-lived presigned URL under incoming/; encrypted objects are never given out by URL, they are decrypted and streamed by the API.
 - Never log request bodies, case text, transcripts, phone numbers or emails.
 - Text sent to AI providers that may train on data is passed through PII redaction first.
 
@@ -172,9 +172,9 @@ Auth: POST /auth/otp/request · POST /auth/otp/verify · POST /auth/signup/clien
 Directory: GET /lawyers (category, lang, city, mode, maxFee, page; verified only) · GET /lawyers/{slug} · GET /lawyers/{id}/slots?date=
 Bookings & leads: POST /bookings · GET /me/bookings (client) · GET /leads?status= · GET /leads/{id} · POST /leads/{id}/accept · POST /leads/{id}/decline · PATCH /leads/{id}/checklist · GET /bookings?weekStart= · POST /bookings/{id}/complete
 Advocate profile & calendar: GET/PATCH /me/profile · GET/PUT /me/availability · events endpoints as defined in types.ts
-Documents: presigned upload/download, list (from the database, never by listing the bucket), delete
+Documents (advocates only; other advocates' documents answer 404): POST /documents/upload-url {leadId?, fileName, mimeType, sizeBytes, category?, note?} → {documentId, uploadUrl, method, headers, expiresIn} · browser PUTs the file to uploadUrl · POST /documents/{id}/complete (checks real size and magic bytes, encrypts, files it as vault/<advocateProfileId>/<documentId>) · GET /documents?leadId= (from the database) · GET /documents/{id}/download (decrypted by the API, Cache-Control: no-store) · PATCH /documents/{id} {name?, category?, note?} · DELETE /documents/{id}. Codes: file_type 415, file_too_large 413, vault_full 409, size_mismatch 422, upload_missing 400, document_not_found 404, lead_not_found 404.
 Admin: GET /admin/advocates?status=pending · POST /admin/advocates/{id}/verify · POST /admin/advocates/{id}/reject
-Internal: POST /internal/cleanup (header X-Cleanup-Secret)
+Internal: POST /internal/cleanup (header X-Cleanup-Secret; removes incoming/ objects and pending documents older than 1 hour)
 Health: GET /health (must not touch the database, Redis or storage)
 
 Sessions: an httpOnly, Secure, SameSite=Lax cookie with domain .nyay.link in production. The frontend calls the API with credentials: "include". Errors: {"error": {"code": "...", "message": "..."}}.

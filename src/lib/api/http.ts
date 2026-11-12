@@ -5,7 +5,7 @@ import { ApiError, type ApiClient, type VaultDocument } from './types';
  * Base URL of the FastAPI backend. When it is unset the app runs entirely on mocks.
  * Only the document vault has an HTTP implementation so far; every other ApiClient method is still mocked.
  */
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
+export const API_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, '');
 
 async function request(path: string, init: RequestInit = {}): Promise<Response> {
   let res: Response;
