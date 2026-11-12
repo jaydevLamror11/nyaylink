@@ -104,6 +104,7 @@ Verification:
 - New advocates start as verification_status = "pending" and are NOT shown publicly until an admin verifies them (enrollment certificate / Bar ID checked against the State Bar Council roll).
 - Badge text for verified advocates: "Enrollment verified". Never "Verified by Bar Council" or anything implying Bar Council endorsement.
 - Fictional seed advocates exist ONLY in development. Never in production.
+- The advocate dashboard says "Your profile is under review. We verify your enrollment details before you appear in the directory." while the status is pending, and "Your profile couldn't be verified: <reason>. Update your details or contact support." when it is rejected.
 
 Privacy (India's DPDP Act 2023 + DPDP Rules 2025):
 - Citizens can use /ask without an account (anonymity is a core promise).
@@ -150,7 +151,8 @@ Supported languages: en-IN, hi-IN, bn-IN, ta-IN, te-IN, mr-IN, gu-IN, kn-IN, ml-
 Filters versus ranking:
 - Hard filters (they remove advocates): mode, max fee, name query, and category and language when the user picked them in the /discover UI.
 - Soft ranking: with `rank=true` (intake handoff from /ask) category and language only affect the score and reasons. City is never a hard filter, at any time: it only adds score.
-- Same state needs a `state` request parameter; it is never inferred from the city. Advocates' `state` defaults to their Bar Council's principal state at signup and is editable in the profile.
+- Same state: the state is looked up from the city in a fixed table (`backend/app/core/cities.py`, all state capitals and ~900 cities and district headquarters); an unknown city gets no state points. An explicit `state` request parameter overrides the lookup.
+- An advocate's `state` is chosen at signup ("State of practice", one of the states their Bar Council covers; it defaults to the principal state) and is editable in the profile.
 
 When the user arrives with a category, language or city, rank verified advocates by:
 - Specialisation matches the category: +40

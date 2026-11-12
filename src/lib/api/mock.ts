@@ -68,7 +68,7 @@ const id = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toStri
 
 function toPublic(a: StoredAdvocate): Lawyer {
   return {
-    id: a.id, name: a.name, city: a.city, barCouncil: a.barCouncil,
+    id: a.id, name: a.name, city: a.city, state: a.state, barCouncil: a.barCouncil,
     enrollmentNumber: a.enrollmentNumber, enrollmentYear: a.enrollmentYear,
     practiceAreas: a.practiceAreas, languages: a.languages, feeInr: a.feeInr,
     modes: a.modes, verificationStatus: a.verificationStatus, createdAt: a.createdAt,
@@ -154,6 +154,7 @@ export const mockApi: ApiClient = {
       email,
       phone: data.phone,
       city: data.city.trim(),
+      state: data.state,
       barCouncil: data.barCouncil,
       enrollmentNumber: data.enrollmentNumber.trim().toUpperCase(),
       enrollmentYear: data.enrollmentYear,

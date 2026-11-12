@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { api, type AdvocateProfile, type ClientProfile } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-areas';
@@ -12,7 +12,6 @@ import { eventStats, upcomingEvents } from '@/lib/calendar/stats';
 import { formatLongDay } from '@/lib/calendar/dates';
 import { MiniMonth } from '@/components/calendar/MiniMonth';
 import { StatStrip, UpcomingList } from '@/components/calendar/summary';
-import { DASHBOARD_BANNER_KEY } from '@/components/auth/AdvocateSignup';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { Notice } from '@/components/primitives/Notice';
 import { Skeleton, SkeletonRows } from '@/components/primitives/Skeleton';
@@ -28,15 +27,9 @@ export function DashboardHome() {
   const t = useT();
   const { locale } = useLocale();
   const [profile, setProfile] = useState<AdvocateProfile | null | undefined>(undefined);
-  const [banner, setBanner] = useState(false);
   const { events, error } = useEvents();
 
   useEffect(() => {
-    // One-time banner: read and clear the flag set at signup.
-    if (window.sessionStorage.getItem(DASHBOARD_BANNER_KEY)) {
-      window.sessionStorage.removeItem(DASHBOARD_BANNER_KEY);
-      setBanner(true);
-    }
     api.getProfile().then((p) => setProfile(isAdvocate(p) ? p : null));
   }, []);
 
@@ -47,21 +40,16 @@ export function DashboardHome() {
 
   return (
     <DashboardFrame role="advocate">
-      {banner && (
-        <Notice tone="success" className="nl-fade-up mb-6">
-          <div className="flex items-start justify-between gap-3">
-            <p>
-              {t('Your profile has been submitted.')} <span className="text-muted">{t('(Demo: enrollment check auto-approved.)')}</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => setBanner(false)}
-              aria-label={t('Dismiss')}
-              className="-m-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted hover:text-ink"
-            >
-              <X className="h-4 w-4" aria-hidden />
-            </button>
-          </div>
+      {profile?.verificationStatus === 'pending' && (
+        <Notice tone="info" className="nl-fade-up mb-6">
+          {t('Your profile is under review. We verify your enrollment details before you appear in the directory.')}
+        </Notice>
+      )}
+      {profile?.verificationStatus === 'rejected' && (
+        <Notice tone="danger" role="alert" className="nl-fade-up mb-6">
+          {t("Your profile couldn't be verified: {reason}. Update your details or contact support.", {
+            reason: profile.rejectionReason?.trim().replace(/[.\s]+$/, '') || t('no reason was recorded'),
+          })}
         </Notice>
       )}
 

@@ -36,7 +36,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
         ul: [
           N('Sign-up, sign-in and mobile verification are demonstrations. Accounts live only in your browser.'),
           N('Requests for a consultation are not sent and no advocate is contacted.'),
-          N('Directory profiles are either sample data or demo sign-ups. None has been verified with a Bar Council.'),
+          // TODO(legal): these Terms need legal review before launch.
           N('Features may change, pause or be removed without notice.'),
         ],
       },

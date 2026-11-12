@@ -22,6 +22,8 @@ export interface Lawyer {
   id: string;
   name: string;
   city: string;
+  /** State of practice. Defaults from the Bar Council at signup. */
+  state?: string;
   barCouncil: string;
   enrollmentNumber: string;
   enrollmentYear: number;
@@ -58,6 +60,8 @@ export interface LawyerFilters {
 export interface AdvocateProfile extends Lawyer {
   email: string;
   phone: string;
+  /** Why the enrollment check failed. Set only when verificationStatus is 'rejected'. */
+  rejectionReason?: string | null;
 }
 
 export interface ClientProfile {
@@ -82,6 +86,8 @@ export interface AdvocateSignupData {
   enrollmentNumber: string;
   enrollmentYear: number;
   city: string;
+  /** State of practice: one of practiceStates(barCouncil). */
+  state: string;
   practiceAreas: string[];
   languages: string[];
   feeInr: number;

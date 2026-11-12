@@ -43,8 +43,11 @@ export const APP: Record<string, string> = {
   'Everything on your calendar': 'आपके कैलेंडर की सारी प्रविष्टियाँ',
   'Due this week': 'इस सप्ताह देय',
   'Documents and deadlines': 'दस्तावेज़ और अंतिम तिथियाँ',
-  'Your profile has been submitted.': 'आपकी प्रोफ़ाइल जमा हो गई है।',
-  '(Demo: enrollment check auto-approved.)': '(डेमो: नामांकन जाँच अपने-आप मंज़ूर हुई।)',
+  'Your profile is under review. We verify your enrollment details before you appear in the directory.':
+    'आपकी प्रोफ़ाइल की समीक्षा चल रही है। निर्देशिका में दिखने से पहले हम आपके नामांकन विवरण की जाँच करते हैं।',
+  "Your profile couldn't be verified: {reason}. Update your details or contact support.":
+    'आपकी प्रोफ़ाइल का सत्यापन नहीं हो सका: {reason}। अपना विवरण अपडेट करें या सहायता से संपर्क करें।',
+  'no reason was recorded': 'कोई कारण दर्ज नहीं किया गया',
   Dismiss: 'हटाएँ',
   'Add to calendar': 'कैलेंडर में जोड़ें',
   'Items left on today\'s schedule': 'आज की सूची में बचे काम',

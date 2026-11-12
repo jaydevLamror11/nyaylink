@@ -30,6 +30,27 @@ export const BAR_COUNCILS: BarCouncil[] = [
   { code: 'WB', name: N('Bar Council of West Bengal') },
 ];
 
+/**
+ * States / UTs an advocate of a Bar Council can practise in. The first entry is the default.
+ * Same table as backend app/core/constants.py BAR_COUNCIL_PRACTICE_STATES; councils not listed cover one state.
+ */
+const MULTI_STATE_COUNCILS: Record<string, string[]> = {
+  AS: ['Assam', 'Nagaland', 'Meghalaya', 'Manipur', 'Tripura', 'Mizoram', 'Arunachal Pradesh'],
+  JK: ['Jammu & Kashmir', 'Ladakh'],
+  MH: ['Maharashtra', 'Goa'],
+  PH: ['Punjab', 'Haryana', 'Chandigarh'],
+  TN: ['Tamil Nadu', 'Puducherry'],
+};
+const PRINCIPAL_STATE: Record<string, string> = {
+  AP: 'Andhra Pradesh', BR: 'Bihar', CG: 'Chhattisgarh', DL: 'Delhi', GJ: 'Gujarat', HP: 'Himachal Pradesh',
+  JH: 'Jharkhand', KA: 'Karnataka', KL: 'Kerala', MP: 'Madhya Pradesh', OR: 'Odisha', RJ: 'Rajasthan',
+  TS: 'Telangana', UP: 'Uttar Pradesh', UK: 'Uttarakhand', WB: 'West Bengal',
+};
+
+export function practiceStates(councilCode: string): string[] {
+  return MULTI_STATE_COUNCILS[councilCode] ?? (PRINCIPAL_STATE[councilCode] ? [PRINCIPAL_STATE[councilCode]] : []);
+}
+
 export function barCouncilName(code: string): string {
   return BAR_COUNCILS.find((b) => b.code === code)?.name ?? code;
 }
