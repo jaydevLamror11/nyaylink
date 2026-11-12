@@ -1,8 +1,9 @@
 """Application settings, read from environment variables only."""
+import logging
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, ValidationError, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _REQUIRED_IN_PRODUCTION = (
@@ -17,7 +18,17 @@ _REQUIRED_IN_PRODUCTION = (
     "cleanup_secret",
     "frontend_origin",
     "cookie_domain",
+    "google_oauth_client_id",
 )
+
+# The demo code every checkout of this repo knows; it must never be the production code.
+_PUBLIC_DEMO_CODE = "123456"
+
+log = logging.getLogger("nyaylink.config")
+
+
+class ConfigError(RuntimeError):
+    """Startup refused because of a bad setting. The message names settings, never their values."""
 
 
 class Settings(BaseSettings):
@@ -67,8 +78,10 @@ class Settings(BaseSettings):
             missing = [n.upper() for n in _REQUIRED_IN_PRODUCTION if not getattr(self, n)]
             if missing:
                 raise ValueError(f"Missing required settings in production: {', '.join(missing)}")
-            if self.otp_demo_mode:
-                raise ValueError("OTP_DEMO_MODE must be false in production")
+            if self.otp_demo_mode and (not self.otp_demo_code.strip() or self.otp_demo_code.strip() == _PUBLIC_DEMO_CODE):
+                raise ValueError("OTP_DEMO_MODE is on in production, so OTP_DEMO_CODE must be set to a secret code (not empty or the public default)")
+            if not self.frontend_origin.startswith("https://"):
+                raise ValueError("FRONTEND_ORIGIN must be an https:// URL in production")
         return self
 
     @property
@@ -98,4 +111,10 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    try:
+        return Settings()
+    except ValidationError as exc:
+        # pydantic's own message would echo the raw input (which holds secrets); report the reasons only.
+        reasons = "; ".join(str(e["msg"]).removeprefix("Value error, ") for e in exc.errors())
+        log.error("Refusing to start: %s", reasons)
+        raise ConfigError(f"Invalid settings: {reasons}") from None

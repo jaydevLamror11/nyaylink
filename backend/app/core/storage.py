@@ -140,3 +140,7 @@ class ObjectStore:
 
 def document_store() -> ObjectStore:
     return ObjectStore(get_s3_client(), get_settings().storage_bucket_documents)
+
+
+def audio_store() -> ObjectStore:
+    return ObjectStore(get_s3_client(), get_settings().storage_bucket_audio)

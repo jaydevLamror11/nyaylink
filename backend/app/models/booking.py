@@ -45,4 +45,8 @@ class Booking(Base):
         ForeignKey("leads.id", ondelete="SET NULL", use_alter=True, name="fk_bookings_lead_id_leads"),
         index=True,
     )
+    # Bookings made without an account get a random confirmation token (shown once, in the confirmation link).
+    # Only its SHA-256 and expiry are stored; the cleanup job clears both once it has expired.
+    confirmation_token_hash: Mapped[str | None] = mapped_column(String(64), index=True)
+    confirmation_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())

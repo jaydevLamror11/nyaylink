@@ -419,7 +419,9 @@ async def test_cleanup_removes_stale_incoming_objects_and_pending_rows(client, s
     assert (await client.post("/internal/cleanup")).status_code == 403
     assert (await client.post("/internal/cleanup", headers={"x-cleanup-secret": "wrong"})).status_code == 403
     r = await client.post("/internal/cleanup", headers={"x-cleanup-secret": "test-cleanup-secret"})
-    assert r.status_code == 200 and r.json() == {"pendingRowsDeleted": 1, "orphanObjectsDeleted": 1}
+    assert r.status_code == 200
+    assert r.json() | {"pendingRowsDeleted": 1} == r.json() and r.json()["pendingRowsDeleted"] == 1
+    assert r.json()["orphanObjectsDeleted"] == 1
     assert fake_s3.keys("incoming/") == [fresh_key] and fake_s3.keys("vault/") == vault_before
     async with sm() as s:
         ids = {str(i) for i in (await s.execute(select(Document.id))).scalars()}

@@ -55,6 +55,21 @@ class BookingCreated(CamelModel):
     lawyer_slug: str
     lead_id: str
     summary_shared: bool
+    # Only for a booking made without an account, and only in this one response: the secret that opens
+    # /book/confirmed/<id>?t=<token>. The server keeps just its hash.
+    confirmation_token: str | None = None
+
+
+class BookingConfirmation(CamelModel):
+    """The only fields the confirmation endpoint ever returns: nothing about the citizen or the case."""
+
+    id: str
+    status: str
+    slot_start: IstDateTime
+    slot_end: IstDateTime
+    mode: str
+    lawyer_name: str
+    lawyer_slug: str
 
 
 class AdvocateBookingOut(CamelModel):

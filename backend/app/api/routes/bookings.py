@@ -1,7 +1,10 @@
 import datetime as dt
+import hashlib
+import hmac
+import secrets
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -12,13 +15,18 @@ from app.core.db import get_session
 from app.core.errors import AppError
 from app.models import AdvocateProfile, Booking, Lead, User
 from app.schemas.base import IST
-from app.schemas.bookings import AdvocateBookingOut, BookingCreate, BookingCreated
+from app.schemas.bookings import AdvocateBookingOut, BookingConfirmation, BookingCreate, BookingCreated
 from app.schemas.intake import IntakeSchema
 from app.services import availability
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
 
 REVEALED = ("confirmed", "completed")
+CONFIRMATION_TTL = dt.timedelta(days=7)
+
+
+def confirmation_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
 
 
 def booking_for_advocate(b: Booking) -> AdvocateBookingOut:
@@ -69,7 +77,14 @@ async def create_booking(
             fields = sorted({"intake." + ".".join(str(p) for p in e["loc"]) for e in exc.errors()})
             raise AppError(422, "validation_error", "Please check these fields: " + ", ".join(fields) + ".") from None
 
+    # Without an account the booking id alone must not open the confirmation page: issue a separate secret.
+    token: str | None = None
+    token_fields: dict = {}
+    if user is None or user.role != "client":
+        token = secrets.token_urlsafe(32)
+        token_fields = {"confirmation_token_hash": confirmation_hash(token), "confirmation_expires_at": now + CONFIRMATION_TTL}
     booking = Booking(
+        **token_fields,
         advocate_id=profile.id,
         client_user_id=user.id if user is not None and user.role == "client" else None,
         slot_start=start.astimezone(timezone.utc),
@@ -102,38 +117,50 @@ async def create_booking(
     return BookingCreated(
         id=str(booking.id), status=booking.status, slot_start=booking.slot_start, slot_end=booking.slot_end,
         mode=booking.mode, lawyer_name=advocate_user.full_name, lawyer_slug=profile.slug,
-        lead_id=str(booking.lead_id), summary_shared=intake is not None,
+        lead_id=str(booking.lead_id), summary_shared=intake is not None, confirmation_token=token,
     )
 
 
 @router.get(
-    "/{booking_id}/confirmation", response_model=BookingCreated, response_model_exclude_none=True,
-    dependencies=[Depends(public_ip_limit)],
+    "/{booking_id}/confirmation", response_model=BookingConfirmation, dependencies=[Depends(public_ip_limit)],
 )
 async def booking_confirmation(
-    booking_id: str, db: AsyncSession = Depends(get_session), user: User | None = Depends(optional_user),
+    booking_id: str,
+    x_confirmation_token: str | None = Header(default=None),
+    db: AsyncSession = Depends(get_session),
+    user: User | None = Depends(optional_user),
+    now: datetime = Depends(now_dep),
 ):
-    """What the confirmation page shows after a request. No personal details: only the slot and the advocate.
+    """What the confirmation page shows after a request: the advocate, the slot, the mode and the status.
 
-    A booking made while signed in belongs to that client alone (404 for anyone else). A booking made without an
-    account is readable by whoever holds its id, which is an unguessable UUID shown only to the person who made it.
+    Never the citizen's name, phone, case summary or checklist, whoever asks. A booking made while signed in is
+    visible to that client alone. A booking made without an account needs the confirmation token that was issued
+    with it (header `X-Confirmation-Token`, valid 7 days; a header rather than a query string so it stays out of
+    access logs). Every other case is a plain 404.
     """
     row = (await db.execute(
-        select(Booking, AdvocateProfile, User, Lead)
+        select(Booking, AdvocateProfile, User)
         .join(AdvocateProfile, AdvocateProfile.id == Booking.advocate_id)
         .join(User, User.id == AdvocateProfile.user_id)
-        .outerjoin(Lead, Lead.id == Booking.lead_id)
         .where(Booking.id == parse_id(booking_id))
     )).first()
+    not_found = AppError(404, "not_found", "Booking not found.")
     if row is None:
-        raise AppError(404, "not_found", "Booking not found.")
-    booking, profile, advocate_user, lead = row
-    if booking.client_user_id is not None and (user is None or user.id != booking.client_user_id):
-        raise AppError(404, "not_found", "Booking not found.")
-    return BookingCreated(
+        raise not_found
+    booking, profile, advocate_user = row
+    if booking.client_user_id is not None:
+        if user is None or user.id != booking.client_user_id:
+            raise not_found
+    else:
+        stored, expires = booking.confirmation_token_hash, booking.confirmation_expires_at
+        # Always run one comparison so a missing token and a wrong one take the same path.
+        supplied = confirmation_hash(x_confirmation_token or "")
+        match = stored is not None and hmac.compare_digest(supplied.encode(), stored.encode())
+        if not (match and x_confirmation_token and expires is not None and expires > now):
+            raise not_found
+    return BookingConfirmation(
         id=str(booking.id), status=booking.status, slot_start=booking.slot_start, slot_end=booking.slot_end,
         mode=booking.mode, lawyer_name=advocate_user.full_name, lawyer_slug=profile.slug,
-        lead_id=str(booking.lead_id) if booking.lead_id else "", summary_shared=lead is not None and lead.intake is not None,
     )
 
 

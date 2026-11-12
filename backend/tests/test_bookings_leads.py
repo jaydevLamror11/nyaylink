@@ -310,32 +310,102 @@ async def test_complete_only_confirmed_and_past(app, sm, new_client):
 
 # ---- Confirmation page lookup ---------------------------------------------------------------------
 
-async def test_confirmation_for_an_anonymous_booking_needs_only_its_id(client, sm, new_client):
+TOKEN = "x-confirmation-token"
+LIMITED = {"id", "status", "slotStart", "slotEnd", "mode", "lawyerName", "lawyerSlug"}
+
+
+async def test_anonymous_booking_returns_a_confirmation_token_once_and_stores_only_its_hash(client, sm):
     lawyer, *_ = await make_advocate(sm)
-    made = (await book(client, lawyer, slot(1, 10), consentShareSummary=False)).json()
+    made = (await book(client, lawyer, slot(1, 10))).json()
+    token = made["confirmationToken"]
+    assert len(token) >= 40
+    async with sm() as s:
+        b = (await s.execute(select(Booking))).scalar_one()
+    assert b.confirmation_token_hash and token not in b.confirmation_token_hash and len(b.confirmation_token_hash) == 64
+    assert b.confirmation_expires_at == FIXED_NOW + dt.timedelta(days=7)
+    # Not returned anywhere else.
+    for path in (f"/bookings/{made['id']}/confirmation",):
+        r = await client.get(path, headers={TOKEN: token})
+        assert token not in r.text
+
+
+async def test_confirmation_without_a_token_is_404(client, sm, new_client):
+    lawyer, *_ = await make_advocate(sm)
+    made = (await book(client, lawyer, slot(1, 10))).json()
     stranger = await new_client()
-    r = await stranger.get(f"/bookings/{made['id']}/confirmation")
+    for headers in ({}, {TOKEN: ""}):
+        r = await stranger.get(f"/bookings/{made['id']}/confirmation", headers=headers)
+        assert r.status_code == 404 and r.json()["error"]["code"] == "not_found"
+    # The booking id alone (or as a query parameter) is not enough.
+    assert (await stranger.get(f"/bookings/{made['id']}/confirmation", params={"t": made["confirmationToken"]})).status_code == 404
+
+
+async def test_confirmation_with_a_wrong_or_expired_token_is_404(app, client, sm, new_client):
+    lawyer, *_ = await make_advocate(sm)
+    first = (await book(client, lawyer, slot(1, 10))).json()
+    second = (await book(client, lawyer, slot(1, 11))).json()
+    stranger = await new_client()
+    assert (await stranger.get(f"/bookings/{first['id']}/confirmation", headers={TOKEN: "not-the-token"})).status_code == 404
+    # A valid token for a different booking does not open this one.
+    assert (await stranger.get(f"/bookings/{first['id']}/confirmation", headers={TOKEN: second["confirmationToken"]})).status_code == 404
+    ok = await stranger.get(f"/bookings/{first['id']}/confirmation", headers={TOKEN: first["confirmationToken"]})
+    assert ok.status_code == 200
+    # Just before 7 days it still works, at 7 days it does not.
+    app.dependency_overrides[now_dep] = lambda: FIXED_NOW + dt.timedelta(days=7) - dt.timedelta(seconds=1)
+    assert (await stranger.get(f"/bookings/{first['id']}/confirmation", headers={TOKEN: first["confirmationToken"]})).status_code == 200
+    app.dependency_overrides[now_dep] = lambda: FIXED_NOW + dt.timedelta(days=7)
+    assert (await stranger.get(f"/bookings/{first['id']}/confirmation", headers={TOKEN: first["confirmationToken"]})).status_code == 404
+
+
+async def test_confirmation_with_a_valid_token_returns_limited_fields_only(client, sm, new_client):
+    lawyer, *_ = await make_advocate(sm)
+    made = (await book(client, lawyer, slot(1, 10))).json()  # with a case summary and a checklist
+    stranger = await new_client()
+    r = await stranger.get(f"/bookings/{made['id']}/confirmation", headers={TOKEN: made["confirmationToken"]})
     assert r.status_code == 200
     body = r.json()
-    assert body["id"] == made["id"] and body["status"] == "requested" and body["lawyerSlug"] == made["lawyerSlug"]
-    assert body["summaryShared"] is False and body["slotStart"] == made["slotStart"]
-    assert "citizenName" not in body and "citizenPhone" not in body  # no personal details, ever
+    assert set(body) == LIMITED
+    assert body["lawyerSlug"] == made["lawyerSlug"] and body["slotStart"] == made["slotStart"] and body["status"] == "requested"
+    for secret in ("Ravi Kumar", "9876543210", "Landlord", "Rent agreement"):
+        assert secret not in r.text
 
 
-async def test_confirmation_of_a_signed_in_clients_booking_is_theirs_alone(sm, new_client):
+async def test_signed_in_owner_needs_no_token_and_gets_limited_fields(sm, new_client):
     lawyer, *_ = await make_advocate(sm)
     owner = await new_client()
     await client_login(owner)
     made = (await book(owner, lawyer, slot(1, 10))).json()
-    assert (await owner.get(f"/bookings/{made['id']}/confirmation")).json()["summaryShared"] is True
+    assert "confirmationToken" not in made  # signed-in bookings are tied to the account, not to a link
+    r = await owner.get(f"/bookings/{made['id']}/confirmation")
+    assert r.status_code == 200 and set(r.json()) == LIMITED
+    assert "Ravi Kumar" not in r.text and "Landlord" not in r.text
     anon = await new_client()
     assert (await anon.get(f"/bookings/{made['id']}/confirmation")).status_code == 404
+
+
+async def test_another_signed_in_client_gets_404(sm, new_client):
+    lawyer, *_ = await make_advocate(sm)
+    owner = await new_client()
+    await client_login(owner)
+    made = (await book(owner, lawyer, slot(1, 10))).json()
     other = await new_client()
     await client_login(other, phone="9123456780", name="Other Person")
     assert (await other.get(f"/bookings/{made['id']}/confirmation")).status_code == 404
+    # ...even holding some other booking's valid token.
+    anon_booking = (await book(other, lawyer, slot(1, 11), ip="10.9.9.9")).json()
+    assert (await other.get(f"/bookings/{made['id']}/confirmation", headers={TOKEN: "anything"})).status_code == 404
+    assert "confirmationToken" not in anon_booking
+
+
+async def test_a_signed_in_client_cannot_open_an_anonymous_booking_without_its_token(client, sm, new_client):
+    lawyer, *_ = await make_advocate(sm)
+    made = (await book(client, lawyer, slot(1, 10))).json()
+    viewer = await new_client()
+    await client_login(viewer)
+    assert (await viewer.get(f"/bookings/{made['id']}/confirmation")).status_code == 404
 
 
 async def test_confirmation_for_unknown_or_malformed_ids_is_404(client):
     for raw in ("00000000-0000-4000-8000-000000000000", "not-a-uuid"):
-        r = await client.get(f"/bookings/{raw}/confirmation")
+        r = await client.get(f"/bookings/{raw}/confirmation", headers={TOKEN: "x"})
         assert r.status_code == 404 and r.json()["error"]["code"] == "not_found", raw

@@ -27,7 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_origin_regex=r"https://[a-z0-9.-]+\.(replit\.dev|repl\.co)" if settings.is_development else None,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Cleanup-Secret"],
+        allow_headers=["Content-Type", "X-Confirmation-Token"],
         expose_headers=["X-Total-Count", "X-Page", "X-Page-Size"],
     )
     install_error_handlers(app)

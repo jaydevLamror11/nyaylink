@@ -6,7 +6,7 @@ import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
-from app.api.deps import now_dep, redis_dep, store_dep
+from app.api.deps import audio_store_dep, now_dep, redis_dep, store_dep
 from app.core import db as dbmod
 from app.core.config import get_settings
 from app.core.db import get_session, make_engine
@@ -72,8 +72,13 @@ def fake_s3():
     return FakeS3()
 
 
+@pytest.fixture
+def fake_audio():
+    return FakeS3()
+
+
 @pytest_asyncio.fixture
-async def app(fake_redis, fake_s3):
+async def app(fake_redis, fake_s3, fake_audio):
     if not TEST_DB:
         pytest.skip("TEST_DATABASE_URL not set (needs a migrated scratch Postgres)")
     engine = make_engine(TEST_DB, pooled=False)
@@ -88,6 +93,7 @@ async def app(fake_redis, fake_s3):
     application.dependency_overrides[redis_dep] = lambda: fake_redis
     application.dependency_overrides[now_dep] = lambda: FIXED_NOW
     application.dependency_overrides[store_dep] = lambda: ObjectStore(fake_s3, "documents")
+    application.dependency_overrides[audio_store_dep] = lambda: ObjectStore(fake_audio, "audio")
     application.state.sessionmaker = sessionmaker
     yield application
     async with engine.begin() as conn:
