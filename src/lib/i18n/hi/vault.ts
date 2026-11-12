@@ -3,6 +3,12 @@ export const VAULT_HI: Record<string, string> = {
   Documents: 'दस्तावेज़',
   'Document vault': 'दस्तावेज़ तिजोरी',
   'Demo storage': 'डेमो स्टोरेज',
+  'Encrypted storage': 'एन्क्रिप्टेड स्टोरेज',
+  'Files are encrypted before they are stored and can only be opened from your account.':
+    'फ़ाइलें सहेजने से पहले एन्क्रिप्ट की जाती हैं और केवल आपके खाते से खोली जा सकती हैं।',
+  'Saved encrypted in your NyayLink vault. Only you can open it.':
+    'आपकी NyayLink तिजोरी में एन्क्रिप्टेड रूप में सहेजा जाता है। इसे केवल आप खोल सकते हैं।',
+  'This file could not be saved. Please try again.': 'यह फ़ाइल सहेजी नहीं जा सकी। कृपया फिर कोशिश करें।',
   'Keep case papers, orders, drafts and client documents in one place.':
     'मामले के कागज़ात, आदेश, मसौदे और मुवक्किलों के दस्तावेज़ एक जगह रखें।',
   'Keep your agreements, notices, receipts and ID proofs in one place.':
@@ -63,12 +69,13 @@ export const VAULT_HI: Record<string, string> = {
   'No documents match. Try another word or category.': 'कोई दस्तावेज़ नहीं मिला। कोई और शब्द या श्रेणी आज़माएँ।',
   '1 document': '1 दस्तावेज़',
   '{n} documents': '{n} दस्तावेज़',
+  '{used} of {total} used': '{total} में से {used} उपयोग हुआ',
   '{used} of {total} used in this browser': 'इस ब्राउज़र में {total} में से {used} उपयोग हुआ',
   'Drop files to add them': 'जोड़ने के लिए फ़ाइलें यहाँ छोड़ें',
-  'One file was skipped. Use PDF, JPG, PNG, WebP, DOC, DOCX or TXT, up to {mb} MB.':
-    'एक फ़ाइल छोड़ दी गई। PDF, JPG, PNG, WebP, DOC, DOCX या TXT का उपयोग करें, अधिकतम {mb} MB।',
-  '{n} files were skipped. Use PDF, JPG, PNG, WebP, DOC, DOCX or TXT, up to {mb} MB each.':
-    '{n} फ़ाइलें छोड़ दी गईं। PDF, JPG, PNG, WebP, DOC, DOCX या TXT का उपयोग करें, प्रत्येक अधिकतम {mb} MB।',
+  'One file was skipped. Use PDF, JPG, PNG or DOCX, up to {mb} MB.':
+    'एक फ़ाइल छोड़ दी गई। PDF, JPG, PNG, DOCX का उपयोग करें, अधिकतम {mb} MB।',
+  '{n} files were skipped. Use PDF, JPG, PNG or DOCX, up to {mb} MB each.':
+    '{n} फ़ाइलें छोड़ दी गईं। PDF, JPG, PNG, DOCX का उपयोग करें, प्रत्येक अधिकतम {mb} MB।',
   'Document added.': 'दस्तावेज़ जोड़ दिया गया।',
   '{n} documents added.': '{n} दस्तावेज़ जोड़ दिए गए।',
   'Changes saved.': 'बदलाव सहेज लिए गए।',

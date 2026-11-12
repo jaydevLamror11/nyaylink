@@ -4,7 +4,7 @@ import { Notice } from '@/components/primitives/Notice';
 
 import { useId, useState } from 'react';
 import { ChevronDown, FileText } from 'lucide-react';
-import { ApiError, type AppRole } from '@/lib/api';
+import { ApiError, DOCUMENTS_REMOTE, type AppRole } from '@/lib/api';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { VAULT_CATEGORIES } from '@/lib/vault/categories';
 import { formatBytes } from '@/lib/vault/files';
@@ -51,7 +51,7 @@ export function AddDialog({ role, files: initial, defaultCategory, onAdd, onClos
       setError(
         code === 'vault_full'
           ? t('Your vault is full. Delete something to add more.')
-          : t('This file could not be saved in this browser. Please try again.'),
+          : t(DOCUMENTS_REMOTE ? 'This file could not be saved. Please try again.' : 'This file could not be saved in this browser. Please try again.'),
       );
       setBusy(false);
     }
@@ -103,7 +103,7 @@ export function AddDialog({ role, files: initial, defaultCategory, onAdd, onClos
             />
           </div>
 
-          <p className="text-caption leading-relaxed text-muted">{t('Saved in this browser only. Nothing is uploaded to NyayLink.')}</p>
+          <p className="text-caption leading-relaxed text-muted">{DOCUMENTS_REMOTE ? t('Saved encrypted in your NyayLink vault. Only you can open it.') : t('Saved in this browser only. Nothing is uploaded to NyayLink.')}</p>
           {error && (
             <Notice tone="danger">{error}</Notice>
           )}

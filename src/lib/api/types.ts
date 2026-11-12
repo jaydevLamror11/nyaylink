@@ -136,6 +136,8 @@ export interface VaultDocument {
   /** Bytes. */
   size: number;
   mimeType: string;
+  /** The lead (case) this file belongs to, if any. */
+  leadId?: string;
   addedAt: string;
   updatedAt: string;
 }
@@ -144,6 +146,8 @@ export interface VaultDocumentMeta {
   name?: string;
   category: string;
   note?: string;
+  /** Files the document under one of the advocate's leads. */
+  leadId?: string;
 }
 
 export class ApiError extends Error {
@@ -171,7 +175,7 @@ export interface ApiClient {
   updateEvent(id: string, patch: Partial<CalendarEventInput>): Promise<CalendarEvent>;
   deleteEvent(id: string): Promise<void>;
   /** Documents the signed-in user keeps in their vault. */
-  listDocuments(): Promise<VaultDocument[]>;
+  listDocuments(filter?: { leadId?: string }): Promise<VaultDocument[]>;
   addDocument(file: File, meta: VaultDocumentMeta): Promise<VaultDocument>;
   updateDocument(id: string, patch: Partial<VaultDocumentMeta>): Promise<VaultDocument>;
   deleteDocument(id: string): Promise<void>;
