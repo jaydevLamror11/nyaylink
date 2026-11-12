@@ -8,7 +8,7 @@ import { DOCUMENTS_REMOTE, type AppRole, type VaultDocument } from '@/lib/api';
 import { toast } from '@/components/auth/toast';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { categoryLabel, VAULT_CATEGORIES } from '@/lib/vault/categories';
-import { ACCEPT, checkFile, formatBytes, MAX_FILE_BYTES, MAX_TOTAL_BYTES } from '@/lib/vault/files';
+import { ACCEPT, checkFile, formatBytes, MAX_FILE_BYTES, quotaFor } from '@/lib/vault/files';
 import { useDocuments } from '@/lib/vault/use-documents';
 import { AddDialog } from './AddDialog';
 import { downloadDocument } from './download';
@@ -223,10 +223,10 @@ export function VaultWorkspace({ role }: { role: AppRole }) {
         <div className="mt-6">
           <div className="flex items-center justify-between gap-3 text-caption text-muted">
             <span>{countLabel(all.length)}</span>
-            <span>{t(DOCUMENTS_REMOTE ? '{used} of {total} used' : '{used} of {total} used in this browser', { used: formatBytes(used, locale), total: formatBytes(MAX_TOTAL_BYTES, locale) })}</span>
+            <span>{t(DOCUMENTS_REMOTE ? '{used} of {total} used' : '{used} of {total} used in this browser', { used: formatBytes(used, locale), total: formatBytes(quotaFor(role), locale) })}</span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line-soft" role="presentation">
-            <div className="h-full rounded-full bg-bronze" style={{ width: `${Math.min(100, Math.max(1, (used / MAX_TOTAL_BYTES) * 100))}%` }} />
+            <div className="h-full rounded-full bg-bronze" style={{ width: `${Math.min(100, Math.max(1, (used / quotaFor(role)) * 100))}%` }} />
           </div>
         </div>
       )}

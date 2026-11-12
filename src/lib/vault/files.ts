@@ -2,6 +2,9 @@ import type { DateLocale } from '@/lib/calendar/dates';
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_TOTAL_BYTES = 200 * 1024 * 1024;
+export const CLIENT_TOTAL_BYTES = 50 * 1024 * 1024;
+/** Vault quota: advocates 200 MB, clients 50 MB (same as the backend). */
+export const quotaFor = (role: 'client' | 'advocate') => (role === 'client' ? CLIENT_TOTAL_BYTES : MAX_TOTAL_BYTES);
 
 export type FileKind = 'pdf' | 'image' | 'text' | 'doc';
 
