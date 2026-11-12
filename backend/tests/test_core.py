@@ -86,3 +86,22 @@ def test_missing_storage_settings_fail_loudly(monkeypatch):
             storage.get_s3_client()
     finally:
         get_settings.cache_clear()
+
+
+def test_database_url_is_parsed_explicitly(monkeypatch):
+    from app.core.db import make_engine, parse_database_url
+    monkeypatch.setenv("PGPORT", "1")
+    monkeypatch.setenv("PGHOST", "evil.example")
+    monkeypatch.setenv("PGSSLMODE", "disable")
+    t = parse_database_url("postgresql://us%40er:p%3Aw@ep-x.neon.tech/neondb?sslmode=require&channel_binding=require")
+    assert (t.host, t.port, t.user, t.password, t.database, t.ssl) == ("ep-x.neon.tech", 5432, "us@er", "p:w", "neondb", True)
+    t = parse_database_url("postgresql+asyncpg://test@127.0.0.1:5544/nyaytest")
+    assert (t.port, t.password, t.ssl) == (5544, "", False)
+    engine = make_engine("postgresql://u:p@h.neon.tech:6543/db?sslmode=require")
+    args = engine.dialect.create_connect_args(engine.url)[1]
+    assert (args["host"], args["port"], args["database"]) == ("h.neon.tech", 6543, "db")
+    import pytest
+    with pytest.raises(RuntimeError):
+        parse_database_url("mysql://u@h/db")
+    with pytest.raises(RuntimeError):
+        parse_database_url("postgresql://u@h")

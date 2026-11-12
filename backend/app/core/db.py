@@ -1,7 +1,9 @@
 """Async SQLAlchemy engine for Neon's pooled (PgBouncer, transaction mode) URL."""
 from collections.abc import AsyncIterator
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from dataclasses import dataclass
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
+from sqlalchemy import URL
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import get_settings
@@ -30,14 +32,47 @@ def to_asyncpg_url(url: str) -> tuple[str, bool]:
     return urlunsplit((scheme, parts.netloc, parts.path, urlencode(kept), parts.fragment)), needs_ssl
 
 
+@dataclass(frozen=True)
+class DbTarget:
+    host: str
+    port: int
+    user: str
+    password: str
+    database: str
+    ssl: bool
+
+
+def parse_database_url(url: str) -> DbTarget:
+    """Read a postgres URL ourselves. Every connection field is passed to the driver explicitly, so no PG*
+    environment variable (PGPORT, PGHOST, PGSSLMODE, ...) can change where or how we connect."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("postgres", "postgresql", "postgresql+asyncpg"):
+        raise RuntimeError("The database URL must start with postgresql://")
+    if not parts.hostname or not parts.path.strip("/"):
+        raise RuntimeError("The database URL needs a host and a database name")
+    ssl = False
+    for k, v in parse_qsl(parts.query, keep_blank_values=True):
+        if k == "sslmode":
+            ssl = ssl or v not in ("disable", "allow", "prefer")
+        elif k == "ssl":
+            ssl = ssl or v.lower() not in ("false", "0", "disable")
+    return DbTarget(
+        host=parts.hostname, port=parts.port or 5432, user=unquote(parts.username or ""),
+        password=unquote(parts.password or ""), database=unquote(parts.path.lstrip("/")), ssl=ssl,
+    )
+
+
 def make_engine(url: str, pooled: bool = True) -> AsyncEngine:
-    sa_url, needs_ssl = to_asyncpg_url(url)
-    connect_args: dict = {"timeout": 10}
+    t = parse_database_url(url)
+    sa_url = URL.create(
+        "postgresql+asyncpg", username=t.user or None, password=t.password or None, host=t.host, port=t.port,
+        database=t.database,
+    )
+    connect_args: dict = {"timeout": 10, "ssl": t.ssl, "host": t.host, "port": t.port, "user": t.user,
+                          "password": t.password, "database": t.database}
     if pooled:
         # PgBouncer in transaction mode cannot reuse prepared statements.
         connect_args["statement_cache_size"] = 0
-    if needs_ssl:
-        connect_args["ssl"] = True
     return create_async_engine(sa_url, pool_pre_ping=True, connect_args=connect_args)
 
 
