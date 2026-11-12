@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CalendarEvent } from '@/lib/api';
-import { addMonths, dayKey, formatLongDay, formatMonth, groupByDay, isSameMonth, monthGrid, startOfMonth, weekdaysShort } from '@/lib/calendar/dates';
+import { addMonths, dayKey, nowWall, formatLongDay, formatMonth, groupByDay, isSameMonth, monthGrid, startOfMonth, weekdaysShort } from '@/lib/calendar/dates';
 import { eventTypeMeta } from '@/lib/calendar/event-meta';
 import { useLocale, useT } from '@/lib/i18n/locale';
 
@@ -13,9 +13,9 @@ export function MiniMonth({ events, calendarHref }: { events: CalendarEvent[]; c
   const router = useRouter();
   const t = useT();
   const { locale } = useLocale();
-  const [month, setMonth] = useState(() => startOfMonth(new Date()));
+  const [month, setMonth] = useState(() => startOfMonth(nowWall()));
   const byDay = groupByDay(events.filter((e) => e.status !== 'cancelled'));
-  const todayKey = dayKey(new Date());
+  const todayKey = dayKey(nowWall());
 
   return (
     <div>
@@ -56,7 +56,7 @@ export function MiniMonth({ events, calendarHref }: { events: CalendarEvent[]; c
                   isToday ? 'bg-bronze font-semibold text-on-accent' : inMonth ? 'text-ink' : 'text-muted'
                 }`}
               >
-                {d.getDate()}
+                {d.getUTCDate()}
               </span>
               <span className="flex h-1.5 gap-0.5" aria-hidden>
                 {list.slice(0, 3).map((e) => (

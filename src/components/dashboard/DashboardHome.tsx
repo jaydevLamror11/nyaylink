@@ -9,7 +9,7 @@ import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-
 import { languageLabel } from '@/lib/language-options';
 import { useEvents } from '@/lib/calendar/use-events';
 import { eventStats, upcomingEvents } from '@/lib/calendar/stats';
-import { formatLongDay } from '@/lib/calendar/dates';
+import { formatLongDay, nowWall } from '@/lib/calendar/dates';
 import { MiniMonth } from '@/components/calendar/MiniMonth';
 import { StatStrip, UpcomingList } from '@/components/calendar/summary';
 import { useLocale, useT } from '@/lib/i18n/locale';
@@ -38,7 +38,7 @@ export function DashboardHome() {
     api.getProfile().then((p) => setProfile(isAdvocate(p) ? p : null));
   }, []);
 
-  const now = new Date();
+  const now = nowWall();
   const stats = useMemo(() => (events ? eventStats(events) : null), [events]);
   const upcoming = useMemo(() => (events ? upcomingEvents(events) : []), [events]);
   const firstName = profile?.name.split(' ')[0];

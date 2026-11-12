@@ -11,8 +11,8 @@ export interface BookingMarker {
 }
 export type CalendarItem = CalendarEvent & { booking?: BookingMarker };
 
-/** The Monday on or before a date, as a day key (what GET /bookings?weekStart= expects). */
-export const mondayKey = (d: Date) => dayKey(addDays(startOfDay(d), -((d.getDay() + 6) % 7)));
+/** The Monday on or before a date, as a day key (an IST wall date; what GET /bookings?weekStart= expects). */
+export const mondayKey = (d: Date) => dayKey(addDays(startOfDay(d), -((d.getUTCDay() + 6) % 7)));
 
 /** The distinct Mondays that cover the given dates. */
 export const weekKeysFor = (dates: Date[]): string[] => Array.from(new Set(dates.map(mondayKey)));

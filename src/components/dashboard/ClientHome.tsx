@@ -7,7 +7,7 @@ import { api, USE_MOCKS, type AdvocateProfile, type ClientProfile } from '@/lib/
 import { languageLabel } from '@/lib/language-options';
 import { useEvents } from '@/lib/calendar/use-events';
 import { eventStats, upcomingEvents } from '@/lib/calendar/stats';
-import { formatLongDay, formatTime, eventStart, relativeDay } from '@/lib/calendar/dates';
+import { formatLongDay, formatTime, eventStart, relativeDay, nowWall } from '@/lib/calendar/dates';
 import { MiniMonth } from '@/components/calendar/MiniMonth';
 import { StatStrip, UpcomingList } from '@/components/calendar/summary';
 import { useLocale, useT } from '@/lib/i18n/locale';
@@ -31,7 +31,7 @@ export function ClientHome() {
     api.getProfile().then((p) => setProfile(isClient(p) ? p : null));
   }, []);
 
-  const now = new Date();
+  const now = nowWall();
   const stats = useMemo(() => (events ? eventStats(events) : null), [events]);
   const upcoming = useMemo(() => (events ? upcomingEvents(events) : []), [events]);
   const nextConsult = upcoming.find((e) => e.type === 'consultation');

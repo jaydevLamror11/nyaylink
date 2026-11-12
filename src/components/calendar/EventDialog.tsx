@@ -4,7 +4,7 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import type { CalendarEvent, CalendarEventInput, EventStatus, EventType, Role } from '@/lib/api';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
-import { formatDuration, fromInputs, toDateInput, toTimeInput } from '@/lib/calendar/dates';
+import { formatDuration, fromInputs, toDateInput, toTimeInput, toWall } from '@/lib/calendar/dates';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { buttonClass, fieldCls } from '@/components/primitives/styles';
 import { Modal } from '@/components/primitives/Modal';
@@ -29,7 +29,7 @@ interface FormState {
 
 function initialState(event: CalendarEvent | null, defaultDay: Date): FormState {
   if (event) {
-    const s = new Date(event.start);
+    const s = toWall(new Date(event.start));
     return {
       type: event.type,
       title: event.title,

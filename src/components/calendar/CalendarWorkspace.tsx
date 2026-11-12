@@ -25,6 +25,8 @@ import {
   relativeDay,
   sortEvents,
   startOfDay,
+  nowWall,
+  toWall,
   startOfMonth,
   weekdaysShort,
 } from '@/lib/calendar/dates';
@@ -46,7 +48,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
   const { locale } = useLocale();
   const { events: ownEvents, error, reload, add, addMany, update, remove } = useEvents();
 
-  const today = startOfDay(new Date());
+  const today = startOfDay(nowWall());
   const initialKey = isDayKey(params.get('date')) ? params.get('date')! : dayKey(today);
 
   const [selectedKey, setSelectedKey] = useState(initialKey);
@@ -111,7 +113,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
       if (id) await update(id, input);
       else await add(input);
       toast(id ? t('Event updated.') : t('Event added.'));
-      const d = new Date(input.start);
+      const d = toWall(new Date(input.start));
       setSelectedKey(dayKey(d));
       setMonth(startOfMonth(d));
       setDialog(null);
@@ -303,7 +305,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                             isToday ? 'bg-bronze font-semibold text-on-accent' : inMonth ? 'text-ink' : 'text-muted'
                           }`}
                         >
-                          {d.getDate()}
+                          {d.getUTCDate()}
                         </span>
                         {/* Phones: dots. Larger screens: titled chips. */}
                         <span className="flex flex-wrap gap-1 sm:hidden" aria-hidden>

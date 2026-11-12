@@ -1,12 +1,12 @@
 import type { CalendarEventInput, Role } from '@/lib/api/types';
-import { addDays, startOfDay } from './dates';
+import { addDays, fromWall, nowWall, startOfDay } from './dates';
 
 function at(offsetDays: number, hour: number, minute = 0): string {
-  const d = addDays(startOfDay(new Date()), offsetDays);
-  d.setHours(hour, minute, 0, 0);
-  return d.toISOString();
+  const d = addDays(startOfDay(nowWall()), offsetDays);
+  d.setUTCHours(hour, minute, 0, 0); // IST wall-clock
+  return fromWall(d).toISOString();
 }
-const allDay = (offsetDays: number) => addDays(startOfDay(new Date()), offsetDays).toISOString();
+const allDay = (offsetDays: number) => fromWall(addDays(startOfDay(nowWall()), offsetDays)).toISOString();
 
 type Seed = Omit<CalendarEventInput, 'status' | 'sample'> & { status?: CalendarEventInput['status'] };
 const done = (s: Seed): CalendarEventInput => ({ status: 'scheduled', ...s, sample: true });
