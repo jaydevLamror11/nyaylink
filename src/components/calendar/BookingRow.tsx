@@ -29,7 +29,7 @@ export function BookingRow({ item, showDate, onComplete, completing }: Props) {
 
   const body = (
     <>
-      <span className="w-[64px] shrink-0 text-left sm:w-[70px]">
+      <span className="w-[84px] shrink-0 text-left sm:w-[92px]">
         {showDate && <span className="block text-caption text-muted">{formatShortDay(start, locale)}</span>}
         <span className="block text-small font-medium text-ink">{istTime(start.toISOString(), locale)} IST</span>
         <span className="block text-caption text-muted">{formatDuration(item.durationMin, locale)}</span>
