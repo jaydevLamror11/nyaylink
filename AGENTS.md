@@ -176,6 +176,7 @@ Final for everything that exists. The frontend implements it in `src/lib/api/htt
 - `POST /auth/signup/client {name, phone, language}` → 201 session (needs a verified number, else 403 `phone_unverified`).
 - `POST /auth/signup/advocate {name, phone, email, password, barCouncil, enrollmentNumber, enrollmentYear, city, state?, practiceAreas, languages, feeInr, modes, declaration: true}` → 201 session with `verificationStatus: "pending"`. `state` is the state of practice and defaults from the Bar Council.
 - `POST /auth/login {email, password}` (advocates) → session. 10 attempts per email per 15 minutes.
+- `POST /auth/password/forgot {email}` (advocates) → `{sent: true}` whatever the address (never says whether an account exists; 3 per email per hour, silently nothing sent beyond that). 503 `email_unavailable` in production until an email provider is wired up (`services/email.py`); in development the link `FRONTEND_ORIGIN/reset-password?token=…` is written to the server log. `POST /auth/password/reset {token, password}` → `{reset: true}`; the token works once for 30 minutes (400 `invalid_token`), and a reset signs the account out everywhere (`session_version`) without signing it in.
 - `POST /auth/google {idToken, role?}` → session (501 `google_not_configured` until GOOGLE_OAUTH_CLIENT_ID is set).
 - `POST /auth/logout` → 204. `GET /auth/session` → session, or 401.
 - Session = `{role, userId, name, verificationStatus?}`. `verificationStatus` (pending | verified | rejected) is set for advocates only.
