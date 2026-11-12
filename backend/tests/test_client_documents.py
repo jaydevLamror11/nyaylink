@@ -161,3 +161,14 @@ async def test_client_listing_by_lead_and_delete_removes_shares(client, sm, fake
     assert (await advocate.get(f"/leads/{lead_id}/documents")).json() == []
     async with sm() as s:
         assert (await s.execute(select(DocumentShare))).first() is None
+
+
+async def test_categories_are_checked_per_role(client, sm, fake_s3, new_client):
+    await client_login(client)
+    assert (await client.post("/documents/upload-url", json=body(category="identity"))).status_code == 201
+    assert (await client.post("/documents/upload-url", json=body(category="pleadings"))).status_code == 422
+    advocate = await new_client()
+    _, _, email = await make_advocate(sm)
+    await sign_in_advocate(advocate, email)
+    assert (await advocate.post("/documents/upload-url", json=body(category="identity"))).status_code == 422
+    assert (await advocate.post("/documents/upload-url", json=body(category="pleadings"))).status_code == 201

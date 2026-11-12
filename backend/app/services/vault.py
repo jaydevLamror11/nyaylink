@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import CryptoError, decrypt_file
 from app.core.errors import AppError
-from app.core.limits import MAX_FILE_BYTES
+from app.core.limits import ADVOCATE_DOCUMENT_CATEGORIES, CLIENT_DOCUMENT_CATEGORIES, MAX_FILE_BYTES
 from app.core.storage import ObjectStore, StorageError
 from app.models import AdvocateProfile, Document, User
 
@@ -28,6 +28,11 @@ class VaultOwner:
     @property
     def is_advocate(self) -> bool:
         return self.profile is not None
+
+    def check_category(self, category: str | None) -> None:
+        allowed = ADVOCATE_DOCUMENT_CATEGORIES if self.profile else CLIENT_DOCUMENT_CATEGORIES
+        if category is not None and category not in allowed:
+            raise AppError(422, "validation_error", "Please check these fields: category.")
 
     @property
     def owner_id(self) -> uuid.UUID:

@@ -102,6 +102,7 @@ async def upload_url(
     store: ObjectStore = Depends(store_dep),
 ):
     user = owner.user
+    owner.check_category(body.category)
     if body.mime_type not in ALLOWED_TYPES or not extension_matches(body.file_name, body.mime_type):
         raise AppError(415, "file_type", "Only PDF, JPG, PNG and DOCX files can be added.")
     if body.size_bytes > MAX_FILE_BYTES:
@@ -226,6 +227,7 @@ async def update_document(
     db: AsyncSession = Depends(get_session),
 ):
     doc = await _own(db, owner.user, document_id)
+    owner.check_category(body.category)
     fields = body.model_fields_set
     if "name" in fields and body.name:
         doc.file_name = body.name
