@@ -268,10 +268,9 @@ async def test_event_validation(client, sm):
 
 # ---- Not implemented yet ----------------------------------------------------------------------------
 
-async def test_documents_and_consultations_are_501(client):
+async def test_consultations_are_501(client):
     await client_login(client)
-    for method, path in (("get", "/documents"), ("post", "/documents"), ("delete", "/documents/abc"),
-                         ("get", "/documents/abc/file"), ("post", "/consultations"), ("get", "/consultations/abc")):
+    for method, path in (("post", "/consultations"), ("get", "/consultations/abc")):
         r = await getattr(client, method)(path)
         assert r.status_code == 501 and r.json()["error"]["code"] == "not_implemented", (method, path)
         assert "not available yet" in r.json()["error"]["message"]

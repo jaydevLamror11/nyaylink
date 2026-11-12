@@ -6,11 +6,13 @@ import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
-from app.api.deps import now_dep, redis_dep
+from app.api.deps import now_dep, redis_dep, store_dep
 from app.core import db as dbmod
 from app.core.config import get_settings
 from app.core.db import get_session, make_engine
+from app.core.storage import ObjectStore
 from app.main import create_app
+from tests.fakes import FakeS3
 
 TEST_DB = os.environ.get("TEST_DATABASE_URL")
 # Tuesday 2026-03-10, noon IST. API tests pin the clock here so slot maths is deterministic.
@@ -51,6 +53,7 @@ def env(monkeypatch):
         "ENVIRONMENT": "development", "JWT_SECRET": "test-secret-test-secret-test-secret-123",
         "OTP_DEMO_MODE": "true", "OTP_DEMO_CODE": "123456", "FRONTEND_ORIGIN": "http://localhost:3000",
         "ADMIN_EMAILS": "boss@example.com", "GOOGLE_OAUTH_CLIENT_ID": "",
+        "FILE_ENCRYPTION_KEY": "test-file-encryption-key-not-a-real-secret", "CLEANUP_SECRET": "test-cleanup-secret",
     }.items():
         monkeypatch.setenv(k, v)
     monkeypatch.delenv("COOKIE_DOMAIN", raising=False)
@@ -64,8 +67,13 @@ def fake_redis():
     return FakeRedis()
 
 
+@pytest.fixture
+def fake_s3():
+    return FakeS3()
+
+
 @pytest_asyncio.fixture
-async def app(fake_redis):
+async def app(fake_redis, fake_s3):
     if not TEST_DB:
         pytest.skip("TEST_DATABASE_URL not set (needs a migrated scratch Postgres)")
     engine = make_engine(TEST_DB, pooled=False)
@@ -79,6 +87,7 @@ async def app(fake_redis):
     application.dependency_overrides[get_session] = _session
     application.dependency_overrides[redis_dep] = lambda: fake_redis
     application.dependency_overrides[now_dep] = lambda: FIXED_NOW
+    application.dependency_overrides[store_dep] = lambda: ObjectStore(fake_s3, "documents")
     application.state.sessionmaker = sessionmaker
     yield application
     async with engine.begin() as conn:

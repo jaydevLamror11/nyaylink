@@ -10,6 +10,7 @@ from app.core.db import get_session
 from app.core.errors import AppError
 from app.core.redis import Redis, get_redis
 from app.core.security import create_token, decode_token
+from app.core.storage import ObjectStore, document_store
 from app.models import AdvocateProfile, User
 from app.services import ratelimit
 
@@ -25,6 +26,14 @@ def redis_dep() -> Redis:
         return get_redis()
     except RuntimeError:
         raise AppError(503, "service_unavailable", "Service temporarily unavailable. Please try again.") from None
+
+
+def store_dep() -> ObjectStore:
+    """The documents bucket. A dependency so tests can swap in an in-memory fake."""
+    try:
+        return document_store()
+    except RuntimeError:
+        raise AppError(503, "service_unavailable", "File storage is temporarily unavailable.") from None
 
 
 def client_ip(request: Request) -> str:
