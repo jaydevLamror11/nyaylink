@@ -3,19 +3,20 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import { api, type Session } from '@/lib/api';
+import { api, type BookingCreated, type Session } from '@/lib/api';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
 import { istDateTime } from '@/lib/booking/ist';
 import { loadConfirmed, type ConfirmedBooking } from '@/lib/booking/intake';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
+import { BookingStatusBadge } from './BookingStatusBadge';
 import { buttonClass, linkCls, panelCls } from '@/components/primitives/styles';
 
 type Found = ConfirmedBooking | 'missing' | null;
 
 /** What a visitor sees after sending a consultation request. */
-export function ConfirmedView({ bookingId }: { bookingId: string }) {
+export function ConfirmedView({ bookingId, initial }: { bookingId: string; initial?: BookingCreated }) {
   const t = useT();
   const { locale } = useLocale();
   const [found, setFound] = useState<Found>(null);
@@ -28,6 +29,16 @@ export function ConfirmedView({ bookingId }: { bookingId: string }) {
       if (!alive) return;
       setSession(s);
       const stored = loadConfirmed(bookingId);
+      // The server already checked that this booking exists and is the viewer's to see.
+      if (initial) {
+        let documents = stored?.documents ?? [];
+        if (!stored && s?.role === 'client') {
+          const mine = (await api.listMyBookings().catch(() => [])).find((b) => b.id === bookingId);
+          documents = mine?.intake?.documentsNeeded ?? [];
+        }
+        if (alive) setFound({ booking: initial, documents });
+        return;
+      }
       if (stored) return setFound(stored);
       // Opened in another tab: a signed-in client can still read their own booking.
       if (s?.role === 'client') {
@@ -47,7 +58,7 @@ export function ConfirmedView({ bookingId }: { bookingId: string }) {
     return () => {
       alive = false;
     };
-  }, [bookingId]);
+  }, [bookingId, initial]);
 
   const modeLabel = (m: string) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m);
   const ready = found !== null && session !== undefined;
@@ -83,7 +94,7 @@ export function ConfirmedView({ bookingId }: { bookingId: string }) {
                     </div>
                     <div className="flex justify-between gap-6"><dt className="text-muted">{t('When')}</dt><dd className="text-right">{istDateTime(found.booking.slotStart, locale)}</dd></div>
                     <div className="flex justify-between gap-6"><dt className="text-muted">{t('Mode')}</dt><dd className="text-right">{modeLabel(found.booking.mode)}</dd></div>
-                    <div className="flex justify-between gap-6"><dt className="text-muted">{t('Status')}</dt><dd className="text-right">{t('Requested')}</dd></div>
+                    <div className="flex justify-between gap-6"><dt className="text-muted">{t('Status')}</dt><dd className="text-right"><BookingStatusBadge status={found.booking.status} /></dd></div>
                     <div className="flex justify-between gap-6"><dt className="text-muted">{t('Case summary shared')}</dt><dd className="text-right">{found.booking.summaryShared ? t('Yes') : t('No')}</dd></div>
                   </dl>
                 </section>

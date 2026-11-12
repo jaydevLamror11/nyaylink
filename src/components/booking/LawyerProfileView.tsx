@@ -20,12 +20,14 @@ import { BookingPanel } from './BookingPanel';
 type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ready'; lawyer: Lawyer };
 
 /** A factual advocate profile with the booking panel beside it. */
-export function LawyerProfileView({ slug }: { slug: string }) {
+export function LawyerProfileView({ slug, initial }: { slug: string; initial?: Lawyer }) {
   const t = useT();
-  const [state, setState] = useState<State>({ kind: 'loading' });
+  const [state, setState] = useState<State>(initial ? { kind: 'ready', lawyer: initial } : { kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    // The server already looked this advocate up (and answered 404 if there was none).
+    if (initial && attempt === 0) return;
     let alive = true;
     setState({ kind: 'loading' });
     api
@@ -35,7 +37,7 @@ export function LawyerProfileView({ slug }: { slug: string }) {
     return () => {
       alive = false;
     };
-  }, [slug, attempt]);
+  }, [slug, attempt, initial]);
 
   if (state.kind === 'missing') return <NotFoundView />;
 
