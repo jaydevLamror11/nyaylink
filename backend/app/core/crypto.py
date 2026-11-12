@@ -25,14 +25,33 @@ class CryptoError(Exception):
     """The data could not be decrypted (wrong key, tampering, or a malformed value). Never carries content."""
 
 
+def derive_master_key(secret: str) -> bytes:
+    # Any secret string becomes a 32-byte key, whatever its format.
+    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"nyaylink:file-key:v1").derive(secret.encode())
+
+
 def master_key(version: str = CURRENT_KEY_VERSION) -> bytes:
     secret = get_settings().file_encryption_key
     if not secret:
         raise RuntimeError("FILE_ENCRYPTION_KEY is not set")
     if version != "v1":
         raise CryptoError("Unknown key version")
-    # Any secret string becomes a 32-byte key, whatever its format.
-    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"nyaylink:file-key:v1").derive(secret.encode())
+    return derive_master_key(secret)
+
+
+def rewrap_key(wrapped_key: str, document_id: str, old_secret: str, new_secret: str) -> str:
+    """Re-wrap a file's data key under a new master secret. The stored object itself is not touched."""
+    try:
+        version, _, b64 = wrapped_key.partition(":")
+        if version != CURRENT_KEY_VERSION:
+            raise CryptoError("Unknown key version")
+        wrapped = base64.b64decode(b64, validate=True)
+        data_key = AESGCM(derive_master_key(old_secret)).decrypt(wrapped[:_NONCE], wrapped[_NONCE:], _aad(document_id))
+    except (InvalidTag, ValueError) as exc:
+        raise CryptoError("Could not unwrap") from exc
+    nonce = os.urandom(_NONCE)
+    new = nonce + AESGCM(derive_master_key(new_secret)).encrypt(nonce, data_key, _aad(document_id))
+    return f"{CURRENT_KEY_VERSION}:{base64.b64encode(new).decode()}"
 
 
 @dataclass(frozen=True)

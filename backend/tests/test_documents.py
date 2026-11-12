@@ -447,3 +447,53 @@ async def test_nothing_sensitive_is_logged(client, sm, fake_s3, caplog):
     await client.delete(f"/documents/{doc_id}")
     text_logged = caplog.text
     assert "Secret-Divorce" not in text_logged and "secret clause" not in text_logged
+
+
+def test_rewrap_moves_a_file_to_a_new_master_key_without_touching_the_object(monkeypatch):
+    enc = crypto.encrypt_file(PDF, "doc-1")
+    old = get_settings().file_encryption_key
+    rewrapped = crypto.rewrap_key(enc.wrapped_key, "doc-1", old, "the-new-master-key")
+    assert rewrapped != enc.wrapped_key and rewrapped.startswith("v1:")
+    monkeypatch.setenv("FILE_ENCRYPTION_KEY", "the-new-master-key")
+    get_settings.cache_clear()
+    try:
+        assert crypto.decrypt_file(enc.blob, rewrapped, "doc-1") == PDF  # same blob, new wrap
+        with pytest.raises(crypto.CryptoError):
+            crypto.rewrap_key(rewrapped, "doc-1", old, "x")  # the old secret no longer unwraps it
+    finally:
+        monkeypatch.undo()
+        get_settings.cache_clear()
+
+
+async def test_rotate_script_rewraps_every_key_and_a_dry_run_changes_nothing(client, sm, monkeypatch):
+    from scripts import rotate_file_key
+
+    profile_id, user_id, _ = await make_advocate(sm)
+    old = get_settings().file_encryption_key
+    async with sm() as s:
+        doc = Document(
+            owner_user_id=user_id, uploaded_by=user_id, file_name="a.pdf", mime_type="application/pdf",
+            size_bytes=len(PDF), object_key="vault/x/y", status="complete",
+        )
+        s.add(doc)
+        await s.flush()
+        enc = crypto.encrypt_file(PDF, str(doc.id))
+        doc.encrypted_data_key = enc.wrapped_key
+        await s.commit()
+        doc_id = doc.id
+    monkeypatch.setenv("OLD_FILE_ENCRYPTION_KEY", old)
+    monkeypatch.setenv("NEW_FILE_ENCRYPTION_KEY", "rotated-master-key")
+
+    async def stored():
+        async with sm() as s:
+            return (await s.execute(select(Document.encrypted_data_key).where(Document.id == doc_id))).scalar_one()
+
+    assert await rotate_file_key.main(apply=False) == 0
+    assert await stored() == enc.wrapped_key
+    assert await rotate_file_key.main(apply=True) == 0
+    new_wrapped = await stored()
+    assert new_wrapped != enc.wrapped_key
+    assert crypto.rewrap_key(new_wrapped, str(doc_id), "rotated-master-key", "again")  # now wrapped under the new secret
+    monkeypatch.setenv("OLD_FILE_ENCRYPTION_KEY", "wrong-old-key")
+    assert await rotate_file_key.main(apply=True) == 1  # nothing unwraps: refuses, changes nothing
+    assert await stored() == new_wrapped
