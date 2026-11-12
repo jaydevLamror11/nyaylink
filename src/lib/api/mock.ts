@@ -402,7 +402,7 @@ export const mockApi: ApiClient = {
     const lo = weekStart ? new Date(`${weekStart}T00:00:00+05:30`).getTime() : 0;
     return read<MockBooking[]>(BOOKINGS_KEY, [])
       .filter((b) => b.advocateId === s.userId && b.status !== 'declined' && (!weekStart || (new Date(b.slotStart).getTime() >= lo && new Date(b.slotStart).getTime() < lo + 7 * 864e5)))
-      .map<AdvocateBooking>((b) => ({ id: b.id, status: b.status, slotStart: b.slotStart, slotEnd: b.slotEnd, mode: b.mode, leadId: b.leadId }));
+      .map<AdvocateBooking>((b) => ({ id: b.id, status: b.status, slotStart: b.slotStart, slotEnd: b.slotEnd, mode: b.mode, leadId: b.leadId, ...(b.status === 'confirmed' || b.status === 'completed' ? { citizenName: b.citizenName, citizenPhone: b.citizenPhone } : {}) }));
   },
   async completeBooking(bookingId) {
     const s = requireRole('advocate');

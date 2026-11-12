@@ -3,9 +3,11 @@
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowDownUp, CalendarDays, ChevronLeft, ChevronRight, List, Plus, Sparkles } from 'lucide-react';
-import type { CalendarEvent, CalendarEventInput, EventType, Role } from '@/lib/api';
+import { ApiError, USE_MOCKS, type CalendarEvent, type CalendarEventInput, type EventType, type Role } from '@/lib/api';
 import { toast } from '@/components/auth/toast';
 import { useEvents } from '@/lib/calendar/use-events';
+import { useBookings } from '@/lib/calendar/use-bookings';
+import { isBookingItem, weekKeysFor } from '@/lib/calendar/bookings';
 import { sampleEvents } from '@/lib/calendar/sample';
 import { EVENT_TYPES } from '@/lib/calendar/event-meta';
 import {
@@ -28,6 +30,7 @@ import {
 } from '@/lib/calendar/dates';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { EventDialog } from './EventDialog';
+import { BookingRow } from './BookingRow';
 import { EventRow } from './EventRow';
 import { Notice } from '@/components/primitives/Notice';
 import { Skeleton } from '@/components/primitives/Skeleton';
@@ -41,7 +44,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
   const params = useSearchParams();
   const t = useT();
   const { locale } = useLocale();
-  const { events, error, reload, add, addMany, update, remove } = useEvents();
+  const { events: ownEvents, error, reload, add, addMany, update, remove } = useEvents();
 
   const today = startOfDay(new Date());
   const initialKey = isDayKey(params.get('date')) ? params.get('date')! : dayKey(today);
@@ -54,6 +57,16 @@ export function CalendarWorkspace({ role }: { role: Role }) {
   const [showPast, setShowPast] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const [completingId, setCompletingId] = useState<string | null>(null);
+
+  // Advocates also see client bookings, read-only, for the weeks on screen (the month grid, plus the agenda's range).
+  const isAdvocate = role === 'advocate';
+  const weeksOnScreen = [
+    ...monthGrid(month),
+    ...(view === 'agenda' ? Array.from({ length: showPast ? 17 : 9 }, (_, i) => addDays(today, (i - (showPast ? 8 : 0)) * 7)) : []),
+  ];
+  const bookings = useBookings(isAdvocate, weekKeysFor(weeksOnScreen));
+  const events = ownEvents === null ? null : [...ownEvents, ...bookings.items];
 
   const closeDialog = () => setDialog(null);
 
@@ -124,6 +137,27 @@ export function CalendarWorkspace({ role }: { role: Role }) {
       toast(t('Could not update this event.'));
     }
   };
+
+  const completeBooking = async (id: string) => {
+    if (completingId) return;
+    setCompletingId(id);
+    try {
+      await bookings.complete(id);
+      toast(t('Marked as completed.'));
+    } catch (err) {
+      toast(err instanceof ApiError && err.code === 'slot_not_passed' ? t('This consultation has not taken place yet.') : t('Could not mark this as completed.'));
+      bookings.reload();
+    } finally {
+      setCompletingId(null);
+    }
+  };
+
+  const renderRow = (e: CalendarEvent, day: Date, showDate?: boolean) =>
+    isBookingItem(e) ? (
+      <BookingRow key={e.id} item={e} showDate={showDate} onComplete={completeBooking} completing={completingId !== null} />
+    ) : (
+      <EventRow key={e.id} event={e} showDate={showDate} onEdit={(ev) => setDialog({ event: ev, day })} onToggleDone={toggleDone} />
+    );
 
   const loadSample = async () => {
     try {
@@ -274,7 +308,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                         {/* Phones: dots. Larger screens: titled chips. */}
                         <span className="flex flex-wrap gap-1 sm:hidden" aria-hidden>
                           {list.slice(0, 4).map((e) => (
-                            <span key={e.id} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: typeColor(e.type), opacity: e.status === 'scheduled' ? 1 : 0.35 }} />
+                            <span key={e.id} className="h-1.5 w-1.5 rounded-full" style={dotStyle(e)} />
                           ))}
                         </span>
                         <span className="hidden flex-col gap-0.5 sm:flex" aria-hidden>
@@ -282,13 +316,9 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                             <span
                               key={e.id}
                               className={`truncate rounded px-1.5 py-0.5 text-caption leading-tight ${e.status === 'cancelled' ? 'line-through' : ''}`}
-                              style={{
-                                backgroundColor: `${typeColor(e.type)}22`,
-                                color: typeColor(e.type),
-                                opacity: e.status === 'scheduled' ? 1 : 0.55,
-                              }}
+                              style={chipStyle(e)}
                             >
-                              {e.sample ? t.opt(e.title) : e.title}
+                              {isBookingItem(e) ? (e.withName ? t('Consultation with {name}', { name: e.withName }) : t('Consultation')) : e.sample ? t.opt(e.title) : e.title}
                             </span>
                           ))}
                           {list.length > 2 && <span className="px-1 text-caption text-muted">{t('+{n} more', { n: list.length - 2 })}</span>}
@@ -310,7 +340,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                       {t('Nothing on this day.')}
                     </p>
                   ) : (
-                    dayEvents.map((e) => <EventRow key={e.id} event={e} onEdit={(ev) => setDialog({ event: ev, day: selectedDate })} onToggleDone={toggleDone} />)
+                    dayEvents.map((e) => renderRow(e, selectedDate))
                   )}
                 </div>
                 <button
@@ -359,9 +389,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                           {rel && <span className={`text-caption ${rel.kind === 'today' ? 'text-bronze-deep' : 'text-muted'}`}>{rel.label}</span>}
                         </h3>
                         <div className="space-y-2.5">
-                          {list.map((e) => (
-                            <EventRow key={e.id} event={e} onEdit={(ev) => setDialog({ event: ev, day: d })} onToggleDone={toggleDone} />
-                          ))}
+                          {list.map((e) => renderRow(e, d))}
                         </div>
                       </div>
                     );
@@ -371,9 +399,23 @@ export function CalendarWorkspace({ role }: { role: Role }) {
             </section>
           )}
 
-          <p className="mt-6 text-caption text-muted">
+          {bookings.failed && (
+            <Notice tone="warning" className="mt-6">
+              {t('Some client bookings could not be loaded.')}{' '}
+              <button type="button" onClick={bookings.reload} className="underline underline-offset-4">{t('Try again')}</button>
+            </Notice>
+          )}
+          {isAdvocate && (
+            <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted">
+              <span>{t('Client bookings (read-only):')}</span>
+              <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-sm border" style={{ borderColor: BRONZE }} />{t('Requested')}</span>
+              <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-sm" style={{ backgroundColor: BRONZE }} />{t('Confirmed')}</span>
+              <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-sm" style={{ backgroundColor: `${BRONZE}55` }} />{t('Completed')}</span>
+            </p>
+          )}
+          {USE_MOCKS && <p className="mt-6 text-caption text-muted">
             {role === 'advocate' ? t('Demo mode: your calendar is saved in this browser only. Entries are not shared with clients and no reminders are sent.') : t('Demo mode: your calendar is saved in this browser only. Entries are not shared with advocates and no reminders are sent.')}
-          </p>
+          </p>}
         </>
       )}
 
@@ -393,6 +435,26 @@ export function CalendarWorkspace({ role }: { role: Role }) {
       )}
     </div>
   );
+}
+
+const BRONZE = '#8F6A2A';
+/** Bookings: requested = outline, confirmed = filled, completed = muted. Own events keep their type colour. */
+function chipStyle(e: CalendarEvent): React.CSSProperties {
+  if (isBookingItem(e)) {
+    const s = e.booking.status;
+    if (s === 'requested') return { border: `1px solid ${BRONZE}`, color: BRONZE };
+    if (s === 'confirmed') return { backgroundColor: BRONZE, color: '#FFFFFF' };
+    return { backgroundColor: `${BRONZE}22`, color: BRONZE, opacity: 0.55 };
+  }
+  return { backgroundColor: `${typeColor(e.type)}22`, color: typeColor(e.type), opacity: e.status === 'scheduled' ? 1 : 0.55 };
+}
+function dotStyle(e: CalendarEvent): React.CSSProperties {
+  if (isBookingItem(e)) {
+    const s = e.booking.status;
+    if (s === 'requested') return { border: `1.5px solid ${BRONZE}` };
+    return { backgroundColor: BRONZE, opacity: s === 'confirmed' ? 1 : 0.35 };
+  }
+  return { backgroundColor: typeColor(e.type), opacity: e.status === 'scheduled' ? 1 : 0.35 };
 }
 
 const typeColor = (t: EventType) => EVENT_TYPES.find((x) => x.id === t)?.color ?? '#6A6154';

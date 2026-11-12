@@ -13,12 +13,14 @@ import { formatLongDay } from '@/lib/calendar/dates';
 import { MiniMonth } from '@/components/calendar/MiniMonth';
 import { StatStrip, UpcomingList } from '@/components/calendar/summary';
 import { useLocale, useT } from '@/lib/i18n/locale';
+import { Button } from '@/components/primitives/Button';
 import { Notice } from '@/components/primitives/Notice';
 import { Skeleton, SkeletonRows } from '@/components/primitives/Skeleton';
 import { buttonClass, linkCls, panelCls } from '@/components/primitives/styles';
 import { AvailabilityPanel } from './AvailabilityPanel';
 import { DashboardFrame } from './DashboardFrame';
 import { LeadsPanel } from './LeadsPanel';
+import { ProfileEditor } from './ProfileEditor';
 
 const isAdvocate = (p: AdvocateProfile | ClientProfile | null): p is AdvocateProfile =>
   !!p && 'enrollmentNumber' in p;
@@ -30,6 +32,7 @@ export function DashboardHome() {
   const { locale } = useLocale();
   const [profile, setProfile] = useState<AdvocateProfile | null | undefined>(undefined);
   const { events, error } = useEvents();
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     api.getProfile().then((p) => setProfile(isAdvocate(p) ? p : null));
@@ -149,6 +152,9 @@ export function DashboardHome() {
                     <span key={p} className="rounded-full border border-bronze/30 px-2.5 py-1 text-caption text-bronze-deep">{t(practiceAreaLabel(p))}</span>
                   ))}
                 </div>
+                <Button variant="secondary" size="sm" className="mt-5" onClick={() => setEditing(true)}>
+                  {t('Edit listing')}
+                </Button>
                 <p className="mt-5 border-t border-line-soft pt-4 text-caption text-muted">
                   {USE_MOCKS ? t('Not verified with any Bar Council. Listings are neutral: no paid ranking, no ratings, no testimonials.') : t('Listings are neutral: no paid ranking, no ratings, no testimonials.')}{' '}
                   <Link href="/discover" className={linkCls}>{t('See the directory')}</Link>
@@ -160,6 +166,7 @@ export function DashboardHome() {
           <AvailabilityPanel />
         </div>
       </div>
+      {editing && profile && <ProfileEditor profile={profile} onClose={() => setEditing(false)} onSaved={setProfile} />}
     </DashboardFrame>
   );
 }

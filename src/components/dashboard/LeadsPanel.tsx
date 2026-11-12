@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, FileText, Phone } from 'lucide-react';
 import { api, ApiError, type Lead, type VaultDocument } from '@/lib/api';
 import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-areas';
@@ -22,6 +22,9 @@ export function LeadsPanel() {
   const { locale } = useLocale();
   const [leads, setLeads] = useState<Lead[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // /dashboard?lead=<id> (from a calendar booking) scrolls to and highlights that request.
+  const [focusId, setFocusId] = useState<string | null>(null);
+  useEffect(() => setFocusId(new URLSearchParams(window.location.search).get('lead')), []);
 
   const load = useCallback(() => {
     setError(null);
@@ -44,15 +47,21 @@ export function LeadsPanel() {
         ) : open.length === 0 ? (
           <p className="text-small text-muted">{t('No requests yet. New bookings from clients appear here.')}</p>
         ) : (
-          open.map((lead) => <LeadCard key={lead.id} lead={lead} hi={locale === 'hi'} onChange={replace} />)
+          open.map((lead) => <LeadCard key={lead.id} lead={lead} hi={locale === 'hi'} onChange={replace} focused={lead.id === focusId} />)
         )}
       </div>
     </section>
   );
 }
 
-function LeadCard({ lead, hi, onChange }: { lead: Lead; hi: boolean; onChange: (l: Lead) => void }) {
+function LeadCard({ lead, hi, onChange, focused }: { lead: Lead; hi: boolean; onChange: (l: Lead) => void; focused: boolean }) {
   const t = useT();
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!focused) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ref.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+  }, [focused]);
   const [busy, setBusy] = useState(false);
   const [declining, setDeclining] = useState(false);
   const [reason, setReason] = useState('');
@@ -78,7 +87,12 @@ function LeadCard({ lead, hi, onChange }: { lead: Lead; hi: boolean; onChange: (
   const accepted = lead.status === 'accepted';
 
   return (
-    <article className="rounded-panel border border-line-soft bg-paper p-4" aria-label={t('Consultation request')}>
+    <article
+      ref={ref}
+      id={`lead-${lead.id}`}
+      className={`rounded-panel border bg-paper p-4 ${focused ? 'border-bronze ring-2 ring-bronze/40' : 'border-line-soft'}`}
+      aria-label={t('Consultation request')}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-body font-medium">
