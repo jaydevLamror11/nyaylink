@@ -1,5 +1,14 @@
+from typing import Literal
+
 from app.models import AdvocateProfile, User
 from app.schemas.base import CamelModel, IstDateTime
+
+
+class MatchReason(CamelModel):
+    """Why an advocate matched: a code the frontend translates, plus the value it refers to (category id, language tag)."""
+
+    code: Literal["handles_category", "speaks_language", "same_city", "same_state", "available_soon", "experienced"]
+    value: str | None = None
 
 
 class LawyerOut(CamelModel):
@@ -24,10 +33,10 @@ class LawyerOut(CamelModel):
     bio: str | None = None
     verification_status: str
     created_at: IstDateTime
-    reasons: list[str] | None = None
+    reasons: list[MatchReason] | None = None
 
 
-def lawyer_out(profile: AdvocateProfile, user: User, reasons: list[str] | None = None) -> LawyerOut:
+def lawyer_out(profile: AdvocateProfile, user: User, reasons: list[MatchReason] | None = None) -> LawyerOut:
     return LawyerOut(
         id=str(profile.id), slug=profile.slug, name=user.full_name, city=profile.city, state=profile.state,
         bar_council=profile.bar_council_state, enrollment_number=profile.enrollment_no,

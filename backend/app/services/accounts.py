@@ -111,7 +111,7 @@ async def authenticate_advocate(db: AsyncSession, email: str, password: str) -> 
     return user
 
 
-async def google_sign_in(db: AsyncSession, identity, admin_emails: frozenset[str], create_client_if_missing: bool) -> User:
+async def google_sign_in(db: AsyncSession, identity, admin_emails: frozenset[str], create_client_if_missing: bool, advocate_tab: bool = False) -> User:
     """Find or create the user for a verified Google identity.
 
     Emails in ADMIN_EMAILS become role='admin' (this is the only way an admin account is created).
@@ -122,6 +122,8 @@ async def google_sign_in(db: AsyncSession, identity, admin_emails: frozenset[str
     if user is None:
         user = await get_user_by_email(db, identity.email)
         if user is not None:
+            if user.google_sub:  # this email is already tied to a different Google account: never re-link it
+                raise AppError(401, "invalid_google_token", "Google sign-in could not be verified.")
             user.google_sub = identity.sub  # Google verified this email
     if user is None:
         if is_admin_email:
@@ -130,6 +132,11 @@ async def google_sign_in(db: AsyncSession, identity, admin_emails: frozenset[str
         elif create_client_if_missing:
             user = User(role="client", full_name=identity.name, email=identity.email, google_sub=identity.sub)
             db.add(user)
+        elif advocate_tab:
+            raise AppError(
+                404, "advocate_signup_required",
+                "No advocate account found for this Google account. Advocates must first sign up with their enrollment details.",
+            )
         else:
             raise AppError(404, "account_not_found", "No account found. Please sign up first.")
     elif is_admin_email and user.role == "client":

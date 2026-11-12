@@ -26,12 +26,18 @@ async def verify_id_token(id_token: str, client_id: str) -> GoogleIdentity:
     invalid = AppError(401, "invalid_google_token", "Google sign-in could not be verified.")
     if r.status_code != 200:
         raise invalid
-    d = r.json()
+    try:
+        d = r.json()
+        expires = int(d.get("exp", 0))
+    except (ValueError, TypeError, AttributeError):
+        raise invalid from None
+    # tokeninfo has already checked the signature. We check who the token is for (our client id), who issued it,
+    # that it has not expired, and that Google has verified the email address.
     if (
         d.get("aud") != client_id
         or d.get("iss") not in _ISSUERS
         or str(d.get("email_verified")).lower() != "true"
-        or int(d.get("exp", 0)) < time.time()
+        or expires <= time.time()
         or not d.get("sub")
         or not d.get("email")
     ):

@@ -63,13 +63,13 @@ async def test_matching_order_and_reasons(client, sm):
     data = r.json()
     assert [x["name"] for x in data] == ["Adv A", "Adv B", "Adv C", "Adv F", "Adv G"]  # B beats C on soonest slot
     assert r.headers["x-total-count"] == "5"  # with rank=true category, lang and city only rank
-    assert data[0]["reasons"] == [
-        "Handles property matters", "Speaks Hindi", "Same city", "Open slot in the next 7 days", "5+ years of experience",
-    ]
-    assert data[1]["reasons"] == ["Handles property matters", "Same city", "Open slot in the next 7 days"]
-    assert data[2]["reasons"] == ["Handles property matters", "Speaks Hindi", "5+ years of experience"]
-    assert data[3]["reasons"] == ["Handles property matters", "Same state", "Open slot in the next 7 days"]
-    assert data[4]["reasons"] == ["5+ years of experience"]
+    handles, speaks = {"code": "handles_category", "value": "property"}, {"code": "speaks_language", "value": "hi-IN"}
+    city, state, soon, exp = {"code": "same_city"}, {"code": "same_state"}, {"code": "available_soon"}, {"code": "experienced"}
+    assert data[0]["reasons"] == [handles, speaks, city, soon, exp]  # structured: the frontend words them per language
+    assert data[1]["reasons"] == [handles, city, soon]
+    assert data[2]["reasons"] == [handles, speaks, exp]
+    assert data[3]["reasons"] == [handles, state, soon]
+    assert data[4]["reasons"] == [exp]
 
 
 async def test_booked_out_advocate_loses_the_slot_points(client, sm, new_client):
@@ -83,7 +83,7 @@ async def test_booked_out_advocate_loses_the_slot_points(client, sm, new_client)
         assert (await c.post("/bookings", json=booking_body(a, start, intake=None, consentShareSummary=False),
                              headers={"x-forwarded-for": f"7.7.7.{d}"})).status_code == 201
     data = (await lawyers(client, category="property", rank="true")).json()
-    assert "Open slot in the next 7 days" not in data[0]["reasons"]
+    assert {"code": "available_soon"} not in data[0]["reasons"]
 
 
 async def test_filters_and_aliases(client, sm):
@@ -94,7 +94,7 @@ async def test_filters_and_aliases(client, sm):
     assert names(await lawyers(client, maxFee=1000)) == ["Cheap Phone"]
     assert names(await lawyers(client, maxFeeInr=5000)) == ["Cheap Phone", "Pricey Video"]  # types.ts name
     assert names(await lawyers(client, query="pricey")) == ["Pricey Video"]
-    assert (await lawyers(client, practiceArea="property", language="hi-IN")).json()[0]["reasons"][0].startswith("Handles")
+    assert (await lawyers(client, practiceArea="property", language="hi-IN")).json()[0]["reasons"][0]["code"] == "handles_category"
     for bad in ({"category": "nonsense"}, {"lang": "xx"}, {"mode": "telepathy"}, {"page": 0}, {"maxFee": -1}):
         assert (await client.get("/lawyers", params=bad)).status_code == 422, bad
 
@@ -159,7 +159,7 @@ async def test_directory_filters_are_hard_but_city_and_rank_are_soft(client, sm)
     assert names(await lawyers(client, category="family", lang="en-IN")) == []
     # city never removes anyone, it only adds score and the reason
     r = await lawyers(client, city="Pune")
-    assert r.headers["x-total-count"] == "3" and names(r)[:2] != ["Prop Hindi"] and "Same city" in r.json()[0]["reasons"]
+    assert r.headers["x-total-count"] == "3" and names(r)[:2] != ["Prop Hindi"] and {"code": "same_city"} in r.json()[0]["reasons"]
     assert (await lawyers(client, city="Atlantis")).headers["x-total-count"] == "3"
     # an intake handoff (rank=true) ranks instead of filtering
     r = await lawyers(client, category="family", lang="en-IN", rank="true")
@@ -172,13 +172,13 @@ async def test_same_state_scoring_looks_up_the_city_state_and_the_parameter_over
     await make_advocate(sm, name="Pune Lawyer", city="Pune", state="Maharashtra", areas=("labour",))
     # the state comes from the city table: Rohini is in Delhi
     r = await lawyers(client, city="Rohini", rank="true")
-    assert [x["name"] for x in r.json()][0] == "Delhi Lawyer" and "Same state" in r.json()[0]["reasons"]
-    assert "Same state" not in r.json()[1]["reasons"]
+    assert [x["name"] for x in r.json()][0] == "Delhi Lawyer" and {"code": "same_state"} in r.json()[0]["reasons"]
+    assert {"code": "same_state"} not in r.json()[1]["reasons"]
     # an explicit state overrides the lookup
     r = await lawyers(client, city="Rohini", state="Maharashtra", rank="true")
-    assert [x["name"] for x in r.json()][0] == "Pune Lawyer" and "Same state" in r.json()[0]["reasons"]
+    assert [x["name"] for x in r.json()][0] == "Pune Lawyer" and {"code": "same_state"} in r.json()[0]["reasons"]
     # unknown city: no state points; same city still scores
     r = await lawyers(client, city="Nowhereville", rank="true")
-    assert all("Same state" not in x["reasons"] and "Same city" not in x["reasons"] for x in r.json())
+    assert all({"code": "same_state"} not in x["reasons"] and {"code": "same_city"} not in x["reasons"] for x in r.json())
     r = await lawyers(client, city="Dwarka", rank="true")
-    assert r.json()[0]["reasons"][0] == "Same city" and "Same state" not in r.json()[0]["reasons"]
+    assert r.json()[0]["reasons"][0] == {"code": "same_city"} and {"code": "same_state"} not in r.json()[0]["reasons"]

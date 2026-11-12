@@ -106,6 +106,37 @@ async def create_booking(
     )
 
 
+@router.get(
+    "/{booking_id}/confirmation", response_model=BookingCreated, response_model_exclude_none=True,
+    dependencies=[Depends(public_ip_limit)],
+)
+async def booking_confirmation(
+    booking_id: str, db: AsyncSession = Depends(get_session), user: User | None = Depends(optional_user),
+):
+    """What the confirmation page shows after a request. No personal details: only the slot and the advocate.
+
+    A booking made while signed in belongs to that client alone (404 for anyone else). A booking made without an
+    account is readable by whoever holds its id, which is an unguessable UUID shown only to the person who made it.
+    """
+    row = (await db.execute(
+        select(Booking, AdvocateProfile, User, Lead)
+        .join(AdvocateProfile, AdvocateProfile.id == Booking.advocate_id)
+        .join(User, User.id == AdvocateProfile.user_id)
+        .outerjoin(Lead, Lead.id == Booking.lead_id)
+        .where(Booking.id == parse_id(booking_id))
+    )).first()
+    if row is None:
+        raise AppError(404, "not_found", "Booking not found.")
+    booking, profile, advocate_user, lead = row
+    if booking.client_user_id is not None and (user is None or user.id != booking.client_user_id):
+        raise AppError(404, "not_found", "Booking not found.")
+    return BookingCreated(
+        id=str(booking.id), status=booking.status, slot_start=booking.slot_start, slot_end=booking.slot_end,
+        mode=booking.mode, lawyer_name=advocate_user.full_name, lawyer_slug=profile.slug,
+        lead_id=str(booking.lead_id) if booking.lead_id else "", summary_shared=lead is not None and lead.intake is not None,
+    )
+
+
 @router.get("", response_model=list[AdvocateBookingOut], response_model_exclude_none=True)
 async def list_week(
     week_start: dt.date | None = Query(None, alias="weekStart"),

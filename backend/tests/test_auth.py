@@ -298,7 +298,7 @@ def google_on(monkeypatch):
 async def test_google_creates_client_only_when_asked(client, google_on):
     _fake_google(google_on, "new@example.com", "sub-1", "New Person")
     r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "advocate"})
-    assert r.status_code == 404 and r.json()["error"]["code"] == "account_not_found"
+    assert r.status_code == 404 and r.json()["error"]["code"] == "advocate_signup_required"
     r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "client"})
     assert r.status_code == 200 and r.json()["role"] == "client" and r.json()["name"] == "New Person"
     # second time signs in to the same account
@@ -383,3 +383,80 @@ async def test_advocate_signup_state_must_belong_to_the_bar_council(client):
 async def test_advocate_signup_state_defaults_to_the_principal_state_of_a_multi_state_council(client):
     assert (await client.post("/auth/signup/advocate", json={**ADVOCATE, "barCouncil": "AS"})).status_code == 201
     assert (await client.get("/me/profile")).json()["state"] == "Assam"
+
+
+# ---- Google ID token checks (the real verifier, with Google's tokeninfo answer faked) -----------------------------
+
+CLIENT_ID = "client-id.apps.googleusercontent.com"
+
+
+def _tokeninfo(mp, status=200, **overrides):
+    import time
+
+    import httpx
+
+    body = {
+        "aud": CLIENT_ID, "iss": "https://accounts.google.com", "email_verified": "true",
+        "exp": str(int(time.time()) + 600), "sub": "sub-x", "email": "Person@Example.com", "name": "Person X",
+    }
+    body.update(overrides)
+    body = {k: v for k, v in body.items() if v is not None}
+
+    async def fake_get(self, url, params=None, **kw):
+        return httpx.Response(status, json=body, request=httpx.Request("GET", url))
+
+    mp.setattr(httpx.AsyncClient, "get", fake_get)
+
+
+async def test_google_token_accepts_a_good_token(monkeypatch):
+    from app.services import google
+
+    _tokeninfo(monkeypatch)
+    ident = await google.verify_id_token("t" * 30, CLIENT_ID)
+    assert (ident.sub, ident.email, ident.name) == ("sub-x", "person@example.com", "Person X")
+
+
+@pytest.mark.parametrize("override", [
+    {"aud": "someone-elses-client.apps.googleusercontent.com"},
+    {"iss": "https://evil.example.com"},
+    {"email_verified": "false"},
+    {"email_verified": None},
+    {"exp": "1"},
+    {"exp": "not-a-number"},
+    {"sub": None},
+    {"email": None},
+])
+async def test_google_token_rejects_bad_claims(monkeypatch, override):
+    from app.core.errors import AppError
+    from app.services import google
+
+    _tokeninfo(monkeypatch, **override)
+    with pytest.raises(AppError) as e:
+        await google.verify_id_token("t" * 30, CLIENT_ID)
+    assert e.value.status_code == 401 and e.value.code == "invalid_google_token"
+
+
+async def test_google_token_rejected_by_google(monkeypatch):
+    from app.core.errors import AppError
+    from app.services import google
+
+    _tokeninfo(monkeypatch, status=400)
+    with pytest.raises(AppError) as e:
+        await google.verify_id_token("t" * 30, CLIENT_ID)
+    assert e.value.code == "invalid_google_token"
+
+
+async def test_google_does_not_relink_an_email_to_another_google_account(client, google_on):
+    _fake_google(google_on, "tied@example.com", "sub-first")
+    assert (await client.post("/auth/google", json={"idToken": "t" * 30, "role": "client"})).status_code == 200
+    _fake_google(google_on, "tied@example.com", "sub-second")
+    r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "client"})
+    assert r.status_code == 401 and r.json()["error"]["code"] == "invalid_google_token"
+
+
+async def test_google_existing_advocate_signs_in_as_advocate_from_either_tab(client, google_on):
+    await client.post("/auth/signup/advocate", json={**ADVOCATE, "email": "adv-g@example.com"})
+    await client.post("/auth/logout")
+    _fake_google(google_on, "adv-g@example.com", "sub-adv-g")
+    r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "advocate"})
+    assert r.status_code == 200 and r.json()["role"] == "advocate" and r.json()["verificationStatus"] == "pending"

@@ -207,7 +207,7 @@ async def google_login(
     if not settings.google_oauth_client_id:
         raise AppError(501, "google_not_configured", "Google sign-in is not available yet.")
     identity = await google.verify_id_token(body.id_token, settings.google_oauth_client_id)
-    user = await accounts.google_sign_in(db, identity, settings.admin_email_set, body.role == "client")
+    user = await accounts.google_sign_in(db, identity, settings.admin_email_set, body.role == "client", body.role == "advocate")
     set_session_cookie(response, settings, user)
     return _json(await session_out(db, user))
 
