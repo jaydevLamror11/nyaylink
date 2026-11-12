@@ -1,7 +1,9 @@
 """Directory ranking: AGENTS.md section 8. No other factors, ever."""
 from dataclasses import dataclass
+from functools import cached_property
 from datetime import datetime
 
+from app.core.cities import state_for_city
 from app.models import AdvocateProfile
 
 LANGUAGE_NAMES = {
@@ -21,7 +23,12 @@ class Need:
     category: str | None = None
     language: str | None = None
     city: str | None = None
-    state: str | None = None  # optional `state` request parameter; never inferred from the city
+    state: str | None = None  # optional `state` request parameter: overrides the state looked up from the city
+
+    @cached_property
+    def effective_state(self) -> str | None:
+        """The explicit state if given, else the city's state from the fixed table (None for an unknown city)."""
+        return self.state or state_for_city(self.city)
 
     @property
     def active(self) -> bool:
@@ -31,6 +38,7 @@ class Need:
 def score(profile: AdvocateProfile, need: Need, soonest: datetime | None) -> tuple[int, list[str]]:
     total = 0
     reasons: list[str] = []
+    state = need.effective_state
     if need.category and need.category in profile.specialisations:
         total += 40
         reasons.append(f"Handles {CATEGORY_LABELS.get(need.category, need.category)} matters")
@@ -40,7 +48,7 @@ def score(profile: AdvocateProfile, need: Need, soonest: datetime | None) -> tup
     if need.city and profile.city.strip().lower() == need.city.strip().lower():
         total += 20
         reasons.append("Same city")
-    elif need.state and profile.state and profile.state.strip().lower() == need.state.strip().lower():
+    elif state and profile.state and profile.state.strip().lower() == state.strip().lower():
         total += 10
         reasons.append("Same state")
     if soonest is not None:

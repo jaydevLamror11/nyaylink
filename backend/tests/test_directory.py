@@ -167,11 +167,18 @@ async def test_directory_filters_are_hard_but_city_and_rank_are_soft(client, sm)
     assert (await client.get("/lawyers", params={"rank": "maybe"})).status_code == 422
 
 
-async def test_same_state_scoring_uses_the_state_parameter_only(client, sm):
+async def test_same_state_scoring_looks_up_the_city_state_and_the_parameter_overrides(client, sm):
     await make_advocate(sm, name="Delhi Lawyer", city="Dwarka", state="Delhi", areas=("labour",))
     await make_advocate(sm, name="Pune Lawyer", city="Pune", state="Maharashtra", areas=("labour",))
-    r = await lawyers(client, city="Rohini", state="Delhi")
+    # the state comes from the city table: Rohini is in Delhi
+    r = await lawyers(client, city="Rohini", rank="true")
     assert [x["name"] for x in r.json()][0] == "Delhi Lawyer" and "Same state" in r.json()[0]["reasons"]
-    # without it nothing is inferred from the city, so neither gets the state points
-    r = await lawyers(client, city="Dwarka")
-    assert all("Same state" not in x["reasons"] for x in r.json())
+    assert "Same state" not in r.json()[1]["reasons"]
+    # an explicit state overrides the lookup
+    r = await lawyers(client, city="Rohini", state="Maharashtra", rank="true")
+    assert [x["name"] for x in r.json()][0] == "Pune Lawyer" and "Same state" in r.json()[0]["reasons"]
+    # unknown city: no state points; same city still scores
+    r = await lawyers(client, city="Nowhereville", rank="true")
+    assert all("Same state" not in x["reasons"] and "Same city" not in x["reasons"] for x in r.json())
+    r = await lawyers(client, city="Dwarka", rank="true")
+    assert r.json()[0]["reasons"][0] == "Same city" and "Same state" not in r.json()[0]["reasons"]

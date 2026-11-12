@@ -2,9 +2,9 @@ import datetime as dt
 import re
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, EmailStr, Field, field_validator
+from pydantic import AfterValidator, EmailStr, Field, field_validator, model_validator
 
-from app.core.constants import BAR_COUNCIL_CODES, LANGUAGE_CODES, normalize_indian_mobile
+from app.core.constants import BAR_COUNCIL_CODES, BAR_COUNCIL_PRACTICE_STATES, LANGUAGE_CODES, normalize_indian_mobile
 from app.models.enums import CATEGORIES, CONSULT_MODES
 from app.schemas.base import CamelModel
 
@@ -67,6 +67,7 @@ class AdvocateSignup(CamelModel):
     fee_inr: int = Field(ge=0, le=50000)
     modes: list[str]
     declaration: bool
+    state: str | None = Field(default=None, max_length=120)  # state of practice; defaults from the Bar Council
 
     @field_validator("password")
     @classmethod
@@ -110,6 +111,17 @@ class AdvocateSignup(CamelModel):
         if v is not True:
             raise ValueError("The declaration must be accepted.")
         return v
+
+    @model_validator(mode="after")
+    def _state_of_practice(self):
+        options = BAR_COUNCIL_PRACTICE_STATES[self.bar_council]
+        if self.state is None or not self.state.strip():
+            self.state = options[0]
+        elif self.state.strip() not in options:
+            raise ValueError(f"State of practice must be one of: {', '.join(options)}.")
+        else:
+            self.state = self.state.strip()
+        return self
 
 
 class LoginRequest(CamelModel):

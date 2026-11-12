@@ -362,3 +362,24 @@ async def test_advocate_state_defaults_from_the_bar_council_and_is_editable(clie
     assert (await client.get("/me/profile")).json()["state"] == "Delhi"  # signup signs the advocate in; bar council is DL
     r = await client.patch("/me/profile", json={"state": "Haryana"})
     assert r.json()["state"] == "Haryana"
+
+
+async def test_advocate_signup_state_of_practice(client):
+    body = {**ADVOCATE, "barCouncil": "PH", "state": "Haryana"}
+    assert (await client.post("/auth/signup/advocate", json=body)).status_code == 201
+    assert (await client.get("/me/profile")).json()["state"] == "Haryana"
+
+
+async def test_advocate_signup_state_must_belong_to_the_bar_council(client):
+    r = await client.post("/auth/signup/advocate", json={**ADVOCATE, "barCouncil": "MH", "state": "Delhi"})
+    assert r.status_code == 422
+    # a council with a single state accepts only that state
+    r = await client.post("/auth/signup/advocate", json={**ADVOCATE, "state": "Haryana"})
+    assert r.status_code == 422
+    r = await client.post("/auth/signup/advocate", json={**ADVOCATE, "state": "Delhi"})
+    assert r.status_code == 201
+
+
+async def test_advocate_signup_state_defaults_to_the_principal_state_of_a_multi_state_council(client):
+    assert (await client.post("/auth/signup/advocate", json={**ADVOCATE, "barCouncil": "AS"})).status_code == 201
+    assert (await client.get("/me/profile")).json()["state"] == "Assam"

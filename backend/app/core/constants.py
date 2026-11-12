@@ -9,6 +9,18 @@ BAR_COUNCIL_STATES = {
     "TN": "Tamil Nadu", "TS": "Telangana", "UP": "Uttar Pradesh", "UK": "Uttarakhand", "WB": "West Bengal",
 }  # the principal state of each council; advocates can edit their own state afterwards
 BAR_COUNCIL_CODES = frozenset(BAR_COUNCIL_STATES)
+# States / UTs an advocate of a Bar Council can practise in (the "State of practice" choice at signup).
+# The first entry is the default and always equals BAR_COUNCIL_STATES[code].
+BAR_COUNCIL_PRACTICE_STATES = {
+    "AS": ["Assam", "Nagaland", "Meghalaya", "Manipur", "Tripura", "Mizoram", "Arunachal Pradesh"],
+    "JK": ["Jammu & Kashmir", "Ladakh"],
+    "MH": ["Maharashtra", "Goa"],
+    "PH": ["Punjab", "Haryana", "Chandigarh"],
+    "TN": ["Tamil Nadu", "Puducherry"],
+}
+for _code, _state in BAR_COUNCIL_STATES.items():
+    BAR_COUNCIL_PRACTICE_STATES.setdefault(_code, [_state])
+    assert BAR_COUNCIL_PRACTICE_STATES[_code][0] == _state
 # Supported languages, AGENTS.md section 7
 LANGUAGE_CODES = frozenset(
     "en-IN hi-IN bn-IN ta-IN te-IN mr-IN gu-IN kn-IN ml-IN pa-IN or-IN ur-IN".split()
