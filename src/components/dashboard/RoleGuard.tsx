@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Role } from '@/lib/api';
 import { homeForRole } from '@/lib/auth/redirect';
@@ -19,8 +19,13 @@ export function RoleGuard({ role, children }: { role: Role; children: ReactNode 
   const allowed = session === undefined || session?.role === role;
   const isLoginAlias = pathname === '/dashboard/login';
 
+  // One redirect per page: redirecting again for the same page is how a sign-in used to loop between here and /login.
+  const redirectedFrom = useRef<string | null>(null);
+
   useEffect(() => {
     if (session === undefined || session?.role === role || isLoginAlias) return;
+    if (redirectedFrom.current === pathname) return;
+    redirectedFrom.current = pathname;
     if (session) router.replace(homeForRole(session.role));
     else router.replace(`/login?role=${role === 'admin' ? 'client' : role}&next=${encodeURIComponent(pathname || homeForRole(role))}`);
   }, [session, pathname, router, isLoginAlias, role]);
