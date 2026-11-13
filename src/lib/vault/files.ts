@@ -1,7 +1,10 @@
 import type { DateLocale } from '@/lib/calendar/dates';
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
-export const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
+export const MAX_TOTAL_BYTES = 200 * 1024 * 1024;
+export const CLIENT_TOTAL_BYTES = 50 * 1024 * 1024;
+/** Vault quota: advocates 200 MB, clients 50 MB (same as the backend). */
+export const quotaFor = (role: 'client' | 'advocate') => (role === 'client' ? CLIENT_TOTAL_BYTES : MAX_TOTAL_BYTES);
 
 export type FileKind = 'pdf' | 'image' | 'text' | 'doc';
 
@@ -10,9 +13,6 @@ const TYPES: Record<string, { mime: string; kind: FileKind }> = {
   jpg: { mime: 'image/jpeg', kind: 'image' },
   jpeg: { mime: 'image/jpeg', kind: 'image' },
   png: { mime: 'image/png', kind: 'image' },
-  webp: { mime: 'image/webp', kind: 'image' },
-  txt: { mime: 'text/plain', kind: 'text' },
-  doc: { mime: 'application/msword', kind: 'doc' },
   docx: { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', kind: 'doc' },
 };
 

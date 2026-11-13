@@ -52,6 +52,7 @@ function build(t: AuthStrings) {
   const advocateStep2Schema = z
     .object({
       city: z.string().trim().min(2, { message: E.city }),
+      state: z.string().min(1, { message: E.state }),
       practiceAreas: z.array(z.string()).min(1, { message: E.practiceAreas }),
       languages: z.array(z.string()).min(1, { message: E.languages }),
       fee: z

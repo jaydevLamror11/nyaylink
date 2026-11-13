@@ -74,8 +74,8 @@ export const HOME: Record<string, string> = {
   'Voice is turned into text for your review and is not recorded. You decide what is sent.':
     'आवाज़ को आपकी जाँच के लिए लिखित रूप में बदला जाता है, उसे रिकॉर्ड नहीं किया जाता। क्या भेजना है, यह आप तय करते हैं।',
   'NyayLink is currently a preview': 'NyayLink अभी प्रीव्यू में है',
-  'The directory shows sample profiles, booking is a demonstration and no advocate has been verified with a Bar Council yet. We will say so plainly until that changes.':
-    'निर्देशिका में नमूना प्रोफ़ाइल दिखती हैं, बुकिंग केवल एक प्रदर्शन है और अभी किसी अधिवक्ता का बार काउंसिल से सत्यापन नहीं हुआ है। जब तक यह नहीं बदलता, हम यही साफ़ बताते रहेंगे।',
+  'Booking is a demonstration for now and no request is sent to an advocate. We will say so plainly until that changes.':
+    'बुकिंग अभी केवल एक प्रदर्शन है और किसी अधिवक्ता को कोई अनुरोध नहीं भेजा जाता। जब तक यह नहीं बदलता, हम यही साफ़ बताते रहेंगे।',
   'Browse the directory': 'निर्देशिका देखिए',
   'Find help for the problem you actually have.': 'अपनी असली समस्या के लिए सहायता खोजिए।',
   'Pick the area closest to your situation. You can narrow by language and consultation mode once you are in the directory.':
@@ -117,8 +117,13 @@ export const HOME: Record<string, string> = {
   ' not met': ' पूरी नहीं हुई',
 
   // Directory
-  'A neutral list. Order is newest first, never paid. NyayLink is in demo mode: profiles below are either sample data or demo sign-ups, and none has been verified with a Bar Council yet.':
-    'एक निष्पक्ष सूची। क्रम नए से पुराने का है, कभी पैसे देकर तय नहीं होता। NyayLink डेमो मोड में है: नीचे की प्रोफ़ाइल या तो नमूना डेटा हैं या डेमो साइन-अप, और अभी किसी का भी बार काउंसिल से सत्यापन नहीं हुआ है।',
+  'A neutral list. Order is newest first, never paid. NyayLink is in demo mode: booking is a demonstration and no advocate is contacted.':
+    'एक निष्पक्ष सूची। क्रम नए से पुराने का है, कभी पैसे देकर तय नहीं होता। NyayLink डेमो मोड में है: बुकिंग केवल एक प्रदर्शन है और किसी अधिवक्ता से संपर्क नहीं किया जाता।',
+  'Share my name and phone number with this advocate so they can arrange the consultation.':
+    'अपना नाम और फ़ोन नंबर इस अधिवक्ता के साथ साझा करें, ताकि वे परामर्श तय कर सकें।',
+  'Also share my case summary from NyayLink AI.': 'NyayLink AI से बना मेरा मामले का सारांश भी साझा करें।',
+  'Please agree to share your contact details to request a consultation.':
+    'परामर्श का अनुरोध करने के लिए कृपया अपना संपर्क विवरण साझा करने की सहमति दें।',
   'e.g. Ananya Sharma': 'जैसे अनन्या शर्मा',
   'Indicative fee up to': 'अनुमानित शुल्क (अधिकतम)',
   'Up to ₹{amount}': '₹{amount} तक',
@@ -134,10 +139,9 @@ export const HOME: Record<string, string> = {
   'Clear all filters': 'सभी फ़िल्टर हटाएँ',
   advocate: 'अधिवक्ता',
   advocates: 'अधिवक्ता',
-  'Demo sign-up · enrollment auto-approved, not verified': 'डेमो साइन-अप · नामांकन अपने-आप मंज़ूर, सत्यापित नहीं',
   'Enrollment verified': 'नामांकन सत्यापित',
   'Enrollment check pending': 'नामांकन की जाँच बाकी',
-  'Sample profile · not a real advocate': 'नमूना प्रोफ़ाइल · वास्तविक अधिवक्ता नहीं',
+  'Enrollment not verified': 'नामांकन सत्यापित नहीं',
   'enrolled {year}': '{year} में नामांकित',
   '{n} yrs': '{n} वर्ष',
   Modes: 'तरीके',

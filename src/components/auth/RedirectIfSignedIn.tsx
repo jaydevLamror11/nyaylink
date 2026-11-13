@@ -1,28 +1,26 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { api } from '@/lib/api';
 import { homeForRole } from '@/lib/auth/redirect';
+import { sessionJustAnnounced, useSession } from '@/lib/auth/use-session';
 
 /**
  * Signed-in visitors to /login or /signup go to their home (client: /account, advocate: /dashboard).
- * Checked once on arrival so a fresh sign-in on this page can still honour ?next.
+ * The form renders immediately and the shared session is checked in the background (a signed-out answer, or no answer
+ * from a slow API, simply leaves the form in place). Redirects at most once.
+ *
+ * It stays out of the way when the session was just created by signing in on this very screen: the form navigates
+ * itself, and a second navigation from here is what made the sign-in box flicker.
  */
 export function RedirectIfSignedIn({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [ready, setReady] = useState(false);
+  const session = useSession();
+  const redirected = useRef(false);
   useEffect(() => {
-    let alive = true;
-    api.getSession().then((s) => {
-      if (!alive) return;
-      if (s) router.replace(homeForRole(s.role));
-      else setReady(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [router]);
-  if (!ready) return <div className="min-h-[100dvh] bg-paper" aria-busy="true" />;
+    if (!session || redirected.current || sessionJustAnnounced()) return;
+    redirected.current = true;
+    router.replace(homeForRole(session.role));
+  }, [session, router]);
   return <>{children}</>;
 }

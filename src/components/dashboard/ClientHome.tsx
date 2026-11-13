@@ -3,14 +3,15 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { MessageSquareText, Plus, Search } from 'lucide-react';
-import { api, type AdvocateProfile, type ClientProfile } from '@/lib/api';
+import { api, USE_MOCKS, type AdvocateProfile, type ClientProfile } from '@/lib/api';
 import { languageLabel } from '@/lib/language-options';
 import { useEvents } from '@/lib/calendar/use-events';
 import { eventStats, upcomingEvents } from '@/lib/calendar/stats';
-import { formatLongDay, formatTime, eventStart, relativeDay } from '@/lib/calendar/dates';
+import { formatLongDay, formatTime, eventStart, relativeDay, nowWall } from '@/lib/calendar/dates';
 import { MiniMonth } from '@/components/calendar/MiniMonth';
 import { StatStrip, UpcomingList } from '@/components/calendar/summary';
 import { useLocale, useT } from '@/lib/i18n/locale';
+import { MyCases } from './MyCases';
 import { Notice } from '@/components/primitives/Notice';
 import { Skeleton, SkeletonRows } from '@/components/primitives/Skeleton';
 import { buttonClass, linkCls, panelCls } from '@/components/primitives/styles';
@@ -27,10 +28,10 @@ export function ClientHome() {
   const { events, error } = useEvents();
 
   useEffect(() => {
-    api.getProfile().then((p) => setProfile(isClient(p) ? p : null));
+    api.getProfile().then((p) => setProfile(isClient(p) ? p : null)).catch(() => undefined);
   }, []);
 
-  const now = new Date();
+  const now = nowWall();
   const stats = useMemo(() => (events ? eventStats(events) : null), [events]);
   const upcoming = useMemo(() => (events ? upcomingEvents(events) : []), [events]);
   const nextConsult = upcoming.find((e) => e.type === 'consultation');
@@ -60,6 +61,8 @@ export function ClientHome() {
           {t('Add an appointment')}
         </Link>
       </section>
+
+      <MyCases />
 
       {/* Next consultation, then the numbers */}
       <section aria-label={t('At a glance')} className="mt-6 space-y-4">
@@ -125,9 +128,11 @@ export function ClientHome() {
                 <div className="flex justify-between gap-4"><dt className="text-muted">{t('Language')}</dt><dd lang={profile.language}>{languageLabel(profile.language)}</dd></div>
               </dl>
             )}
-            <p className="mt-5 border-t border-line-soft pt-4 text-caption text-muted">
-              {t('Demo mode: your details and calendar are stored in this browser only.')}
-            </p>
+            {USE_MOCKS && (
+              <p className="mt-5 border-t border-line-soft pt-4 text-caption text-muted">
+                {t('Demo mode: your details and calendar are stored in this browser only.')}
+              </p>
+            )}
           </section>
         </div>
       </div>

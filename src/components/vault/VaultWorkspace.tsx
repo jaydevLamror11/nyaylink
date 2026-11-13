@@ -2,27 +2,29 @@
 
 import { Notice } from '@/components/primitives/Notice';
 
+import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
 import { ChevronDown, FolderLock, Plus, Search, Upload } from 'lucide-react';
-import type { Role, VaultDocument } from '@/lib/api';
+import { DOCUMENTS_REMOTE, type AppRole, type VaultDocument } from '@/lib/api';
 import { toast } from '@/components/auth/toast';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { categoryLabel, VAULT_CATEGORIES } from '@/lib/vault/categories';
-import { ACCEPT, checkFile, formatBytes, MAX_FILE_BYTES, MAX_TOTAL_BYTES } from '@/lib/vault/files';
+import { ACCEPT, checkFile, formatBytes, MAX_FILE_BYTES, quotaFor } from '@/lib/vault/files';
 import { useDocuments } from '@/lib/vault/use-documents';
 import { AddDialog } from './AddDialog';
 import { downloadDocument } from './download';
 import { DocumentRow } from './DocumentRow';
 import { EditDialog } from './EditDialog';
 import { buttonClass, chipClass, fieldCls, panelCls } from '@/components/primitives/styles';
-import { PreviewDialog } from './PreviewDialog';
+// The preview (PDF, image and text rendering) is only needed once someone opens a file.
+const PreviewDialog = dynamic(() => import('./PreviewDialog').then((m) => m.PreviewDialog), { ssr: false });
 import { Skeleton, SkeletonRows } from '@/components/primitives/Skeleton';
 
 const NONE: VaultDocument[] = [];
 
 type Sort = 'newest' | 'oldest' | 'name' | 'size';
 
-export function VaultWorkspace({ role }: { role: Role }) {
+export function VaultWorkspace({ role }: { role: AppRole }) {
   const t = useT();
   const { locale } = useLocale();
   const { docs, error, reload, add, update, remove } = useDocuments();
@@ -66,8 +68,8 @@ export function VaultWorkspace({ role }: { role: Role }) {
     if (!files.length) return;
     const ok = files.filter((f) => checkFile(f) === null);
     const skipped = files.length - ok.length;
-    if (skipped === 1) toast(t('One file was skipped. Use PDF, JPG, PNG, WebP, DOC, DOCX or TXT, up to {mb} MB.', { mb: MAX_FILE_BYTES / 1024 / 1024 }));
-    else if (skipped > 1) toast(t('{n} files were skipped. Use PDF, JPG, PNG, WebP, DOC, DOCX or TXT, up to {mb} MB each.', { n: skipped, mb: MAX_FILE_BYTES / 1024 / 1024 }));
+    if (skipped === 1) toast(t('One file was skipped. Use PDF, JPG, PNG or DOCX, up to {mb} MB.', { mb: MAX_FILE_BYTES / 1024 / 1024 }));
+    else if (skipped > 1) toast(t('{n} files were skipped. Use PDF, JPG, PNG or DOCX, up to {mb} MB each.', { n: skipped, mb: MAX_FILE_BYTES / 1024 / 1024 }));
     if (ok.length) setPending(ok);
   };
 
@@ -122,9 +124,15 @@ export function VaultWorkspace({ role }: { role: Role }) {
         />
       </div>
 
-      <Notice tone="warning" title={t('Demo storage')} className="mt-6">
-        {t('Demo mode: documents are saved only in this browser, on this device. They are not uploaded, encrypted or backed up, and clearing your browser data deletes them. Keep your originals safe elsewhere.')}
-      </Notice>
+      {DOCUMENTS_REMOTE ? (
+        <Notice tone="info" title={t('Encrypted storage')} className="mt-6">
+          {t('Files are encrypted before they are stored and can only be opened from your account.')}
+        </Notice>
+      ) : (
+        <Notice tone="warning" title={t('Demo storage')} className="mt-6">
+          {t('Demo mode: documents are saved only in this browser, on this device. They are not uploaded, encrypted or backed up, and clearing your browser data deletes them. Keep your originals safe elsewhere.')}
+        </Notice>
+      )}
 
       <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
         <div className="relative">
@@ -217,10 +225,10 @@ export function VaultWorkspace({ role }: { role: Role }) {
         <div className="mt-6">
           <div className="flex items-center justify-between gap-3 text-caption text-muted">
             <span>{countLabel(all.length)}</span>
-            <span>{t('{used} of {total} used in this browser', { used: formatBytes(used, locale), total: formatBytes(MAX_TOTAL_BYTES, locale) })}</span>
+            <span>{t(DOCUMENTS_REMOTE ? '{used} of {total} used' : '{used} of {total} used in this browser', { used: formatBytes(used, locale), total: formatBytes(quotaFor(role), locale) })}</span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line-soft" role="presentation">
-            <div className="h-full rounded-full bg-bronze" style={{ width: `${Math.min(100, Math.max(1, (used / MAX_TOTAL_BYTES) * 100))}%` }} />
+            <div className="h-full rounded-full bg-bronze" style={{ width: `${Math.min(100, Math.max(1, (used / quotaFor(role)) * 100))}%` }} />
           </div>
         </div>
       )}

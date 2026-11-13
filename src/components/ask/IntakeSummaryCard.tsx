@@ -172,7 +172,7 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
 
         {/* Find a matching advocate button */}
         <Link
-          href={`/discover?category=${encodeURIComponent(categoryDisplayName)}&lang=${language.shortCode}`}
+          href={`/discover?category=${encodeURIComponent(categoryDisplayName)}&lang=${language.shortCode}&rank=true`}
           className={buttonClass({ variant: 'primary', size: 'lg', className: 'whitespace-normal text-center' })}
         >
           <span>{i18n.findLawyerButton}</span>

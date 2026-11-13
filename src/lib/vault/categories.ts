@@ -1,4 +1,4 @@
-import type { Role } from '@/lib/api/types';
+import type { AppRole } from '@/lib/api/types';
 import { N } from '@/lib/i18n/translate';
 
 export interface VaultCategory {
@@ -6,7 +6,7 @@ export interface VaultCategory {
   label: string;
 }
 
-export const VAULT_CATEGORIES: Record<Role, VaultCategory[]> = {
+export const VAULT_CATEGORIES: Record<AppRole, VaultCategory[]> = {
   client: [
     { id: 'identity', label: N('Identity and address proof') },
     { id: 'property', label: N('Property papers') },
@@ -27,5 +27,5 @@ export const VAULT_CATEGORIES: Record<Role, VaultCategory[]> = {
   ],
 };
 
-export const categoryLabel = (role: Role, id: string) =>
+export const categoryLabel = (role: AppRole, id: string) =>
   (VAULT_CATEGORIES[role].find((c) => c.id === id) ?? VAULT_CATEGORIES[role].at(-1)!).label;

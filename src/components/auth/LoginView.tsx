@@ -3,17 +3,16 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
-import { api, ApiError, USE_MOCKS, type Role, type VerifyOtpResult } from '@/lib/api';
+import { api, USE_MOCKS, type AppRole, type Role, type VerifyOtpResult } from '@/lib/api';
 import { safeNext } from '@/lib/auth/redirect';
 import { useAuthT } from '@/lib/i18n/auth';
 import { useAuthSchemas } from '@/lib/validation/auth';
+import { GoogleSignIn } from './GoogleSignIn';
 import { AuthShell } from './AuthShell';
 import {
   AuthHeading,
   Field,
   FormError,
-  GoogleButton,
-  OrDivider,
   PasswordInput,
   PhoneInput,
   PrimaryButton,
@@ -24,14 +23,15 @@ import {
   quietLinkCls,
 } from './controls';
 import { OtpStep } from './OtpStep';
-import { toast } from './toast';
 import { useAuthForm } from './use-auth-form';
 import { useRoleParam } from './use-role-param';
+import { useErrorText } from '@/lib/i18n/use-error-text';
 
 type Stage = 'form' | 'otp';
 
 export function LoginView() {
   const t = useAuthT();
+  const errorText = useErrorText();
   const { advocateLoginSchema, phoneLoginSchema } = useAuthSchemas();
   const { role, next, setRole, withParams } = useRoleParam();
   const router = useRouter();
@@ -48,7 +48,7 @@ export function LoginView() {
   const usingOtp = role === 'client' || advocateMethod === 'otp';
   const done = (r: Role) => router.push(safeNext(next, r === 'advocate' ? '/dashboard' : '/account'));
 
-  const switchRole = (r: Role) => {
+  const switchRole = (r: AppRole) => {
     setRole(r);
     setStage('form');
     setFormError(null);
@@ -65,7 +65,7 @@ export function LoginView() {
       setStage('otp');
       setAnnounce(t.otp.announce);
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : t.errors.generic);
+      setFormError(errorText(err, t.errors.generic));
     } finally {
       setLoading(false);
       busy.current = false;
@@ -89,7 +89,7 @@ export function LoginView() {
       await api.signInAdvocate(emailForm.values.email, emailForm.values.password);
       done('advocate');
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : t.errors.generic);
+      setFormError(errorText(err, t.errors.generic));
       setLoading(false);
       busy.current = false;
     }
@@ -164,9 +164,9 @@ export function LoginView() {
                 />
               </Field>
               <div className="mt-2 text-right">
-                <TextButton className="text-caption" onClick={() => toast(t.toasts.reset)}>
+                <Link href="/forgot-password" className={`${quietLinkCls} text-caption`}>
                   {t.login.forgot}
-                </TextButton>
+                </Link>
               </div>
             </div>
             <PrimaryButton loading={loading} loadingText={t.login.signingIn}>
@@ -180,10 +180,7 @@ export function LoginView() {
         )}
 
         {!(stage === 'otp' && usingOtp) && (
-          <>
-            <OrDivider />
-            <GoogleButton onClick={() => toast(t.toasts.google)} />
-          </>
+          <GoogleSignIn role={role} onDone={(session) => done(session.role)} />
         )}
 
         <div className="mt-7 space-y-3 text-center text-small text-muted">

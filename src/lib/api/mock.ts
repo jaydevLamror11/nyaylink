@@ -1,10 +1,17 @@
 import { SEED_LAWYERS } from './seed';
-import { MAX_FILE_BYTES, MAX_TOTAL_BYTES, checkFile, typeOf } from '@/lib/vault/files';
+import { MAX_FILE_BYTES, checkFile, quotaFor, typeOf } from '@/lib/vault/files';
 import { deleteDoc, getDoc, getFile, listDocs, putDoc, type StoredDoc } from '@/lib/vault/idb';
 import {
   ApiError,
+  type AdminAdvocate,
+  type AdvocateBooking,
   type AdvocateProfile,
   type AdvocateSignupData,
+  type AvailabilityRule,
+  type BookingCreated,
+  type ChecklistItem,
+  type ClientBooking,
+  type Lead,
   type ApiClient,
   type CalendarEvent,
   type CalendarEventInput,
@@ -68,11 +75,57 @@ const id = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toStri
 
 function toPublic(a: StoredAdvocate): Lawyer {
   return {
-    id: a.id, name: a.name, city: a.city, barCouncil: a.barCouncil,
+    id: a.id, name: a.name, city: a.city, state: a.state, barCouncil: a.barCouncil,
     enrollmentNumber: a.enrollmentNumber, enrollmentYear: a.enrollmentYear,
     practiceAreas: a.practiceAreas, languages: a.languages, feeInr: a.feeInr,
     modes: a.modes, verificationStatus: a.verificationStatus, createdAt: a.createdAt,
   };
+}
+
+/** Mock-only stores for bookings and leads (the demo has no real advocates to receive them). */
+interface MockBooking extends ClientBooking {
+  advocateId: string;
+  clientUserId: string | null;
+  citizenName: string;
+  citizenPhone: string;
+}
+interface MockLead extends Lead {
+  advocateId: string;
+}
+const BOOKINGS_KEY = 'nyaylink:mock:bookings';
+const LEADS_KEY = 'nyaylink:mock:leads';
+const availabilityKey = (userId: string) => `nyaylink:mock:availability:${userId}`;
+const DEFAULT_RULES: AvailabilityRule[] = [1, 2, 3, 4, 5].map((weekday) => ({ weekday, startTime: '10:00', endTime: '13:00' }));
+// Like the real directory, only verified advocates are listed or bookable. Demo sign-ups stay pending.
+const allLawyers = () => [...read<StoredAdvocate[]>(ADVOCATES_KEY, []).map(toPublic).reverse(), ...SEED_LAWYERS].filter((l) => l.verificationStatus === 'verified');
+
+/** Free slot starts of a mock advocate on a day (`YYYY-MM-DD`, IST), from their weekly rules minus bookings and the past. */
+function mockSlots(lawyerId: string, date: string): string[] {
+  const day = new Date(`${date}T00:00:00+05:30`);
+  if (Number.isNaN(day.getTime())) throw new ApiError('validation_error', 'Choose a valid date.');
+  const rules = read<AvailabilityRule[]>(availabilityKey(lawyerId), DEFAULT_RULES).filter((r) => r.weekday === day.getUTCDay() || r.weekday === new Date(day.getTime() + 5.5 * 3600e3).getUTCDay());
+  const taken = new Set(read<MockBooking[]>(BOOKINGS_KEY, []).filter((b) => b.advocateId === lawyerId && b.status !== 'declined').map((b) => b.slotStart));
+  const out: string[] = [];
+  for (const r of rules) {
+    const [h1, m1] = r.startTime.split(':').map(Number);
+    const [h2, m2] = r.endTime.split(':').map(Number);
+    for (let m = h1 * 60 + m1; m < h2 * 60 + m2; m += 30) {
+      const iso = `${date}T${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00+05:30`;
+      if (!taken.has(iso) && new Date(iso).getTime() > Date.now()) out.push(iso);
+    }
+  }
+  return out;
+}
+
+/** The lawyer with `nextAvailableAt` filled in from their next 14 days (like the real API). */
+function withNextAvailable(l: Lawyer): Lawyer {
+  const today = new Date(Date.now() + 5.5 * 3600e3);
+  for (let i = 0; i < 14; i++) {
+    const date = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i)).toISOString().slice(0, 10);
+    const first = mockSlots(l.id, date)[0];
+    if (first) return { ...l, nextAvailableAt: first };
+  }
+  return l;
 }
 
 const eventsKey = (userId: string) => `nyaylink:mock:events:${userId}`;
@@ -81,6 +134,30 @@ function currentUserId(): string {
   const s = read<Session | null>(SESSION_KEY, null);
   if (!s?.userId) throw new ApiError('unauthenticated', 'Please sign in to use the calendar.');
   return s.userId;
+}
+
+const currentSession = () => read<Session | null>(SESSION_KEY, null);
+function requireRole(role: 'advocate' | 'client'): Session {
+  const s = currentSession();
+  if (!s) throw new ApiError('unauthenticated', 'Please sign in to continue.');
+  if (s.role !== role) throw new ApiError('forbidden', 'This is not available for your account.');
+  return s;
+}
+function ownLead(leadId: string): { lead: MockLead; all: MockLead[] } {
+  const s = requireRole('advocate');
+  const all = read<MockLead[]>(LEADS_KEY, []);
+  const lead = all.find((l) => l.id === leadId && l.advocateId === s.userId);
+  if (!lead) throw new ApiError('not_found', 'Lead not found.');
+  return { lead, all };
+}
+function patchBooking(bookingId: string | undefined, change: (b: MockBooking) => MockBooking) {
+  if (!bookingId) return;
+  write(BOOKINGS_KEY, read<MockBooking[]>(BOOKINGS_KEY, []).map((b) => (b.id === bookingId ? change(b) : b)));
+}
+function saveLead(next: MockLead, all: MockLead[]): Lead {
+  write(LEADS_KEY, all.map((l) => (l.id === next.id ? next : l)));
+  const { advocateId: _a, ...lead } = next;
+  return lead;
 }
 
 const toDocument = ({ userId: _userId, ...doc }: StoredDoc): VaultDocument => doc;
@@ -154,6 +231,7 @@ export const mockApi: ApiClient = {
       email,
       phone: data.phone,
       city: data.city.trim(),
+      state: data.state,
       barCouncil: data.barCouncil,
       enrollmentNumber: data.enrollmentNumber.trim().toUpperCase(),
       enrollmentYear: data.enrollmentYear,
@@ -161,7 +239,7 @@ export const mockApi: ApiClient = {
       languages: data.languages,
       feeInr: data.feeInr,
       modes: data.modes,
-      verificationStatus: 'checked_demo',
+      verificationStatus: 'pending',
       createdAt: new Date().toISOString(),
       passwordHash: await hashPassword(email, data.password),
     };
@@ -184,6 +262,20 @@ export const mockApi: ApiClient = {
     return session;
   },
 
+  async signInWithGoogle() {
+    throw new ApiError('google_not_configured', 'Google sign-in is not available in demo mode.');
+  },
+
+  async forgotPassword() {
+    await delay();
+    throw new ApiError('email_unavailable', "Password reset by email isn't available in demo mode.");
+  },
+
+  async resetPassword() {
+    await delay();
+    throw new ApiError('invalid_token', 'This reset link is invalid or has expired. Please request a new one.');
+  },
+
   async signOut() {
     await delay();
     setSession(null);
@@ -199,6 +291,7 @@ export const mockApi: ApiClient = {
     const s = await mockApi.getSession();
     if (!s) return null;
     if (s.role === 'advocate') {
+      // Mock only: the mock gives an advocate's profile id and user id the same value. The real backend does not.
       const adv = read<StoredAdvocate[]>(ADVOCATES_KEY, []).find((a) => a.id === s.userId);
       if (!adv) return null;
       const { passwordHash, ...profile } = adv;
@@ -207,20 +300,193 @@ export const mockApi: ApiClient = {
     return read<ClientProfile[]>(CLIENTS_KEY, []).find((c) => c.id === s.userId) ?? null;
   },
 
+  async updateProfile(patch) {
+    const s = requireRole('advocate');
+    const all = read<StoredAdvocate[]>(ADVOCATES_KEY, []);
+    const adv = all.find((a) => a.id === s.userId);
+    if (!adv) throw new ApiError('not_found', 'Advocate profile not found.');
+    const identityChanged =
+      (patch.enrollmentNumber !== undefined && patch.enrollmentNumber.trim().toUpperCase() !== adv.enrollmentNumber) ||
+      (patch.barCouncil !== undefined && patch.barCouncil !== adv.barCouncil) ||
+      (patch.enrollmentYear !== undefined && patch.enrollmentYear !== adv.enrollmentYear);
+    const next: StoredAdvocate = {
+      ...adv,
+      ...patch,
+      ...(patch.enrollmentNumber !== undefined ? { enrollmentNumber: patch.enrollmentNumber.trim().toUpperCase() } : {}),
+      ...(identityChanged ? { verificationStatus: 'pending' as const } : {}),
+    };
+    write(ADVOCATES_KEY, all.map((a) => (a.id === adv.id ? next : a)));
+    const { passwordHash: _p, ...profile } = next;
+    return profile;
+  },
+
+  async searchLawyers(filters) {
+    const items = await mockApi.listLawyers(filters);
+    return { items, total: items.length };
+  },
+
+  async getLawyer(slug) {
+    const found = allLawyers().find((l) => l.id === slug || l.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === slug);
+    if (!found) throw new ApiError('not_found', 'Advocate not found.');
+    return withNextAvailable(found);
+  },
+
+  async getSlots(lawyerId, date) {
+    await delay();
+    return mockSlots(lawyerId, date);
+  },
+
+  async getSlotDays(lawyerId) {
+    await delay();
+    const today = new Date(Date.now() + 5.5 * 3600e3);
+    const days = Array.from({ length: 14 }, (_, i) => {
+      const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i));
+      const date = d.toISOString().slice(0, 10);
+      return { date, slots: mockSlots(lawyerId, date) };
+    });
+    return { days: days.map((d) => ({ date: d.date, count: d.slots.length })), firstSlots: days.find((d) => d.slots.length)?.slots ?? [] };
+  },
+
+  async listCities() {
+    const byKey = new Map<string, string>();
+    for (const l of allLawyers()) if (!byKey.has(l.city.trim().toLowerCase())) byKey.set(l.city.trim().toLowerCase(), l.city.trim());
+    return [...byKey.values()].sort((a, b) => a.localeCompare(b, 'en'));
+  },
+
+  async createBooking(input) {
+    await delay();
+    const lawyer = allLawyers().find((l) => l.id === input.lawyerId);
+    if (!lawyer) throw new ApiError('not_found', 'Advocate not found.');
+    const bookings = read<MockBooking[]>(BOOKINGS_KEY, []);
+    if (bookings.some((b) => b.advocateId === lawyer.id && b.slotStart === input.slotStart && b.status !== 'declined')) {
+      throw new ApiError('slot_taken', 'That time was just booked. Please choose another.');
+    }
+    const end = new Date(new Date(input.slotStart).getTime() + 30 * 60000).toISOString();
+    const leadId = id('lead');
+    const shared = input.consentShareSummary && input.intake ? input.intake : null;
+    const docs = shared && Array.isArray(shared.documents_needed) ? (shared.documents_needed as string[]) : [];
+    const summary = shared ? String(shared.summary_en ?? '') : '';
+    const booking: MockBooking = {
+      id: id('bk'), status: 'requested', slotStart: input.slotStart, slotEnd: end, mode: input.mode,
+      advocateName: lawyer.name, advocateSlug: lawyer.id, leadId, createdAt: new Date().toISOString(),
+      advocateId: lawyer.id, clientUserId: currentSession()?.role === 'client' ? currentSession()!.userId : null,
+      citizenName: input.citizenName, citizenPhone: input.citizenPhone,
+      ...(shared ? { intake: { summary, documentsNeeded: docs, documentChecklist: docs.map((label) => ({ label, done: false })) } } : {}),
+    };
+    const lead: MockLead = {
+      id: leadId, advocateId: lawyer.id, status: 'new', factsMissing: [], documentsNeeded: docs,
+      summaryShared: !!shared, documentChecklist: docs.map((label) => ({ label, done: false })),
+      ...(shared ? { summary, category: String(shared.category ?? ''), urgency: String(shared.urgency ?? ''), language: String(shared.language ?? '') } : {}),
+      booking: { id: booking.id, slotStart: booking.slotStart, slotEnd: end, mode: input.mode, status: 'requested' },
+      createdAt: booking.createdAt,
+    };
+    write(BOOKINGS_KEY, [...bookings, booking]);
+    write(LEADS_KEY, [...read<MockLead[]>(LEADS_KEY, []), lead]);
+    const out: BookingCreated = {
+      id: booking.id, status: booking.status, slotStart: booking.slotStart, slotEnd: end, mode: booking.mode,
+      lawyerName: lawyer.name, lawyerSlug: lawyer.id, leadId, summaryShared: lead.summaryShared,
+    };
+    return out;
+  },
+
+  async listMyBookings() {
+    const s = requireRole('client');
+    return read<MockBooking[]>(BOOKINGS_KEY, [])
+      .filter((b) => b.clientUserId === s.userId)
+      .map(({ advocateId: _a, clientUserId: _c, citizenName: _n, citizenPhone: _p, ...b }) => b);
+  },
+
+  async listLeads(status) {
+    const s = requireRole('advocate');
+    return read<MockLead[]>(LEADS_KEY, [])
+      .filter((l) => l.advocateId === s.userId && (!status || l.status === status))
+      .map(({ advocateId: _a, ...l }) => l)
+      .reverse();
+  },
+  async getLead(leadId) {
+    const { advocateId: _a, ...lead } = ownLead(leadId).lead;
+    return lead;
+  },
+  async acceptLead(leadId) {
+    const { lead, all } = ownLead(leadId);
+    const booking = read<MockBooking[]>(BOOKINGS_KEY, []).find((b) => b.id === lead.booking?.id);
+    patchBooking(lead.booking?.id, (b) => ({ ...b, status: 'confirmed' }));
+    return saveLead({
+      ...lead, status: 'accepted', citizenName: booking?.citizenName, citizenPhone: booking?.citizenPhone,
+      booking: lead.booking && { ...lead.booking, status: 'confirmed' },
+    }, all);
+  },
+  async declineLead(leadId, reason) {
+    const { lead, all } = ownLead(leadId);
+    patchBooking(lead.booking?.id, (b) => ({ ...b, status: 'declined', declineReason: reason?.trim() || undefined }));
+    return saveLead({
+      ...lead, status: 'declined', declineReason: reason?.trim() || undefined,
+      booking: lead.booking && { ...lead.booking, status: 'declined' },
+    }, all);
+  },
+  async updateChecklist(leadId, items: ChecklistItem[]) {
+    const { lead, all } = ownLead(leadId);
+    patchBooking(lead.booking?.id, (b) => (b.intake ? { ...b, intake: { ...b.intake, documentChecklist: items } } : b));
+    return saveLead({ ...lead, documentChecklist: items }, all);
+  },
+
+  async listWeekBookings(weekStart) {
+    const s = requireRole('advocate');
+    const lo = weekStart ? new Date(`${weekStart}T00:00:00+05:30`).getTime() : 0;
+    return read<MockBooking[]>(BOOKINGS_KEY, [])
+      .filter((b) => b.advocateId === s.userId && b.status !== 'declined' && (!weekStart || (new Date(b.slotStart).getTime() >= lo && new Date(b.slotStart).getTime() < lo + 7 * 864e5)))
+      .map<AdvocateBooking>((b) => ({ id: b.id, status: b.status, slotStart: b.slotStart, slotEnd: b.slotEnd, mode: b.mode, leadId: b.leadId, ...(b.status === 'confirmed' || b.status === 'completed' ? { citizenName: b.citizenName, citizenPhone: b.citizenPhone } : {}) }));
+  },
+  async completeBooking(bookingId) {
+    const s = requireRole('advocate');
+    const all = read<MockBooking[]>(BOOKINGS_KEY, []);
+    const b = all.find((x) => x.id === bookingId && x.advocateId === s.userId);
+    if (!b) throw new ApiError('not_found', 'Booking not found.');
+    if (b.status !== 'confirmed') throw new ApiError('invalid_state', 'Only confirmed bookings can be completed.');
+    if (new Date(b.slotEnd).getTime() > Date.now()) throw new ApiError('slot_not_passed', 'This consultation has not taken place yet.');
+    write(BOOKINGS_KEY, all.map((x) => (x.id === b.id ? { ...x, status: 'completed' } : x)));
+    return { id: b.id, status: 'completed', slotStart: b.slotStart, slotEnd: b.slotEnd, mode: b.mode, leadId: b.leadId };
+  },
+
+  async getAvailability() {
+    return read<AvailabilityRule[]>(availabilityKey(requireRole('advocate').userId), DEFAULT_RULES);
+  },
+  async setAvailability(rules) {
+    write(availabilityKey(requireRole('advocate').userId), rules);
+    return rules;
+  },
+
+  // The demo has no admin accounts.
+  async listAdvocatesForReview(): Promise<AdminAdvocate[]> {
+    throw new ApiError('forbidden', 'Admin screens need the real backend.');
+  },
+  async verifyAdvocate(): Promise<AdminAdvocate> {
+    throw new ApiError('forbidden', 'Admin screens need the real backend.');
+  },
+  async rejectAdvocate(): Promise<AdminAdvocate> {
+    throw new ApiError('forbidden', 'Admin screens need the real backend.');
+  },
+
   async listLawyers(filters: LawyerFilters = {}) {
     await delay();
-    const created = read<StoredAdvocate[]>(ADVOCATES_KEY, []).map(toPublic).reverse();
-    const all = [...created, ...SEED_LAWYERS];
+    const all = allLawyers();
     const q = filters.query?.trim().toLowerCase();
-    return all.filter((l) => {
-      if (filters.city && l.city.trim().toLowerCase() !== filters.city.trim().toLowerCase()) return false;
+    const hard = !filters.rank; // an intake handoff ranks by category and language instead of filtering
+    const matches = all.filter((l) => {
       if (filters.maxFeeInr != null && l.feeInr > filters.maxFeeInr) return false;
-      if (filters.practiceArea && !l.practiceAreas.includes(filters.practiceArea)) return false;
-      if (filters.language && !l.languages.includes(filters.language)) return false;
+      if (hard && filters.practiceArea && !l.practiceAreas.includes(filters.practiceArea)) return false;
+      if (hard && filters.language && !l.languages.includes(filters.language)) return false;
       if (filters.mode && !l.modes.includes(filters.mode)) return false;
       if (q && !l.name.toLowerCase().includes(q)) return false;
       return true;
     });
+    // Same weights as the backend (AGENTS.md section 8); city only ever adds score. Stable sort keeps newest first.
+    const city = filters.city?.trim().toLowerCase();
+    const score = (l: Lawyer) =>
+      (filters.practiceArea && l.practiceAreas.includes(filters.practiceArea) ? 40 : 0) +
+      (filters.language && l.languages.includes(filters.language) ? 25 : 0) +
+      (city && l.city.trim().toLowerCase() === city ? 20 : 0);
+    return matches.map((l, i) => ({ l, i, s: score(l) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => withNextAvailable(x.l));
   },
   async listEvents() {
     return read<CalendarEvent[]>(eventsKey(currentUserId()), []);
@@ -264,7 +530,7 @@ export const mockApi: ApiClient = {
     if (problem === 'size') throw new ApiError('file_too_large', `Files can be up to ${MAX_FILE_BYTES / 1024 / 1024} MB.`);
     if (problem) throw new ApiError('file_type', 'This file type is not supported.');
     const used = (await listDocs(userId)).reduce((sum, d) => sum + d.size, 0);
-    if (used + file.size > MAX_TOTAL_BYTES) throw new ApiError('vault_full', 'Your vault is full. Delete something to add more.');
+    if (used + file.size > quotaFor(currentSession()?.role === 'client' ? 'client' : 'advocate')) throw new ApiError('vault_full', 'Your vault is full. Delete something to add more.');
     const now = new Date().toISOString();
     const doc: StoredDoc = {
       id: id('doc'),
@@ -304,5 +570,27 @@ export const mockApi: ApiClient = {
     const blob = await getFile(docId);
     if (!blob) throw new ApiError('document_not_found', 'This document no longer exists.');
     return new Blob([blob], { type: doc.mimeType });
+  },
+
+  async shareDocument(docId, leadId) {
+    const doc = await ownDoc(docId);
+    const next: StoredDoc = { ...doc, sharedWith: [...new Set([...(doc.sharedWith ?? []), leadId])] };
+    await putDoc(next);
+    return toDocument(next);
+  },
+
+  async unshareDocument(docId, leadId) {
+    const doc = await ownDoc(docId);
+    const next: StoredDoc = { ...doc, sharedWith: (doc.sharedWith ?? []).filter((l) => l !== leadId) };
+    await putDoc(next);
+    return toDocument(next);
+  },
+
+  // Documents live in the client's own browser in demo mode, so an advocate can never read them.
+  async listLeadDocuments() {
+    return [];
+  },
+  async getLeadDocumentFile() {
+    throw new ApiError('document_not_found', 'Document not found.');
   },
 };

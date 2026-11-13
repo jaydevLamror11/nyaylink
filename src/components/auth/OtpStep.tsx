@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
-import { api, ApiError, USE_MOCKS, type Role, type VerifyOtpResult } from '@/lib/api';
+import { api, USE_MOCKS, type AppRole, type VerifyOtpResult } from '@/lib/api';
 import { useAuthT } from '@/lib/i18n/auth';
 import { FormError, PrimaryButton, TextButton, borderFor, quietLinkCls } from './controls';
+import { useErrorText } from '@/lib/i18n/use-error-text';
 
 const LENGTH = 6;
 const RESEND_SECONDS = 30;
@@ -12,13 +13,14 @@ export const maskPhone = (p: string) => `+91 XXXXX X${p.slice(-4)}`;
 
 interface OtpStepProps {
   phone: string;
-  role: Role;
+  role: AppRole;
   onVerified: (result: VerifyOtpResult) => Promise<void> | void;
   onChangeNumber: () => void;
 }
 
 export function OtpStep({ phone, role, onVerified, onChangeNumber }: OtpStepProps) {
   const t = useAuthT();
+  const errorText = useErrorText();
   const [digits, setDigits] = useState<string[]>(Array(LENGTH).fill(''));
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | undefined>();
@@ -108,7 +110,7 @@ export function OtpStep({ phone, role, onVerified, onChangeNumber }: OtpStepProp
       const result = await api.verifyOtp(phone, code);
       await onVerified(result);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t.errors.generic);
+      setError(errorText(err, t.errors.generic));
       setLoading(false);
       busy.current = false;
     }
@@ -124,7 +126,7 @@ export function OtpStep({ phone, role, onVerified, onChangeNumber }: OtpStepProp
       focusAt(0);
       setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t.errors.generic);
+      setError(errorText(err, t.errors.generic));
     } finally {
       setResending(false);
     }

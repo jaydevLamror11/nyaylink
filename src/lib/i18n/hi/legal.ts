@@ -128,8 +128,6 @@ export const LEGAL_HI: Record<string, string> = {
     'साइन-अप, साइन-इन और मोबाइल सत्यापन प्रदर्शन हैं। खाते केवल आपके ब्राउज़र में रहते हैं।',
   'Requests for a consultation are not sent and no advocate is contacted.':
     'परामर्श के अनुरोध भेजे नहीं जाते और किसी अधिवक्ता से संपर्क नहीं किया जाता।',
-  'Directory profiles are either sample data or demo sign-ups. None has been verified with a Bar Council.':
-    'निर्देशिका की प्रोफ़ाइलें या तो नमूना डेटा हैं या डेमो साइन-अप। किसी का भी बार काउंसिल से सत्यापन नहीं हुआ है।',
   'Features may change, pause or be removed without notice.':
     'सुविधाएँ बिना सूचना बदली, रोकी या हटाई जा सकती हैं।',
   Accounts: 'खाते',

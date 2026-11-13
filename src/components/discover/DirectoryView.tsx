@@ -1,8 +1,8 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
-import { api, type Lawyer } from '@/lib/api';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { api, USE_MOCKS, type Lawyer } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import {
   CONSULTATION_MODES,
@@ -12,12 +12,15 @@ import {
 } from '@/lib/constants/practice-areas';
 import { resolveLanguage } from '@/lib/languages';
 import { LANGUAGE_OPTIONS, languageLabel } from '@/lib/language-options';
-import { Toaster, toast } from '@/components/auth/toast';
+import Link from 'next/link';
+import { AdvocateMonogram } from '@/components/booking/AdvocateMonogram';
 import { Navbar } from '@/components/Navbar';
 import { englishFromHindi } from '@/lib/i18n/hi/names';
-import { useT } from '@/lib/i18n/locale';
+import { reasonText } from '@/lib/i18n/reasons';
+import { useLocale, useT } from '@/lib/i18n/locale';
+import { istDateTime } from '@/lib/booking/ist';
 import { Search, SearchX, SlidersHorizontal } from 'lucide-react';
-import { buttonClass, chipClass, fieldCls } from '@/components/primitives/styles';
+import { buttonClass, fieldCls } from '@/components/primitives/styles';
 import { Notice } from '@/components/primitives/Notice';
 import { SkeletonRows } from '@/components/primitives/Skeleton';
 import { EmptyState } from '@/components/primitives/EmptyState';
@@ -27,7 +30,7 @@ const FEE_STEPS = [1000, 2000, 3000, 5000];
 
 const selectCls = `${fieldCls} appearance-none [&>option]:bg-raised`;
 
-export function DirectoryView() {
+export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; cities: string[] } }) {
   const t = useT();
   const params = useSearchParams();
   const router = useRouter();
@@ -37,15 +40,18 @@ export function DirectoryView() {
   const langParam = params.get('lang');
   const language = langParam ? resolveLanguage(langParam).code : '';
   const mode = params.get('mode') ?? '';
+  const rank = params.get('rank') === 'true'; // set by the /ask handoff: category and language rank instead of filter
   const city = params.get('city') ?? '';
   const maxFeeParam = Number(params.get('maxFee'));
   const maxFee = FEE_STEPS.includes(maxFeeParam) ? maxFeeParam : 0;
   const [query, setQuery] = useState(params.get('q') ?? '');
 
-  const [lawyers, setLawyers] = useState<Lawyer[] | null>(null);
+  // The server sends the unfiltered list; it only counts for the first load of an unfiltered URL.
+  const unfiltered = params.toString() === '';
+  const serverList = useRef(unfiltered ? initial : undefined);
+  const [lawyers, setLawyers] = useState<Lawyer[] | null>(serverList.current?.lawyers ?? null);
   const [error, setError] = useState(false);
-  const [cities, setCities] = useState<string[]>([]);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [cities, setCities] = useState<string[]>(initial?.cities ?? []);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const setParam = useCallback(
@@ -53,12 +59,17 @@ export function DirectoryView() {
       const q = new URLSearchParams(params.toString());
       if (value) q.set(key, value);
       else q.delete(key);
+      if (key === 'category' || key === 'lang') q.delete('rank'); // an explicit choice becomes a hard filter
       router.replace(`${pathname}?${q.toString()}`, { scroll: false });
     },
     [params, pathname, router],
   );
 
   const load = useCallback(() => {
+    if (serverList.current) {
+      serverList.current = undefined; // the server already answered this exact view
+      return;
+    }
     setError(false);
     setLawyers(null);
     api
@@ -69,25 +80,17 @@ export function DirectoryView() {
         language: language || null,
         mode: mode || null,
         query: englishFromHindi(query),
+        rank,
       })
       .then(setLawyers)
       .catch(() => setError(true));
-  }, [city, maxFee, area, language, mode, query]);
+  }, [city, maxFee, area, language, mode, query, rank]);
 
-  // The city list comes from every listed advocate, so it also includes cities from demo sign-ups.
+  // The city list is its own small request, made at the same time as the list itself.
   useEffect(() => {
-    api
-      .listLawyers()
-      .then((all) => {
-        const byKey = new Map<string, string>();
-        for (const l of all) {
-          const name = l.city.trim();
-          if (name && !byKey.has(name.toLowerCase())) byKey.set(name.toLowerCase(), name);
-        }
-        setCities([...byKey.values()].sort((a, b) => a.localeCompare(b, 'en')));
-      })
-      .catch(() => undefined);
-  }, []);
+    if (initial?.cities.length) return;
+    api.listCities().then(setCities).catch(() => undefined);
+  }, [initial]);
 
   useEffect(() => {
     const id = window.setTimeout(load, query ? 250 : 0);
@@ -108,7 +111,7 @@ export function DirectoryView() {
         <header className="max-w-prose">
           <h1 className="font-display text-h1 font-medium">{t('Find an advocate')}</h1>
           <p className="mt-4 text-small text-muted">
-            {t('A neutral list. Order is newest first, never paid. NyayLink is in demo mode: profiles below are either sample data or demo sign-ups, and none has been verified with a Bar Council yet.')}
+            {rank ? t('Ranked by how well each advocate fits your question. Order is never paid.') : USE_MOCKS ? t('A neutral list. Order is newest first, never paid. NyayLink is in demo mode: booking is a demonstration and no advocate is contacted.') : t('A neutral list. Order is newest first, never paid.')}
           </p>
         </header>
 
@@ -204,7 +207,7 @@ export function DirectoryView() {
               <p className="mb-2 text-caption text-muted">{lawyers.length} {lawyers.length === 1 ? t('advocate') : t('advocates')}</p>
               <ul className="border-t border-line">
                 {lawyers.map((l, i) => (
-                  <LawyerRow key={l.id} index={i} lawyer={l} open={openId === l.id} onToggle={() => setOpenId(openId === l.id ? null : l.id)} />
+                  <LawyerRow key={l.id} index={i} lawyer={l} />
                 ))}
               </ul>
             </>
@@ -212,7 +215,6 @@ export function DirectoryView() {
         </div>
         <p className="mt-12 text-center text-caption text-muted">{t('General information, not legal advice.')}</p>
       </main>
-      <Toaster />
     </div>
   );
 }
@@ -220,13 +222,11 @@ export function DirectoryView() {
 function StatusLabel({ status }: { status: Lawyer['verificationStatus'] }) {
   const t = useT();
   const text =
-    status === 'checked_demo'
-      ? t('Demo sign-up · enrollment auto-approved, not verified')
-      : status === 'verified'
-        ? t('Enrollment verified')
-        : status === 'pending'
-          ? t('Enrollment check pending')
-          : t('Sample profile · not a real advocate');
+    status === 'verified'
+      ? t('Enrollment verified')
+      : status === 'pending'
+        ? t('Enrollment check pending')
+        : t('Enrollment not verified');
   return (
     <span className="inline-block rounded-full border border-line px-2.5 py-1 text-caption text-muted">
       {text}
@@ -234,20 +234,20 @@ function StatusLabel({ status }: { status: Lawyer['verificationStatus'] }) {
   );
 }
 
-function LawyerRow({ lawyer: l, open, onToggle, index }: { lawyer: Lawyer; open: boolean; onToggle: () => void; index: number }) {
+function LawyerRow({ lawyer: l, index }: { lawyer: Lawyer; index: number }) {
   const t = useT();
-  const [mode, setMode] = useState(l.modes[0] ?? '');
+  const { locale } = useLocale();
   const years = new Date().getFullYear() - l.enrollmentYear;
-  const initials = l.name.replace(/^(adv\.?|advocate|dr\.?|mr\.?|ms\.?|mrs\.?)\s+/i, '').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const href = `/lawyers/${encodeURIComponent(l.slug ?? l.id)}`;
   return (
     <li className="nl-fade-up border-b border-line py-7" style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}>
       <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_auto]">
         <div className="flex items-start gap-4">
-          <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-bronze/40 bg-sunk font-display text-lead text-bronze-deep">
-            {initials}
-          </span>
+          <AdvocateMonogram name={l.name} size="md" />
           <div className="min-w-0">
-            <h2 className="font-display text-h3 font-medium">{t.opt(l.name)}</h2>
+            <h2 className="font-display text-h3 font-medium">
+              <Link href={href} className="rounded-sm hover:text-bronze-deep hover:underline underline-offset-4">{t.opt(l.name)}</Link>
+            </h2>
             <p className="mt-1 text-small text-muted">
               {t.opt(l.city)} · {t('enrolled {year}', { year: l.enrollmentYear })}{years > 0 ? ` (${t('{n} yrs', { n: years })})` : ''}
             </p>
@@ -264,6 +264,16 @@ function LawyerRow({ lawyer: l, open, onToggle, index }: { lawyer: Lawyer; open:
             <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted">{t('Languages')}</dt><dd>{l.languages.map(languageLabel).join(', ')}</dd></div>
             <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted">{t('Modes')}</dt><dd>{l.modes.map((m) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)).join(', ')}</dd></div>
           </dl>
+          {l.reasons && l.reasons.length > 0 && (
+            <div className="mt-3">
+              <p className="text-caption text-muted">{t('Why this matched')}</p>
+              <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                {l.reasons.map((r) => (
+                  <li key={r.code + (r.value ?? '')} className="rounded-full border border-bronze/30 bg-bronze/[0.06] px-2.5 py-1 text-caption text-bronze-deep">{reasonText(t, r)}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between gap-5 lg:flex-col lg:items-end lg:justify-start">
@@ -271,36 +281,16 @@ function LawyerRow({ lawyer: l, open, onToggle, index }: { lawyer: Lawyer; open:
             <p className="text-caption text-muted">{t('Indicative fee')}</p>
             <p className="font-display text-h3 text-ink">₹{l.feeInr.toLocaleString('en-IN')}</p>
           </div>
-          <button type="button" onClick={onToggle} aria-expanded={open} className={buttonClass({ variant: 'secondary', size: 'md' })}>
-            {open ? t('Close') : t('Request a consultation')}
-          </button>
+          <div className="flex flex-col gap-2 lg:items-end">
+            <p className={`text-small ${l.nextAvailableAt ? 'text-ink-soft' : 'text-muted'}`}>
+              {l.nextAvailableAt ? t('Next available: {when}', { when: istDateTime(l.nextAvailableAt, locale) }) : t('No slots open')}
+            </p>
+            <Link href={href} className={buttonClass({ variant: 'secondary', size: 'md' })}>
+              {t('View profile and book')}
+            </Link>
+          </div>
         </div>
       </div>
-
-      {open && (
-        <div className="nl-fade-up mt-5 rounded-panel border border-line bg-sunk p-4 sm:p-5">
-          <p className="text-small text-muted">
-            {t('Demo only: no request is sent and the advocate is not contacted. Booking opens once the backend is connected.')}
-          </p>
-          <fieldset className="mt-4">
-            <legend className="mb-2 text-caption text-muted">{t('Preferred mode')}</legend>
-            <div className="flex flex-wrap gap-2">
-              {l.modes.map((m) => (
-                <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={chipClass(mode === m)}>
-                  {t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <button
-            type="button"
-            onClick={() => { toast(t('Demo: request not sent. Nothing left this device.')); onToggle(); }}
-            className={buttonClass({ variant: 'primary', size: 'md', className: 'mt-4' })}
-          >
-            {t('Try the demo request')}
-          </button>
-        </div>
-      )}
     </li>
   );
 }

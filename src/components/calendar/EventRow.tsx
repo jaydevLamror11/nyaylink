@@ -3,7 +3,7 @@
 import { Check, MapPin, Pencil, Video } from 'lucide-react';
 import type { CalendarEvent } from '@/lib/api';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
-import { eventEnd, eventStart, formatDuration, formatShortDay, formatTime } from '@/lib/calendar/dates';
+import { eventEnd, eventStart, formatDuration, formatShortDay, formatTime, nowWall } from '@/lib/calendar/dates';
 import { eventTypeMeta, STATUS_LABEL } from '@/lib/calendar/event-meta';
 import { useLocale, useT } from '@/lib/i18n/locale';
 
@@ -24,7 +24,7 @@ export function EventRow({ event, showDate, onEdit, onToggleDone }: EventRowProp
   const start = eventStart(event);
   const done = event.status === 'completed';
   const cancelled = event.status === 'cancelled';
-  const needsUpdate = event.status === 'scheduled' && eventEnd(event).getTime() < Date.now();
+  const needsUpdate = event.status === 'scheduled' && eventEnd(event).getTime() < nowWall().getTime();
   const modeLabel = event.mode ? t(CONSULTATION_MODES.find((m) => m.id === event.mode)?.label ?? event.mode) : null;
   const details = [event.withName ? tx(event.withName) : null, modeLabel, event.location ? tx(event.location) : null].filter(Boolean);
 

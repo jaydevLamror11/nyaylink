@@ -1,13 +1,13 @@
 'use client';
 
 import { Download, Eye, File as FileIcon, FileText, Image as ImageIcon, Pencil } from 'lucide-react';
-import type { Role, VaultDocument } from '@/lib/api';
+import type { AppRole, VaultDocument } from '@/lib/api';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { categoryLabel } from '@/lib/vault/categories';
 import { formatBytes, formatDocDate, typeOf } from '@/lib/vault/files';
 
 interface Props {
-  role: Role;
+  role: AppRole;
   doc: VaultDocument;
   onPreview: (d: VaultDocument) => void;
   onDownload: (d: VaultDocument) => void;

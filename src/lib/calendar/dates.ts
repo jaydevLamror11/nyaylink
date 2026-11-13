@@ -1,23 +1,37 @@
 import type { CalendarEvent } from '@/lib/api/types';
 
+/**
+ * NyayLink operates in India, so the calendar shows every booking and event by its Asia/Kolkata date and time,
+ * whatever timezone the browser is in.
+ *
+ * A "wall" date is a Date whose UTC fields hold the IST wall-clock (a plain Date cannot carry a second timezone).
+ * All helpers here take and return wall dates and read them with the getUTC* methods, so the browser's own timezone
+ * (and its daylight saving) never enters. Convert with `toWall` (instant -> wall) and `fromWall` (wall -> instant).
+ */
+const IST_OFFSET_MS = 330 * 60000;
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const toWall = (instant: Date): Date => new Date(instant.getTime() + IST_OFFSET_MS);
+export const fromWall = (wall: Date): Date => new Date(wall.getTime() - IST_OFFSET_MS);
+/** The current IST wall-clock. */
+export const nowWall = (): Date => toWall(new Date());
+
+export const dayKey = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 export const isDayKey = (v: string | null | undefined): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
 export const parseDayKey = (k: string) => {
   const [y, m, d] = k.split('-').map(Number);
-  return new Date(y, m - 1, d);
+  return new Date(Date.UTC(y, m - 1, d));
 };
-export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-export const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
-export const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth() + n, 1);
-export const isSameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+export const startOfDay = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+export const addDays = (d: Date, n: number) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n));
+export const startOfMonth = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+export const addMonths = (d: Date, n: number) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1));
+export const isSameMonth = (a: Date, b: Date) => a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth();
 
 /** Six weeks, Monday first, so the grid height never jumps between months. */
 export function monthGrid(month: Date): Date[] {
   const first = startOfMonth(month);
-  const offset = (first.getDay() + 6) % 7;
+  const offset = (first.getUTCDay() + 6) % 7;
   const start = addDays(first, -offset);
   return Array.from({ length: 42 }, (_, i) => addDays(start, i));
 }
@@ -30,7 +44,7 @@ function fmt(l: DateLocale, key: string, opts: Intl.DateTimeFormatOptions) {
   const id = `${l}:${key}`;
   let f = fmtCache.get(id);
   if (!f) {
-    f = new Intl.DateTimeFormat(tag(l), opts);
+    f = new Intl.DateTimeFormat(tag(l), { ...opts, timeZone: 'UTC' }); // wall dates carry IST in their UTC fields
     fmtCache.set(id, f);
   }
   return f;
@@ -38,7 +52,7 @@ function fmt(l: DateLocale, key: string, opts: Intl.DateTimeFormatOptions) {
 
 /** Monday first, to match monthGrid. */
 export const weekdaysShort = (l: DateLocale = 'en') =>
-  Array.from({ length: 7 }, (_, i) => fmt(l, 'wd', { weekday: 'short' }).format(new Date(2024, 0, 1 + i)));
+  Array.from({ length: 7 }, (_, i) => fmt(l, 'wd', { weekday: 'short' }).format(new Date(Date.UTC(2024, 0, 1 + i))));
 
 export const formatTime = (d: Date, l: DateLocale = 'en') =>
   fmt(l, 'time', { hour: 'numeric', minute: '2-digit', hour12: true }).format(d).toLowerCase();
@@ -48,9 +62,10 @@ export const formatLongDay = (d: Date, l: DateLocale = 'en') =>
 export const formatShortDay = (d: Date, l: DateLocale = 'en') =>
   fmt(l, 'short', { weekday: 'short', day: 'numeric', month: 'short' }).format(d);
 
-export const eventStart = (e: CalendarEvent) => new Date(e.start);
+/** When the event starts, as an IST wall date. */
+export const eventStart = (e: CalendarEvent) => toWall(new Date(e.start));
 export const eventEnd = (e: CalendarEvent) =>
-  e.allDay ? addDays(startOfDay(new Date(e.start)), 1) : new Date(new Date(e.start).getTime() + e.durationMin * 60000);
+  e.allDay ? addDays(startOfDay(eventStart(e)), 1) : new Date(eventStart(e).getTime() + e.durationMin * 60000);
 
 export function formatDuration(min: number, l: DateLocale = 'en') {
   const hi = l === 'hi';
@@ -64,7 +79,7 @@ export function formatDuration(min: number, l: DateLocale = 'en') {
 export type RelativeDay = { kind: 'today' | 'tomorrow' | 'yesterday' | 'ahead' | 'ago'; days: number; label: string };
 
 /** "Today", "Tomorrow", "In 3 days", "2 days ago", or null when far away. */
-export function relativeDay(d: Date, l: DateLocale = 'en', now: Date = new Date()): RelativeDay | null {
+export function relativeDay(d: Date, l: DateLocale = 'en', now: Date = nowWall()): RelativeDay | null {
   const diff = Math.round((startOfDay(d).getTime() - startOfDay(now).getTime()) / 86400000);
   const hi = l === 'hi';
   if (diff === 0) return { kind: 'today', days: 0, label: hi ? 'आज' : 'Today' };
@@ -75,14 +90,12 @@ export function relativeDay(d: Date, l: DateLocale = 'en', now: Date = new Date(
   return null;
 }
 
-/** Values for <input type="date"> and <input type="time">. */
+/** Values for <input type="date"> and <input type="time"> (IST wall-clock). */
 export const toDateInput = (d: Date) => dayKey(d);
-export const toTimeInput = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+export const toTimeInput = (d: Date) => `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+/** The instant for a date and time typed in IST (all-day events start at IST midnight). */
 export function fromInputs(date: string, time: string, allDay: boolean): Date {
-  const [y, m, d] = date.split('-').map(Number);
-  if (allDay) return new Date(y, m - 1, d);
-  const [hh, mm] = time.split(':').map(Number);
-  return new Date(y, m - 1, d, hh, mm);
+  return new Date(`${date}T${allDay ? '00:00' : time}:00+05:30`);
 }
 
 export function sortEvents(events: CalendarEvent[], dir: 'asc' | 'desc' = 'asc'): CalendarEvent[] {

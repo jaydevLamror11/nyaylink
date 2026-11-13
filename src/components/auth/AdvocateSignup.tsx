@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { safeNext } from '@/lib/auth/redirect';
-import { BAR_COUNCILS } from '@/lib/constants/bar-councils';
+import { BAR_COUNCILS, practiceStates } from '@/lib/constants/bar-councils';
 import { CONSULTATION_MODES, PRACTICE_AREAS } from '@/lib/constants/practice-areas';
 import { useAuthT } from '@/lib/i18n/auth';
 import { LANGUAGE_OPTIONS } from '@/lib/language-options';
@@ -25,8 +25,7 @@ import {
   TextInput,
 } from './controls';
 import { useAuthForm } from './use-auth-form';
-
-export const DASHBOARD_BANNER_KEY = 'nyaylink:mock:dashboard-banner';
+import { useErrorText } from '@/lib/i18n/use-error-text';
 
 interface Props {
   next: string | null;
@@ -36,6 +35,7 @@ interface Props {
 
 export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
   const t = useAuthT();
+  const errorText = useErrorText();
   const tr = useT();
   const { advocateStep1Schema, advocateStep2Schema } = useAuthSchemas();
   const router = useRouter();
@@ -48,7 +48,7 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
     name: '', phone: '', barCouncil: '', enrollmentNumber: '', enrollmentYear: '', email: '',
   });
   const s2 = useAuthForm(advocateStep2Schema, {
-    city: '', practiceAreas: [] as string[], languages: [] as string[], fee: '', modes: [] as string[],
+    city: '', state: '', practiceAreas: [] as string[], languages: [] as string[], fee: '', modes: [] as string[],
     password: '', confirmPassword: '', declaration: false, terms: false,
   });
 
@@ -72,6 +72,9 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
   const toStep2 = (e: FormEvent) => {
     e.preventDefault();
     if (s1.validateAll('adv')) {
+      // The state of practice defaults to the Bar Council's principal state; keep an earlier pick if it still fits.
+      const options = practiceStates(s1.values.barCouncil);
+      if (!options.includes(s2.values.state)) s2.set('state', options[0] ?? '');
       setFormError(null);
       setStep(2);
     }
@@ -94,6 +97,7 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
         enrollmentNumber: s1.values.enrollmentNumber,
         enrollmentYear: Number(s1.values.enrollmentYear),
         city: s2.values.city,
+        state: s2.values.state,
         practiceAreas: s2.values.practiceAreas,
         languages: s2.values.languages,
         feeInr: Number(s2.values.fee),
@@ -102,10 +106,9 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
       });
       submitted.current = true;
       onDirtyRef.current(false);
-      window.sessionStorage.setItem(DASHBOARD_BANNER_KEY, '1');
       router.push(safeNext(next && next.startsWith('/dashboard') ? next : null, '/dashboard'));
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : t.errors.generic);
+      setFormError(errorText(err, t.errors.generic));
       if (err instanceof ApiError && (err.code === 'email_taken' || err.code === 'phone_taken')) setStep(1);
       setLoading(false);
       busy.current = false;
@@ -167,6 +170,14 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
               <TextInput id="adv-city" autoComplete="address-level2" placeholder={t.fields.cityPlaceholder}
                 value={s2.values.city} onChange={(e) => s2.set('city', e.target.value)}
                 onBlur={() => s2.blur('city')} error={s2.errors.city} />
+            </Field>
+            <Field id="adv-state" label={t.fields.state} error={s2.errors.state}>
+              <SelectInput id="adv-state" value={s2.values.state}
+                onChange={(e) => s2.set('state', e.target.value)} onBlur={() => s2.blur('state')} error={s2.errors.state}>
+                {practiceStates(s1.values.barCouncil).map((st) => (
+                  <option key={st} value={st}>{st}</option>
+                ))}
+              </SelectInput>
             </Field>
             <Field id="adv-fee" label={t.fields.fee} error={s2.errors.fee} hint={t.fields.feeHint}>
               <TextInput id="adv-fee" inputMode="numeric" placeholder="1500" hasHint

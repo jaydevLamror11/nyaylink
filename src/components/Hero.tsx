@@ -8,6 +8,10 @@ import { RotatingBadge } from './RotatingBadge';
 import { VerticalScrollIndicator } from './VerticalScrollIndicator';
 import { AICard } from './AICard';
 
+// 20px-wide JPEG of the photo (about 600 bytes), shown blurred until the real image arrives.
+const COURT_BLUR =
+  'data:image/jpeg;base64,/9j/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAALABQDASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAAMEBQb/xAAeEAEAAgICAwEAAAAAAAAAAAABAAIDERMxBSEiMv/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGREAAgMBAAAAAAAAAAAAAAAAAAEREkEC/9oADAMBAAIRAxEAPwDicWHkNialz48tio0/duzcyq2QdMZzZNV+311B2wea6huXBxZGlrGyEmVsqqsJSklwf//Z';
+
 export const Hero: React.FC = () => {
   const t = useT();
   const shouldReduceMotion = useReducedMotion();
@@ -29,14 +33,15 @@ export const Hero: React.FC = () => {
         className="absolute inset-0 w-full h-full pointer-events-none select-none z-0"
         style={{ transform: 'none', filter: 'none', willChange: 'auto' }}
       >
-        {/* Full-bleed court photo with original sharpness (unoptimized, no CSS filters) */}
+        {/* Full-bleed court photo, no CSS filters. Served by next/image as AVIF/WebP at the visitor's width, with a tiny blurred placeholder while it loads. */}
         <div className="absolute inset-0 w-full h-full" style={{ transform: 'none', filter: 'none' }}>
           <Image
             src="/hero/court-bg.jpg"
             alt={t('Supreme Court of India illuminated at dusk')}
             fill
             priority
-            unoptimized
+            placeholder="blur"
+            blurDataURL={COURT_BLUR}
             sizes="100vw"
             className="w-full h-full object-cover object-[52%_24%]"
           />

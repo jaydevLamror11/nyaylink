@@ -1,0 +1,62 @@
+name: Nightly database backup
+
+# Encrypted pg_dump of the production Neon database to Backblaze B2. 21:30 UTC = 03:00 IST.
+on:
+  schedule:
+    - cron: "30 21 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Neon's Postgres major version. pg_dump must be the same major version or newer; change this when
+      # the Neon project is upgraded.
+      PG_MAJOR: "17"
+    steps:
+      - name: Install pg_dump ${{ env.PG_MAJOR }}
+        run: |
+          set -euo pipefail
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq "postgresql-client-${PG_MAJOR}" gnupg
+          "/usr/lib/postgresql/${PG_MAJOR}/bin/pg_dump" --version
+
+      - name: Dump, encrypt and upload
+        env:
+          DATABASE_URL_DIRECT_PROD: ${{ secrets.DATABASE_URL_DIRECT_PROD }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+        run: |
+          set -euo pipefail
+          set +x
+          for v in DATABASE_URL_DIRECT_PROD BACKUP_PASSPHRASE AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY B2_ENDPOINT B2_BUCKET; do
+            test -n "${!v}" || { echo "Secret for $v is not set"; exit 1; }
+          done
+          # postgresql+asyncpg://...?ssl=require  ->  postgresql://...?sslmode=require
+          PGURL="${DATABASE_URL_DIRECT_PROD/postgresql+asyncpg:\/\//postgresql:\/\/}"
+          PGURL="${PGURL/ssl=require/sslmode=require}"
+          # Backblaze signs requests with the region in its endpoint name (s3.<region>.backblazeb2.com).
+          export AWS_DEFAULT_REGION="$(printf '%s' "${B2_ENDPOINT}" | sed -E 's/^s3\.([^.]+)\.backblazeb2\.com.*/\1/')"
+          NAME="nyaylink-$(date -u +%Y-%m-%d).sql.gz.gpg"
+          "/usr/lib/postgresql/${PG_MAJOR}/bin/pg_dump" --no-owner "${PGURL}" \
+            | gzip \
+            | gpg --symmetric --batch --pinentry-mode loopback --cipher-algo AES256 --passphrase-fd 3 3<<<"${BACKUP_PASSPHRASE}" \
+            > "${NAME}"
+          test -s "${NAME}" || { echo "Backup file is empty"; exit 1; }
+          echo "Backup size: $(stat -c %s "${NAME}") bytes"
+          # The AWS CLI v2 is preinstalled on GitHub's ubuntu runners.
+          aws s3 cp "${NAME}" "s3://${B2_BUCKET}/${NAME}" --endpoint-url "https://${B2_ENDPOINT}" --only-show-errors
+          echo "Uploaded ${NAME}"

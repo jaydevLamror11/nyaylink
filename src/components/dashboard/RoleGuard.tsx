@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Role } from '@/lib/api';
 import { homeForRole } from '@/lib/auth/redirect';
@@ -14,14 +14,21 @@ export function RoleGuard({ role, children }: { role: Role; children: ReactNode 
   const session = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const allowed = session?.role === role;
+  // While the session is still loading the page renders and starts its own requests in parallel with the session
+  // check, instead of waiting for it first. A signed-out or wrong-role visitor is redirected as soon as it answers.
+  const allowed = session === undefined || session?.role === role;
   const isLoginAlias = pathname === '/dashboard/login';
 
+  // One redirect per page: redirecting again for the same page is how a sign-in used to loop between here and /login.
+  const redirectedFrom = useRef<string | null>(null);
+
   useEffect(() => {
-    if (session === undefined || allowed || isLoginAlias) return;
+    if (session === undefined || session?.role === role || isLoginAlias) return;
+    if (redirectedFrom.current === pathname) return;
+    redirectedFrom.current = pathname;
     if (session) router.replace(homeForRole(session.role));
-    else router.replace(`/login?role=${role}&next=${encodeURIComponent(pathname || homeForRole(role))}`);
-  }, [session, allowed, pathname, router, isLoginAlias, role]);
+    else router.replace(`/login?role=${role === 'admin' ? 'client' : role}&next=${encodeURIComponent(pathname || homeForRole(role))}`);
+  }, [session, pathname, router, isLoginAlias, role]);
 
   if (isLoginAlias) return <>{children}</>;
   if (!allowed) {

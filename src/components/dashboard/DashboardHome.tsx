@@ -2,22 +2,25 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, X } from 'lucide-react';
-import { api, type AdvocateProfile, type ClientProfile } from '@/lib/api';
+import { CalendarClock, Plus } from 'lucide-react';
+import { api, USE_MOCKS, type AdvocateProfile, type AvailabilityRule, type ClientProfile } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-areas';
 import { languageLabel } from '@/lib/language-options';
 import { useEvents } from '@/lib/calendar/use-events';
 import { eventStats, upcomingEvents } from '@/lib/calendar/stats';
-import { formatLongDay } from '@/lib/calendar/dates';
+import { formatLongDay, nowWall } from '@/lib/calendar/dates';
 import { MiniMonth } from '@/components/calendar/MiniMonth';
 import { StatStrip, UpcomingList } from '@/components/calendar/summary';
-import { DASHBOARD_BANNER_KEY } from '@/components/auth/AdvocateSignup';
 import { useLocale, useT } from '@/lib/i18n/locale';
+import { Button } from '@/components/primitives/Button';
 import { Notice } from '@/components/primitives/Notice';
 import { Skeleton, SkeletonRows } from '@/components/primitives/Skeleton';
 import { buttonClass, linkCls, panelCls } from '@/components/primitives/styles';
+import { AvailabilityPanel } from './AvailabilityPanel';
 import { DashboardFrame } from './DashboardFrame';
+import { LeadsPanel } from './LeadsPanel';
+import { ProfileEditor } from './ProfileEditor';
 
 const isAdvocate = (p: AdvocateProfile | ClientProfile | null): p is AdvocateProfile =>
   !!p && 'enrollmentNumber' in p;
@@ -28,41 +31,50 @@ export function DashboardHome() {
   const t = useT();
   const { locale } = useLocale();
   const [profile, setProfile] = useState<AdvocateProfile | null | undefined>(undefined);
-  const [banner, setBanner] = useState(false);
   const { events, error } = useEvents();
+  const [editing, setEditing] = useState(false);
+  // The saved weekly hours: null while loading. Owned here because an empty schedule also drives the prompt below.
+  const [hours, setHours] = useState<AvailabilityRule[] | null>(null);
 
+  // Profile, hours and events load side by side; none waits for another.
   useEffect(() => {
-    // One-time banner: read and clear the flag set at signup.
-    if (window.sessionStorage.getItem(DASHBOARD_BANNER_KEY)) {
-      window.sessionStorage.removeItem(DASHBOARD_BANNER_KEY);
-      setBanner(true);
-    }
-    api.getProfile().then((p) => setProfile(isAdvocate(p) ? p : null));
+    api.getProfile().then((p) => setProfile(isAdvocate(p) ? p : null)).catch(() => undefined);
+    api.getAvailability().then(setHours).catch(() => setHours([]));
   }, []);
 
-  const now = new Date();
+  const now = nowWall();
   const stats = useMemo(() => (events ? eventStats(events) : null), [events]);
   const upcoming = useMemo(() => (events ? upcomingEvents(events) : []), [events]);
   const firstName = profile?.name.split(' ')[0];
 
   return (
     <DashboardFrame role="advocate">
-      {banner && (
-        <Notice tone="success" className="nl-fade-up mb-6">
-          <div className="flex items-start justify-between gap-3">
-            <p>
-              {t('Your profile has been submitted.')} <span className="text-muted">{t('(Demo: enrollment check auto-approved.)')}</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => setBanner(false)}
-              aria-label={t('Dismiss')}
-              className="-m-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted hover:text-ink"
-            >
-              <X className="h-4 w-4" aria-hidden />
-            </button>
-          </div>
+      {profile?.verificationStatus === 'pending' && (
+        <Notice tone="info" className="nl-fade-up mb-6">
+          {t('Your profile is under review. We verify your enrollment details before you appear in the directory.')}
         </Notice>
+      )}
+      {profile?.verificationStatus === 'rejected' && (
+        <Notice tone="danger" role="alert" className="nl-fade-up mb-6">
+          {t("Your profile couldn't be verified: {reason}. Update your details or contact support.", {
+            reason: profile.rejectionReason?.trim().replace(/[.\s]+$/, '') || t('no reason was recorded'),
+          })}
+        </Notice>
+      )}
+
+      {hours !== null && hours.length === 0 && (
+        <section aria-labelledby="hours-h" className="nl-fade-up mb-6 flex flex-col gap-4 rounded-panel border border-bronze bg-bronze/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex items-start gap-3.5">
+            <CalendarClock className="mt-0.5 h-6 w-6 shrink-0 text-bronze-deep" aria-hidden />
+            <div>
+              <h2 id="hours-h" className="font-display text-h3 font-medium">{t('Set your consultation hours to start receiving requests')}</h2>
+              <p className="mt-1 text-small text-muted">{t('Clients can only request a consultation in the hours you open. Until then, your profile shows no bookable times.')}</p>
+            </div>
+          </div>
+          <Link href="#availability" className={`${buttonClass({ size: 'md' })} shrink-0`}>
+            {t('Set hours')}
+          </Link>
+        </section>
       )}
 
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -100,6 +112,10 @@ export function DashboardHome() {
         />
       </div>
 
+      <div className="mt-6">
+        <LeadsPanel />
+      </div>
+
       <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-[1.35fr_1fr]">
         <section className={`${panelCls} p-5 sm:p-6`} aria-labelledby="up-h">
           <div className="mb-5 flex items-center justify-between gap-3">
@@ -127,7 +143,7 @@ export function DashboardHome() {
               <h2 id="profile-h" className="font-display text-h3 font-medium">{t('Your listing')}</h2>
               {profile && (
                 <span className="rounded-full border border-bronze/40 px-2.5 py-1 text-caption text-bronze-deep">
-                  {t('Demo check')}
+                  {USE_MOCKS ? t('Demo check') : profile.verificationStatus === 'verified' ? t('Enrollment verified') : profile.verificationStatus === 'rejected' ? t('Not verified') : t('Under review')}
                 </span>
               )}
             </div>
@@ -137,7 +153,7 @@ export function DashboardHome() {
               </div>
             ) : profile === null ? (
               <p className="mt-4 text-small text-muted">
-                {t('No advocate profile is stored on this device. Profiles live in this browser while NyayLink runs in demo mode.')}
+                {USE_MOCKS ? t('No advocate profile is stored on this device. Profiles live in this browser while NyayLink runs in demo mode.') : t('Your profile could not be loaded.')}
               </p>
             ) : (
               <>
@@ -155,15 +171,21 @@ export function DashboardHome() {
                     <span key={p} className="rounded-full border border-bronze/30 px-2.5 py-1 text-caption text-bronze-deep">{t(practiceAreaLabel(p))}</span>
                   ))}
                 </div>
+                <Button variant="secondary" size="sm" className="mt-5" onClick={() => setEditing(true)}>
+                  {t('Edit listing')}
+                </Button>
                 <p className="mt-5 border-t border-line-soft pt-4 text-caption text-muted">
-                  {t('Not verified with any Bar Council. Listings are neutral: no paid ranking, no ratings, no testimonials.')}{' '}
+                  {USE_MOCKS ? t('Not verified with any Bar Council. Listings are neutral: no paid ranking, no ratings, no testimonials.') : t('Listings are neutral: no paid ranking, no ratings, no testimonials.')}{' '}
                   <Link href="/discover" className={linkCls}>{t('See the directory')}</Link>
                 </p>
               </>
             )}
           </section>
+
+          <AvailabilityPanel saved={hours} onSavedChange={setHours} />
         </div>
       </div>
+      {editing && profile && <ProfileEditor profile={profile} onClose={() => setEditing(false)} onSaved={setProfile} />}
     </DashboardFrame>
   );
 }

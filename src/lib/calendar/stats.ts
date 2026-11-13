@@ -1,15 +1,15 @@
 import type { CalendarEvent } from '@/lib/api/types';
-import { addDays, dayKey, eventEnd, eventStart, sortEvents, startOfDay } from './dates';
+import { addDays, dayKey, eventEnd, eventStart, nowWall, sortEvents, startOfDay } from './dates';
 
-/** Scheduled events that have not finished yet, soonest first. */
-export function upcomingEvents(events: CalendarEvent[], now: Date = new Date()): CalendarEvent[] {
+/** `now` is an IST wall date (see dates.ts). Scheduled events that have not finished yet, soonest first. */
+export function upcomingEvents(events: CalendarEvent[], now: Date = nowWall()): CalendarEvent[] {
   return sortEvents(
     events.filter((e) => e.status === 'scheduled' && eventEnd(e).getTime() >= now.getTime()),
     'asc',
   );
 }
 
-export function eventStats(events: CalendarEvent[], now: Date = new Date()) {
+export function eventStats(events: CalendarEvent[], now: Date = nowWall()) {
   const today = dayKey(now);
   const weekEnd = addDays(startOfDay(now), 8).getTime();
   const todayStart = startOfDay(now).getTime();
