@@ -9,7 +9,14 @@ import type { BookingConfirmation, Lawyer } from './types';
 export type Lookup<T> = { kind: 'found'; value: T } | { kind: 'missing' } | { kind: 'unavailable' };
 
 /** How long public, session-free answers may be reused by the server before it asks the API again (seconds). */
-const PUBLIC_REVALIDATE_S = 60;
+/**
+ * How long a shared server-side copy of public data may be reused. Short, because an advocate's own saves purge it at
+ * once through POST /api/revalidate (tags below); this is only the backstop for changes made elsewhere (an admin
+ * verifying someone).
+ */
+const PUBLIC_REVALIDATE_S = 10;
+export const DIRECTORY_TAG = 'directory';
+export const lawyerTag = (slug: string) => `lawyer:${slug}`;
 
 /**
  * Headers that tell the API this request comes from our own server (INTERNAL_API_SECRET, server-side only: it must
@@ -45,15 +52,19 @@ async function lookup<T>(
   forwardSession: boolean,
   extraHeaders: Record<string, string> = {},
   revalidate?: number,
+  tags?: string[],
 ): Promise<Lookup<T>> {
   if (!API_URL) return { kind: 'unavailable' };
+  // A copy kept in Next's shared data cache is served to every visitor, so it must never be built from one person's
+  // cookie. Signed-in lookups are always uncached.
+  if (forwardSession && revalidate) throw new Error('A cached server fetch must not carry a session cookie.');
   try {
     const headers: Record<string, string> = { accept: 'application/json', ...extraHeaders, ...(await internalHeaders(!revalidate)) };
     if (forwardSession) {
       const cookie = (await cookies()).toString();
       if (cookie) headers.cookie = cookie;
     }
-    const res = await fetch(`${API_URL}${path}`, revalidate ? { headers, next: { revalidate } } : { headers, cache: 'no-store' });
+    const res = await fetch(`${API_URL}${path}`, revalidate ? { headers, next: { revalidate, tags } } : { headers, cache: 'no-store' });
     if (res.status === 404) return { kind: 'missing' };
     if (!res.ok) return { kind: 'unavailable' };
     return { kind: 'found', value: (await res.json()) as T };
@@ -64,7 +75,7 @@ async function lookup<T>(
 
 /** A verified advocate by slug. The API answers 404 for unknown and for unverified advocates. */
 export const fetchLawyer = (slug: string) =>
-  lookup<Lawyer>(`/lawyers/${encodeURIComponent(slug)}`, false, {}, PUBLIC_REVALIDATE_S);
+  lookup<Lawyer>(`/lawyers/${encodeURIComponent(slug)}`, false, {}, PUBLIC_REVALIDATE_S, [lawyerTag(slug), DIRECTORY_TAG]);
 
 /** One page of the public directory plus the total count, cached for PUBLIC_REVALIDATE_S. */
 async function directoryPage(page: number): Promise<{ items: Lawyer[]; total: number } | null> {
@@ -72,7 +83,7 @@ async function directoryPage(page: number): Promise<{ items: Lawyer[]; total: nu
   try {
     const res = await fetch(`${API_URL}/lawyers?page=${page}`, {
       headers: { accept: 'application/json', ...(await internalHeaders(false)) },
-      next: { revalidate: PUBLIC_REVALIDATE_S },
+      next: { revalidate: PUBLIC_REVALIDATE_S, tags: [DIRECTORY_TAG] },
     });
     if (!res.ok) return null;
     const items = (await res.json()) as Lawyer[];
@@ -90,7 +101,7 @@ const DIRECTORY_MAX_PAGES = 10;
  * page arrives with its content instead of drawing a skeleton and asking again. null: the browser loads it itself.
  */
 export async function fetchDirectory(): Promise<{ lawyers: Lawyer[]; cities: string[] } | null> {
-  const [first, cities] = await Promise.all([directoryPage(1), lookup<string[]>('/lawyers/cities', false, {}, PUBLIC_REVALIDATE_S)]);
+  const [first, cities] = await Promise.all([directoryPage(1), lookup<string[]>('/lawyers/cities', false, {}, PUBLIC_REVALIDATE_S, [DIRECTORY_TAG])]);
   if (!first) return null;
   const pages = Math.min(DIRECTORY_MAX_PAGES, Math.ceil(first.total / DIRECTORY_PAGE_SIZE));
   const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => directoryPage(i + 2)));
@@ -105,3 +116,12 @@ export async function fetchDirectory(): Promise<{ lawyers: Lawyer[]; cities: str
  */
 export const fetchConfirmation = (id: string, token?: string) =>
   lookup<BookingConfirmation>(`/bookings/${encodeURIComponent(id)}/confirmation`, true, token ? { 'x-confirmation-token': token } : {});
+
+/**
+ * The slug of the signed-in advocate (from their own session cookie), or null. Never cached: it is per person, and
+ * POST /api/revalidate uses it to decide which public pages to purge, so it must come from the API, not the caller.
+ */
+export async function fetchOwnSlug(): Promise<string | null> {
+  const out = await lookup<{ slug?: string }>('/me/profile', true);
+  return out.kind === 'found' && out.value.slug ? out.value.slug : null;
+}

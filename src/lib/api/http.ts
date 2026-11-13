@@ -34,8 +34,12 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? '').trim().repla
 /** True when the backend URL is an absolute http(s) URL. Without it no request is ever sent (relative URLs would hit the frontend itself). */
 export const API_CONFIGURED = /^https?:\/\/[^/\s]+/i.test(API_URL);
 
-/** Every API call gives up after this long, then (for reads) is tried again. */
+/** A read gives up after this long, then is tried again. */
 export const REQUEST_TIMEOUT_MS = 10_000;
+/** A write waits longer: on a sleeping free-tier server the first request can take 30+ seconds, and it is not retried. */
+export const WRITE_TIMEOUT_MS = 30_000;
+/** A write still pending after this long turns on the "waking up" banner. */
+const WRITE_WAKING_AFTER_MS = 6_000;
 /** Total attempts for a read (GET/HEAD): the first try plus two retries. */
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 1_000;
@@ -53,14 +57,26 @@ async function isTransientStatus(res: Response): Promise<boolean> {
 }
 
 /**
- * One attempt with a 10 second timeout. The timer covers the wait for the response headers; a file body that is
+ * The browser may keep a copy only of the public directory (GET /lawyers, /lawyers/cities, /lawyers/{slug}), and then
+ * only as long as the API's own Cache-Control allows. Everything else (the session, every signed-in route, bookable
+ * times) is never stored by the browser or anything between it and the API.
+ */
+function cachePolicy(path: string, init: RequestInit): RequestCache {
+  const method = (init.method ?? 'GET').toUpperCase();
+  const route = path.split('?')[0];
+  const publicDirectory = method === 'GET' && /^\/lawyers(\/[^/]+)?$/.test(route);
+  return publicDirectory ? 'default' : 'no-store';
+}
+
+/**
+ * One attempt with a timeout. The timer covers the wait for the response headers; a file body that is
  * already streaming is not cut off.
  */
-async function attempt(path: string, init: RequestInit): Promise<Response> {
+async function attempt(path: string, init: RequestInit, timeoutMs: number): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(`${API_URL}${path}`, { credentials: 'include', ...init, signal: controller.signal });
+    return await fetch(`${API_URL}${path}`, { credentials: 'include', cache: cachePolicy(path, init), ...init, signal: controller.signal });
   } catch {
     if (controller.signal.aborted) throw new ApiError('timeout', 'The server is taking too long to respond. It may be waking up.');
     throw new ApiError('network_error', 'Could not reach NyayLink. Check your connection and try again.');
@@ -82,13 +98,16 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   const method = (init.method ?? 'GET').toUpperCase();
   const read = method === 'GET' || method === 'HEAD';
   const attempts = read ? MAX_ATTEMPTS : 1;
+  const timeoutMs = read ? REQUEST_TIMEOUT_MS : WRITE_TIMEOUT_MS;
+  // A write has no retries, so say "waking up" while it is slow instead of when it has already failed.
+  const wakingTimer = read ? undefined : setTimeout(() => setApiStatus({ waking: true }), WRITE_WAKING_AFTER_MS);
   let res: Response | undefined;
   let failure: ApiError | undefined;
 
   for (let n = 1; n <= attempts; n++) {
     failure = undefined;
     try {
-      res = await attempt(path, init);
+      res = await attempt(path, init, timeoutMs);
       if (read && n < attempts && (await isTransientStatus(res))) {
         failure = new ApiError('network_error', 'Could not reach NyayLink. Check your connection and try again.', res.status);
       }
@@ -102,6 +121,7 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
     }
   }
 
+  clearTimeout(wakingTimer);
   setApiStatus({ waking: false });
   if (failure || !res) {
     if (read) setApiStatus({ unreachable: true });
@@ -126,9 +146,22 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
 
 /** Fired after sign-in / sign-out so useSession() re-reads the session. Same name as the mock's. */
 const SESSION_EVENT = 'nyaylink:session-change';
-const sessionChanged = () => {
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event(SESSION_EVENT));
+/**
+ * `session` is what the API just answered (a Session after sign-in or signup, null after sign-out). It travels with
+ * the event so useSession() switches to it immediately instead of re-asking and possibly reading a stale answer.
+ */
+const sessionChanged = (session: Session | null) => {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent<Session | null>(SESSION_EVENT, { detail: session }));
 };
+
+/**
+ * After an advocate's profile or hours change, ask the frontend server to drop its shared copies of their public
+ * pages so clients see the change within seconds. Best effort and not awaited: the save itself is already confirmed.
+ */
+function purgePublicPages(): void {
+  if (typeof window === 'undefined') return;
+  void fetch('/api/revalidate', { method: 'POST', credentials: 'include', cache: 'no-store' }).catch(() => undefined);
+}
 
 const get = async <T>(path: string): Promise<T> => (await request(path)).json() as Promise<T>;
 const send = async <T>(method: string, path: string, body?: unknown): Promise<T> => {
@@ -263,31 +296,31 @@ export const httpApi: ApiClient = {
 
   async verifyOtp(phone, code) {
     const out = await send<VerifyOtpResult>('POST', '/auth/otp/verify', { phone, code, role: otpRole.get(phone) ?? 'client' });
-    if (out.session) sessionChanged();
+    if (out.session) sessionChanged(out.session);
     return out;
   },
 
   async signUpClient(data) {
     const session = await send<Session>('POST', '/auth/signup/client', data);
-    sessionChanged();
+    sessionChanged(session);
     return session;
   },
 
   async signUpAdvocate(data) {
     const session = await send<Session>('POST', '/auth/signup/advocate', { ...data, declaration: true });
-    sessionChanged();
+    sessionChanged(session);
     return session;
   },
 
   async signInAdvocate(email, password) {
     const session = await send<Session>('POST', '/auth/login', { email, password });
-    sessionChanged();
+    sessionChanged(session);
     return session;
   },
 
   async signInWithGoogle(idToken, role) {
     const session = await send<Session>('POST', '/auth/google', { idToken, role });
-    sessionChanged();
+    sessionChanged(session);
     return session;
   },
 
@@ -301,7 +334,7 @@ export const httpApi: ApiClient = {
 
   async signOut() {
     await send<void>('POST', '/auth/logout');
-    sessionChanged();
+    sessionChanged(null);
   },
 
   async getSession() {
@@ -323,7 +356,9 @@ export const httpApi: ApiClient = {
   },
 
   async updateProfile(patch) {
-    return send<AdvocateProfile>('PATCH', '/me/profile', patch);
+    const out = await send<AdvocateProfile>('PATCH', '/me/profile', patch);
+    purgePublicPages();
+    return out;
   },
 
   // ---- directory ----
@@ -392,7 +427,9 @@ export const httpApi: ApiClient = {
     return (await get<{ rules: AvailabilityRule[] }>('/me/availability')).rules;
   },
   async setAvailability(rules) {
-    return (await send<{ rules: AvailabilityRule[] }>('PUT', '/me/availability', { rules })).rules;
+    const out = (await send<{ rules: AvailabilityRule[] }>('PUT', '/me/availability', { rules })).rules;
+    purgePublicPages();
+    return out;
   },
 
   // ---- calendar ----

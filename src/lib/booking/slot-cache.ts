@@ -2,9 +2,9 @@ import { api, type SlotDays } from '@/lib/api';
 
 /**
  * Short-lived client cache for bookable times, so flipping between days (or back to a profile) does not refetch.
- * Slots change whenever someone books, so entries live 15 seconds, and a "slot taken" answer clears them.
+ * Slots change whenever someone books, so entries live 5 seconds, and a "slot taken" answer clears them.
  */
-const TTL_MS = 15_000;
+const TTL_MS = 5_000;
 
 interface Entry<T> {
   at: number;

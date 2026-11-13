@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
-import { api, type AvailabilityRule } from '@/lib/api';
+import { api, ApiError, type AvailabilityRule } from '@/lib/api';
 import { useT } from '@/lib/i18n/locale';
 import { Button } from '@/components/primitives/Button';
 import { Notice } from '@/components/primitives/Notice';
@@ -26,8 +26,8 @@ const PRESET: AvailabilityRule[] = [1, 2, 3, 4, 5].flatMap((weekday) => [
 /**
  * The weekly hours clients can book. Slots are 30 minutes; existing bookings are not touched.
  * `saved` is the last confirmed schedule (owned by the dashboard, which also uses it to prompt for hours);
- * the editor works on its own draft and saves optimistically: the schedule counts as saved at once and is
- * put back, with an error, if the server refuses it.
+ * the editor works on its own draft. A save shows a spinner until the server answers; the schedule counts as saved
+ * only then. If it fails the draft stays in the form and the message says so.
  */
 export function AvailabilityPanel({
   saved,
@@ -40,6 +40,7 @@ export function AvailabilityPanel({
   const errorText = useErrorText();
   const [rules, setRules] = useState<AvailabilityRule[] | null>(null);
   const [saving, setSaving] = useState(false);
+  const inFlight = useRef(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const seeded = useRef(false);
 
@@ -61,18 +62,27 @@ export function AvailabilityPanel({
   };
 
   const save = async () => {
-    const draft = rules ?? [];
-    const previous = saved ?? [];
+    if (inFlight.current) return; // one save at a time; the button is disabled as well
+    inFlight.current = true;
     setSaving(true);
-    onSavedChange(draft);
-    setMessage({ tone: 'success', text: t('Availability saved.') });
+    setMessage(null);
     try {
-      const confirmed = await api.setAvailability(draft);
+      const confirmed = await api.setAvailability(rules ?? []);
+      // Only now, with the server's answer, does the schedule count as saved. PUT replaces the whole week, so
+      // saving the same hours twice has the same result as saving them once.
       onSavedChange(confirmed);
+      setMessage({ tone: 'success', text: t('Availability saved.') });
     } catch (e) {
-      onSavedChange(previous);
-      setMessage({ tone: 'danger', text: errorText(e, t('Something went wrong. Please try again.')) });
+      // The edits stay in the form so nothing has to be typed again.
+      const unreachable = e instanceof ApiError && (e.code === 'timeout' || e.code === 'network_error');
+      setMessage({
+        tone: 'danger',
+        text: unreachable
+          ? t("Couldn't save. The server may be waking up. Try again.")
+          : errorText(e, t('Something went wrong. Please try again.')),
+      });
     } finally {
+      inFlight.current = false;
       setSaving(false);
     }
   };
