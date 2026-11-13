@@ -77,7 +77,7 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <article className="space-y-8">
+      <article className="min-w-0 space-y-8">
         <header className="flex items-start gap-5">
           <AdvocateMonogram name={l.name} />
           <div className="min-w-0">
@@ -109,7 +109,13 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
             <Row k={t('Enrollment no.')} mono>{l.enrollmentNumber}</Row>
             <Row k={t('Bar Council')}>{t(barCouncilName(l.barCouncil))}</Row>
             {l.state && <Row k={t('State of practice')}>{t.opt(l.state)}</Row>}
-            <Row k={t('Experience')}>{t('{n} years since enrollment ({year})', { n: years, year: l.enrollmentYear })}</Row>
+            <Row k={t('Experience')}>
+              {years < 1
+                ? t('Enrolled {year}', { year: l.enrollmentYear })
+                : years === 1
+                  ? t('1 year (enrolled {year})', { year: l.enrollmentYear })
+                  : t('{n} years (enrolled {year})', { n: years, year: l.enrollmentYear })}
+            </Row>
             <Row k={t('City')}>{t.opt(l.city)}</Row>
             {l.courts && l.courts.length > 0 && <Row k={t('Courts')}>{l.courts.join(', ')}</Row>}
             <Row k={t('Languages')}>{l.languages.map(languageLabel).join(', ')}</Row>
@@ -130,7 +136,7 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
         </p>
       </article>
 
-      <aside className="space-y-5 lg:sticky lg:top-24">
+      <aside className="min-w-0 space-y-5 lg:sticky lg:top-24">
         <div className="rounded-panel border border-bronze/40 bg-bronze/[0.06] p-5">
           <p className="text-caption text-muted">{t('Indicative fee')}</p>
           <p className="font-display text-h2 text-ink">₹{l.feeInr.toLocaleString('en-IN')}</p>
@@ -139,7 +145,14 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
             {l.feeNotes ? ` ${l.feeNotes}` : ''}
           </p>
         </div>
-        <BookingPanel lawyer={l} />
+        {l.nextAvailableAt ? (
+          <BookingPanel lawyer={l} />
+        ) : (
+          <section aria-labelledby="book-h" className={`${panelCls} p-5 sm:p-6`}>
+            <h2 id="book-h" className="font-display text-h3 font-medium">{t('Request a consultation')}</h2>
+            <p className="mt-3 text-small text-muted">{t("This advocate hasn't opened consultation slots yet.")}</p>
+          </section>
+        )}
       </aside>
     </div>
   );

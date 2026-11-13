@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, USE_MOCKS, type Lawyer } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import {
@@ -17,7 +17,8 @@ import { AdvocateMonogram } from '@/components/booking/AdvocateMonogram';
 import { Navbar } from '@/components/Navbar';
 import { englishFromHindi } from '@/lib/i18n/hi/names';
 import { reasonText } from '@/lib/i18n/reasons';
-import { useT } from '@/lib/i18n/locale';
+import { useLocale, useT } from '@/lib/i18n/locale';
+import { istDateTime } from '@/lib/booking/ist';
 import { Search, SearchX, SlidersHorizontal } from 'lucide-react';
 import { buttonClass, fieldCls } from '@/components/primitives/styles';
 import { Notice } from '@/components/primitives/Notice';
@@ -29,7 +30,7 @@ const FEE_STEPS = [1000, 2000, 3000, 5000];
 
 const selectCls = `${fieldCls} appearance-none [&>option]:bg-raised`;
 
-export function DirectoryView() {
+export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; cities: string[] } }) {
   const t = useT();
   const params = useSearchParams();
   const router = useRouter();
@@ -45,9 +46,12 @@ export function DirectoryView() {
   const maxFee = FEE_STEPS.includes(maxFeeParam) ? maxFeeParam : 0;
   const [query, setQuery] = useState(params.get('q') ?? '');
 
-  const [lawyers, setLawyers] = useState<Lawyer[] | null>(null);
+  // The server sends the unfiltered list; it only counts for the first load of an unfiltered URL.
+  const unfiltered = params.toString() === '';
+  const serverList = useRef(unfiltered ? initial : undefined);
+  const [lawyers, setLawyers] = useState<Lawyer[] | null>(serverList.current?.lawyers ?? null);
   const [error, setError] = useState(false);
-  const [cities, setCities] = useState<string[]>([]);
+  const [cities, setCities] = useState<string[]>(initial?.cities ?? []);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const setParam = useCallback(
@@ -62,6 +66,10 @@ export function DirectoryView() {
   );
 
   const load = useCallback(() => {
+    if (serverList.current) {
+      serverList.current = undefined; // the server already answered this exact view
+      return;
+    }
     setError(false);
     setLawyers(null);
     api
@@ -78,20 +86,11 @@ export function DirectoryView() {
       .catch(() => setError(true));
   }, [city, maxFee, area, language, mode, query, rank]);
 
-  // The city list comes from every listed advocate, so it also includes cities from demo sign-ups.
+  // The city list is its own small request, made at the same time as the list itself.
   useEffect(() => {
-    api
-      .listLawyers()
-      .then((all) => {
-        const byKey = new Map<string, string>();
-        for (const l of all) {
-          const name = l.city.trim();
-          if (name && !byKey.has(name.toLowerCase())) byKey.set(name.toLowerCase(), name);
-        }
-        setCities([...byKey.values()].sort((a, b) => a.localeCompare(b, 'en')));
-      })
-      .catch(() => undefined);
-  }, []);
+    if (initial?.cities.length) return;
+    api.listCities().then(setCities).catch(() => undefined);
+  }, [initial]);
 
   useEffect(() => {
     const id = window.setTimeout(load, query ? 250 : 0);
@@ -237,6 +236,7 @@ function StatusLabel({ status }: { status: Lawyer['verificationStatus'] }) {
 
 function LawyerRow({ lawyer: l, index }: { lawyer: Lawyer; index: number }) {
   const t = useT();
+  const { locale } = useLocale();
   const years = new Date().getFullYear() - l.enrollmentYear;
   const href = `/lawyers/${encodeURIComponent(l.slug ?? l.id)}`;
   return (
@@ -281,9 +281,14 @@ function LawyerRow({ lawyer: l, index }: { lawyer: Lawyer; index: number }) {
             <p className="text-caption text-muted">{t('Indicative fee')}</p>
             <p className="font-display text-h3 text-ink">₹{l.feeInr.toLocaleString('en-IN')}</p>
           </div>
-          <Link href={href} className={buttonClass({ variant: 'secondary', size: 'md' })}>
-            {t('View profile and book')}
-          </Link>
+          <div className="flex flex-col gap-2 lg:items-end">
+            <p className={`text-small ${l.nextAvailableAt ? 'text-ink-soft' : 'text-muted'}`}>
+              {l.nextAvailableAt ? t('Next available: {when}', { when: istDateTime(l.nextAvailableAt, locale) }) : t('No slots open')}
+            </p>
+            <Link href={href} className={buttonClass({ variant: 'secondary', size: 'md' })}>
+              {t('View profile and book')}
+            </Link>
+          </div>
         </div>
       </div>
     </li>

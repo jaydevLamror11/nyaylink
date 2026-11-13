@@ -14,14 +14,16 @@ export function RoleGuard({ role, children }: { role: Role; children: ReactNode 
   const session = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const allowed = session?.role === role;
+  // While the session is still loading the page renders and starts its own requests in parallel with the session
+  // check, instead of waiting for it first. A signed-out or wrong-role visitor is redirected as soon as it answers.
+  const allowed = session === undefined || session?.role === role;
   const isLoginAlias = pathname === '/dashboard/login';
 
   useEffect(() => {
-    if (session === undefined || allowed || isLoginAlias) return;
+    if (session === undefined || session?.role === role || isLoginAlias) return;
     if (session) router.replace(homeForRole(session.role));
     else router.replace(`/login?role=${role === 'admin' ? 'client' : role}&next=${encodeURIComponent(pathname || homeForRole(role))}`);
-  }, [session, allowed, pathname, router, isLoginAlias, role]);
+  }, [session, pathname, router, isLoginAlias, role]);
 
   if (isLoginAlias) return <>{children}</>;
   if (!allowed) {

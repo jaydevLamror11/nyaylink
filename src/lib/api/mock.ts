@@ -99,6 +99,35 @@ const DEFAULT_RULES: AvailabilityRule[] = [1, 2, 3, 4, 5].map((weekday) => ({ we
 // Like the real directory, only verified advocates are listed or bookable. Demo sign-ups stay pending.
 const allLawyers = () => [...read<StoredAdvocate[]>(ADVOCATES_KEY, []).map(toPublic).reverse(), ...SEED_LAWYERS].filter((l) => l.verificationStatus === 'verified');
 
+/** Free slot starts of a mock advocate on a day (`YYYY-MM-DD`, IST), from their weekly rules minus bookings and the past. */
+function mockSlots(lawyerId: string, date: string): string[] {
+  const day = new Date(`${date}T00:00:00+05:30`);
+  if (Number.isNaN(day.getTime())) throw new ApiError('validation_error', 'Choose a valid date.');
+  const rules = read<AvailabilityRule[]>(availabilityKey(lawyerId), DEFAULT_RULES).filter((r) => r.weekday === day.getUTCDay() || r.weekday === new Date(day.getTime() + 5.5 * 3600e3).getUTCDay());
+  const taken = new Set(read<MockBooking[]>(BOOKINGS_KEY, []).filter((b) => b.advocateId === lawyerId && b.status !== 'declined').map((b) => b.slotStart));
+  const out: string[] = [];
+  for (const r of rules) {
+    const [h1, m1] = r.startTime.split(':').map(Number);
+    const [h2, m2] = r.endTime.split(':').map(Number);
+    for (let m = h1 * 60 + m1; m < h2 * 60 + m2; m += 30) {
+      const iso = `${date}T${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00+05:30`;
+      if (!taken.has(iso) && new Date(iso).getTime() > Date.now()) out.push(iso);
+    }
+  }
+  return out;
+}
+
+/** The lawyer with `nextAvailableAt` filled in from their next 14 days (like the real API). */
+function withNextAvailable(l: Lawyer): Lawyer {
+  const today = new Date(Date.now() + 5.5 * 3600e3);
+  for (let i = 0; i < 14; i++) {
+    const date = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i)).toISOString().slice(0, 10);
+    const first = mockSlots(l.id, date)[0];
+    if (first) return { ...l, nextAvailableAt: first };
+  }
+  return l;
+}
+
 const eventsKey = (userId: string) => `nyaylink:mock:events:${userId}`;
 
 function currentUserId(): string {
@@ -299,25 +328,29 @@ export const mockApi: ApiClient = {
   async getLawyer(slug) {
     const found = allLawyers().find((l) => l.id === slug || l.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === slug);
     if (!found) throw new ApiError('not_found', 'Advocate not found.');
-    return found;
+    return withNextAvailable(found);
   },
 
   async getSlots(lawyerId, date) {
     await delay();
-    const day = new Date(`${date}T00:00:00+05:30`);
-    if (Number.isNaN(day.getTime())) throw new ApiError('validation_error', 'Choose a valid date.');
-    const rules = read<AvailabilityRule[]>(availabilityKey(lawyerId), DEFAULT_RULES).filter((r) => r.weekday === day.getUTCDay() || r.weekday === new Date(day.getTime() + 5.5 * 3600e3).getUTCDay());
-    const taken = new Set(read<MockBooking[]>(BOOKINGS_KEY, []).filter((b) => b.advocateId === lawyerId && b.status !== 'declined').map((b) => b.slotStart));
-    const out: string[] = [];
-    for (const r of rules) {
-      const [h1, m1] = r.startTime.split(':').map(Number);
-      const [h2, m2] = r.endTime.split(':').map(Number);
-      for (let m = h1 * 60 + m1; m < h2 * 60 + m2; m += 30) {
-        const iso = `${date}T${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00+05:30`;
-        if (!taken.has(iso) && new Date(iso).getTime() > Date.now()) out.push(iso);
-      }
-    }
-    return out;
+    return mockSlots(lawyerId, date);
+  },
+
+  async getSlotDays(lawyerId) {
+    await delay();
+    const today = new Date(Date.now() + 5.5 * 3600e3);
+    const days = Array.from({ length: 14 }, (_, i) => {
+      const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i));
+      const date = d.toISOString().slice(0, 10);
+      return { date, slots: mockSlots(lawyerId, date) };
+    });
+    return { days: days.map((d) => ({ date: d.date, count: d.slots.length })), firstSlots: days.find((d) => d.slots.length)?.slots ?? [] };
+  },
+
+  async listCities() {
+    const byKey = new Map<string, string>();
+    for (const l of allLawyers()) if (!byKey.has(l.city.trim().toLowerCase())) byKey.set(l.city.trim().toLowerCase(), l.city.trim());
+    return [...byKey.values()].sort((a, b) => a.localeCompare(b, 'en'));
   },
 
   async createBooking(input) {
@@ -453,7 +486,7 @@ export const mockApi: ApiClient = {
       (filters.practiceArea && l.practiceAreas.includes(filters.practiceArea) ? 40 : 0) +
       (filters.language && l.languages.includes(filters.language) ? 25 : 0) +
       (city && l.city.trim().toLowerCase() === city ? 20 : 0);
-    return matches.map((l, i) => ({ l, i, s: score(l) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.l);
+    return matches.map((l, i) => ({ l, i, s: score(l) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => withNextAvailable(x.l));
   },
   async listEvents() {
     return read<CalendarEvent[]>(eventsKey(currentUserId()), []);

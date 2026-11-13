@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { api, type AvailabilityRule } from '@/lib/api';
 import { useT } from '@/lib/i18n/locale';
@@ -17,17 +17,43 @@ const DAYS: { weekday: number; label: string }[] = [
 ];
 const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 
-/** The weekly hours clients can book. Slots are 30 minutes; existing bookings are not touched. */
-export function AvailabilityPanel() {
+/** Most advocates take consultations on weekdays, before and after court hours. */
+const PRESET: AvailabilityRule[] = [1, 2, 3, 4, 5].flatMap((weekday) => [
+  { weekday, startTime: '10:00', endTime: '13:00' },
+  { weekday, startTime: '16:00', endTime: '19:00' },
+]);
+
+/**
+ * The weekly hours clients can book. Slots are 30 minutes; existing bookings are not touched.
+ * `saved` is the last confirmed schedule (owned by the dashboard, which also uses it to prompt for hours);
+ * the editor works on its own draft and saves optimistically: the schedule counts as saved at once and is
+ * put back, with an error, if the server refuses it.
+ */
+export function AvailabilityPanel({
+  saved,
+  onSavedChange,
+}: {
+  saved: AvailabilityRule[] | null;
+  onSavedChange: (rules: AvailabilityRule[]) => void;
+}) {
   const t = useT();
   const errorText = useErrorText();
   const [rules, setRules] = useState<AvailabilityRule[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
+  const seeded = useRef(false);
 
   useEffect(() => {
-    api.getAvailability().then(setRules).catch(() => setRules([]));
-  }, []);
+    if (saved && !seeded.current) {
+      seeded.current = true;
+      setRules(saved);
+    }
+  }, [saved]);
+
+  const applyPreset = () => {
+    setRules(PRESET.map((r) => ({ ...r })));
+    setMessage({ tone: 'success', text: t('Preset applied. Change any hours you like, then save.') });
+  };
 
   const edit = (i: number, patch: Partial<AvailabilityRule>) => {
     setMessage(null);
@@ -35,12 +61,16 @@ export function AvailabilityPanel() {
   };
 
   const save = async () => {
+    const draft = rules ?? [];
+    const previous = saved ?? [];
     setSaving(true);
-    setMessage(null);
+    onSavedChange(draft);
+    setMessage({ tone: 'success', text: t('Availability saved.') });
     try {
-      setRules(await api.setAvailability(rules ?? []));
-      setMessage({ tone: 'success', text: t('Availability saved.') });
+      const confirmed = await api.setAvailability(draft);
+      onSavedChange(confirmed);
     } catch (e) {
+      onSavedChange(previous);
       setMessage({ tone: 'danger', text: errorText(e, t('Something went wrong. Please try again.')) });
     } finally {
       setSaving(false);
@@ -48,12 +78,18 @@ export function AvailabilityPanel() {
   };
 
   return (
-    <section className={`${panelCls} p-5 sm:p-6`} aria-labelledby="avail-h">
+    <section id="availability" className={`${panelCls} scroll-mt-24 p-5 sm:p-6`} aria-labelledby="avail-h">
       <h2 id="avail-h" className="font-display text-h3 font-medium">{t('Weekly availability')}</h2>
       {rules === null ? (
-        <Skeleton className="mt-5 h-32 w-full" />
+        <Skeleton className="mt-5 h-[28rem] w-full" />
       ) : (
         <div className="mt-4 space-y-3">
+          <div className="rounded-control border border-dashed border-line-strong p-3">
+            <Button type="button" variant="secondary" size="sm" onClick={applyPreset}>
+              {t('Weekdays 10:00–13:00 & 16:00–19:00')}
+            </Button>
+            <p className="mt-2 text-caption text-muted">{t('Fills in these hours for Monday to Friday. You can change them before saving.')}</p>
+          </div>
           {DAYS.map((d) => {
             const mine = rules.map((r, i) => ({ r, i })).filter(({ r }) => r.weekday === d.weekday);
             return (
@@ -93,7 +129,7 @@ export function AvailabilityPanel() {
             );
           })}
           {message && <Notice tone={message.tone}>{message.text}</Notice>}
-          <Button size="md" disabled={saving} onClick={save}>{saving ? t('Saving') : t('Save availability')}</Button>
+          <Button size="md" loading={saving} loadingText={t('Saving')} onClick={save}>{t('Save availability')}</Button>
         </div>
       )}
     </section>

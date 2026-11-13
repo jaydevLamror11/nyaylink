@@ -15,6 +15,7 @@ import {
   type Lead,
   type Role,
   type Session,
+  type SlotDays,
   type VaultDocument,
   type VerifyOtpResult,
 } from './types';
@@ -332,12 +333,22 @@ export const httpApi: ApiClient = {
     const first = await searchLawyers({ ...filters, page: 1 });
     const out = [...first.items];
     const pages = Math.min(MAX_PAGES, Math.ceil(first.total / PAGE_SIZE));
-    for (let p = 2; p <= pages; p++) out.push(...(await searchLawyers({ ...filters, page: p })).items);
+    // Pages after the first are independent of each other: ask for them together, not one after another.
+    const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => searchLawyers({ ...filters, page: i + 2 })));
+    for (const r of rest) out.push(...r.items);
     return out;
   },
 
   async getLawyer(slug) {
     return get<Lawyer>(`/lawyers/${seg(slug)}`);
+  },
+
+  async getSlotDays(lawyerId) {
+    return get<SlotDays>(`/lawyers/${seg(lawyerId)}/slot-days`);
+  },
+
+  async listCities() {
+    return get<string[]>('/lawyers/cities');
   },
 
   async getSlots(lawyerId, date) {

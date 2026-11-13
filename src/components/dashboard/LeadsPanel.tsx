@@ -36,12 +36,14 @@ export function LeadsPanel() {
   useEffect(load, [load]);
 
   const replace = (lead: Lead) => setLeads((prev) => (prev ?? []).map((l) => (l.id === lead.id ? lead : l)));
+  const [problem, setProblem] = useState<string | null>(null);
   const open = (leads ?? []).filter((l) => l.status !== 'declined');
 
   return (
     <section className={`${panelCls} p-5 sm:p-6`} aria-labelledby="leads-h">
       <h2 id="leads-h" className="font-display text-h3 font-medium">{t('Consultation requests')}</h2>
       <div className="mt-5 space-y-4">
+        {problem && <Notice tone="danger" role="alert">{problem}</Notice>}
         {error ? (
           <Notice tone="danger">{error}</Notice>
         ) : leads === null ? (
@@ -49,14 +51,16 @@ export function LeadsPanel() {
         ) : open.length === 0 ? (
           <p className="text-small text-muted">{t('No requests yet. New bookings from clients appear here.')}</p>
         ) : (
-          open.map((lead) => <LeadCard key={lead.id} lead={lead} hi={locale === 'hi'} onChange={replace} focused={lead.id === focusId} />)
+          open.map((lead) => <LeadCard key={lead.id} lead={lead} hi={locale === 'hi'} onChange={replace} onProblem={setProblem} focused={lead.id === focusId} />)
         )}
       </div>
     </section>
   );
 }
 
-function LeadCard({ lead, hi, onChange, focused }: { lead: Lead; hi: boolean; onChange: (l: Lead) => void; focused: boolean }) {
+function LeadCard({
+  lead, hi, onChange, onProblem, focused,
+}: { lead: Lead; hi: boolean; onChange: (l: Lead) => void; onProblem: (text: string | null) => void; focused: boolean }) {
   const t = useT();
   const errorText = useErrorText();
   const ref = useRef<HTMLElement>(null);
@@ -68,23 +72,35 @@ function LeadCard({ lead, hi, onChange, focused }: { lead: Lead; hi: boolean; on
   const [busy, setBusy] = useState(false);
   const [declining, setDeclining] = useState(false);
   const [reason, setReason] = useState('');
-  const [problem, setProblem] = useState<string | null>(null);
+  const latest = useRef(0);
 
-  const run = async (fn: () => Promise<Lead>) => {
+  /**
+   * Optimistic update: `optimistic` is shown at once, and replaced by the server's answer. If the server refuses,
+   * the card goes back to how it was and the error appears above the list (the card itself may be gone by then).
+   */
+  const run = async (optimistic: Lead, fn: () => Promise<Lead>) => {
+    const before = lead;
+    const mine = ++latest.current;
     setBusy(true);
-    setProblem(null);
+    onProblem(null);
+    onChange(optimistic);
+    setDeclining(false);
     try {
-      onChange(await fn());
-      setDeclining(false);
+      const confirmed = await fn();
+      if (mine === latest.current) onChange(confirmed);
     } catch (e) {
-      setProblem(errorText(e, t('Something went wrong. Please try again.')));
+      if (mine === latest.current) onChange(before);
+      onProblem(errorText(e, t('Something went wrong. Please try again.')));
     } finally {
-      setBusy(false);
+      if (mine === latest.current) setBusy(false);
     }
   };
 
-  const toggle = (i: number) =>
-    run(() => api.updateChecklist(lead.id, lead.documentChecklist.map((c, j) => (j === i ? { ...c, done: !c.done } : c))));
+  // Ticking a document never waits for the server and never blocks the next tick.
+  const toggle = (i: number) => {
+    const next = lead.documentChecklist.map((c, j) => (j === i ? { ...c, done: !c.done } : c));
+    return run({ ...lead, documentChecklist: next }, () => api.updateChecklist(lead.id, next));
+  };
 
   const mode = lead.booking && CONSULTATION_MODES.find((m) => m.id === lead.booking!.mode);
   const accepted = lead.status === 'accepted';
@@ -131,7 +147,7 @@ function LeadCard({ lead, hi, onChange, focused }: { lead: Lead; hi: boolean; on
           {lead.documentChecklist.map((c, i) => (
             <li key={`${c.label}-${i}`}>
               <label className="flex min-h-11 cursor-pointer items-center gap-3 text-small">
-                <input type="checkbox" checked={c.done} disabled={busy} onChange={() => toggle(i)} className="h-4 w-4 accent-[#8a5a1f]" />
+                <input type="checkbox" checked={c.done} onChange={() => toggle(i)} className="h-4 w-4 accent-[#8a5a1f]" />
                 <span className={c.done ? 'text-muted line-through' : ''}>{c.label}</span>
               </label>
             </li>
@@ -141,11 +157,9 @@ function LeadCard({ lead, hi, onChange, focused }: { lead: Lead; hi: boolean; on
 
       {accepted && <SharedDocuments leadId={lead.id} />}
 
-      {problem && <Notice tone="danger" className="mt-3">{problem}</Notice>}
-
       {lead.status === 'new' && !declining && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button size="md" disabled={busy} onClick={() => run(() => api.acceptLead(lead.id))}>
+          <Button size="md" disabled={busy} onClick={() => run({ ...lead, status: 'accepted' }, () => api.acceptLead(lead.id))}>
             <Check className="h-4 w-4" aria-hidden />
             {t('Accept')}
           </Button>
@@ -157,7 +171,7 @@ function LeadCard({ lead, hi, onChange, focused }: { lead: Lead; hi: boolean; on
           <label className="block text-small text-muted" htmlFor={`decline-${lead.id}`}>{t('Reason (optional, the client may see it)')}</label>
           <input id={`decline-${lead.id}`} className={fieldCls} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
           <div className="flex gap-2">
-            <Button size="md" variant="danger" disabled={busy} onClick={() => run(() => api.declineLead(lead.id, reason))}>{t('Decline request')}</Button>
+            <Button size="md" variant="danger" disabled={busy} onClick={() => run({ ...lead, status: 'declined' }, () => api.declineLead(lead.id, reason))}>{t('Decline request')}</Button>
             <Button size="md" variant="quiet" disabled={busy} onClick={() => setDeclining(false)}>{t('Cancel')}</Button>
           </div>
         </div>

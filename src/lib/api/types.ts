@@ -44,6 +44,8 @@ export interface Lawyer {
   bio?: string;
   /** Why this advocate matched (only with rank=true). Structured, so each language words it itself. */
   reasons?: MatchReason[];
+  /** First free slot in the next 14 days (ISO, IST). Absent when the advocate has no slots open in that time. */
+  nextAvailableAt?: string;
 }
 
 /**
@@ -314,6 +316,12 @@ export interface AdminAdvocate {
   createdAt: string;
 }
 
+export interface SlotDays {
+  days: { date: string; count: number }[];
+  /** Slot starts (ISO) of the first day that has any; empty when no day has a free slot. */
+  firstSlots: string[];
+}
+
 export class ApiError extends Error {
   code: string;
   /** HTTP status when the server answered; undefined for network errors, timeouts and a missing API URL. */
@@ -349,6 +357,13 @@ export interface ApiClient {
   getLawyer(slug: string): Promise<Lawyer>;
   /** Bookable slot starts (ISO) on a day, `YYYY-MM-DD`, up to 14 days ahead. */
   getSlots(lawyerId: string, date: string): Promise<string[]>;
+  /**
+   * The next 14 days (today first) with how many free slots each has, plus the slots of the first day that has any:
+   * one request draws the booking panel's day strip and its first list of times. Backend: GET /lawyers/{id}/slot-days.
+   */
+  getSlotDays(lawyerId: string): Promise<SlotDays>;
+  /** Cities of the listed advocates (for the directory's city filter). Backend: GET /lawyers/cities. */
+  listCities(): Promise<string[]>;
   /** Works signed out. A signed-in client's booking is linked to their account. */
   createBooking(input: BookingInput): Promise<BookingCreated>;
   /** The signed-in client's bookings. */

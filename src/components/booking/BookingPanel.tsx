@@ -2,14 +2,17 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { api, ApiError, type Lawyer } from '@/lib/api';
+import { api, ApiError, type Lawyer, type SlotDays } from '@/lib/api';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
-import { dayParts, istTime, nextDays } from '@/lib/booking/ist';
+import { istTime } from '@/lib/booking/ist';
+import { forgetSlots, getSlotDays, getSlots } from '@/lib/booking/slot-cache';
+import { useSession } from '@/lib/auth/use-session';
 import { documentsNeeded, readIntake, saveConfirmed } from '@/lib/booking/intake';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { Checkbox, Field, PhoneInput, PrimaryButton, TextInput } from '@/components/auth/controls';
 import { Notice } from '@/components/primitives/Notice';
 import { Skeleton } from '@/components/primitives/Skeleton';
+import { DayStrip } from './DayStrip';
 import { chipClass, panelCls } from '@/components/primitives/styles';
 
 const MOBILE = /^[6-9]\d{9}$/;
@@ -28,9 +31,11 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
   const t = useT();
   const { locale } = useLocale();
   const router = useRouter();
-  const days = useRef(nextDays(14)).current;
+  const session = useSession();
 
   const [mode, setMode] = useState(lawyer.modes.length === 1 ? lawyer.modes[0] : '');
+  const [days, setDays] = useState<SlotDays['days'] | null>(null);
+  const [daysFailed, setDaysFailed] = useState(false);
   const [date, setDate] = useState('');
   const [slots, setSlots] = useState<string[] | null>(null);
   const [slotsFailed, setSlotsFailed] = useState(false);
@@ -54,11 +59,12 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
   }, []);
 
   // A signed-in client gets their details filled in.
+  const isClient = session?.role === 'client';
   useEffect(() => {
+    if (!isClient) return;
     let alive = true;
     api
-      .getSession()
-      .then((s) => (s?.role === 'client' ? api.getProfile() : null))
+      .getProfile()
       .then((p) => {
         if (alive && p && !('enrollmentNumber' in p)) {
           setName((cur) => cur || p.name);
@@ -69,15 +75,18 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [isClient]);
 
   const loadSlots = useCallback(
-    (day: string) => {
+    (day: string, first?: string[]) => {
       const request = ++slotRequest.current;
-      setSlots(null);
       setSlotsFailed(false);
-      api
-        .getSlots(lawyer.id, day)
+      if (first) {
+        setSlots(first);
+        return;
+      }
+      setSlots(null);
+      getSlots(lawyer.id, day)
         .then((list) => request === slotRequest.current && setSlots(list))
         .catch(() => {
           if (request !== slotRequest.current) return;
@@ -87,6 +96,22 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
     },
     [lawyer.id],
   );
+
+  // One request draws the day strip and the first day's times; that first open day is chosen for the visitor.
+  const loadDays = useCallback(() => {
+    setDaysFailed(false);
+    getSlotDays(lawyer.id)
+      .then((out) => {
+        setDays(out.days);
+        const firstOpen = out.days.find((d) => d.count > 0);
+        if (firstOpen) {
+          setDate((cur) => cur || firstOpen.date);
+          loadSlots(firstOpen.date, out.firstSlots);
+        }
+      })
+      .catch(() => setDaysFailed(true));
+  }, [lawyer.id, loadSlots]);
+  useEffect(loadDays, [loadDays]);
 
   const pickDate = (day: string) => {
     setDate(day);
@@ -157,7 +182,9 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
     } catch (err) {
       if (err instanceof ApiError && (err.code === 'slot_taken' || err.code === 'slot_unavailable' || err.code === 'date_out_of_range')) {
         setSlot('');
+        forgetSlots(lawyer.id);
         loadSlots(date);
+        getSlotDays(lawyer.id).then((out) => setDays(out.days)).catch(() => undefined);
         setNotice({ tone: 'warning', text: t('That time was just taken. The available times have been refreshed; please choose another.') });
       } else {
         setNotice({ tone: 'danger', text: explain(err) });
@@ -170,7 +197,7 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
   const modeLabel = (m: string) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m);
 
   return (
-    <section id="book" aria-labelledby="book-h" className={`${panelCls} p-5 sm:p-6`}>
+    <section id="book" aria-labelledby="book-h" className={`${panelCls} min-w-0 p-5 sm:p-6`}>
       <h2 id="book-h" className="font-display text-h3 font-medium">
         {t('Request a consultation')}
       </h2>
@@ -204,36 +231,26 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
           {errors.mode && <p className="mt-1.5 text-caption text-danger-deep">{errors.mode}</p>}
         </fieldset>
 
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="mb-2 text-caption text-muted">{t('2. Choose a day')}</legend>
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-            {days.map((d) => {
-              const p = dayParts(d, locale);
-              const on = d === date;
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  data-day={d}
-                  aria-pressed={on}
-                  aria-label={`${p.weekday} ${p.day} ${p.month}`}
-                  onClick={() => pickDate(d)}
-                  className={`flex h-[68px] w-[58px] shrink-0 flex-col items-center justify-center rounded-control border text-small transition-colors duration-base ${
-                    on ? 'border-bronze bg-bronze/10 text-bronze-deep' : 'border-line-strong text-ink hover:border-bronze'
-                  }`}
-                >
-                  <span className="text-caption text-muted">{p.weekday}</span>
-                  <span className="font-display text-h3 leading-none">{p.day}</span>
-                  <span className="text-caption text-muted">{p.month}</span>
-                </button>
-              );
-            })}
-          </div>
+          {daysFailed ? (
+            <p className="text-small text-danger-deep">
+              {t('The available times could not be loaded.')}{' '}
+              <button type="button" onClick={loadDays} className="underline underline-offset-4">
+                {t('Try again')}
+              </button>
+            </p>
+          ) : (
+            <DayStrip days={days} selected={date} onPick={pickDate} />
+          )}
+          {days && !days.some((d) => d.count > 0) && (
+            <p className="mt-2 text-small text-muted">{t('No slots are open in the next 14 days.')}</p>
+          )}
           {errors.date && <p className="mt-1.5 text-caption text-danger-deep">{errors.date}</p>}
         </fieldset>
 
         {date && (
-          <fieldset aria-live="polite">
+          <fieldset aria-live="polite" className="min-w-0">
             <legend className="mb-2 text-caption text-muted">{t('3. Choose a time (IST)')}</legend>
             {slots === null ? (
               <div role="status" aria-label={t('Loading times')} className="grid grid-cols-3 gap-2 sm:grid-cols-4">

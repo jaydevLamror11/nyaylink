@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
-import { api, USE_MOCKS, type AdvocateProfile, type ClientProfile } from '@/lib/api';
+import { CalendarClock, Plus } from 'lucide-react';
+import { api, USE_MOCKS, type AdvocateProfile, type AvailabilityRule, type ClientProfile } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-areas';
 import { languageLabel } from '@/lib/language-options';
@@ -33,9 +33,13 @@ export function DashboardHome() {
   const [profile, setProfile] = useState<AdvocateProfile | null | undefined>(undefined);
   const { events, error } = useEvents();
   const [editing, setEditing] = useState(false);
+  // The saved weekly hours: null while loading. Owned here because an empty schedule also drives the prompt below.
+  const [hours, setHours] = useState<AvailabilityRule[] | null>(null);
 
+  // Profile, hours and events load side by side; none waits for another.
   useEffect(() => {
     api.getProfile().then((p) => setProfile(isAdvocate(p) ? p : null)).catch(() => undefined);
+    api.getAvailability().then(setHours).catch(() => setHours([]));
   }, []);
 
   const now = nowWall();
@@ -56,6 +60,21 @@ export function DashboardHome() {
             reason: profile.rejectionReason?.trim().replace(/[.\s]+$/, '') || t('no reason was recorded'),
           })}
         </Notice>
+      )}
+
+      {hours !== null && hours.length === 0 && (
+        <section aria-labelledby="hours-h" className="nl-fade-up mb-6 flex flex-col gap-4 rounded-panel border border-bronze bg-bronze/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex items-start gap-3.5">
+            <CalendarClock className="mt-0.5 h-6 w-6 shrink-0 text-bronze-deep" aria-hidden />
+            <div>
+              <h2 id="hours-h" className="font-display text-h3 font-medium">{t('Set your consultation hours to start receiving requests')}</h2>
+              <p className="mt-1 text-small text-muted">{t('Clients can only request a consultation in the hours you open. Until then, your profile shows no bookable times.')}</p>
+            </div>
+          </div>
+          <Link href="#availability" className={`${buttonClass({ size: 'md' })} shrink-0`}>
+            {t('Set hours')}
+          </Link>
+        </section>
       )}
 
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -163,7 +182,7 @@ export function DashboardHome() {
             )}
           </section>
 
-          <AvailabilityPanel />
+          <AvailabilityPanel saved={hours} onSavedChange={setHours} />
         </div>
       </div>
       {editing && profile && <ProfileEditor profile={profile} onClose={() => setEditing(false)} onSaved={setProfile} />}
