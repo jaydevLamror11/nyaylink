@@ -149,7 +149,7 @@ To restore, always into a new empty database first, never over production:
    ```bash
    gpg --decrypt nyaylink-2026-01-31.sql.gz.gpg | gunzip > restore.sql
    ```
-4. Load it with a `psql` of the same major version as Neon (17) or newer:
+4. Load it with a `psql` of the same major version as Neon (18) or newer:
    ```bash
    psql "$RESTORE_URL" -v ON_ERROR_STOP=1 -f restore.sql
    ```

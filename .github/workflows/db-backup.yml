@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   backup:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      # Neon's Postgres major version. pg_dump must be the same major version or newer; change this when
-      # the Neon project is upgraded.
-      PG_MAJOR: "17"
+      # Neon's Postgres major version (the server reported 18.7). pg_dump refuses to run against a newer server,
+      # so this must be the same major version or newer; raise it when the Neon project is upgraded.
+      PG_MAJOR: "18"
     steps:
       - name: Install pg_dump ${{ env.PG_MAJOR }}
         run: |
@@ -48,8 +48,14 @@ jobs:
           # postgresql+asyncpg://...?ssl=require  ->  postgresql://...?sslmode=require
           PGURL="${DATABASE_URL_DIRECT_PROD/postgresql+asyncpg:\/\//postgresql:\/\/}"
           PGURL="${PGURL/ssl=require/sslmode=require}"
-          # Backblaze signs requests with the region in its endpoint name (s3.<region>.backblazeb2.com).
-          export AWS_DEFAULT_REGION="$(printf '%s' "${B2_ENDPOINT}" | sed -E 's/^s3\.([^.]+)\.backblazeb2\.com.*/\1/')"
+          # Accept the endpoint with or without a scheme, trailing slash or stray whitespace, and say (without printing
+          # it) when it is not a Backblaze S3 host that exists.
+          B2_HOST="$(printf '%s' "${B2_ENDPOINT}" | tr -d '[:space:]' | sed -E 's#^https?://##; s#/.*$##')"
+          printf '%s' "${B2_HOST}" | grep -Eq '^s3\.[a-z0-9-]+\.backblazeb2\.com$' \
+            || { echo "Secret B2_ENDPOINT is not of the form s3.<region>.backblazeb2.com (host only)"; exit 1; }
+          getent hosts "${B2_HOST}" >/dev/null || { echo "Secret B2_ENDPOINT does not resolve in DNS: check the region in it"; exit 1; }
+          # Backblaze signs requests with the region in its endpoint name.
+          export AWS_DEFAULT_REGION="$(printf '%s' "${B2_HOST}" | sed -E 's/^s3\.([^.]+)\.backblazeb2\.com$/\1/')"
           NAME="nyaylink-$(date -u +%Y-%m-%d).sql.gz.gpg"
           "/usr/lib/postgresql/${PG_MAJOR}/bin/pg_dump" --no-owner "${PGURL}" \
             | gzip \
@@ -58,5 +64,5 @@ jobs:
           test -s "${NAME}" || { echo "Backup file is empty"; exit 1; }
           echo "Backup size: $(stat -c %s "${NAME}") bytes"
           # The AWS CLI v2 is preinstalled on GitHub's ubuntu runners.
-          aws s3 cp "${NAME}" "s3://${B2_BUCKET}/${NAME}" --endpoint-url "https://${B2_ENDPOINT}" --only-show-errors
+          aws s3 cp "${NAME}" "s3://${B2_BUCKET}/${NAME}" --endpoint-url "https://${B2_HOST}" --only-show-errors
           echo "Uploaded ${NAME}"
