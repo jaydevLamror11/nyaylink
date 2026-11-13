@@ -103,11 +103,11 @@ Render (backend). Secrets are marked (s).
 | `OTP_DEMO_CODE` (s) | only when demo mode is on; not `123456` |
 | `PYTHON_VERSION` | `3.13.5` (already in `render.yaml`) |
 
-Vercel (frontend).
+Vercel (frontend). `NEXT_PUBLIC_*` values reach the browser only where the code reads them literally (`process.env.NEXT_PUBLIC_API_BASE_URL`); never read them as `process.env[name]` or by destructuring `process.env`.
 
 | Variable | Value |
 |---|---|
-| `NEXT_PUBLIC_API_BASE_URL` | `https://api.nyay.link` |
+| `NEXT_PUBLIC_API_BASE_URL` | `https://api.nyay.link`. Set it for both Production and Preview. It is inlined into the browser bundle at build time, so changing it needs a new build (redeploy without the build cache), and a production build without it fails on purpose |
 | `NEXT_PUBLIC_USE_MOCKS` | `false` (anything other than `true` uses the real API) |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | same Google client id as `GOOGLE_OAUTH_CLIENT_ID` |
 | `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | AI providers (any left empty is skipped) |

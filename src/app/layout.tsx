@@ -7,6 +7,7 @@ import {
   Public_Sans,
 } from 'next/font/google';
 import './globals.css';
+import { ApiStatusBanner } from '@/components/ApiStatusBanner';
 import { LocaleProvider } from '@/lib/i18n/locale';
 import { metaText, resolveLocale } from '@/lib/i18n/server';
 
@@ -54,6 +55,7 @@ export default async function RootLayout({
       <body className="min-h-screen bg-paper text-ink antialiased selection:bg-bronze/25 selection:text-ink">
         <LocaleProvider initial={locale} detected={detected}>
           {children}
+          <ApiStatusBanner />
         </LocaleProvider>
       </body>
     </html>
