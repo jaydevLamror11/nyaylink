@@ -279,7 +279,7 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
                       setSlot(s);
                       setErrors((e) => ({ ...e, slot: undefined }));
                     }}
-                    className={chipClass(slot === s, 'justify-center px-2')}
+                    className={chipClass(slot === s, 'justify-center whitespace-nowrap px-2')}
                   >
                     {istTime(s, locale)}
                   </button>

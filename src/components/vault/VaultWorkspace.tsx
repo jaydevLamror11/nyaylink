@@ -2,6 +2,7 @@
 
 import { Notice } from '@/components/primitives/Notice';
 
+import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
 import { ChevronDown, FolderLock, Plus, Search, Upload } from 'lucide-react';
 import { DOCUMENTS_REMOTE, type AppRole, type VaultDocument } from '@/lib/api';
@@ -15,7 +16,8 @@ import { downloadDocument } from './download';
 import { DocumentRow } from './DocumentRow';
 import { EditDialog } from './EditDialog';
 import { buttonClass, chipClass, fieldCls, panelCls } from '@/components/primitives/styles';
-import { PreviewDialog } from './PreviewDialog';
+// The preview (PDF, image and text rendering) is only needed once someone opens a file.
+const PreviewDialog = dynamic(() => import('./PreviewDialog').then((m) => m.PreviewDialog), { ssr: false });
 import { Skeleton, SkeletonRows } from '@/components/primitives/Skeleton';
 
 const NONE: VaultDocument[] = [];
