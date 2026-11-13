@@ -70,13 +70,15 @@ Unit tests run anywhere. API tests use a fake Redis, fake object storage and a m
 
 **Frontend (Vercel).** Set the Vercel variables below and deploy the `main` branch.
 
-**Startup checks.** With `ENVIRONMENT=production` the app refuses to start, logging which setting is wrong (never its value), when: a required setting is missing; `FRONTEND_ORIGIN` has any entry that is not an https origin (it may be a comma-separated list; see below); `COOKIE_DOMAIN` is unset; `GOOGLE_OAUTH_CLIENT_ID` is unset; or `OTP_DEMO_MODE` is on and `OTP_DEMO_CODE` is empty or `123456`.
+**Startup checks.** With `ENVIRONMENT=production` the app refuses to start, logging which setting is wrong (never its value), when: a required setting is missing; `FRONTEND_ORIGIN` has any entry that is not an https origin (it may be a comma-separated list; see below); `COOKIE_DOMAIN` is unset; `GOOGLE_OAUTH_CLIENT_ID` is unset; `INTERNAL_API_SECRET` is unset; or `OTP_DEMO_MODE` is on and `OTP_DEMO_CODE` is empty or `123456`.
 
 **Several frontend origins.** `FRONTEND_ORIGIN` is one origin or a comma-separated list, for example `https://www.nyay.link,https://nyay.link,https://preview.nyay.link`. Every entry is allowed by CORS (with credentials); the first is the one used in links the API sends. In production each entry must be `https://host[:port]` with no path. The session cookie is shared across subdomains through `COOKIE_DOMAIN` (`.nyay.link`); an origin outside that domain can call the API with CORS but will not receive the cookie.
 
 **Access logs.** The API does not use uvicorn's access log, which records the full request target including the query string (for example `/lawyers?query=...`). `render.yaml` starts uvicorn with `--no-access-log` (and the app silences uvicorn's access logger even if the flag is forgotten). Instead `app/core/accesslog.py` logs one line per request: `GET /lawyers/some-slug 200 12ms`: method, path without the query, status, duration. No headers, bodies or client IPs. When you run uvicorn yourself, add `--no-access-log`.
 
 **Real client IPs.** Rate limits use the Nth entry from the right of `X-Forwarded-For`, N = `TRUSTED_PROXY_COUNT`. Render adds one hop, so the value is `1`. If you put Cloudflare or another proxy in front of Render, check the value (see the launch checklist).
+
+**Requests from the Next.js server.** On Vercel every server-side fetch leaves from a shared address, so the per-IP limit would count all visitors together. The frontend therefore sends `X-Internal-Secret` (the value of `INTERNAL_API_SECRET`) on its server-side fetches. The API compares it in constant time; only when it matches does it trust `X-Client-IP` (the visitor's address, taken from Vercel's `x-real-ip`) and rate-limit that visitor alone. Without a valid secret the header is ignored and the `X-Forwarded-For` rule above applies. A valid secret with no `X-Client-IP` (the server fetching cached public data for nobody in particular) uses a separate bucket of 10x the normal allowance (600 a minute on public routes), counted in the API's memory, not Redis. The secret is never logged.
 
 ### Environment variables
 
@@ -94,6 +96,7 @@ Render (backend). Secrets are marked (s).
 | `JWT_SECRET` (s) | long random string |
 | `FILE_ENCRYPTION_KEY` (s) | random 32+ bytes, e.g. `openssl rand -base64 32` |
 | `CLEANUP_SECRET` (s) | long random string, same as the GitHub secret |
+| `INTERNAL_API_SECRET` (s) | `openssl rand -hex 32`; the same value as on Vercel |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (s) | Upstash database |
 | `STORAGE_ENDPOINT_URL`, `STORAGE_REGION`, `STORAGE_ACCESS_KEY_ID` (s), `STORAGE_SECRET_ACCESS_KEY` (s) | Neon Object Storage, production branch |
 | `STORAGE_BUCKET_DOCUMENTS`, `STORAGE_BUCKET_AUDIO` | `documents`, `audio` |
@@ -110,6 +113,7 @@ Vercel (frontend). `NEXT_PUBLIC_*` values reach the browser only where the code 
 | `NEXT_PUBLIC_API_BASE_URL` | `https://api.nyay.link`. Set it for both Production and Preview. It is inlined into the browser bundle at build time, so changing it needs a new build (redeploy without the build cache), and a production build without it fails on purpose |
 | `NEXT_PUBLIC_USE_MOCKS` | `false` (anything other than `true` uses the real API) |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | same Google client id as `GOOGLE_OAUTH_CLIENT_ID` |
+| `INTERNAL_API_SECRET` (s) | the same value as on Render. Server-side only: never give it a `NEXT_PUBLIC_` prefix. Without it the site still works, but all visitors share one rate-limit bucket |
 | `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | AI providers (any left empty is skipped) |
 | `SARVAM_API_KEY`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | speech providers |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | optional, for the AI routes' cooldowns |

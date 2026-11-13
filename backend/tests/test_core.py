@@ -33,7 +33,7 @@ def test_production_cors_is_frontend_only():
         _env_file=None, environment="production", frontend_origin="https://www.nyay.link/",
         cookie_domain=".nyay.link", otp_demo_mode=False, database_url="x", jwt_secret="x", file_encryption_key="x",
         storage_endpoint_url="x", storage_access_key_id="x", storage_secret_access_key="x",
-        upstash_redis_rest_url="x", upstash_redis_rest_token="x", cleanup_secret="x",
+        upstash_redis_rest_url="x", upstash_redis_rest_token="x", cleanup_secret="x", internal_api_secret="x",
         google_oauth_client_id="x.apps.googleusercontent.com",
     )
     assert s.cors_origins == ["https://www.nyay.link"]
@@ -44,7 +44,7 @@ PROD = dict(
     _env_file=None, environment="production", frontend_origin="https://www.nyay.link", cookie_domain=".nyay.link",
     database_url="x", jwt_secret="x", file_encryption_key="x", storage_endpoint_url="x", storage_access_key_id="x",
     storage_secret_access_key="x", upstash_redis_rest_url="x", upstash_redis_rest_token="x", cleanup_secret="x",
-    google_oauth_client_id="x.apps.googleusercontent.com",
+    internal_api_secret="x", google_oauth_client_id="x.apps.googleusercontent.com",
 )
 
 
@@ -68,6 +68,7 @@ def test_production_refuses_unsafe_settings():
     assert "COOKIE_DOMAIN" in _refused(cookie_domain=None)
     assert "FRONTEND_ORIGIN" in _refused(frontend_origin="http://www.nyay.link")
     assert "GOOGLE_OAUTH_CLIENT_ID" in _refused(google_oauth_client_id=None)
+    assert "INTERNAL_API_SECRET" in _refused(internal_api_secret=None)
 
 
 def test_a_refused_start_reports_names_never_values(monkeypatch, caplog):
@@ -79,7 +80,7 @@ def test_a_refused_start_reports_names_never_values(monkeypatch, caplog):
     monkeypatch.setenv("JWT_SECRET", "super-secret-jwt-value-9f3")
     monkeypatch.setenv("DATABASE_URL", "postgresql://user:hunter2pw@host/db")
     monkeypatch.setenv("FRONTEND_ORIGIN", "http://insecure.example")
-    for k, v in {"FILE_ENCRYPTION_KEY": "k", "CLEANUP_SECRET": "c", "COOKIE_DOMAIN": ".example", "GOOGLE_OAUTH_CLIENT_ID": "g",
+    for k, v in {"FILE_ENCRYPTION_KEY": "k", "CLEANUP_SECRET": "c", "INTERNAL_API_SECRET": "i", "COOKIE_DOMAIN": ".example", "GOOGLE_OAUTH_CLIENT_ID": "g",
                  "STORAGE_ENDPOINT_URL": "e", "STORAGE_ACCESS_KEY_ID": "a", "STORAGE_SECRET_ACCESS_KEY": "s",
                  "UPSTASH_REDIS_REST_URL": "u", "UPSTASH_REDIS_REST_TOKEN": "t", "OTP_DEMO_MODE": "false"}.items():
         monkeypatch.setenv(k, v)

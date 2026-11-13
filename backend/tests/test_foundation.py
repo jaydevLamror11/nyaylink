@@ -86,7 +86,7 @@ def test_api_docs_exist_only_in_development():
     prod = TestClient(create_app(Settings(
         _env_file=None, environment="production", frontend_origin="https://www.nyay.link", cookie_domain=".nyay.link",
         database_url="x", jwt_secret="x", file_encryption_key="x", storage_endpoint_url="x", storage_access_key_id="x",
-        storage_secret_access_key="x", upstash_redis_rest_url="x", upstash_redis_rest_token="x", cleanup_secret="x",
+        storage_secret_access_key="x", upstash_redis_rest_url="x", upstash_redis_rest_token="x", cleanup_secret="x", internal_api_secret="x",
         google_oauth_client_id="g", otp_demo_mode=False,
     )), raise_server_exceptions=False)
     for path in ("/docs", "/openapi.json", "/redoc"):
@@ -109,7 +109,7 @@ def test_production_cors_is_the_frontend_only():
     s = Settings(
         _env_file=None, environment="production", frontend_origin="https://www.nyay.link", cookie_domain=".nyay.link",
         database_url="x", jwt_secret="x", file_encryption_key="x", storage_endpoint_url="x", storage_access_key_id="x",
-        storage_secret_access_key="x", upstash_redis_rest_url="x", upstash_redis_rest_token="x", cleanup_secret="x",
+        storage_secret_access_key="x", upstash_redis_rest_url="x", upstash_redis_rest_token="x", cleanup_secret="x", internal_api_secret="x",
         google_oauth_client_id="g", otp_demo_mode=False,
     )
     assert s.cors_origins == ["https://www.nyay.link"]

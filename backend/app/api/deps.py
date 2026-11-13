@@ -1,3 +1,5 @@
+import hmac
+import ipaddress
 import uuid
 from datetime import datetime, timezone
 
@@ -15,6 +17,7 @@ from app.models import AdvocateProfile, User
 from app.services import ratelimit
 
 SESSION_COOKIE = "nl_session"
+SERVER_BUCKET = "internal-server"  # not an address: client_ip() returns it for a valid secret with no visitor named
 
 
 def settings_dep() -> Settings:
@@ -44,13 +47,42 @@ def audio_store_dep() -> ObjectStore:
         raise AppError(503, "service_unavailable", "File storage is temporarily unavailable.") from None
 
 
-def client_ip(request: Request) -> str:
-    """Client address as seen by our outermost trusted proxy.
+# A server bucket (no visitor named) gets this many times the normal per-IP allowance: 60/min becomes 600/min.
+SERVER_BUCKET_FACTOR = 10
 
-    Each trusted proxy appends the address it received the request from, so with N trusted proxies the
-    client is the Nth entry from the right. Entries further left are supplied by the client and can be
-    spoofed, so they are never used.
+
+def is_internal(request: Request) -> bool:
+    """True when the request carries the shared secret of our own Next.js server (constant-time comparison)."""
+    secret = get_settings().internal_api_secret
+    sent = request.headers.get("x-internal-secret")
+    if not secret or not sent:
+        return False
+    return hmac.compare_digest(sent.encode(), secret.encode())
+
+
+def _named_visitor(request: Request) -> str | None:
+    """The visitor address the Next.js server reports in X-Client-IP, or None. Only read after is_internal()."""
+    raw = (request.headers.get("x-client-ip") or "").strip()
+    try:
+        return str(ipaddress.ip_address(raw))
+    except ValueError:
+        return None
+
+
+def client_ip(request: Request) -> str:
+    """Who to rate-limit.
+
+    Our own Next.js server (valid X-Internal-Secret) names the real visitor in X-Client-IP, because on Vercel every
+    server-side fetch would otherwise share one address. Without a valid secret that header is ignored, and the
+    address is the one our outermost trusted proxy saw: each trusted proxy appends the address it received the
+    request from, so with N trusted proxies the client is the Nth entry from the right. Entries further left are
+    supplied by the client and can be spoofed, so they are never used.
     """
+    if is_internal(request):
+        visitor = _named_visitor(request)
+        if visitor:
+            return visitor
+        return SERVER_BUCKET
     peer = request.client.host if request.client else "unknown"
     n = get_settings().trusted_proxy_count
     forwarded = request.headers.get("x-forwarded-for")
@@ -60,22 +92,31 @@ def client_ip(request: Request) -> str:
     return hops[-n] if len(hops) >= n else hops[0] if hops else peer
 
 
+async def _ip_hit(request: Request, redis: Redis, name: str, limit: int, window_s: int, message: str) -> None:
+    ip = client_ip(request)
+    if ip == SERVER_BUCKET:
+        # The server fetching public data for no one in particular: a separate, generous, Redis-free bucket.
+        ratelimit.hit_local(f"{name}:{SERVER_BUCKET}", limit * SERVER_BUCKET_FACTOR, window_s, message)
+        return
+    await ratelimit.hit(redis, f"rl:{name}:{ip}", limit, window_s, message)
+
+
 async def auth_ip_limit(request: Request, redis: Redis = Depends(redis_dep)) -> None:
     """Sign-in, signup and OTP routes: 10 requests per minute per IP."""
-    await ratelimit.hit(redis, f"rl:auth-ip:{client_ip(request)}", 10, 60,
-                        "Too many attempts. Please wait a minute and try again.")
+    await _ip_hit(request, redis, "auth-ip", 10, 60,
+                  "Too many attempts. Please wait a minute and try again.")
 
 
 async def otp_ip_limit(request: Request, redis: Redis = Depends(redis_dep)) -> None:
     """OTP routes also answer "is this number an advocate?", so cap lookups per IP per hour."""
-    await ratelimit.hit(redis, f"rl:otp-ip:{client_ip(request)}", 30, 3600,
-                        "Too many code requests from this network. Please try again later.")
+    await _ip_hit(request, redis, "otp-ip", 30, 3600,
+                  "Too many code requests from this network. Please try again later.")
 
 
 async def auth_ip_limit_light(request: Request, redis: Redis = Depends(redis_dep)) -> None:
     """Session check and logout: 120 requests per minute per IP."""
-    await ratelimit.hit(redis, f"rl:auth-session-ip:{client_ip(request)}", 120, 60,
-                        "Too many requests. Please wait a minute and try again.")
+    await _ip_hit(request, redis, "auth-session-ip", 120, 60,
+                  "Too many requests. Please wait a minute and try again.")
 
 
 def set_session_cookie(response: Response, settings: Settings, user: User) -> None:
@@ -157,14 +198,14 @@ def now_dep() -> datetime:
 
 async def public_ip_limit(request: Request, redis: Redis = Depends(redis_dep)) -> None:
     """Public directory routes: 60 requests per minute per IP."""
-    await ratelimit.hit(redis, f"rl:public-ip:{client_ip(request)}", 60, 60,
-                        "Too many requests. Please wait a minute and try again.")
+    await _ip_hit(request, redis, "public-ip", 60, 60,
+                  "Too many requests. Please wait a minute and try again.")
 
 
 async def booking_ip_limit(request: Request, redis: Redis = Depends(redis_dep)) -> None:
     """Creating bookings: 10 per hour per IP."""
-    await ratelimit.hit(redis, f"rl:booking-ip:{client_ip(request)}", 10, 3600,
-                        "Too many booking requests from this network. Please try again later.")
+    await _ip_hit(request, redis, "booking-ip", 10, 3600,
+                  "Too many booking requests from this network. Please try again later.")
 
 
 def parse_id(raw: str) -> uuid.UUID:

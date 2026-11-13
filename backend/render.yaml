@@ -35,6 +35,8 @@ services:
         sync: false
       - key: CLEANUP_SECRET
         sync: false
+      - key: INTERNAL_API_SECRET
+        sync: false
       - key: UPSTASH_REDIS_REST_URL
         sync: false
       - key: UPSTASH_REDIS_REST_TOKEN

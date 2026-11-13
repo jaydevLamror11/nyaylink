@@ -17,6 +17,7 @@ _REQUIRED_IN_PRODUCTION = (
     "upstash_redis_rest_url",
     "upstash_redis_rest_token",
     "cleanup_secret",
+    "internal_api_secret",
     "frontend_origin",
     "cookie_domain",
     "google_oauth_client_id",
@@ -59,6 +60,8 @@ class Settings(BaseSettings):
     jwt_secret: str | None = None
     file_encryption_key: str | None = None
     cleanup_secret: str | None = None
+    # Shared with the Next.js server (never a NEXT_PUBLIC_ variable). Requests that carry it may name the real visitor in X-Client-IP.
+    internal_api_secret: str | None = None
     admin_emails: str = ""
 
     google_oauth_client_id: str | None = None
