@@ -1,4 +1,8 @@
 import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
+import bundleAnalyzer from '@next/bundle-analyzer';
+
+// `ANALYZE=true npm run build -- --webpack` writes the bundle reports to .next/analyze.
+const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
 
 /**
  * A production build must know where the API is. NEXT_PUBLIC_API_BASE_URL is inlined into the browser bundle at
@@ -32,5 +36,8 @@ function checkApiBaseUrl() {
 /** @type {(phase: string) => import('next').NextConfig} */
 export default function config(phase) {
   if (phase === PHASE_PRODUCTION_BUILD) checkApiBaseUrl();
-  return { reactStrictMode: true };
+  return withBundleAnalyzer({
+    reactStrictMode: true,
+    images: { formats: ['image/avif', 'image/webp'], minimumCacheTTL: 60 * 60 * 24 * 30 },
+  });
 }
