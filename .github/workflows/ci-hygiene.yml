@@ -1,0 +1,21 @@
+name: Repository hygiene
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  no-internal-urls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: No Replit-internal URLs in committed files
+        run: scripts/check-no-internal-urls.sh
+      - name: Lockfile resolves from the public npm registry
+        run: |
+          set -euo pipefail
+          bad="$(grep -o '"resolved": "[^"]*"' package-lock.json | grep -v '"resolved": "https://registry.npmjs.org/' || true)"
+          if [ -n "${bad}" ]; then echo "package-lock.json has resolved URLs outside https://registry.npmjs.org/:"; echo "${bad}" | head -5; exit 1; fi
