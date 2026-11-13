@@ -20,13 +20,16 @@ import { metaText, resolveLocale } from '@/lib/i18n/server';
  */
 // Only the weights the pages use (400, 500, 600). Fonts shown further down the page, or only in Hindi, are not
 // preloaded: they load when first needed, so the first paint is not competing with them for bandwidth.
-const display = Newsreader({ subsets: ['latin'], axes: ['opsz'], style: ['normal', 'italic'], variable: '--nf-display', display: 'swap' });
+const display = Newsreader({ subsets: ['latin'], axes: ['opsz'], style: ['normal'], variable: '--nf-display', display: 'swap' });
+// The italic is used in only a few places (a pull quote), so it is a separate font that is not preloaded; globals.css
+// applies it to `.font-display.italic`.
+const displayItalic = Newsreader({ subsets: ['latin'], axes: ['opsz'], style: ['italic'], variable: '--nf-display-italic', display: 'swap', preload: false });
 const body = Public_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--nf-body', display: 'swap' });
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--nf-mono', display: 'swap', preload: false });
 const devaSerif = Noto_Serif_Devanagari({ subsets: ['devanagari'], weight: ['400', '500'], variable: '--nf-deva-serif', display: 'swap', preload: false });
 const devaSans = Noto_Sans_Devanagari({ subsets: ['devanagari'], weight: ['400', '500', '600'], variable: '--nf-deva-sans', display: 'swap', preload: false });
 
-const fontVars = [display, body, mono, devaSerif, devaSans].map((f) => f.variable).join(' ');
+const fontVars = [display, displayItalic, body, mono, devaSerif, devaSans].map((f) => f.variable).join(' ');
 
 export async function generateMetadata(): Promise<Metadata> {
   return {

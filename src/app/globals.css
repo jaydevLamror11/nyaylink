@@ -47,6 +47,7 @@
   /* Fonts are loaded in layout.tsx. Devanagari glyphs fall through to the Devanagari faces. */
   --font-display: var(--nf-display), var(--nf-deva-serif), 'Noto Serif Devanagari', Georgia, serif;
   --font-body: var(--nf-body), var(--nf-deva-sans), 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-display-italic: var(--nf-display-italic), var(--nf-display), var(--nf-deva-serif), Georgia, serif;
   --font-mono: var(--nf-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
 }
 
@@ -242,4 +243,9 @@ html.nl-lang-swap body {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* Newsreader italic is its own (lazy) font, so italic display text selects it explicitly. */
+.font-display.italic {
+  font-family: var(--font-display-italic);
 }
