@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   backup:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
       # Must match STORAGE_BUCKET_DOCUMENTS on Render.
@@ -53,10 +53,19 @@ jobs:
 
           # Both remotes are configured through environment variables, so no config file (and no secret) is written to disk.
           # The endpoint secrets may or may not include the scheme.
-          case "${NEON_STORAGE_ENDPOINT_PROD}" in http*) NEON_URL="${NEON_STORAGE_ENDPOINT_PROD}" ;; *) NEON_URL="https://${NEON_STORAGE_ENDPOINT_PROD}" ;; esac
-          case "${B2_ENDPOINT}" in http*) B2_URL="${B2_ENDPOINT}" ;; *) B2_URL="https://${B2_ENDPOINT}" ;; esac
-          # Backblaze signs requests with the region in its endpoint name (s3.<region>.backblazeb2.com).
-          B2_REGION="$(printf '%s' "${B2_URL}" | sed -E 's#^https?://s3\.([^.]+)\.backblazeb2\.com.*#\1#')"
+          # Whitespace is stripped, the scheme is optional, and a host that does not exist is reported by name
+          # (never by value) before rclone starts.
+          host_of() { printf '%s' "$1" | tr -d '[:space:]' | sed -E 's#^https?://##; s#/.*$##'; }
+          NEON_HOST="$(host_of "${NEON_STORAGE_ENDPOINT_PROD}")"
+          B2_HOST="$(host_of "${B2_ENDPOINT}")"
+          printf '%s' "${B2_HOST}" | grep -Eq '^s3\.[a-z0-9-]+\.backblazeb2\.com$' \
+            || { echo "Secret B2_ENDPOINT is not of the form s3.<region>.backblazeb2.com (host only)"; exit 1; }
+          getent hosts "${NEON_HOST}" >/dev/null || { echo "Secret NEON_STORAGE_ENDPOINT_PROD does not resolve in DNS"; exit 1; }
+          getent hosts "${B2_HOST}" >/dev/null || { echo "Secret B2_ENDPOINT does not resolve in DNS: check the region in it"; exit 1; }
+          NEON_URL="https://${NEON_HOST}"
+          B2_URL="https://${B2_HOST}"
+          # Backblaze signs requests with the region in its endpoint name.
+          B2_REGION="$(printf '%s' "${B2_HOST}" | sed -E 's/^s3\.([^.]+)\.backblazeb2\.com$/\1/')"
 
           export RCLONE_CONFIG_NEON_TYPE=s3 RCLONE_CONFIG_NEON_PROVIDER=Other RCLONE_CONFIG_NEON_ENV_AUTH=false
           export RCLONE_CONFIG_NEON_ENDPOINT="${NEON_URL}" RCLONE_CONFIG_NEON_REGION="${NEON_STORAGE_REGION_PROD:-auto}"
