@@ -28,7 +28,7 @@ export function ClientHome() {
   const { events, error } = useEvents();
 
   useEffect(() => {
-    api.getProfile().then((p) => setProfile(isClient(p) ? p : null));
+    api.getProfile().then((p) => setProfile(isClient(p) ? p : null)).catch(() => undefined);
   }, []);
 
   const now = nowWall();

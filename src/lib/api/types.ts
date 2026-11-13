@@ -316,9 +316,12 @@ export interface AdminAdvocate {
 
 export class ApiError extends Error {
   code: string;
-  constructor(code: string, message: string) {
+  /** HTTP status when the server answered; undefined for network errors, timeouts and a missing API URL. */
+  status?: number;
+  constructor(code: string, message: string, status?: number) {
     super(message);
     this.code = code;
+    this.status = status;
   }
 }
 

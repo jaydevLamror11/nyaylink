@@ -35,7 +35,7 @@ export function DashboardHome() {
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    api.getProfile().then((p) => setProfile(isAdvocate(p) ? p : null));
+    api.getProfile().then((p) => setProfile(isAdvocate(p) ? p : null)).catch(() => undefined);
   }, []);
 
   const now = nowWall();

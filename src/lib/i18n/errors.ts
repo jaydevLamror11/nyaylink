@@ -13,6 +13,8 @@ const MESSAGES: Record<string, string> = {
   not_found: N('We could not find that.'),
   rate_limited: N('Too many attempts. Please wait a little and try again.'),
   network_error: N('Could not reach NyayLink. Check your connection and try again.'),
+  timeout: N('The server is taking too long to respond. It may be waking up. Please try again in a moment.'),
+  not_configured: N('NyayLink cannot reach its server: the API address is not configured for this site.'),
   request_failed: N('Something went wrong. Please try again.'),
   internal_error: N('Something went wrong. Please try again.'),
   conflict: N('Please try again.'),

@@ -1,4 +1,5 @@
 import { MAX_FILE_BYTES, checkFile, typeOf } from '@/lib/vault/files';
+import { setApiStatus } from './status';
 import {
   ApiError,
   type AdminAdvocate,
@@ -22,16 +23,91 @@ import {
  * Base URL of the FastAPI backend, including any path prefix (e.g. https://host/api-root in the Replit preview).
  * Every ApiClient method is implemented here against the REST contract in AGENTS.md section 9.
  * The session is an httpOnly cookie, so every call uses credentials: "include".
+ *
+ * Next.js replaces NEXT_PUBLIC_* only where the code spells out `process.env.NEXT_PUBLIC_NAME` literally, at build
+ * time. Never read these through process.env[name], a destructured process.env or a config object: in the browser
+ * they would be undefined, and every request would go to the page's own origin.
  */
-export const API_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, '');
+export const API_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
 
-async function request(path: string, init: RequestInit = {}): Promise<Response> {
-  let res: Response;
+/** True when the backend URL is an absolute http(s) URL. Without it no request is ever sent (relative URLs would hit the frontend itself). */
+export const API_CONFIGURED = /^https?:\/\/[^/\s]+/i.test(API_URL);
+
+/** Every API call gives up after this long, then (for reads) is tried again. */
+export const REQUEST_TIMEOUT_MS = 10_000;
+/** Total attempts for a read (GET/HEAD): the first try plus two retries. */
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAY_MS = 1_000;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** A 502/503/504 without the API's own JSON error body comes from a proxy in front of a sleeping or restarting server. */
+async function isTransientStatus(res: Response): Promise<boolean> {
+  if (![502, 503, 504].includes(res.status)) return false;
   try {
-    res = await fetch(`${API_URL}${path}`, { credentials: 'include', ...init });
+    return !(await res.clone().json())?.error?.code;
   } catch {
-    throw new ApiError('network_error', 'Could not reach NyayLink. Check your connection and try again.');
+    return true;
   }
+}
+
+/**
+ * One attempt with a 10 second timeout. The timer covers the wait for the response headers; a file body that is
+ * already streaming is not cut off.
+ */
+async function attempt(path: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(`${API_URL}${path}`, { credentials: 'include', ...init, signal: controller.signal });
+  } catch {
+    if (controller.signal.aborted) throw new ApiError('timeout', 'The server is taking too long to respond. It may be waking up.');
+    throw new ApiError('network_error', 'Could not reach NyayLink. Check your connection and try again.');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * All API traffic goes through here. Reads (GET/HEAD) are retried automatically up to 3 attempts in total when the
+ * server times out, cannot be reached, or a proxy answers 502/503/504; <ApiStatusBanner /> says "waking up" meanwhile.
+ * Writes are tried once: repeating a POST that may already have been processed could book twice or burn an OTP, so
+ * the visitor presses the form's own button again.
+ */
+async function request(path: string, init: RequestInit = {}): Promise<Response> {
+  if (!API_CONFIGURED) {
+    throw new ApiError('not_configured', 'The NyayLink API is not configured (NEXT_PUBLIC_API_BASE_URL is missing).');
+  }
+  const method = (init.method ?? 'GET').toUpperCase();
+  const read = method === 'GET' || method === 'HEAD';
+  const attempts = read ? MAX_ATTEMPTS : 1;
+  let res: Response | undefined;
+  let failure: ApiError | undefined;
+
+  for (let n = 1; n <= attempts; n++) {
+    failure = undefined;
+    try {
+      res = await attempt(path, init);
+      if (read && n < attempts && (await isTransientStatus(res))) {
+        failure = new ApiError('network_error', 'Could not reach NyayLink. Check your connection and try again.', res.status);
+      }
+    } catch (err) {
+      failure = err as ApiError;
+    }
+    if (!failure) break;
+    if (n < attempts) {
+      setApiStatus({ waking: true });
+      await sleep(RETRY_DELAY_MS * n);
+    }
+  }
+
+  setApiStatus({ waking: false });
+  if (failure || !res) {
+    if (read) setApiStatus({ unreachable: true });
+    throw failure ?? new ApiError('network_error', 'Could not reach NyayLink. Check your connection and try again.');
+  }
+  setApiStatus({ unreachable: false });
+
   if (!res.ok) {
     let code = 'request_failed';
     let message = 'Something went wrong. Please try again.';
@@ -42,7 +118,7 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
     } catch {
       /* not JSON */
     }
-    throw new ApiError(code, message);
+    throw new ApiError(code, message, res.status);
   }
   return res;
 }
@@ -59,6 +135,9 @@ const send = async <T>(method: string, path: string, body?: unknown): Promise<T>
   return res.status === 204 ? (undefined as T) : (res.json() as Promise<T>);
 };
 const seg = encodeURIComponent;
+
+/** A 401 means "not signed in": an answer, not an error. */
+const isSignedOut = (err: unknown) => err instanceof ApiError && (err.status === 401 || err.code === 'unauthenticated');
 
 function query(params: Record<string, string | number | boolean | null | undefined>): string {
   const q = new URLSearchParams();
@@ -228,7 +307,7 @@ export const httpApi: ApiClient = {
     try {
       return await get<Session>('/auth/session');
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'unauthenticated') return null;
+      if (isSignedOut(err)) return null;
       throw err;
     }
   },
@@ -237,7 +316,7 @@ export const httpApi: ApiClient = {
     try {
       return await get<AdvocateProfile | ClientProfile>('/me/profile');
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'unauthenticated') return null;
+      if (isSignedOut(err)) return null;
       throw err;
     }
   },
