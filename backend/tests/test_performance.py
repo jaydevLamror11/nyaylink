@@ -74,7 +74,7 @@ async def test_cities_are_distinct_listed_cities_only(client, sm):
 async def test_public_directory_is_cacheable_and_everything_else_is_not(client, sm):
     await make_advocate(sm)
     listing = await client.get("/lawyers")
-    assert listing.headers["cache-control"] == PUBLIC_DIRECTORY == "public, max-age=30, stale-while-revalidate=120"
+    assert listing.headers["cache-control"] == PUBLIC_DIRECTORY == "public, max-age=10, stale-while-revalidate=30"
     slug = listing.json()[0]["slug"]
     assert (await client.get(f"/lawyers/{slug}")).headers["cache-control"] == PUBLIC_DIRECTORY
     # Errors are never cached publicly.

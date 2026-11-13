@@ -8,7 +8,7 @@ from starlette.datastructures import MutableHeaders
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-PUBLIC_DIRECTORY = "public, max-age=30, stale-while-revalidate=120"
+PUBLIC_DIRECTORY = "public, max-age=10, stale-while-revalidate=30"
 PUBLIC_CITIES = "public, max-age=300, stale-while-revalidate=600"
 PRIVATE = "private, no-store"
 
