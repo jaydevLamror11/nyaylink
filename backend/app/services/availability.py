@@ -12,6 +12,8 @@ from app.schemas.base import IST
 
 SLOT = timedelta(minutes=30)
 WINDOW_DAYS = 14  # bookable from today to today + 14 days (IST)
+SHOWN_DAYS = 14  # the booking panel and the directory look at today and the 13 days after it
+SOON_DAYS = 7  # "available soon" (ranking) means a free slot within this many days
 NOT_LIVE = ("cancelled", "declined")  # these statuses free the slot
 
 
@@ -93,7 +95,7 @@ async def free_slots(db: AsyncSession, advocate_id: uuid.UUID, day: date, now: d
 
 
 async def soonest_free_slots(
-    db: AsyncSession, advocate_ids: list[uuid.UUID], now: datetime, days: int = 7
+    db: AsyncSession, advocate_ids: list[uuid.UUID], now: datetime, days: int = SHOWN_DAYS
 ) -> dict[uuid.UUID, datetime | None]:
     """First free slot within the next `days` days (IST) for each advocate, or None."""
     today = ist_today(now)
@@ -113,3 +115,31 @@ async def soonest_free_slots(
                 break
         result[aid] = found
     return result
+
+
+def _free_slots_by_day(
+    rules: list[AvailabilityRule], booked: set[datetime], today: date, days: int, now: datetime
+) -> list[tuple[date, list[datetime]]]:
+    out = []
+    for offset in range(days):
+        day = today + timedelta(days=offset)
+        out.append((day, [s for s in grid_for_day(rules, day) if s > now and s.astimezone(timezone.utc) not in booked]))
+    return out
+
+
+async def free_slots_by_day(
+    db: AsyncSession, advocate_id: uuid.UUID, now: datetime, days: int = SHOWN_DAYS
+) -> list[tuple[date, list[datetime]]]:
+    """Free slots for each of the next `days` days (IST, today first): one rules query and one bookings query in all."""
+    today = ist_today(now)
+    lo = datetime.combine(today, time.min, IST)
+    rules = (await load_rules(db, [advocate_id]))[advocate_id]
+    booked = (await load_live_bookings(db, [advocate_id], lo, lo + timedelta(days=days)))[advocate_id]
+    return _free_slots_by_day(rules, booked, today, days, now)
+
+
+def is_soon(slot: datetime | None, now: datetime) -> datetime | None:
+    """The slot if it falls within the SOON_DAYS window (what ranking counts as "available soon"), else None."""
+    if slot is None:
+        return None
+    return slot if slot.astimezone(IST).date() < ist_today(now) + timedelta(days=SOON_DAYS) else None

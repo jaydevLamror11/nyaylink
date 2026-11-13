@@ -3,7 +3,7 @@ import re
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query, Response
-from sqlalchemy import any_, func, literal, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import now_dep, parse_id, public_ip_limit
@@ -12,7 +12,7 @@ from app.core.db import get_session
 from app.core.errors import AppError
 from app.models import AdvocateProfile, User
 from app.models.enums import CATEGORIES, CONSULT_MODES
-from app.schemas.lawyers import LawyerOut, SlotsOut, lawyer_out
+from app.schemas.lawyers import LawyerOut, SlotDay, SlotDaysOut, SlotsOut, lawyer_out
 from app.services import availability, matching
 
 PAGE_SIZE = 12
@@ -64,11 +64,11 @@ async def list_lawyers(
     stmt = _verified_pair()
     if not rank:
         if category:
-            stmt = stmt.where(literal(category) == any_(AdvocateProfile.specialisations))
+            stmt = stmt.where(AdvocateProfile.specialisations.contains([category]))
         if lang:
-            stmt = stmt.where(literal(lang) == any_(AdvocateProfile.languages))
+            stmt = stmt.where(AdvocateProfile.languages.contains([lang]))
     if mode:
-        stmt = stmt.where(literal(mode) == any_(AdvocateProfile.consult_modes))
+        stmt = stmt.where(AdvocateProfile.consult_modes.contains([mode]))
     if max_fee is not None:
         stmt = stmt.where(AdvocateProfile.consult_fee_inr <= max_fee)
     if query and query.strip():
@@ -86,27 +86,46 @@ async def list_lawyers(
             stmt.order_by(AdvocateProfile.created_at.desc(), AdvocateProfile.id).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE)
         )).all()
         response.headers["X-Total-Count"] = str(total)
-        return [lawyer_out(p, u) for p, u in rows]
+        # One query for the whole page (rules and live bookings of every advocate on it), never one per advocate.
+        next_slot = await availability.soonest_free_slots(db, [p.id for p, _ in rows], now)
+        return [lawyer_out(p, u, next_available_at=next_slot[p.id]) for p, u in rows]
 
     rows = (await db.execute(stmt)).all()
-    soonest = await availability.soonest_free_slots(db, [p.id for p, _ in rows], now)
+    next_slot = await availability.soonest_free_slots(db, [p.id for p, _ in rows], now)
     far = datetime.max.replace(tzinfo=dt.timezone.utc)
     ranked = []
     for p, u in rows:
-        points, reasons = matching.score(p, need, soonest[p.id])
-        ranked.append((-points, soonest[p.id] or far, -p.created_at.timestamp(), str(p.id), p, u, reasons))
+        soon = availability.is_soon(next_slot[p.id], now)  # ranking keeps its 7-day "available soon" window
+        points, reasons = matching.score(p, need, soon)
+        ranked.append((-points, soon or far, -p.created_at.timestamp(), str(p.id), p, u, reasons))
     ranked.sort(key=lambda r: r[:4])
     response.headers["X-Total-Count"] = str(len(ranked))
     window = ranked[(page - 1) * PAGE_SIZE : page * PAGE_SIZE]
-    return [lawyer_out(p, u, reasons) for *_, p, u, reasons in window]
+    return [lawyer_out(p, u, reasons, next_slot[p.id]) for *_, p, u, reasons in window]
+
+
+@router.get("/cities", response_model=list[str])
+async def list_cities(db: AsyncSession = Depends(get_session)):
+    """Distinct cities of the listed (verified) advocates, for the directory's city filter."""
+    rows = await db.execute(
+        select(AdvocateProfile.city).where(AdvocateProfile.verification_status == "verified").distinct()
+    )
+    by_key: dict[str, str] = {}
+    for city in sorted(c for (c,) in rows):  # sorted first, so the spelling kept for a repeated city is stable
+        name = city.strip()
+        if name:
+            by_key.setdefault(name.lower(), name)
+    return sorted(by_key.values(), key=str.lower)
 
 
 @router.get("/{slug}", response_model=LawyerOut, response_model_exclude_none=True)
-async def get_lawyer(slug: str, db: AsyncSession = Depends(get_session)):
+async def get_lawyer(slug: str, db: AsyncSession = Depends(get_session), now: datetime = Depends(now_dep)):
     row = (await db.execute(_verified_pair().where(AdvocateProfile.slug == slug))).first()
     if row is None:
         raise AppError(404, "not_found", "Advocate not found.")
-    return lawyer_out(*row)
+    profile, user = row
+    next_slot = await availability.soonest_free_slots(db, [profile.id], now)
+    return lawyer_out(profile, user, next_available_at=next_slot[profile.id])
 
 
 @router.get("/{lawyer_id}/slots", response_model=SlotsOut)
@@ -124,3 +143,16 @@ async def get_slots(
         raise AppError(404, "not_found", "Advocate not found.")
     availability.check_window(date, now)
     return SlotsOut(date=date.isoformat(), slots=await availability.free_slots(db, profile_id, date, now))
+
+
+@router.get("/{lawyer_id}/slot-days", response_model=SlotDaysOut)
+async def get_slot_days(lawyer_id: str, db: AsyncSession = Depends(get_session), now: datetime = Depends(now_dep)):
+    profile_id = parse_id(lawyer_id)
+    exists = (await db.execute(
+        select(AdvocateProfile.id).where(AdvocateProfile.id == profile_id, AdvocateProfile.verification_status == "verified")
+    )).first()
+    if not exists:
+        raise AppError(404, "not_found", "Advocate not found.")
+    by_day = await availability.free_slots_by_day(db, profile_id, now)
+    first = next((slots for _, slots in by_day if slots), [])
+    return SlotDaysOut(days=[SlotDay(date=d.isoformat(), count=len(slots)) for d, slots in by_day], first_slots=first)

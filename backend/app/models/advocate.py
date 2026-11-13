@@ -18,6 +18,16 @@ class AdvocateProfile(Base):
         CheckConstraint(sql_array_of("specialisations", CATEGORIES), name="specialisations"),
         CheckConstraint(sql_array_of("consult_modes", CONSULT_MODES), name="consult_modes"),
         Index("ix_advocate_profiles_verification_status_city", "verification_status", "city"),
+        # The directory lists verified advocates newest first.
+        Index(
+            "ix_advocate_profiles_verified_created_at",
+            text("created_at DESC"),
+            "id",
+            postgresql_where=text("verification_status = 'verified'"),
+        ),
+        # Category and language filters use array containment (@>), which these indexes serve.
+        Index("ix_advocate_profiles_specialisations_gin", "specialisations", postgresql_using="gin"),
+        Index("ix_advocate_profiles_languages_gin", "languages", postgresql_using="gin"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))

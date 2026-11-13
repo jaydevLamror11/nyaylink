@@ -15,6 +15,8 @@ class Booking(Base):
         CheckConstraint(sql_in("status", BOOKING_STATUSES), name="status"),
         CheckConstraint(sql_in("mode", CONSULT_MODES), name="mode"),
         CheckConstraint("slot_end > slot_start", name="slot_order"),
+        # Calendar and slot lookups: an advocate's bookings in a time range.
+        Index("ix_bookings_advocate_id_slot_start", "advocate_id", "slot_start"),
         # One live booking per advocate per slot; cancelled/declined slots free up.
         Index(
             "uq_bookings_advocate_slot_active",

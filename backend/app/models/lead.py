@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text, func, text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Text, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,6 +15,8 @@ class Lead(Base):
         CheckConstraint(sql_in("status", LEAD_STATUSES), name="status"),
         CheckConstraint(sql_in("category", CATEGORIES), name="category"),
         CheckConstraint(sql_in("urgency", URGENCIES), name="urgency"),
+        # The dashboard lists an advocate's leads, optionally by status, newest first.
+        Index("ix_leads_advocate_id_status_created_at", "advocate_id", "status", text("created_at DESC")),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))

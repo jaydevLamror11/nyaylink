@@ -10,6 +10,9 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 log = logging.getLogger("nyaylink.access")
 
+# A request slower than this is logged as a WARNING (still only method, path, status and duration).
+SLOW_REQUEST_MS = 500
+
 
 def silence_uvicorn_access_log() -> None:
     """Belt and braces: even if the server is started without --no-access-log, uvicorn's own access line is dropped."""
@@ -41,4 +44,7 @@ class AccessLogMiddleware:
         finally:
             ms = (time.perf_counter() - start) * 1000
             # scope["path"] has no query string; it is the decoded path, which holds ids and slugs only.
-            log.info("%s %s %d %.0fms", scope["method"], scope["path"], status, ms)
+            if ms >= SLOW_REQUEST_MS:
+                log.warning("slow request: %s %s %d %.0fms", scope["method"], scope["path"], status, ms)
+            else:
+                log.info("%s %s %d %.0fms", scope["method"], scope["path"], status, ms)

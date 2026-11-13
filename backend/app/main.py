@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.accesslog import AccessLogMiddleware, silence_uvicorn_access_log
 from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
+from app.core.http_cache import CacheControlMiddleware, SelectiveGZipMiddleware
 from app.api.routes import admin, auth, bookings, documents, health, internal, shared_documents, lawyers, leads, me, stubs
 
 
@@ -32,6 +33,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Content-Type", "X-Confirmation-Token"],
         expose_headers=["X-Total-Count", "X-Page", "X-Page-Size"],
     )
+    app.add_middleware(CacheControlMiddleware, root_path=settings.api_root_path)
+    app.add_middleware(SelectiveGZipMiddleware)
     app.add_middleware(AccessLogMiddleware)  # added last, so it is outermost and sees CORS preflights and errors too
     install_error_handlers(app)
 
