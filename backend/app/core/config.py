@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     # Shared with the Next.js server (never a NEXT_PUBLIC_ variable). Requests that carry it may name the real visitor in X-Client-IP.
     internal_api_secret: str | None = None
     groq_api_key: str | None = None
-    groq_llm_models: str = "openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b"
+    groq_llm_models: str = "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b"
     groq_stt_model: str = "whisper-large-v3"
     sarvam_api_key: str | None = None
     sarvam_stt_enabled: bool = True
