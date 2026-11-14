@@ -2,12 +2,14 @@
 
 import { useRef, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { ArrowRight, CalendarDays, Check, FileText, Languages, LockKeyhole } from 'lucide-react';
 import { Mosaic } from '@/components/mosaic/Mosaic';
-import { HoverIllustration } from '@/components/design/HoverIllustration';
 import { buttonClass } from '@/components/primitives/styles';
 import { useLocale } from '@/lib/i18n/locale';
 import { QuestionBox } from './QuestionBox';
+
+const HoverIllustration = dynamic(() => import('@/components/design/HoverIllustration').then(module => module.HoverIllustration));
 
 export function LandingPanel() {
   const { locale } = useLocale();
@@ -38,7 +40,7 @@ export function LandingPanel() {
           <p className="mt-3 text-caption text-muted">{say('A neutral directory. Position is never sold. Final fees are agreed with the advocate.', 'एक निष्पक्ष निर्देशिका। स्थान बेचा नहीं जाता। अंतिम शुल्क अधिवक्ता से तय होता है।')}</p>
         </div>
         <div role="tabpanel" id="journey-panel-2" aria-labelledby="journey-tab-2" hidden={selected!==2} tabIndex={0} className="rounded-control">
-          <div className="flex items-start justify-between gap-4"><h2 className="max-w-[14ch] font-display text-h2 font-semibold">{say('A place for your next steps.', 'आपके अगले कदमों की जगह।')}</h2><HoverIllustration variant="folder" className="hidden lg:block" /></div>
+          <div className="flex items-start justify-between gap-4"><h2 className="max-w-[14ch] font-display text-h2 font-semibold">{say('A place for your next steps.', 'आपके अगले कदमों की जगह।')}</h2>{selected===2 && <HoverIllustration variant="folder" className="hidden lg:block" />}</div>
           <p className="mt-3 text-body text-muted">{say('Keep bookings, documents and the conversations you choose to save together in your account.', 'बुकिंग, दस्तावेज़ और जिन बातचीतों को आप सेव करना चाहें, उन्हें अपने खाते में साथ रखें।')}</p>
           <div className="my-5 flex flex-wrap gap-x-5 gap-y-2 text-small text-forest">{[[FileText,say('Documents','दस्तावेज़')],[CalendarDays,say('Bookings','बुकिंग')],[LockKeyhole,say('Your control','आपका नियंत्रण')]].map(([Icon,label])=>{const I=Icon as typeof FileText;return <span key={String(label)} className="flex items-center gap-2"><I className="h-4 w-4" aria-hidden />{String(label)}</span>;})}</div>
           <Link href="/my-cases" className={buttonClass({size:'md'})}>{say('Open my cases', 'मेरे मामले खोलें')}<ArrowRight className="h-4 w-4" aria-hidden /></Link>

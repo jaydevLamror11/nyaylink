@@ -153,7 +153,7 @@ export function Mosaic({ variant = 'paths', scene = 0, className = '', priority 
       data-mosaic-variant={variant} data-mosaic-scene={scene} data-mosaic-renderer="static" data-mosaic-reason="initial-frame"
       data-mosaic-active="false" data-mosaic-enhanced="false" data-mosaic-word-active="false"
       style={{ aspectRatio: ASPECTS[variant] }}>
-      <Image src={`/mosaic/${variant === 'paths' ? SCENE_VARIANTS[scene] : variant}.png`} alt="" fill sizes="(max-width: 768px) 100vw, 60vw" unoptimized
+      <Image src={`/mosaic/${variant === 'paths' ? SCENE_VARIANTS[scene] : variant}.png`} alt="" fill sizes="(max-width: 768px) 100vw, 60vw"
         className="mosaic-static" draggable={false}
         loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} />
       <canvas ref={canvasRef} className="mosaic-canvas mosaic-webgl" />

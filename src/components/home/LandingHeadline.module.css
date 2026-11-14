@@ -1,0 +1,4 @@
+/* An above-the-fold reveal does not need to download the UI animation runtime. */
+.line { animation: headline-line 480ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes headline-line { from { opacity: .5; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .line { animation: none; } }

@@ -2,7 +2,6 @@
 
 import { useEffect, type RefObject } from 'react';
 import { usePathname } from 'next/navigation';
-import { useReducedMotion } from 'motion/react';
 
 /**
  * Route-scoped opt-in for the later landing implementation. This module is intentionally
@@ -11,9 +10,8 @@ import { useReducedMotion } from 'motion/react';
  */
 export function useLandingMotion<T extends HTMLElement>(root: RefObject<T | null>): void {
   const pathname = usePathname();
-  const reduced = useReducedMotion();
   useEffect(() => {
-    if (pathname !== '/' || reduced !== false || !root.current) return;
+    if (pathname !== '/' || !root.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const hints = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
     if (!window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches || hints.connection?.saveData || navigator.hardwareConcurrency <= 4 || (hints.deviceMemory !== undefined && hints.deviceMemory <= 4)) return;
     const element = root.current;
@@ -74,5 +72,5 @@ export function useLandingMotion<T extends HTMLElement>(root: RefObject<T | null
     // A failed decorative enhancement leaves the complete native page in place.
     void mount().catch(() => undefined);
     return () => { cancelled = true; dispose?.(); };
-  }, [pathname, reduced, root]);
+  }, [pathname, root]);
 }

@@ -13,7 +13,7 @@ import { LocaleProvider } from '@/lib/i18n/locale';
 import { metaText, resolveLocale } from '@/lib/i18n/server';
 
 // Newsreader + Geist. Hindi faces are Unicode-ranged and never preloaded on English pages.
-const display = Newsreader({ subsets: ['latin'], axes: ['opsz'], style: ['normal'], variable: '--nf-display', display: 'swap' });
+const display = Newsreader({ subsets: ['latin'], weight: ['500', '600', '700'], style: ['normal'], variable: '--nf-display', display: 'swap' });
 // The italic is used in only a few places (a pull quote), so it is a separate font that is not preloaded; globals.css
 // applies it to `.font-display.italic`.
 const displayItalic = Newsreader({ subsets: ['latin'], axes: ['opsz'], style: ['italic'], variable: '--nf-display-italic', display: 'swap', preload: false });
