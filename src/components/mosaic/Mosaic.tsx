@@ -1,0 +1,147 @@
+'use client';
+
+import Image from 'next/image';
+import { useEffect, useRef } from 'react';
+import { ASPECTS, overlayMarkup, type MosaicVariant } from './art';
+import { staticReason } from './policy';
+import type { MosaicEngine } from './engine';
+import './mosaic.css';
+
+export interface MosaicProps {
+  variant?: MosaicVariant;
+  className?: string;
+  /** Optional externally supplied volume, 0..1. The artwork never requests microphone access. */
+  volume?: number;
+  /** Inspection mode cannot override reduced-motion, Save-Data or low-resource safeguards. */
+  renderer?: 'auto' | 'canvas' | 'static';
+}
+
+interface Connection extends EventTarget { saveData?: boolean }
+type CapableNavigator = Navigator & { deviceMemory?: number; connection?: Connection };
+
+/** Original tile artwork with a stable, pre-rendered first frame and deferred progressive enhancement. */
+export function Mosaic({ variant = 'paths', className = '', volume = 0, renderer = 'auto' }: MosaicProps) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const engineRef = useRef<MosaicEngine | null>(null);
+  const volumeRef = useRef(volume);
+
+  useEffect(() => {
+    volumeRef.current = volume;
+    engineRef.current?.setVolume(volume);
+  }, [volume]);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    const canvas = canvasRef.current;
+    if (!host || !canvas) return;
+    const navigatorWithHints = navigator as CapableNavigator;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const connection = navigatorWithHints.connection;
+    let disposed = false;
+    let inView = false;
+    let loading = false;
+    let scheduled = false;
+    let cancelDeferred = () => {};
+    let observer: IntersectionObserver | null = null;
+
+    const reason = () => staticReason({
+      reducedMotion: motion.matches,
+      hardwareConcurrency: navigator.hardwareConcurrency,
+      deviceMemory: navigatorWithHints.deviceMemory,
+      saveData: connection?.saveData,
+    }) || (renderer === 'static' ? 'requested-static' : null);
+
+    const park = (why: string) => {
+      cancelDeferred();
+      scheduled = false;
+      engineRef.current?.destroy();
+      engineRef.current = null;
+      host.dataset.mosaicRenderer = 'static';
+      host.dataset.mosaicReason = why;
+      host.dataset.mosaicActive = 'false';
+      host.dataset.mosaicEnhanced = 'false';
+    };
+
+    const reconcile = () => {
+      if (disposed) return;
+      const why = reason();
+      if (why) { park(why); return; }
+      const active = inView && !document.hidden;
+      host.dataset.mosaicActive = String(active);
+      host.dataset.mosaicReason = active ? 'capable-device' : document.hidden ? 'hidden-tab' : 'off-screen';
+      if (engineRef.current) {
+        engineRef.current.setActive(active);
+        return;
+      }
+      if (!active || scheduled || loading) return;
+      scheduled = true;
+      const begin = () => {
+        scheduled = false;
+        if (disposed || reason() || !inView || document.hidden) return;
+        loading = true;
+        // No animation code is fetched until capability policy AND visibility permit it.
+        void import('./engine').then(async ({ createMosaicEngine }) => {
+          if (disposed || reason()) return;
+          const engine = await createMosaicEngine(canvas, host, { variant, renderer });
+          if (disposed || reason()) { engine?.destroy(); return; }
+          if (!engine) { park('renderer-unavailable'); return; }
+          engineRef.current = engine;
+          engine.setVolume(volumeRef.current);
+          engine.setActive(inView && !document.hidden);
+        }).catch(() => park('renderer-unavailable')).finally(() => { loading = false; });
+      };
+      // Two paint opportunities, then idle scheduling: main content always wins first paint.
+      const first = requestAnimationFrame(() => {
+        const second = requestAnimationFrame(() => {
+          if ('requestIdleCallback' in window) {
+            const idle = window.requestIdleCallback(begin, { timeout: 1800 });
+            cancelDeferred = () => window.cancelIdleCallback(idle);
+          } else {
+            const timer = setTimeout(begin, 180);
+            cancelDeferred = () => clearTimeout(timer);
+          }
+        });
+        cancelDeferred = () => cancelAnimationFrame(second);
+      });
+      cancelDeferred = () => cancelAnimationFrame(first);
+    };
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; reconcile(); }, { threshold: .01 });
+      observer.observe(host);
+    } else {
+      // Without an observer keep a static frame rather than an animation that cannot be paused correctly.
+      park('observer-unavailable');
+    }
+    const onVisibility = () => reconcile();
+    document.addEventListener('visibilitychange', onVisibility);
+    motion.addEventListener('change', reconcile);
+    connection?.addEventListener('change', reconcile);
+    const initialReason = reason();
+    if (initialReason) park(initialReason);
+    return () => {
+      disposed = true;
+      cancelDeferred();
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+      motion.removeEventListener('change', reconcile);
+      connection?.removeEventListener('change', reconcile);
+      engineRef.current?.destroy();
+      engineRef.current = null;
+    };
+  }, [variant, renderer]);
+
+  return (
+    <div ref={hostRef} className={`nyaylink-mosaic ${className}`} aria-hidden="true"
+      data-mosaic-variant={variant} data-mosaic-renderer="static" data-mosaic-reason="initial-frame"
+      data-mosaic-active="false" data-mosaic-enhanced="false" data-mosaic-word-active="false"
+      style={{ aspectRatio: ASPECTS[variant] }}>
+      <Image src={`/mosaic/${variant}.png`} alt="" fill sizes="(max-width: 768px) 100vw, 60vw" unoptimized
+        className="mosaic-static" draggable={false} />
+      <canvas ref={canvasRef} className="mosaic-canvas mosaic-webgl" />
+      <canvas className="mosaic-canvas mosaic-fallback" />
+      <div className="mosaic-overlay" dangerouslySetInnerHTML={{ __html: overlayMarkup(variant, true) }} />
+    </div>
+  );
+}

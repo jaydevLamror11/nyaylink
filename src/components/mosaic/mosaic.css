@@ -1,0 +1,45 @@
+.nyaylink-mosaic {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 20px;
+  background: transparent;
+  contain: layout paint;
+}
+.nyaylink-mosaic .mosaic-static,
+.nyaylink-mosaic .mosaic-canvas,
+.nyaylink-mosaic .mosaic-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+.nyaylink-mosaic .mosaic-static { object-fit: fill; opacity: 1; }
+.nyaylink-mosaic .mosaic-canvas { image-rendering: pixelated; opacity: 0; }
+.nyaylink-mosaic .mosaic-overlay { opacity: 0; transition: opacity 600ms ease; }
+.nyaylink-mosaic .mosaic-overlay svg { display: block; width: 100%; height: 100%; }
+.nyaylink-mosaic[data-mosaic-enhanced='true'] .mosaic-static { opacity: 0; }
+.nyaylink-mosaic[data-mosaic-enhanced='true'][data-mosaic-renderer='webgl'] .mosaic-webgl,
+.nyaylink-mosaic[data-mosaic-enhanced='true'][data-mosaic-renderer='canvas'] .mosaic-fallback { opacity: 1; }
+.nyaylink-mosaic[data-mosaic-enhanced='true'] .mosaic-overlay { opacity: 1; }
+.nyaylink-mosaic[data-mosaic-word-active='true'] .mosaic-overlay { opacity: .07; }
+.mosaic-motif { transform-box: fill-box; transform-origin: center; animation: mosaic-turn 72s linear infinite, mosaic-breathe 12s ease-in-out infinite; }
+.mosaic-motif-diamond { animation-duration: 96s, 15s; }
+.mosaic-dotted { animation: mosaic-path 24s linear infinite; }
+.mosaic-particle { animation: mosaic-drift 16s ease-in-out infinite; }
+.nyaylink-mosaic[data-mosaic-active='false'] .mosaic-motif,
+.nyaylink-mosaic[data-mosaic-active='false'] .mosaic-dotted,
+.nyaylink-mosaic[data-mosaic-active='false'] .mosaic-particle { animation-play-state: paused; }
+@keyframes mosaic-turn { to { transform: rotate(360deg); } }
+@keyframes mosaic-breathe { 0%, 100% { opacity: .87; } 50% { opacity: 1; } }
+@keyframes mosaic-path { from { stroke-dashoffset: 52; } to { stroke-dashoffset: 0; } }
+@keyframes mosaic-drift { 0%, 100% { transform: translate(0, 0); opacity: .5; } 50% { transform: translate(4px, -9px); opacity: .85; } }
+@media (prefers-reduced-motion: reduce) {
+  .nyaylink-mosaic .mosaic-canvas,
+  .nyaylink-mosaic .mosaic-overlay { display: none; }
+  .nyaylink-mosaic .mosaic-static { opacity: 1 !important; }
+  .nyaylink-mosaic * { animation: none !important; transition: none !important; }
+}
