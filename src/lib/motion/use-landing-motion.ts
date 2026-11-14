@@ -14,6 +14,8 @@ export function useLandingMotion<T extends HTMLElement>(root: RefObject<T | null
   const reduced = useReducedMotion();
   useEffect(() => {
     if (pathname !== '/' || reduced !== false || !root.current) return;
+    const hints = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    if (!window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches || hints.connection?.saveData || navigator.hardwareConcurrency <= 4 || (hints.deviceMemory !== undefined && hints.deviceMemory <= 4)) return;
     const element = root.current;
     let cancelled = false;
     let dispose: (() => void) | undefined;

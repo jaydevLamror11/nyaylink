@@ -22,9 +22,9 @@ function PublicLanguages() {
   const t = useT();
   return (
     <div className="inline-flex shrink-0 items-center gap-0.5" role="group" aria-label={t('Interface language')}>
-      <button type="button" lang="en" aria-label={t('Read in English')} aria-pressed={locale === 'en'} onClick={() => setLocale('en')} className={`inline-flex h-11 min-w-11 items-center justify-center rounded-control px-2.5 text-small font-medium transition-colors hover:bg-sage ${locale === 'en' ? 'bg-sage text-forest' : 'text-muted'}`}>EN</button>
+      <button type="button" lang="en" aria-label={`${t('Read in English')} (EN)`} aria-pressed={locale === 'en'} onClick={() => setLocale('en')} className={`inline-flex h-11 min-w-11 items-center justify-center rounded-control px-2.5 text-small font-medium transition-colors hover:bg-sage ${locale === 'en' ? 'bg-sage text-forest' : 'text-muted'}`}>EN</button>
       <span aria-hidden className="text-muted">/</span>
-      <button type="button" lang="hi" aria-label={t('Read in Hindi')} aria-pressed={locale === 'hi'} onClick={() => setLocale('hi')} className={`inline-flex h-11 min-w-11 items-center justify-center rounded-control px-2.5 text-small font-medium transition-colors hover:bg-sage ${locale === 'hi' ? 'bg-sage text-forest' : 'text-muted'}`}>हिंदी</button>
+      <button type="button" lang="hi" aria-label={`${t('Read in Hindi')} (हिंदी)`} aria-pressed={locale === 'hi'} onClick={() => setLocale('hi')} className={`inline-flex h-11 min-w-11 items-center justify-center rounded-control px-2.5 text-small font-medium transition-colors hover:bg-sage ${locale === 'hi' ? 'bg-sage text-forest' : 'text-muted'}`}>हिंदी</button>
     </div>
   );
 }

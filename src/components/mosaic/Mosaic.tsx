@@ -12,6 +12,8 @@ export interface MosaicProps {
   /** Stable paths canvas that morphs with the landing journey tabs, without restarting its engine. */
   scene?: MosaicScene;
   className?: string;
+  /** Opt in only for the first above-the-fold landing image; other artwork stays lazy. */
+  priority?: boolean;
   /** Optional externally supplied volume, 0..1. The artwork never requests microphone access. */
   volume?: number;
   /** Inspection mode cannot override reduced-motion, Save-Data or low-resource safeguards. */
@@ -22,7 +24,7 @@ interface Connection extends EventTarget { saveData?: boolean }
 type CapableNavigator = Navigator & { deviceMemory?: number; connection?: Connection };
 
 /** Original tile artwork with a stable, pre-rendered first frame and deferred progressive enhancement. */
-export function Mosaic({ variant = 'paths', scene = 0, className = '', volume = 0, renderer = 'auto' }: MosaicProps) {
+export function Mosaic({ variant = 'paths', scene = 0, className = '', priority = false, volume = 0, renderer = 'auto' }: MosaicProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<MosaicEngine | null>(null);
@@ -91,7 +93,12 @@ export function Mosaic({ variant = 'paths', scene = 0, className = '', volume = 
         // No animation code is fetched until capability policy AND visibility permit it.
         void import('./engine').then(async ({ createMosaicEngine }) => {
           if (disposed || reason()) return;
-          const engine = await createMosaicEngine(canvas, host, { variant, renderer, scene: sceneRef.current });
+          // Handheld GPU/context startup can block the main thread even when drawing is cheap.
+          // Keep desktop auto on WebGL; narrow/coarse-pointer auto uses the existing 2D renderer.
+          // The static policy above always wins before either renderer is initialised.
+          const handheld = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+          const effectiveRenderer = renderer === 'auto' && handheld ? 'canvas' : renderer;
+          const engine = await createMosaicEngine(canvas, host, { variant, renderer: effectiveRenderer, scene: sceneRef.current });
           if (disposed || reason()) { engine?.destroy(); return; }
           if (!engine) { park('renderer-unavailable'); return; }
           engineRef.current = engine;
@@ -147,7 +154,8 @@ export function Mosaic({ variant = 'paths', scene = 0, className = '', volume = 
       data-mosaic-active="false" data-mosaic-enhanced="false" data-mosaic-word-active="false"
       style={{ aspectRatio: ASPECTS[variant] }}>
       <Image src={`/mosaic/${variant === 'paths' ? SCENE_VARIANTS[scene] : variant}.png`} alt="" fill sizes="(max-width: 768px) 100vw, 60vw" unoptimized
-        className="mosaic-static" draggable={false} />
+        className="mosaic-static" draggable={false}
+        loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} />
       <canvas ref={canvasRef} className="mosaic-canvas mosaic-webgl" />
       <canvas className="mosaic-canvas mosaic-fallback" />
       <div className="mosaic-overlay">

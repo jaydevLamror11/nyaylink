@@ -137,12 +137,14 @@ function AskPageContent() {
     if (landingDraft) clearLandingDraft(landingDraft.id);
   }, [landingDraft]);
 
+  const appliedTopic = useRef<string | null>(null);
   // Initial routing based on query params
   useEffect(() => {
     if (queryParam) {
       setDraftTranscript(queryParam);
       setStage('review');
-    } else if (topicParam && !landingDraft) {
+    } else if (topicParam && !landingDraft && appliedTopic.current !== topicParam) {
+      appliedTopic.current = topicParam;
       const topic = landingTopic(topicParam);
       if (topic?.prompt) {
         setDraftTranscript(locale === 'hi' ? topic.promptHi : topic.prompt);
