@@ -13,7 +13,6 @@ import {
   Search,
   Clock,
   Folder,
-  Bell,
   Settings,
 } from 'lucide-react';
 import { api, type AppRole } from '@/lib/api';
@@ -76,7 +75,6 @@ export function DashboardFrame({ role, children }: { role: AppRole; children: Re
   const session = useSession();
   const pathname = usePathname();
   const [signingOut, setSigningOut] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
 
   const signOut = async () => {
     setSigningOut(true);
@@ -184,30 +182,8 @@ export function DashboardFrame({ role, children }: { role: AppRole; children: Re
             <span className="font-medium text-forest">{t(currentNav)}</span>
           </div>
 
-          {/* Right Tools: Search input, Notification Bell, Language Toggle */}
+          {/* Right Tools: Language Toggle & Mobile Controls */}
           <div className="flex items-center gap-3">
-            {/* Search Pill Input */}
-            <div className="relative hidden sm:block w-64 lg:w-72">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t('Search your workspace')}
-                className="h-10 w-full rounded-full border border-line bg-raised pl-9 pr-4 text-small text-ink placeholder:text-muted focus:border-forest focus:outline-none transition-colors"
-              />
-            </div>
-
-            {/* Notification Bell */}
-            <button
-              type="button"
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-sunk hover:text-forest transition-colors"
-              aria-label={t('Notifications')}
-            >
-              <Bell className="h-5 w-5" />
-              <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-brass" />
-            </button>
-
             <LanguageToggle />
 
             {/* Mobile Sign out */}

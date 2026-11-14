@@ -4,25 +4,10 @@ import Link from 'next/link';
 import { useEffect, type MouseEvent, type ReactNode } from 'react';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { useAuthT } from '@/lib/i18n/auth';
-import { N } from '@/lib/i18n/translate';
-import { useT } from '@/lib/i18n/locale';
 import { Toaster } from './toast';
 import { BrandLogo } from '@/components/BrandLogo';
-
-const ASIDE_POINTS = [
-  {
-    title: N('Ask in your own language'),
-    body: N('Describe your situation in Hindi, English or ten other languages. No account is needed to ask.'),
-  },
-  {
-    title: N('Private by default'),
-    body: N('We ask only for what we need. Voice is turned into text and is not recorded.'),
-  },
-  {
-    title: N('A neutral advocate directory'),
-    body: N('Advocates are listed newest first. Position is never sold and profiles cannot advertise.'),
-  },
-];
+import { CourtTabs } from '@/components/decorative/CourtTabs';
+import { PixelArtwork } from '@/components/decorative/PixelArtwork';
 
 interface AuthShellProps {
   children: ReactNode;
@@ -32,7 +17,6 @@ interface AuthShellProps {
 
 export function AuthShell({ children, wide = false, dirty = false }: AuthShellProps) {
   const t = useAuthT();
-  const tr = useT();
 
   useEffect(() => {
     if (!dirty) return;
@@ -55,16 +39,16 @@ export function AuthShell({ children, wide = false, dirty = false }: AuthShellPr
   };
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-hidden bg-paper" onClickCapture={guard}>
+    <div className="relative min-h-[100dvh] w-full bg-paper flex flex-col" onClickCapture={guard}>
       {/* Top Header */}
-      <header className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-8 sm:py-6 border-b border-line bg-paper/95">
+      <header className="relative z-10 flex items-center justify-between px-5 py-4 sm:px-8 border-b border-line bg-paper/95 backdrop-blur-sm">
         <div className="flex items-center">
           <BrandLogo size="md" />
         </div>
         <div className="flex items-center gap-4">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-small text-muted transition-colors hover:text-forest"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-[14px] text-muted transition-colors hover:text-forest font-medium"
           >
             <span aria-hidden>&larr; </span>
             {t.backHome}
@@ -73,33 +57,46 @@ export function AuthShell({ children, wide = false, dirty = false }: AuthShellPr
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="relative z-10 mx-auto flex min-h-[calc(100dvh-88px)] w-full max-w-6xl flex-col items-center justify-center gap-12 px-4 pb-12 pt-6 sm:pt-8 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:px-8">
-        <aside className="hidden max-w-[420px] lg:block" aria-label={tr('About NyayLink')}>
-          <p className="font-display text-h1 font-normal text-forest leading-tight">
-            {tr('Legal help that starts with a conversation.')}
-          </p>
-          <ul className="mt-10 divide-y divide-line-soft border-y border-line-soft">
-            {ASIDE_POINTS.map((p) => (
-              <li key={p.title} className="py-5">
-                <span className="block text-small font-medium text-forest">{tr(p.title)}</span>
-                <span className="mt-1 block text-small text-muted">{tr(p.body)}</span>
-              </li>
-            ))}
-          </ul>
-        </aside>
+      {/* Main Auth Workspace */}
+      <main className="relative z-10 mx-auto flex-1 flex items-center justify-center w-full px-4 py-8 sm:py-12">
+        <div className="w-full max-w-[1080px] flex flex-col lg:flex-row items-center justify-center gap-8 xl:gap-12">
+          {/* Left Form Column */}
+          <div className={`w-full ${wide ? 'max-w-[580px]' : 'max-w-[460px]'}`}>
+            {/* Subtle court-file tabs above the focused card */}
+            <div className="flex justify-end px-4 mb-[-1px]">
+              <CourtTabs className="opacity-90" />
+            </div>
 
-        <div className="flex w-full flex-col items-center lg:w-auto lg:shrink-0">
-          <div
-            className={`nl-fade-up nl-auth-card relative w-full rounded-sheet border border-line bg-raised p-6 shadow-paper sm:p-10 ${
-              wide ? 'sm:w-[560px] sm:max-w-[560px]' : 'sm:w-[440px] sm:max-w-[440px]'
-            }`}
-          >
-            {children}
+            {/* Focused Form Panel */}
+            <div className="nl-fade-up relative w-full rounded-[22px] border border-line bg-raised p-6 sm:p-9 shadow-paper">
+              {children}
+            </div>
+
+            {/* Legal / Privacy Disclaimer */}
+            <p className="mt-4 text-center text-caption text-muted">
+              {t.disclaimer}
+            </p>
           </div>
-          <p className="mt-5 max-w-[440px] text-center text-caption text-muted">{t.disclaimer}</p>
+
+          {/* Right Column: Restrained Reference-Quality Mosaic beside form on Desktop (hidden on mobile) */}
+          <div className="hidden lg:flex flex-col items-center justify-center w-[380px] xl:w-[420px] shrink-0">
+            <div className="w-full">
+              <div className="flex justify-end px-3 mb-[-1px]">
+                <CourtTabs className="opacity-80" />
+              </div>
+              <div className="rounded-[22px] border border-line bg-raised p-3 shadow-paper overflow-hidden">
+                <div className="relative w-full aspect-[4/4.5] rounded-[16px] overflow-hidden border border-line bg-[#0B1C15]">
+                  <PixelArtwork variant="intake" className="w-full h-full" />
+                </div>
+              </div>
+            </div>
+            <p className="mt-4 text-center text-caption tracking-wide text-brass-deep font-medium uppercase">
+              Neutral • Factual • Verified
+            </p>
+          </div>
         </div>
       </main>
+
       <Toaster />
     </div>
   );

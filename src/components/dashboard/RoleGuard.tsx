@@ -14,9 +14,6 @@ export function RoleGuard({ role, children }: { role: Role; children: ReactNode 
   const session = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  // While the session is still loading the page renders and starts its own requests in parallel with the session
-  // check, instead of waiting for it first. A signed-out or wrong-role visitor is redirected as soon as it answers.
-  const allowed = session === undefined || session?.role === role;
   const isLoginAlias = pathname === '/dashboard/login';
 
   // One redirect per page: redirecting again for the same page is how a sign-in used to loop between here and /login.
@@ -31,7 +28,22 @@ export function RoleGuard({ role, children }: { role: Role; children: ReactNode 
   }, [session, pathname, router, isLoginAlias, role]);
 
   if (isLoginAlias) return <>{children}</>;
-  if (!allowed) {
+
+  // Show a calm loading skeleton while checking the session; never flash mock content
+  if (session === undefined) {
+    return (
+      <div className="min-h-[100dvh] bg-paper px-6 py-24 flex items-center justify-center" aria-busy="true">
+        <div className="flex flex-col items-center gap-3">
+          <svg className="nl-spin h-7 w-7 text-forest" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="12" cy="12" r="10" strokeDasharray="32" strokeDashoffset="12" />
+          </svg>
+          <span className="font-display text-small text-forest">Loading workspace…</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (session?.role !== role) {
     return (
       <div className="min-h-[100dvh] bg-paper px-6 py-24" aria-busy="true">
         <div className="mx-auto max-w-3xl space-y-4">
