@@ -1,0 +1,272 @@
+{
+  "mode": "Approved offline field fallback; no shader initialisation in ambient static mode.",
+  "classification": "Actual lossless WebP pixels, nearest RGB colour among the exported five-green/sage/gold/ivory palette. Counts include every pixel, not hand-selected regions.",
+  "palette": {
+    "deep": "#082018",
+    "shadow": "#102820",
+    "forest": "#183828",
+    "green": "#204030",
+    "moss": "#405848",
+    "sage": "#8A9475",
+    "gold": "#A1864F",
+    "goldLight": "#AC9159",
+    "ivory": "#E8E0CC",
+    "surface": "#E8E0CC"
+  },
+  "referenceSampling": {
+    "file": "docs/redesign/landing-reference.png",
+    "crop": {
+      "left": 52,
+      "top": 598,
+      "width": 543,
+      "height": 285
+    },
+    "pixels": 154755,
+    "method": "Direct Sharp raw-pixel sampling, rounded to nearest 8-channel RGB bin.",
+    "dominantBins": [
+      {
+        "rgb": "16,40,32",
+        "count": 24127,
+        "share": 0.15590449420051047
+      },
+      {
+        "rgb": "8,32,24",
+        "count": 10414,
+        "share": 0.06729346386223385
+      },
+      {
+        "rgb": "16,48,32",
+        "count": 8888,
+        "share": 0.057432716228877904
+      },
+      {
+        "rgb": "24,56,40",
+        "count": 8462,
+        "share": 0.05467997802978902
+      },
+      {
+        "rgb": "24,48,40",
+        "count": 8001,
+        "share": 0.05170107589415528
+      },
+      {
+        "rgb": "32,64,48",
+        "count": 6295,
+        "share": 0.0406771994442829
+      },
+      {
+        "rgb": "32,56,40",
+        "count": 4096,
+        "share": 0.02646764240250719
+      },
+      {
+        "rgb": "24,48,32",
+        "count": 3080,
+        "share": 0.019902426415947787
+      },
+      {
+        "rgb": "40,64,48",
+        "count": 3024,
+        "share": 0.01954056411747601
+      },
+      {
+        "rgb": "8,40,32",
+        "count": 2713,
+        "share": 0.017530935995605956
+      },
+      {
+        "rgb": "16,48,40",
+        "count": 2587,
+        "share": 0.016716745824044456
+      },
+      {
+        "rgb": "32,56,48",
+        "count": 2513,
+        "share": 0.016238570643921035
+      },
+      {
+        "rgb": "16,32,24",
+        "count": 2242,
+        "share": 0.014487415592387969
+      },
+      {
+        "rgb": "40,72,56",
+        "count": 2108,
+        "share": 0.01362153080675907
+      },
+      {
+        "rgb": "16,40,24",
+        "count": 2101,
+        "share": 0.013576298019450098
+      },
+      {
+        "rgb": "48,72,56",
+        "count": 2085,
+        "share": 0.013472908791315305
+      },
+      {
+        "rgb": "56,80,64",
+        "count": 2058,
+        "share": 0.01329843946883784
+      },
+      {
+        "rgb": "64,88,72",
+        "count": 1681,
+        "share": 0.010862330780911764
+      }
+    ]
+  },
+  "assets": [
+    {
+      "file": "public/mosaic/paths-field.webp",
+      "width": 1100,
+      "height": 692,
+      "pixels": 761200,
+      "counts": {
+        "greens": 715739,
+        "sage": 6790,
+        "gold": 34849,
+        "ivory": 3822
+      },
+      "shares": {
+        "greens": 0.9402771939043615,
+        "sage": 0.008920126116657908,
+        "gold": 0.0457816605359958,
+        "ivory": 0.005021019442984761
+      },
+      "maxRGB": [
+        232,
+        224,
+        204
+      ]
+    },
+    {
+      "file": "public/mosaic/paths-mobile.webp",
+      "width": 666,
+      "height": 440,
+      "pixels": 293040,
+      "counts": {
+        "greens": 276047,
+        "sage": 2412,
+        "gold": 12877,
+        "ivory": 1704
+      },
+      "shares": {
+        "greens": 0.9420113295113295,
+        "sage": 0.008230958230958232,
+        "gold": 0.043942806442806445,
+        "ivory": 0.005814905814905815
+      },
+      "maxRGB": [
+        232,
+        224,
+        204
+      ]
+    },
+    {
+      "file": "public/mosaic/flow-field.webp",
+      "width": 1100,
+      "height": 692,
+      "pixels": 761200,
+      "counts": {
+        "greens": 715766,
+        "sage": 6370,
+        "gold": 34889,
+        "ivory": 4175
+      },
+      "shares": {
+        "greens": 0.9403126642143983,
+        "sage": 0.008368365738307935,
+        "gold": 0.0458342091434577,
+        "ivory": 0.0054847609038360485
+      },
+      "maxRGB": [
+        232,
+        224,
+        204
+      ]
+    },
+    {
+      "file": "public/mosaic/flow-mobile.webp",
+      "width": 666,
+      "height": 440,
+      "pixels": 293040,
+      "counts": {
+        "greens": 275388,
+        "sage": 3492,
+        "gold": 13320,
+        "ivory": 840
+      },
+      "shares": {
+        "greens": 0.9397624897624898,
+        "sage": 0.011916461916461916,
+        "gold": 0.045454545454545456,
+        "ivory": 0.0028665028665028664
+      },
+      "maxRGB": [
+        232,
+        224,
+        204
+      ]
+    },
+    {
+      "file": "public/mosaic/branch-field.webp",
+      "width": 1100,
+      "height": 692,
+      "pixels": 761200,
+      "counts": {
+        "greens": 716077,
+        "sage": 6399,
+        "gold": 34314,
+        "ivory": 4410
+      },
+      "shares": {
+        "greens": 0.9407212296374146,
+        "sage": 0.008406463478717815,
+        "gold": 0.045078822911192855,
+        "ivory": 0.005793483972674724
+      },
+      "maxRGB": [
+        232,
+        224,
+        204
+      ]
+    },
+    {
+      "file": "public/mosaic/branch-mobile.webp",
+      "width": 666,
+      "height": 440,
+      "pixels": 293040,
+      "counts": {
+        "greens": 275639,
+        "sage": 2424,
+        "gold": 13297,
+        "ivory": 1680
+      },
+      "shares": {
+        "greens": 0.9406190281190281,
+        "sage": 0.008271908271908272,
+        "gold": 0.045376057876057876,
+        "ivory": 0.005733005733005733
+      },
+      "maxRGB": [
+        232,
+        224,
+        204
+      ]
+    }
+  ],
+  "temporal": [
+    {
+      "grid": "79x50",
+      "changedTilesPerSecond": 0,
+      "share": 0
+    },
+    {
+      "grid": "56x37",
+      "changedTilesPerSecond": 0,
+      "share": 0
+    }
+  ],
+  "limitations": "Temporal counts apply to the stationary offline tile field. SVG particles and the ≤2% CSS shimmer mask move over 28 seconds; no live stream-drift claim is made."
+}

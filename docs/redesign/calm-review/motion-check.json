@@ -1,0 +1,28 @@
+{
+  "box": {
+    "x": 65,
+    "y": 519.9375,
+    "width": 550.1875,
+    "height": 346.09375
+  },
+  "before": {
+    "mosaicArtwork": "true",
+    "mosaicVariant": "paths",
+    "mosaicScene": "0",
+    "mosaicRenderer": "static",
+    "mosaicReason": "offline-artwork",
+    "mosaicActive": "true",
+    "mosaicEnhanced": "false",
+    "mosaicWordActive": "false"
+  },
+  "after": {
+    "mosaicArtwork": "true",
+    "mosaicVariant": "paths",
+    "mosaicScene": "0",
+    "mosaicRenderer": "static",
+    "mosaicReason": "offline-artwork",
+    "mosaicActive": "true",
+    "mosaicEnhanced": "false",
+    "mosaicWordActive": "false"
+  }
+}

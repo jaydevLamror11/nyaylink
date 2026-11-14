@@ -70,7 +70,7 @@ export function ClientHome() {
         )}
         {USE_MOCKS && (
           <p className="mt-5 border-t border-line-soft pt-4 text-caption text-muted">
-            {t('Demo mode: your details and calendar are stored in this browser only.')}
+            {t('Demo mode: your details are stored in this browser only.')}
           </p>
         )}
       </section>

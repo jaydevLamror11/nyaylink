@@ -14,6 +14,8 @@ export interface MosaicProps {
   className?: string;
   /** Opt in only for the first above-the-fold landing image; other artwork stays lazy. */
   priority?: boolean;
+  /** Offline colour field plus quiet SVG motion, without importing an animation renderer. */
+  ambient?: boolean;
   /** Optional server-rendered vector first frame, used by the landing paths scene. */
   staticFrame?: ReactNode;
   /** Optional externally supplied volume, 0..1. The artwork never requests microphone access. */
@@ -28,7 +30,7 @@ interface Connection extends EventTarget { saveData?: boolean }
 type CapableNavigator = Navigator & { deviceMemory?: number; connection?: Connection };
 
 /** Original tile artwork with a stable, pre-rendered first frame and deferred progressive enhancement. */
-export function Mosaic({ variant = 'paths', scene = 0, className = '', priority = false, staticFrame, volume = 0, wordReveal = true, renderer = 'auto' }: MosaicProps) {
+export function Mosaic({ variant = 'paths', scene = 0, className = '', priority = false, ambient = true, staticFrame, volume = 0, wordReveal = true, renderer = 'static' }: MosaicProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<MosaicEngine | null>(null);
@@ -64,7 +66,7 @@ export function Mosaic({ variant = 'paths', scene = 0, className = '', priority 
       hardwareConcurrency: navigator.hardwareConcurrency,
       deviceMemory: navigatorWithHints.deviceMemory,
       saveData: connection?.saveData,
-    }) || (renderer === 'static' ? 'requested-static' : null);
+    }) || (renderer === 'static' && !ambient ? 'requested-static' : null);
 
     const park = (why: string) => {
       cancelDeferred();
@@ -84,6 +86,11 @@ export function Mosaic({ variant = 'paths', scene = 0, className = '', priority 
       const active = inView && !document.hidden;
       host.dataset.mosaicActive = String(active);
       host.dataset.mosaicReason = active ? 'capable-device' : document.hidden ? 'hidden-tab' : 'off-screen';
+      if (renderer === 'static' && ambient) {
+        host.dataset.mosaicRenderer = 'static';
+        host.dataset.mosaicReason = active ? 'offline-artwork' : document.hidden ? 'hidden-tab' : 'off-screen';
+        return;
+      }
       if (engineRef.current) {
         engineRef.current.setActive(active);
         return;
@@ -138,26 +145,37 @@ export function Mosaic({ variant = 'paths', scene = 0, className = '', priority 
     document.addEventListener('visibilitychange', onVisibility);
     motion.addEventListener('change', reconcile);
     connection?.addEventListener('change', reconcile);
+    const geometry = new ResizeObserver(() => {
+      const rect = host.getBoundingClientRect();
+      host.style.setProperty('--mosaic-motif-x', String(800 / Math.max(1, rect.width)));
+      host.style.setProperty('--mosaic-motif-y', String((variant === 'flow' ? 640 : 480) / Math.max(1, rect.height)));
+    });
+    geometry.observe(host);
     const initialReason = reason();
     if (initialReason) park(initialReason);
     return () => {
       disposed = true;
       cancelDeferred();
       observer?.disconnect();
+      geometry.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       motion.removeEventListener('change', reconcile);
       connection?.removeEventListener('change', reconcile);
       engineRef.current?.destroy();
       engineRef.current = null;
     };
-  }, [variant, renderer, wordReveal]);
+  }, [variant, renderer, wordReveal, ambient]);
 
   return (
     <div ref={hostRef} className={`nyaylink-mosaic ${className}`} aria-hidden="true"
-      data-mosaic-variant={variant} data-mosaic-scene={scene} data-mosaic-renderer="static" data-mosaic-reason="initial-frame"
+      data-mosaic-artwork={ambient ? 'true' : 'false'} data-mosaic-variant={variant} data-mosaic-scene={scene} data-mosaic-renderer="static" data-mosaic-reason="initial-frame"
       data-mosaic-active="false" data-mosaic-enhanced="false" data-mosaic-word-active="false"
       style={{ aspectRatio: ASPECTS[variant] }}>
-      {staticFrame && variant === 'paths' && scene === 0 ? staticFrame : <Image src={`/mosaic/${variant === 'paths' ? SCENE_VARIANTS[scene] : variant}.png`} alt="" fill sizes="(max-width: 768px) 100vw, 60vw"
+      {ambient ? <picture>
+        <source media="(max-width: 767px)" srcSet={`/mosaic/${variant === 'paths' ? SCENE_VARIANTS[scene] : variant}-mobile.webp`} />
+        <Image src={`/mosaic/${variant === 'paths' ? SCENE_VARIANTS[scene] : variant}-field.webp`} alt="" fill unoptimized sizes="(max-width: 767px) 100vw, 550px"
+          className="mosaic-static mosaic-offline-field" draggable={false} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} />
+      </picture> : staticFrame && variant === 'paths' && scene === 0 ? staticFrame : <Image src={`/mosaic/${variant === 'paths' ? SCENE_VARIANTS[scene] : variant}.png`} alt="" fill sizes="(max-width: 768px) 100vw, 60vw"
         className="mosaic-static" draggable={false}
         loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} />}
       <canvas ref={canvasRef} className="mosaic-canvas mosaic-webgl" />

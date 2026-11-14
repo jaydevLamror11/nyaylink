@@ -1,5 +1,6 @@
 /** Public navigation and footer labels. Merge into HI alongside the shared foundation dictionary. */
 export const NAVIGATION_HI: Record<string, string> = {
+  'Demo mode: your details are stored in this browser only.': 'डेमो मोड: आपकी जानकारी केवल इस ब्राउज़र में संग्रहीत है।',
   'Welcome': 'स्वागत है',
   'Ask NyayLink': 'NyayLink से पूछें',
   'Help': 'सहायता',

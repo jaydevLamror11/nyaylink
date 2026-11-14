@@ -4,9 +4,9 @@ export type MosaicVariant = 'paths' | 'flow' | 'branch';
 export type MosaicScene = 0 | 1 | 2;
 export const SCENE_VARIANTS: readonly MosaicVariant[] = ['paths', 'flow', 'branch'];
 export const MOSAIC_COLORS = {
-  deep: '#062C20', shadow: '#0B3829', forest: '#164936', green: '#315F49',
-  moss: '#648366', sage: '#A7B69B', gold: '#B8893D', goldLight: '#DFBD7B',
-  ivory: '#F5F0E6', surface: '#FBF8F2',
+  deep: '#082018', shadow: '#102820', forest: '#183828', green: '#204030',
+  moss: '#405848', sage: '#8A9475', gold: '#A1864F', goldLight: '#AC9159',
+  ivory: '#E8E0CC', surface: '#E8E0CC',
 } as const;
 export const WORDS = ['न्याय', 'நீதி', 'ন্যায়', 'Justice'] as const;
 export const VARIANT_NUMBER: Record<MosaicVariant, number> = { paths: 0, flow: 1, branch: 2 };
@@ -22,52 +22,56 @@ export function hash(x: number, y: number) {
 }
 function rgb(hex: string) { return hex.slice(1).match(/../g)!.map((v) => parseInt(v, 16)); }
 const GREENS = [MOSAIC_COLORS.deep, MOSAIC_COLORS.shadow, MOSAIC_COLORS.forest, MOSAIC_COLORS.green, MOSAIC_COLORS.moss].map(rgb);
-const SAGE = rgb(MOSAIC_COLORS.sage), GOLD = rgb(MOSAIC_COLORS.gold), GOLD_LIGHT = rgb(MOSAIC_COLORS.goldLight), IVORY = rgb(MOSAIC_COLORS.ivory);
-const fract = (value: number) => value - Math.floor(value);
+const SAGE = rgb(MOSAIC_COLORS.sage), GOLD = rgb(MOSAIC_COLORS.gold), IVORY = rgb(MOSAIC_COLORS.ivory);
+const CAPS = [232, 224, 204];
+const ORDERED_SHADE = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-/** Allocation-free sampler shared by Canvas and the static exporter. Coherent waves, never random speckle. */
+/** Calm, allocation-free field. The two ribbons are irregular and non-periodic. */
 export function writeTile(out: Uint8ClampedArray, offset: number, x: number, y: number, time: number, composition: number, gx: number, gy: number) {
   const v = Math.max(0, Math.min(2, composition));
-  const warp = Math.sin(y * 5.1 + time * .09) * .13 + Math.sin(x * 4.3 - y * 3.2 + time * .065) * .075;
-  const phase = (x * .79 + y * .72 + warp) * 2.12 + time * .014 + v * .13;
-  const goldDistance = Math.abs(fract(phase - .18 + .5) - .5);
-  const ivoryDistance = Math.abs(fract(phase - .58 + .5) - .5);
-  const gold = 1 - smoothstep(.018, .105, goldDistance);
-  const ivory = 1 - smoothstep(.012, .078, ivoryDistance);
-  const halo = (1 - smoothstep(.07, .19, ivoryDistance)) * .62;
-  const level = Math.max(0, Math.min(.999, .37 + Math.sin(x * 6.2 + y * 4.1 + warp * 4) * .19 + Math.sin(x * 13.4 - y * 8.3 + time * .07) * .12 + Math.sin(gx * .67 + gy * .91) * .035));
-  const position = level * 4, index = Math.floor(position), amount = position - index;
-  const a = GREENS[index], b = GREENS[index + 1];
-  const goldCore = 1 - smoothstep(.01, .065, goldDistance);
+  const goldDistance = Math.abs(x - (.12 + .65 * y + Math.sin(y * 4.4 + 1) * .055 + v * .025));
+  const ivoryDistance = Math.abs(x - (.70 - .30 * y + Math.sin(y * 5.6) * .06 - v * .025));
+  const goldWidth = .052 + Math.sin(y * 5.9 + .2) * .006;
+  const ivoryWidth = .050 + Math.sin(y * 4.1 + 2) * .005;
+  void time; // The approved offline field is stationary; only the SVG/very faint CSS mask drifts.
+  const level = Math.max(0, Math.min(.999, .48 + Math.sin(x * 3.7 + Math.sin(y * 4.5) * .8) * .25 + Math.sin(x * 8.3 - y * 5.1) * .20 + Math.sin(x * 15 + y * 7) * .09 + Math.sin(gx * .67 + gy * .91) * .025));
+  const position = level * 4, greenIndex = Math.floor(position), mix = position - greenIndex;
+  const a = GREENS[greenIndex], b = GREENS[greenIndex + 1];
+  const goldHalo = (1 - smoothstep(.012, goldWidth, goldDistance)) * .38;
+  const sageHalo = (1 - smoothstep(.016, ivoryWidth, ivoryDistance)) * .58;
+  const gold = 1 - smoothstep(.007, .035, goldDistance);
+  const ivory = (1 - smoothstep(.0015, .0085, ivoryDistance)) * (.35 + .65 * smoothstep(-.2, .2, Math.sin(y * 8.4 + .4)));
+  const role = ivory > .55 ? 'ivory' : gold > .55 ? 'gold' : Math.max(goldHalo, sageHalo) > .3 ? 'sage' : 'greens';
+  const shade = role === 'greens' ? (ORDERED_SHADE[(gy % 4) * 4 + gx % 4] - 7.5) * .4 : 0;
   for (let channel = 0; channel < 3; channel++) {
-    let color = a[channel] + (b[channel] - a[channel]) * amount;
-    color += (SAGE[channel] - color) * halo;
-    const brass = GOLD[channel] + (GOLD_LIGHT[channel] - GOLD[channel]) * goldCore;
-    color += (brass - color) * gold;
+    let color = a[channel] + (b[channel] - a[channel]) * mix;
+    color += (SAGE[channel] - color) * Math.max(goldHalo, sageHalo);
+    color += (GOLD[channel] - color) * gold;
     color += (IVORY[channel] - color) * ivory;
-    out[offset + channel] = color;
+    const textured = role === 'greens' ? Math.round(color / 3) * 3 + shade : color;
+    out[offset + channel] = Math.min(CAPS[channel], textured);
   }
-  // The frame is solid on three edges. Only the last right-hand tile column dissolves gently.
-  out[offset + 3] = Math.round(255 * (1 - smoothstep(.98, 1, x) * .25 * (Math.sin(gy * .8) * .5 + .5)));
+  out[offset + 3] = 255;
+  return role;
 }
 
 /** Normalised coordinates; the exporter and live Canvas use exactly the same field. */
 export function tileAt(x: number, y: number, time: number, variant: MosaicVariant, gx: number, gy: number, composition = VARIANT_NUMBER[variant]) {
   const color = new Uint8ClampedArray(4);
-  writeTile(color, 0, x, y, time, composition, gx, gy);
-  return { color: `rgb(${color[0]} ${color[1]} ${color[2]})`, alpha: color[3] / 255 };
+  const role = writeTile(color, 0, x, y, time, composition, gx, gy);
+  return { role, color: `rgb(${color[0]} ${color[1]} ${color[2]})`, alpha: color[3] / 255 };
 }
 
 export type MotifKind = 'star' | 'diamond' | 'pinwheel';
 export interface Motif { x: number; y: number; size: number; kind: MotifKind; angle: number }
 export function motifPath(kind: MotifKind): string {
-  if (kind === 'diamond') return 'M0 -30 24 0 0 30 -24 0Z M0 -16 12 0 0 16 -12 0Z';
-  if (kind === 'pinwheel') return 'M0 0 0 -30 23 -12ZM0 0 30 0 12 23ZM0 0 0 30 -23 12ZM0 0 -30 0 -12 -23Z';
+  if (kind === 'diamond') return 'M0 -20 16 0 0 20 -16 0Z';
+  if (kind === 'pinwheel') return 'M0 0 0 -20 15 -8ZM0 0 20 0 8 15ZM0 0 0 20 -15 8ZM0 0 -20 0 -8 -15Z';
   return Array.from({ length: 16 }, (_, i) => {
     const angle = -Math.PI / 2 + i * Math.PI / 8;
-    const radius = i % 2 ? 15 : 30;
+    const radius = i % 2 ? 10 : 20;
     return `${i ? 'L' : 'M'}${(Math.cos(angle) * radius).toFixed(3)} ${(Math.sin(angle) * radius).toFixed(3)}`;
-  }).join(' ') + 'Z M0 -9 9 0 0 9 -9 0Z';
+  }).join(' ') + 'Z M0 -6 6 0 0 6 -6 0Z';
 }
 export const GEOMETRY: Record<MosaicVariant, { solid: string[]; dotted: string[]; motifs: Motif[] }> = {
   paths: {
@@ -118,9 +122,9 @@ export function overlayMarkup(variant: MosaicVariant, dynamic = false, scene: Mo
   const yScale = height / 480;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 ${height}" preserveAspectRatio="none" fill="none" aria-hidden="true">` +
     `<g transform="scale(1 ${yScale})">` +
-    geometry.dotted.map((d, i) => `<path ${dynamic ? 'class="mosaic-dotted"' : ''} d="${d}" stroke="${MOSAIC_COLORS.ivory}" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-dasharray=".1 9" opacity=".92" style="animation-delay:${i * -4}s"/>`).join('') +
-    geometry.solid.map((d) => `<path d="${d}" stroke="${MOSAIC_COLORS.ivory}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linecap="round" opacity=".96"/>`).join('') + '</g>' +
-    geometry.motifs.map((motif, i) => `<g transform="translate(${motif.x} ${motif.y * yScale}) rotate(${motif.angle}) scale(${Math.min(motif.size, 1.05)})"><g ${dynamic ? 'class="mosaic-motif-size"' : 'transform="scale(1.45)" style="filter:drop-shadow(0 2px 2px #00140e55)"'}><g ${dynamic ? `class="mosaic-motif mosaic-motif-${motif.kind}" style="animation-delay:${i * -8}s"` : ''}><path d="${motifPath(motif.kind)}" fill="${MOSAIC_COLORS.ivory}" fill-rule="evenodd" stroke="${MOSAIC_COLORS.surface}" stroke-width=".8"/><path d="M0 -26V26M-22 0H22M-15 -15 15 15M15 -15 -15 15" stroke="${MOSAIC_COLORS.gold}" opacity=".28" stroke-width=".8"/></g></g></g>`).join('') +
-    [0, 1, 2, 3, 4, 5].map((i) => `<rect ${dynamic ? `class="mosaic-particle" style="animation-delay:${i * -3}s"` : ''} x="${90 + i * 126}" y="${(53 + i * 73 % 370) * yScale}" width="7" height="7" fill="${MOSAIC_COLORS.goldLight}" opacity=".95"/>`).join('') +
+    geometry.dotted.map((d, i) => `<path ${dynamic ? 'class="mosaic-dotted"' : ''} d="${d}" stroke="${MOSAIC_COLORS.ivory}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-dasharray=".1 9" opacity=".6" style="animation-delay:${i * -4}s"/>`).join('') +
+    geometry.solid.map((d) => `<path d="${d}" stroke="${MOSAIC_COLORS.ivory}" stroke-width="1.25" vector-effect="non-scaling-stroke" stroke-linecap="round" opacity=".7"/>`).join('') + '</g>' +
+    geometry.motifs.map((motif, i) => `<g transform="translate(${motif.x} ${motif.y * yScale}) rotate(${motif.angle}) scale(${Math.max(.8, Math.min(motif.size, 1.05))})"><g ${dynamic ? 'class="mosaic-motif-size"' : 'transform="scale(1.45)" style="filter:drop-shadow(0 2px 2px #00140e55)"'}><g ${dynamic ? `class="mosaic-motif mosaic-motif-${motif.kind}" style="animation-delay:${i * -8}s"` : ''}><path d="${motifPath(motif.kind)}" fill="${MOSAIC_COLORS.ivory}" fill-rule="evenodd" opacity=".9" stroke="${MOSAIC_COLORS.surface}" stroke-width=".8"/><path d="M0 -17V17M-14 0H14M-10 -10 10 10M10 -10 -10 10" stroke="${MOSAIC_COLORS.gold}" opacity=".18" stroke-width=".8"/></g></g></g>`).join('') +
+    [0, 1, 2, 3, 4, 5].map((i) => `<rect ${dynamic ? `class="mosaic-particle" style="animation-delay:${i * -3}s"` : ''} x="${90 + i * 126}" y="${(53 + i * 73 % 370) * yScale}" width="3" height="3" fill="${MOSAIC_COLORS.goldLight}" opacity=".6"/>`).join('') +
     '</svg>';
 }

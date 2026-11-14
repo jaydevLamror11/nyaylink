@@ -1,13 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import styles from '@/components/home/LandingHeadline.module.css';
 import { buttonClass } from '@/components/primitives/styles';
 import { useLocale } from '@/lib/i18n/locale';
 import { LandingPanel } from '@/components/home/LandingPanel';
 
-export function Hero({ mosaicFrame }: { mosaicFrame?: ReactNode }) {
+export function Hero() {
   const { locale } = useLocale();
   const say = (en: string, hi: string) => locale === 'hi' ? hi : en;
   return <section id="home" className="px-5 pb-8 pt-6 sm:px-8 lg:px-10 lg:pb-10 lg:pt-6">
@@ -21,6 +20,6 @@ export function Hero({ mosaicFrame }: { mosaicFrame?: ReactNode }) {
       </div>
       <p className="mt-2 text-small text-muted sm:text-body">{say('Speak or type in Hindi, English and more', 'हिंदी, अंग्रेज़ी और अन्य भाषाओं में बोलें या लिखें')}</p>
     </div>
-    <LandingPanel initialFrame={mosaicFrame} />
+    <LandingPanel />
   </section>;
 }

@@ -27,17 +27,17 @@
 .nyaylink-mosaic[data-mosaic-enhanced='true'][data-mosaic-renderer='canvas'] .mosaic-fallback { opacity: 1; }
 .nyaylink-mosaic[data-mosaic-enhanced='true'] .mosaic-overlay { opacity: 1; }
 .nyaylink-mosaic[data-mosaic-word-active='true'] .mosaic-overlay { opacity: .07; }
-.mosaic-motif { transform-box: fill-box; transform-origin: center; animation: mosaic-turn 72s linear infinite, mosaic-breathe 12s ease-in-out infinite; }
-.mosaic-motif-diamond { animation-duration: 96s, 15s; }
+.mosaic-motif { transform-box: fill-box; transform-origin: center; animation: mosaic-turn 180s linear infinite; }
+.mosaic-motif-diamond { animation-duration: 210s; }
 .mosaic-dotted { animation: mosaic-path 24s linear infinite; }
-.mosaic-particle { animation: mosaic-drift 16s ease-in-out infinite; }
+.mosaic-particle { animation: mosaic-drift 28s ease-in-out infinite; }
 .nyaylink-mosaic[data-mosaic-active='false'] .mosaic-motif,
 .nyaylink-mosaic[data-mosaic-active='false'] .mosaic-dotted,
 .nyaylink-mosaic[data-mosaic-active='false'] .mosaic-particle { animation-play-state: paused; }
 @keyframes mosaic-turn { to { transform: rotate(360deg); } }
 @keyframes mosaic-breathe { 0%, 100% { opacity: .87; } 50% { opacity: 1; } }
 @keyframes mosaic-path { from { stroke-dashoffset: 52; } to { stroke-dashoffset: 0; } }
-@keyframes mosaic-drift { 0%, 100% { transform: translate(0, 0); opacity: .5; } 50% { transform: translate(4px, -9px); opacity: .85; } }
+@keyframes mosaic-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(2px, -3px); } }
 @media (prefers-reduced-motion: reduce) {
   .nyaylink-mosaic .mosaic-canvas,
   .nyaylink-mosaic .mosaic-overlay { display: none; }
@@ -62,4 +62,19 @@
 
 /* Fixed CSS-size jali geometry stays crisp as a panel changes its aspect ratio. */
 .mosaic-motif-size { transform: scale(var(--mosaic-motif-x, 1.45), var(--mosaic-motif-y, 1.45)); transform-box: fill-box; transform-origin: center; }
-.mosaic-motif { filter: drop-shadow(0 2px 2px rgb(0 20 14 / .28)); }
+.mosaic-motif { filter: drop-shadow(0 1px 1px rgb(0 20 14 / .16)); }
+
+/* Approved calm fallback: offline WebP colour field; only the overlaid paths/motifs can move. */
+.nyaylink-mosaic[data-mosaic-artwork='true'] .mosaic-overlay { opacity: 1; }
+.nyaylink-mosaic .mosaic-offline-field { object-fit: cover; }
+
+.nyaylink-mosaic[data-mosaic-artwork='true'][data-mosaic-active='true']::after {
+  content: ''; position: absolute; inset-block: 0; left: 48.5%; width: 1.5%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(232 224 204 / .02), transparent);
+  animation: mosaic-offline-sheen 28s ease-in-out infinite;
+}
+@keyframes mosaic-offline-sheen { 0%,100% { transform: translateX(-200%); } 50% { transform: translateX(200%); } }
+@media (prefers-reduced-motion: reduce) {
+  .nyaylink-mosaic[data-mosaic-artwork='true'] .mosaic-overlay { display: block; }
+  .nyaylink-mosaic[data-mosaic-artwork='true']::after { display: none; }
+}
