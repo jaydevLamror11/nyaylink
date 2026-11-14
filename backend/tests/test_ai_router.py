@@ -127,7 +127,7 @@ async def test_adapter_contracts_and_disabled_privacy_gate():
         if req.url.path.endswith("speech-to-text"):
             return httpx.Response(200, json={"transcript": "नमस्ते"})
         import base64
-        return httpx.Response(200, json={"audios": [base64.b64encode(b"RIFF" + b"\0" * 40).decode()]})
+        return httpx.Response(200, json={"audios": [base64.b64encode(b"RIFF" + b"\0" * 4 + b"WAVE" + b"\0" * 32).decode()]})
 
     adapter = HTTPProviders(settings(), httpx.MockTransport(respond))
     await adapter.transcribe(Candidate("stt", "sarvam", "saaras:v4", True), b"audio", "hi-IN")

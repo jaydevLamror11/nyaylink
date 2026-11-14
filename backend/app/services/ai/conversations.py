@@ -59,6 +59,7 @@ class Conversation:
 class ConversationStore:
     def __init__(self):
         self.items: dict[uuid.UUID, Conversation] = {}
+        self.load_lock = asyncio.Lock()
 
     def purge(self, wall_now=None):
         now = time.monotonic()
@@ -69,6 +70,11 @@ class ConversationStore:
                 del self.items[key]
 
     async def get(self, cid, sid, user, language, db, now):
+        # One cache entry per id even when two requests reload a saved session together.
+        async with self.load_lock:
+            return await self._get(cid, sid, user, language, db, now)
+
+    async def _get(self, cid, sid, user, language, db, now):
         self.purge(now)
         if cid is None:
             if len(self.items) >= 1000:
@@ -89,8 +95,15 @@ class ConversationStore:
                                           .order_by(ConsultationTurn.created_at, ConsultationTurn.id))).scalars().all()
                 item.turns = [{"role": t.role, "content": t.text} for t in turns][-80:]
             item.check_owner(sid, user)
+            if item.delete_after is not None and item.delete_after <= now:
+                raise AppError(404, "not_found", "Conversation not found.")
         if item.user_id is None and user:
             item.user_id = user.id
+            if item.saved:
+                row = await db.get(Consultation, item.id)
+                if row is not None:
+                    row.user_id = user.id
+                    await db.commit()
         item.expires = time.monotonic() + SESSION_TTL
         self.items[item.id] = item
         return item

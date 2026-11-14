@@ -1,4 +1,5 @@
 """Ordered failover. Never splice two model answers after output has reached a citizen."""
+import asyncio
 import logging
 import time
 from collections.abc import AsyncIterator
@@ -52,6 +53,9 @@ class AIRouter:
                 self.log(candidate, error.status, started)
                 if emitted:
                     raise
+            except asyncio.CancelledError:
+                self.log(candidate, 499, started)
+                raise
         raise ProviderError()
 
     async def stt(self, audio: bytes, language: str, session: str, seconds: int):

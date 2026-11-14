@@ -68,7 +68,7 @@ function AskPageContent() {
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingContent, setStreamingContent] = useState('');
-  const consultationId = useRef<string | undefined>(undefined);
+  const [consultationId, setConsultationId] = useState<string | undefined>(undefined);
   const streamAbort = useRef<AbortController | null>(null);
   const [saveConversation, setSaveConversation] = useState(false);
   const [savingConsent, setSavingConsent] = useState(false);
@@ -76,15 +76,20 @@ function AskPageContent() {
   useEffect(() => () => streamAbort.current?.abort(), []);
   const resumeId = searchParams.get('consultation');
   useEffect(() => {
-    if (!resumeId) return;
+    let id = resumeId;
+    try { id ||= sessionStorage.getItem('nyaylink:saved-consultation'); } catch { /* storage disabled */ }
+    if (!id) return;
     let cancelled = false;
-    aiApi.conversation(resumeId).then((conversation) => {
+    aiApi.conversation(id).then((conversation) => {
       if (cancelled) return;
-      consultationId.current = conversation.id;
+      setConsultationId(conversation.id);
       setSaveConversation(conversation.saved);
-      setMessages(conversation.turns.map((turn, index) => ({ ...turn, id: `saved_${index}` })));
+      setMessages(conversation.turns.map((turn, index) => ({ ...turn, id: `saved_${index}`, ...(index === conversation.turns.length - 1 && turn.role === 'assistant' ? { intake: conversation.intake } : {}) })));
       setStage('chat');
-    }).catch(() => { if (!cancelled) setConsentError('This conversation could not be opened. Please sign in to the account that saved it.'); });
+    }).catch(() => {
+      try { sessionStorage.removeItem('nyaylink:saved-consultation'); } catch { /* storage disabled */ }
+      if (!cancelled && resumeId) setConsentError('This conversation could not be opened. Please sign in to the account that saved it.');
+    });
     return () => { cancelled = true; };
   }, [resumeId]);
 
@@ -92,7 +97,11 @@ function AskPageContent() {
     setSavingConsent(true);
     setConsentError('');
     try {
-      if (consultationId.current) await aiApi.consent(consultationId.current, save);
+      if (consultationId) await aiApi.consent(consultationId, save);
+      try {
+        if (save && consultationId) sessionStorage.setItem('nyaylink:saved-consultation', consultationId);
+        else sessionStorage.removeItem('nyaylink:saved-consultation');
+      } catch { /* Only an opaque id is kept for refresh recovery, never transcript text. */ }
       setSaveConversation(save);
     } catch {
       setConsentError(language.code === 'hi-IN' ? 'सेव करने की अनुमति बदली नहीं जा सकी। कृपया फिर कोशिश करें।' : 'Could not update saving consent. Please try again.');
@@ -167,8 +176,11 @@ function AskPageContent() {
     let accumulated = '';
     let parsedIntake: IntakeAssessment | null = null;
     try {
-      await aiApi.chat({ message: text, language: language.code, consultationId: consultationId.current, saveConversation }, {
-        meta: (id) => { consultationId.current = id; },
+      await aiApi.chat({ message: text, language: language.code, consultationId: consultationId, saveConversation }, {
+        meta: (id) => {
+          setConsultationId(id);
+          try { if (saveConversation) sessionStorage.setItem('nyaylink:saved-consultation', id); } catch { /* storage disabled */ }
+        },
         token: (piece) => { accumulated += piece; setStreamingContent(accumulated); },
         intake: (intake) => { parsedIntake = intake; },
       }, controller.signal);
@@ -342,7 +354,7 @@ function AskPageContent() {
             messages={messages}
             isStreaming={isStreaming}
             streamingContent={streamingContent}
-            consultationId={consultationId.current}
+            consultationId={consultationId}
             language={language}
             i18n={i18n}
             onSendFollowUp={handleSendFollowUp}

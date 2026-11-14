@@ -41,7 +41,7 @@ export interface AIProviderStatus {
 }
 export interface AIStatus { providers: AIProviderStatus[]; sarvamExhausted: boolean; sarvamTrainingOptOutConfirmed: boolean }
 export interface SavedConversation { id: string; language: string; summary: string; deleteAfter: string }
-export interface ConversationData { id: string; language: string; turns: { role: 'user' | 'assistant'; content: string }[]; saved: boolean }
+export interface ConversationData { id: string; language: string; intake: IntakeAssessment | null; turns: { role: 'user' | 'assistant'; content: string }[]; saved: boolean }
 
 export const aiApi = {
   async availability(): Promise<{ chat: boolean; voice: boolean }> {

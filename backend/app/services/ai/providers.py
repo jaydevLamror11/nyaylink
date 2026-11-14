@@ -23,7 +23,7 @@ def check_response(response: httpx.Response, provider: str) -> None:
         return
     body = response.text[:8000].lower()
     exhausted = provider == "sarvam" and (
-        "insufficient_quota_error" in body or
+        response.status_code == 402 or "insufficient_quota_error" in body or
         response.status_code in (402, 403, 429) and any(
             word in body for word in ("quota exceeded", "insufficient", "credit", "quota_exceeded")
         )
@@ -117,8 +117,10 @@ class HTTPProviders:
                             finished = True
                         content = choice.get("delta", {}).get("content")
                         if content:
+                            if not isinstance(content, str):
+                                raise ProviderError(502)
                             yield content
-                    except (ValueError, TypeError, KeyError):
+                    except (ValueError, TypeError, KeyError, AttributeError):
                         raise ProviderError(502) from None
                 if not finished:
                     raise ProviderError(502)
@@ -147,7 +149,7 @@ class HTTPProviders:
             if not isinstance(value, str) or not value.strip():
                 raise ProviderError(502)
             return value.strip()[:4000]
-        except (httpx.HTTPError, ValueError):
+        except (httpx.HTTPError, ValueError, TypeError, AttributeError):
             raise ProviderError(504) from None
 
     async def synthesize(self, candidate: Candidate, text: str, language: str) -> bytes:
@@ -167,8 +169,8 @@ class HTTPProviders:
                                              headers={"api-subscription-key": self.settings.sarvam_api_key or ""})
             check_response(response, candidate.provider)
             audio = base64.b64decode(response.json()["audios"][0], validate=True)
-            if not audio.startswith(b"RIFF") or len(audio) < 44 or len(audio) > 4 * 1024 * 1024:
+            if not audio.startswith(b"RIFF") or audio[8:12] != b"WAVE" or len(audio) < 44 or len(audio) > 4 * 1024 * 1024:
                 raise ProviderError(502)
             return audio
-        except (httpx.HTTPError, ValueError, KeyError, IndexError):
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
             raise ProviderError(502) from None

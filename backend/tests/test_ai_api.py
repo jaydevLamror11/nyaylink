@@ -118,6 +118,15 @@ async def test_signed_in_conversation_is_owned_by_user(client, sm, providers, ne
     assert (await other.get(f"/ai/consultations/{cid}")).status_code == 404
 
 
+async def test_anonymous_saved_chat_adopted_after_sign_in(client, sm, providers):
+    response = await ask(client, saveConversation=True)
+    cid = events(response)[0][1]["consultationId"]
+    user = await client_login(client)
+    assert (await client.get(f"/ai/consultations/{cid}")).status_code == 200
+    async with sm() as db:
+        assert str((await db.get(Consultation, uuid.UUID(cid))).user_id) == user
+
+
 async def test_limits_validation_and_untrusted_internal_ip(client, providers, new_client):
     assert (await ask(client, message="x" * 4001)).status_code == 422
     for i in range(20):

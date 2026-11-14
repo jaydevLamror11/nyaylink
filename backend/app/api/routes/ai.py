@@ -74,10 +74,12 @@ async def chat(body: ChatBody, request: Request, response: Response,
             history = item.turns[-6:] + [{"role": "user", "content": body.message}]
             remaining, trimmed = router.settings.ai_context_chars, []
             for turn in reversed(history):
-                content = redact(turn["content"])[-remaining:]
+                # A UTF-8 byte ceiling is conservative even for Indic scripts without a tokenizer package.
+                encoded = redact(turn["content"]).encode("utf-8")[-remaining:]
+                content = encoded.decode("utf-8", errors="ignore")
                 if content:
                     trimmed.insert(0, {"role": turn["role"], "content": content})
-                    remaining -= len(content)
+                    remaining -= len(encoded)
                 if remaining <= 0:
                     break
             messages = [{"role": "system", "content": SYSTEM_PROMPT},
@@ -176,6 +178,8 @@ async def consent(cid: uuid.UUID, body: ConsentBody, request: Request, sid=Depen
                   db: AsyncSession = Depends(get_session), user=Depends(optional_user), now=Depends(now_dep)):
     item = await request.app.state.ai_conversations.get(cid, sid, user, "hi-IN", db, now)
     async with item.lock:
+        if request.app.state.ai_conversations.items.get(cid) is not item:
+            raise AppError(404, "not_found", "Conversation not found.")
         await persist(item, body.save_conversation, db, now)
     return {"saved": item.saved}
 

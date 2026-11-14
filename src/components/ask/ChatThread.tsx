@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { AskI18nStrings } from '@/lib/i18n/ask';
 import { LanguageInfo } from '@/lib/languages';
 import { IntakeAssessment } from '@/lib/ai/prompts';
@@ -53,14 +53,7 @@ export function ChatThread({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, streamingContent, isStreaming]);
 
-  // Clean up audio playback on unmount
-  useEffect(() => {
-    return () => {
-      stopPlayback();
-    };
-  }, []);
-
-  const stopPlayback = () => {
+  const stopPlayback = useCallback(() => {
     isPlayingRef.current = false;
     setIsPlayingAudio(false);
     setPlayingMessageId(null);
@@ -75,7 +68,16 @@ export function ChatThread({
     for (const url of audioUrlsRef.current) URL.revokeObjectURL(url);
     audioUrlsRef.current.clear();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  };
+  }, []);
+
+  // Clean up audio playback on unmount
+  useEffect(() => {
+    return () => {
+      stopPlayback();
+    };
+  }, [stopPlayback]);
+
+
 
   const handlePlayTTS = async (messageId: string, fullText: string) => {
     const wasPlaying = playingMessageId === messageId && isPlayingAudio;
@@ -209,7 +211,7 @@ export function ChatThread({
 
                 {/* Embedded Intake Summary Card if present */}
                 {msg.intake && index === messages.length - 1 && !isStreaming && (
-                  <IntakeSummaryCard intake={msg.intake} language={language} i18n={i18n} consultationId={consultationId} />
+                  <IntakeSummaryCard intake={msg.intake} i18n={i18n} consultationId={consultationId} />
                 )}
               </div>
             )}

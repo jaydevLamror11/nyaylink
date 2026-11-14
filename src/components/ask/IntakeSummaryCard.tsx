@@ -4,14 +4,12 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { IntakeAssessment } from '@/lib/ai/prompts';
 import { AskI18nStrings } from '@/lib/i18n/ask';
-import { LanguageInfo } from '@/lib/languages';
 import { useT } from '@/lib/i18n/locale';
 import { N } from '@/lib/i18n/translate';
 import { buttonClass } from '@/components/primitives/styles';
 
 interface IntakeSummaryCardProps {
   intake: IntakeAssessment;
-  language: LanguageInfo;
   i18n: AskI18nStrings;
   consultationId?: string;
 }
@@ -37,7 +35,7 @@ const RECOMMENDED_HELP_LABELS: Record<IntakeAssessment['recommended_help'], stri
   information_only: N('Informational Understanding / Pre-Litigation Review'),
 };
 
-export function IntakeSummaryCard({ intake, language, i18n, consultationId }: IntakeSummaryCardProps) {
+export function IntakeSummaryCard({ intake, i18n, consultationId }: IntakeSummaryCardProps) {
   const t = useT();
   // Checkbox state for interactive document checklist
   const [checkedDocs, setCheckedDocs] = useState<Record<number, boolean>>({});
