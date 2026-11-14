@@ -5,3 +5,5 @@ export { Skeleton, SkeletonRows } from '@/components/primitives/Skeleton';
 export * from './Controls';
 export * from './Surfaces';
 export { HoverIllustration } from './HoverIllustration';
+
+export { SelectChip } from './SelectChip';

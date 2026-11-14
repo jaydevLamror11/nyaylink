@@ -18,6 +18,8 @@ export interface MosaicProps {
   staticFrame?: ReactNode;
   /** Optional externally supplied volume, 0..1. The artwork never requests microphone access. */
   volume?: number;
+  /** Optional word resolution; landing keeps the path artwork continuous. */
+  wordReveal?: boolean;
   /** Inspection mode cannot override reduced-motion, Save-Data or low-resource safeguards. */
   renderer?: 'auto' | 'canvas' | 'static';
 }
@@ -26,7 +28,7 @@ interface Connection extends EventTarget { saveData?: boolean }
 type CapableNavigator = Navigator & { deviceMemory?: number; connection?: Connection };
 
 /** Original tile artwork with a stable, pre-rendered first frame and deferred progressive enhancement. */
-export function Mosaic({ variant = 'paths', scene = 0, className = '', priority = false, staticFrame, volume = 0, renderer = 'auto' }: MosaicProps) {
+export function Mosaic({ variant = 'paths', scene = 0, className = '', priority = false, staticFrame, volume = 0, wordReveal = true, renderer = 'auto' }: MosaicProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<MosaicEngine | null>(null);
@@ -100,7 +102,7 @@ export function Mosaic({ variant = 'paths', scene = 0, className = '', priority 
           // The static policy above always wins before either renderer is initialised.
           const handheld = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
           const effectiveRenderer = renderer === 'auto' && handheld ? 'canvas' : renderer;
-          const engine = await createMosaicEngine(canvas, host, { variant, renderer: effectiveRenderer, scene: sceneRef.current });
+          const engine = await createMosaicEngine(canvas, host, { variant, renderer: effectiveRenderer, scene: sceneRef.current, wordReveal });
           if (disposed || reason()) { engine?.destroy(); return; }
           if (!engine) { park('renderer-unavailable'); return; }
           engineRef.current = engine;
@@ -148,7 +150,7 @@ export function Mosaic({ variant = 'paths', scene = 0, className = '', priority 
       engineRef.current?.destroy();
       engineRef.current = null;
     };
-  }, [variant, renderer]);
+  }, [variant, renderer, wordReveal]);
 
   return (
     <div ref={hostRef} className={`nyaylink-mosaic ${className}`} aria-hidden="true"

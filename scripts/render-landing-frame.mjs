@@ -2,13 +2,13 @@
 import { writeFile } from 'node:fs/promises';
 import { tileAt, overlayMarkup } from '../src/components/mosaic/art.ts';
 const groups = new Map();
-const tile = 12.5, cols = 64, rows = 39;
+const cols = 62, rows = 38, tileX = 800 / cols, tileY = 480 / rows;
 for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
   const p=tileAt((x+.5)/cols,(y+.5)/rows,2.5,'paths',x,y);
   if(!p.alpha)continue;
   const color=p.color.match(/\d+/g).map(v=>Math.min(255,Math.round(Number(v)/12)*12));
   const fill=`#${color.map(v=>v.toString(16).padStart(2,'0')).join('')}`;
-  groups.set(fill,(groups.get(fill)||'')+`M${x*tile} ${y*tile}h12.25v12.25h-12.25Z`);
+  groups.set(fill,(groups.get(fill)||'')+`M${(x*tileX).toFixed(2)} ${(y*tileY).toFixed(2)}h${(tileX-.18).toFixed(2)}v${(tileY-.18).toFixed(2)}h-${(tileX-.18).toFixed(2)}Z`);
 }
 const paths=[...groups].map(([fill,d])=>`<path fill="${fill}" d="${d}"/>`).join('');
 const overlay=overlayMarkup('paths').replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');

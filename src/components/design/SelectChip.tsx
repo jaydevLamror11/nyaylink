@@ -1,0 +1,14 @@
+'use client';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Check, ChevronDown } from 'lucide-react';
+export function SelectChip({label,value,options,onChange}:{label:string;value:string;options:{value:string;label:string}[];onChange:(value:string)=>void}) {
+ const id=useId(), trigger=useRef<HTMLButtonElement>(null), menu=useRef<HTMLDivElement>(null);
+ const [open,setOpen]=useState(false),[active,setActive]=useState(0),[position,setPosition]=useState({left:0,top:0});
+ const selected=options.findIndex(o=>o.value===value);
+ const show=()=>{const r=trigger.current!.getBoundingClientRect();setPosition({left:Math.max(8,Math.min(r.left,window.innerWidth-216)),top:r.bottom+246>window.innerHeight?Math.max(8,r.top-246):r.bottom+6});setActive(Math.max(0,selected));setOpen(true);};
+ const choose=(i:number)=>{onChange(options[i].value);setOpen(false);trigger.current?.focus();};
+ useEffect(()=>{if(!open)return;const close=(e:PointerEvent)=>{if(!trigger.current?.contains(e.target as Node)&&!menu.current?.contains(e.target as Node))setOpen(false);};document.addEventListener('pointerdown',close);return()=>document.removeEventListener('pointerdown',close);},[open]);
+ useEffect(()=>{if(open)menu.current?.querySelectorAll('[role=option]')[active]?.scrollIntoView({block:'nearest'});},[open,active]);
+ return <><button ref={trigger} type="button" role="combobox" aria-label={`${label}: ${options[selected]?.label}`} aria-expanded={open} aria-haspopup="listbox" aria-controls={open?id:undefined} aria-activedescendant={open?`${id}-${active}`:undefined} onClick={()=>open?setOpen(false):show()} onKeyDown={e=>{if(['ArrowDown','ArrowUp','Home','End','Enter',' '].includes(e.key)){e.preventDefault();if(!open){show();return;}if(e.key==='Enter'||e.key===' ')choose(active);else setActive(e.key==='Home'?0:e.key==='End'?options.length-1:(active+(e.key==='ArrowDown'?1:-1)+options.length)%options.length);}else if(e.key==='Escape'||e.key==='Tab')setOpen(false);}} className="flex h-11 w-full items-center justify-between gap-3 rounded-control border border-field bg-raised px-3 text-small text-ink"><span>{options[selected]?.label}</span><ChevronDown className="h-4 w-4" aria-hidden /></button>{open&&createPortal(<div ref={menu} id={id} role="listbox" aria-label={label} style={position} className="fixed z-[90] max-h-60 w-52 overflow-auto rounded-panel border border-line bg-raised p-1 shadow-sheet">{options.map((o,i)=><div key={o.value} id={`${id}-${i}`} role="option" aria-selected={i===selected} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(i)} className={`flex min-h-11 cursor-pointer items-center justify-between rounded-control px-3 text-small ${active===i?'bg-sage text-forest':'text-ink'}`}>{o.label}{i===selected&&<Check className="h-4 w-4" aria-hidden />}</div>)}</div>,document.body)}</>;
+}

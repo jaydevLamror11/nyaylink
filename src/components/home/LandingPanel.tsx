@@ -27,10 +27,10 @@ export function LandingPanel({ initialFrame }: { initialFrame?: ReactNode }) {
       {labels.map((label,index) => <button key={index} ref={node=>{tabs.current[index]=node;}} role="tab" type="button" id={`journey-tab-${index}`} aria-selected={selected===index} aria-controls={`journey-panel-${index}`} tabIndex={selected===index?0:-1} onClick={()=>setSelected(index as 0|1|2)} onKeyDown={event=>activate(event,index)} className={`min-h-11 shrink-0 rounded-control px-4 text-small font-medium transition-colors sm:px-6 sm:text-[18px] ${selected===index?'bg-forest text-on-accent':'text-ink hover:bg-sage'}`}>{label}</button>)}
     </div>
     <div className="grid items-stretch md:grid-cols-[42%_58%]">
-      <div className="flex items-center bg-paper p-3 md:p-0"><Mosaic variant="paths" priority staticFrame={initialFrame} scene={selected} className="!rounded-panel md:!rounded-none" /></div>
-      <div className="min-w-0 p-5 sm:p-7 lg:px-10 lg:py-6">
+      <div className="relative min-w-0 overflow-hidden bg-paper p-0 h-[220px] md:h-auto"><Mosaic variant="paths" priority staticFrame={initialFrame} scene={selected} wordReveal={false} className="!rounded-none !aspect-auto h-full min-h-[220px]" /></div>
+      <div className="min-w-0 p-5 sm:p-6 lg:px-9 lg:py-5">
         <div role="tabpanel" id="journey-panel-0" aria-labelledby="journey-tab-0" hidden={selected!==0} tabIndex={0} className="rounded-control">
-          <h2 className="mb-5 font-display text-h2 font-semibold">{say('Start with your question', 'अपने प्रश्न से शुरू करें')}</h2><QuestionBox />
+          <h2 className="mb-4 font-display text-[clamp(34px,2.7vw,40px)] leading-tight font-semibold">{say('Start with your question', 'अपने प्रश्न से शुरू करें')}</h2><QuestionBox />
         </div>
         <div role="tabpanel" id="journey-panel-1" aria-labelledby="journey-tab-1" hidden={selected!==1} tabIndex={0} className="rounded-control">
           <h2 className="font-display text-h2 font-semibold">{say('Find the right kind of help.', 'सही तरह की सहायता पाएँ।')}</h2>

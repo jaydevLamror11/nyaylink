@@ -1,0 +1,38 @@
+{
+  "box": {
+    "x": 65,
+    "y": 519.9375,
+    "width": 550.1875,
+    "height": 346.09375
+  },
+  "before": {
+    "mosaicVariant": "paths",
+    "mosaicScene": "0",
+    "mosaicRenderer": "webgl",
+    "mosaicReason": "capable-device",
+    "mosaicActive": "true",
+    "mosaicEnhanced": "true",
+    "mosaicWordActive": "false",
+    "mosaicDpr": "1",
+    "mosaicGpuMs": "0.034",
+    "mosaicCpuMeanMs": "0.031",
+    "mosaicCpuP95Ms": "0.100",
+    "mosaicGrid": "62x39",
+    "mosaicWord": "न्याय"
+  },
+  "after": {
+    "mosaicVariant": "paths",
+    "mosaicScene": "0",
+    "mosaicRenderer": "webgl",
+    "mosaicReason": "capable-device",
+    "mosaicActive": "true",
+    "mosaicEnhanced": "true",
+    "mosaicWordActive": "false",
+    "mosaicDpr": "1",
+    "mosaicGpuMs": "0.034",
+    "mosaicCpuMeanMs": "0.031",
+    "mosaicCpuP95Ms": "0.100",
+    "mosaicGrid": "62x39",
+    "mosaicWord": "நீதி"
+  }
+}

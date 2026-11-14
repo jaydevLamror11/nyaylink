@@ -3,7 +3,7 @@
   width: 100%;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 20px;
+  border-radius: 16px;
   background: transparent;
   contain: layout paint;
 }
@@ -59,3 +59,7 @@
 @media (prefers-reduced-motion: reduce) {
   .nyaylink-mosaic .mosaic-scene { transition: none; }
 }
+
+/* Fixed CSS-size jali geometry stays crisp as a panel changes its aspect ratio. */
+.mosaic-motif-size { transform: scale(var(--mosaic-motif-x, 1.45), var(--mosaic-motif-y, 1.45)); transform-box: fill-box; transform-origin: center; }
+.mosaic-motif { filter: drop-shadow(0 2px 2px rgb(0 20 14 / .28)); }

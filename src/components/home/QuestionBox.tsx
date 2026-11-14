@@ -8,6 +8,7 @@ import { Modal } from '@/components/primitives/Modal';
 import { buttonClass } from '@/components/primitives/styles';
 import { useLocale } from '@/lib/i18n/locale';
 import { SUPPORTED_LANGUAGES } from '@/lib/languages';
+import { SelectChip } from '@/components/design/SelectChip';
 import { putLandingDraft } from '@/lib/ai/landing-draft';
 
 const LandingVoice = dynamic(() => import('./LandingVoice'), { ssr: false });
@@ -28,15 +29,14 @@ export function QuestionBox() {
   return <>
     <form onSubmit={event => { event.preventDefault(); review(); }} className="flex min-h-[204px] flex-col rounded-sheet border border-field bg-raised p-4 sm:min-h-[208px] sm:p-5">
       <label htmlFor="landing-question" className="sr-only">{say('Your legal question', 'आपका कानूनी प्रश्न')}</label>
-      <textarea ref={textarea} id="landing-question" value={question} onChange={event => setQuestion(event.target.value)} maxLength={4000} rows={2}
+      <textarea ref={textarea} id="landing-question" value={question} onChange={event => setQuestion(event.target.value)} maxLength={4000} rows={3}
         placeholder={say('Tell us what happened, in your own words…', 'अपने शब्दों में बताइए, क्या हुआ…')} dir={language === 'ur-IN' ? 'rtl' : 'ltr'}
         onKeyDown={event => { if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); review(); } }}
-        className="min-h-[88px] w-full resize-y rounded-control bg-transparent text-[20px] leading-relaxed text-ink placeholder:text-muted sm:text-[24px]" aria-describedby="landing-review-note" />
+        className="min-h-[108px] w-full resize-y rounded-control bg-transparent text-[20px] leading-relaxed text-ink placeholder:text-muted sm:text-[22px]" aria-describedby="landing-review-note" />
       <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
         <button type="button" onClick={() => setVoiceOpen(true)} aria-label={say('Speak your question', 'अपना प्रश्न बोलें')} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sage text-forest hover:bg-sage-deep"><Mic className="h-6 w-6" aria-hidden /></button>
         <div className="min-w-0 flex-1 border-l border-line pl-3 sm:max-w-[148px]">
-          <label htmlFor="landing-language" className="sr-only">{say('Question language', 'प्रश्न की भाषा')}</label>
-          <select id="landing-language" value={language} onChange={event => setChosenLanguage(event.target.value)} className="h-11 w-full rounded-control border border-field bg-raised px-2 text-small text-ink">{SUPPORTED_LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.shortCode === 'en' ? 'English' : item.nativeName}</option>)}</select>
+          <SelectChip label={say('Question language', 'प्रश्न की भाषा')} value={language} options={SUPPORTED_LANGUAGES.map(item=>({value:item.code,label:item.shortCode==='en'?'English':item.nativeName}))} onChange={setChosenLanguage} />
         </div>
         <button type="submit" className={buttonClass({size:'md',className:'w-full sm:ml-auto sm:w-auto'})}>{say('Review your question', 'अपना प्रश्न जाँचें')}<ArrowRight className="h-4 w-4" aria-hidden /></button>
       </div>

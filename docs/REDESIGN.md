@@ -237,3 +237,11 @@ The question box reuses the existing voice/transcript review path. Typed questio
 The display font keeps Newsreader 500/600/700 with a compact shared weight font file, omitting the optional optical-size download. Hero line reveals are CSS-only; Motion hover art loads only when its tab is opened. GSAP/Lenis are isolated to capable desktop landing enhancement. The AI-generated court assets and unused former hero components have been removed. No project dependencies were added for this phase; Lighthouse runs from a temporary CLI cache solely for verification.
 
 Measured performance, interaction coverage, screenshots and the recording are recorded in [landing verification](redesign/LANDING_VALIDATION.md). The requested targets are Lighthouse mobile performance ≥85, accessibility ≥95, simulated-4G LCP <2.5s, and zero initial layout shift; report actual production-build measurements rather than promising worldwide network performance.
+
+## 15. Landing visual refinement
+
+The owner's visual correction supersedes the earlier landing display size and artwork tile defaults: headline `clamp(44px, 5.2vw, 76px)`, line height 1; compact gaps; panel heading 34–40px; three-row question box; shared keyboard-accessible `SelectChip` language control. The Mosaic must be visible on the first screen at 1280×800 and 1440×900, with a separate stacked 375px layout.
+
+Mosaic tiles are 9px (adaptive maximum 10px), in a solid edge-to-edge frame with only slight dissolution on the right edge. Five greens, directional warped gold/ivory ribbons, larger constant-size jaali geometry, non-scaling 1.8px paths and soft motif shadows replace the earlier coarse speckled field. Landing explicitly disables the word reveal; other placements may retain it. The original PNG and inline vector fallbacks are regenerated from the same field. Canvas uses one ImageData update rather than per-tile drawing allocations.
+
+The story uses a reserved three-viewport desktop track with one sticky frame: animated waveform, explicitly illustrative highlighted transcript, then lit paths to labelled advocate / NALSA15100 / police112 destinations. Mobile and reduced-motion show all scenes in a normal static stack. Visual comparisons and verification are in `polish-review/` and `POLISH_VALIDATION.md`.

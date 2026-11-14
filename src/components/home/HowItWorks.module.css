@@ -1,28 +1,55 @@
 .story { position: relative; }
-.step { position: relative; padding-bottom: 36px; }
-.step:not(:last-child)::before { content: ''; position: absolute; left: 24px; top: 58px; bottom: 10px; width: 1px; background: rgb(var(--c-line)); }
-.step:last-child { padding-bottom: 0; }
-.visual { overflow: hidden; }
-.drawing { max-height: 330px; }
-.speak, .understand { opacity: 0; }
-.route { opacity: 1; }
-.rest { display: none; }
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .step { min-height: 440px; padding-bottom: 56px; }
-  .step:last-child { min-height: 360px; }
-  .visual { position: sticky; top: 112px; }
-  .stepIcon { transition: color 280ms, background-color 280ms, border-color 280ms; }
-  .story[data-story-enhanced='true'][data-story-active='0'] [data-story-step='0'] .stepIcon,
-  .story[data-story-enhanced='true'][data-story-active='1'] [data-story-step='1'] .stepIcon,
-  .story[data-story-enhanced='true'][data-story-active='2'] [data-story-step='2'] .stepIcon { color: rgb(var(--c-raised)); background-color: rgb(var(--c-forest)); border-color: rgb(var(--c-forest)); }
-  .story[data-story-enhanced='true'] .speak,
-  .story[data-story-enhanced='true'] .understand,
-  .story[data-story-enhanced='true'] .route { opacity: 0; transform: translateY(8px); transition: opacity 360ms, transform 360ms; }
-  .story[data-story-enhanced='true'] .rest { display: block; }
-  .story[data-story-enhanced='true'][data-story-active='0'] .speak,
-  .story[data-story-enhanced='true'][data-story-active='1'] .understand,
-  .story[data-story-enhanced='true'][data-story-active='2'] .route { opacity: 1; transform: translateY(0); }
+.track { position: relative; }
+.scenes { display: grid; gap: 40px; }
+.scene { display: grid; align-items: center; gap: 28px; }
+.copy { min-width: 0; }
+.visual { min-width: 0; border: 1px solid rgb(var(--c-line)); border-radius: 20px; background: rgb(var(--c-raised)); box-shadow: 0 2px 12px rgb(15 59 44 / .035); }
+.speech, .transcript, .routing { padding: 24px; }
+.speech { text-align: center; }
+.voiceIcon { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; color: rgb(var(--c-raised)); background: rgb(var(--c-forest)); }
+.wave { width: 100%; height: 100px; margin-top: 20px; overflow: visible; }
+.waveBar { transform-box: fill-box; transform-origin: center; }
+.transcript mark { color: inherit; background: rgb(var(--c-sage)); padding: 1px 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.fact { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgb(var(--c-line-strong)); border-radius: 999px; padding: 7px 10px; font-size: 12px; color: rgb(var(--c-forest)); }
+.routeDiagram { position: relative; display: grid; grid-template-columns: 26% minmax(0,1fr); gap: 16%; align-items: center; min-height: 280px; }
+.routeOrigin { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 12px; line-height: 1.4; color: rgb(var(--c-forest)); background: rgb(var(--c-raised)); padding: 16px 4px; }
+.routeOrigin svg { width: 46px; height: 46px; padding: 11px; background: rgb(var(--c-sage)); border: 1px solid rgb(var(--c-forest)); border-radius: 50%; }
+.routePaths { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.destinations { position: relative; z-index: 1; display: grid; gap: 12px; }
+.destination { display: flex; align-items: center; gap: 10px; min-height: 80px; border: 1px solid rgb(var(--c-line)); background: rgb(var(--c-raised)); border-radius: 14px; padding: 10px; color: rgb(var(--c-forest)); font-size: 13px; font-weight: 500; }
+.destination > span { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: rgb(var(--c-sage)); }
+.selectedDestination { border-color: rgb(var(--c-bronze)); }
+.selectedDestination > span { color: rgb(var(--c-raised)); background: rgb(var(--c-bronze)); }
+.destinationNote { margin-top: 3px; color: rgb(var(--c-muted)); font-size: 11px; font-weight: 400; line-height: 1.5; }
+.progress { display: none; }
+@media (min-width: 640px) {
+  .speech, .transcript, .routing { padding: 32px; }
+  .destination { padding: 12px; font-size: 15px; }
+  .destinationNote { font-size: 12px; }
 }
+@media (min-width: 1024px) {
+  .scene { grid-template-columns: .9fr 1.1fr; gap: clamp(40px,6vw,80px); }
+  .speech, .transcript, .routing { min-height: 430px; display: flex; flex-direction: column; justify-content: center; }
+  .speech { align-items: center; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  /* Reserve the full scroll story from CSS: enhancement adds no spacer and changes no page height. */
+  .track { height: 300svh; }
+  .scenes { gap: 0; }
+  .scene { min-height: 100svh; }
+  .story[data-story-enhanced='true'] .sticky { position: sticky; top: 112px; height: calc(100svh - 144px); min-height: 470px; }
+  .story[data-story-enhanced='true'] .progress { display: block; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: rgb(var(--c-line)); overflow: hidden; }
+  .story[data-story-enhanced='true'] .progress span { display: block; width: 100%; height: 100%; background: rgb(var(--c-bronze)); transform-origin: left; transform: scaleX(var(--story-progress, 0)); }
+  .story[data-story-enhanced='true'] .scenes { position: relative; height: 100%; }
+  .story[data-story-enhanced='true'] .scene { position: absolute; inset: 0; min-height: 0; opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity 300ms ease, transform 300ms ease; }
+  .story[data-story-enhanced='true'][data-story-active='0'] [data-story-step='0'],
+  .story[data-story-enhanced='true'][data-story-active='1'] [data-story-step='1'],
+  .story[data-story-enhanced='true'][data-story-active='2'] [data-story-step='2'] { opacity: 1; pointer-events: auto; transform: none; }
+  .story[data-story-enhanced='true'][data-story-active='0'][data-story-running='true'] .waveBar { animation: story-wave 1100ms ease-in-out infinite alternate; }
+  .story[data-story-enhanced='true'][data-story-active='2'][data-story-running='true'] .litPath { stroke-dasharray: 222; animation: story-route 600ms ease-out both; }
+}
+@keyframes story-wave { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+@keyframes story-route { from { stroke-dashoffset: 222; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .stepIcon, .drawing * { transition: none !important; }
+  .story *, .story *::before, .story *::after { animation: none !important; transition: none !important; }
 }

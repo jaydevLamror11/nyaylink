@@ -1,5 +1,5 @@
 /** Tiny native renderer. Loaded only after the shell's accessibility/resource policy passes. */
-import { MOSAIC_COLORS, VARIANT_NUMBER, WORDS, smoothstep, tileAt, type MosaicVariant, type MosaicScene } from './art';
+import { MOSAIC_COLORS, VARIANT_NUMBER, WORDS, smoothstep, writeTile, type MosaicVariant, type MosaicScene } from './art';
 
 export interface MosaicEngine {
   setActive(active: boolean): void;
@@ -7,7 +7,7 @@ export interface MosaicEngine {
   setScene(scene: MosaicScene): void;
   destroy(): void;
 }
-interface Options { variant: MosaicVariant; renderer: 'auto' | 'canvas' | 'static'; scene?: MosaicScene }
+interface Options { variant: MosaicVariant; renderer: 'auto' | 'canvas' | 'static'; scene?: MosaicScene; wordReveal?: boolean }
 interface Raster {
   kind: 'webgl' | 'canvas';
   resize(columns: number, rows: number, masks: Uint8Array[]): void;
@@ -30,34 +30,31 @@ precision highp float;
 uniform vec2 u_resolution; uniform vec2 u_grid;
 uniform float u_time; uniform float u_variant; uniform float u_strength; uniform float u_volume;
 uniform sampler2D u_mask;
-float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 void main(){
   vec2 pixel=vec2(gl_FragCoord.x/u_resolution.x,1.-gl_FragCoord.y/u_resolution.y);
   vec2 cell=floor(pixel*u_grid); vec2 uv=(cell+.5)/u_grid;
-  float wave=sin(uv.x*8.2+sin(uv.y*5.1+u_time*.11)*1.2+u_time*.09)*.5;
-  float noise=sin(uv.x*19.3-uv.y*12.1+u_time*.14)*.16+sin(uv.y*23.7+uv.x*7.8-u_time*.08)*.09;
-  float first=clamp(u_variant,0.,1.);
-  float second=clamp(u_variant-1.,0.,1.);
-  float bands=mix(mix(uv.x*.44+uv.y*.53,uv.x*.82+uv.y*.6,first),uv.x*.64-uv.y*.3,second);
-  float stripe=sin(bands*13.8+wave+noise+u_variant*1.9+u_time*.05+u_volume*.04);
-  float ivory=max(0.,1.-abs(stripe-.12)/.25);
-  float gold=max(0.,1.-abs(stripe+.47)/.17);
-  float grain=hash(cell);
-  vec3 color=mix(${glColor(MOSAIC_COLORS.deep)},${glColor(MOSAIC_COLORS.green)},.16+(wave+.5)*.25+grain*.16);
-  color=mix(color,${glColor(MOSAIC_COLORS.sage)},ivory*.65);
-  color=mix(color,${glColor(MOSAIC_COLORS.ivory)},pow(ivory,4.)*.56);
-  color=mix(color,${glColor(MOSAIC_COLORS.gold)},pow(gold,2.)*.76);
-  color+=sin(u_time*.7+grain*6.)*.009;
-  float edge=min(min(uv.x,1.-uv.x),min(uv.y*.9,(1.-uv.y)*.9));
-  float boundary=.014+.045*(sin(uv.y*7.+u_variant)*.5+.5);
-  float alpha=smoothstep(boundary-.008,boundary+.045,edge);
-  float edgeNoise=hash(cell+vec2(71.,19.));
-  alpha=(edgeNoise<alpha || edgeNoise>.96 && edge>.008)? .86+grain*.14:0.;
+  float time=u_time+u_volume*.05;
+  float warp=sin(uv.y*5.1+time*.09)*.13+sin(uv.x*4.3-uv.y*3.2+time*.065)*.075;
+  float phase=(uv.x*.79+uv.y*.72+warp)*2.12+time*.014+u_variant*.13;
+  float gd=abs(fract(phase-.18+.5)-.5);
+  float id=abs(fract(phase-.58+.5)-.5);
+  float gold=1.-smoothstep(.018,.105,gd);
+  float ivory=1.-smoothstep(.012,.078,id);
+  float halo=(1.-smoothstep(.07,.19,id))*.62;
+  float level=clamp(.37+sin(uv.x*6.2+uv.y*4.1+warp*4.)*.19+sin(uv.x*13.4-uv.y*8.3+time*.07)*.12+sin(cell.x*.67+cell.y*.91)*.035,0.,.999);
+  float pos=level*4.;
+  vec3 color=mix(${glColor(MOSAIC_COLORS.deep)},${glColor(MOSAIC_COLORS.shadow)},clamp(pos,0.,1.));
+  if(pos>=1.) color=mix(${glColor(MOSAIC_COLORS.shadow)},${glColor(MOSAIC_COLORS.forest)},clamp(pos-1.,0.,1.));
+  if(pos>=2.) color=mix(${glColor(MOSAIC_COLORS.forest)},${glColor(MOSAIC_COLORS.green)},clamp(pos-2.,0.,1.));
+  if(pos>=3.) color=mix(${glColor(MOSAIC_COLORS.green)},${glColor(MOSAIC_COLORS.moss)},clamp(pos-3.,0.,1.));
+  color=mix(color,${glColor(MOSAIC_COLORS.sage)},halo);
+  vec3 brass=mix(${glColor(MOSAIC_COLORS.gold)},${glColor(MOSAIC_COLORS.goldLight)},1.-smoothstep(.01,.065,gd));
+  color=mix(color,brass,gold);
+  color=mix(color,${glColor(MOSAIC_COLORS.ivory)},ivory);
+  float alpha=1.-smoothstep(.98,1.,uv.x)*.25*(sin(cell.y*.8)*.5+.5);
   float letter=smoothstep(.16,.67,texture2D(u_mask,uv).r);
   color=mix(color,${glColor(MOSAIC_COLORS.deep)},u_strength*.9);
-  vec3 word=mix(${glColor(MOSAIC_COLORS.ivory)},${glColor(MOSAIC_COLORS.gold)},grain*.27);
-  color=mix(color,word,letter*u_strength);
-  alpha=max(alpha,letter*u_strength);
+  color=mix(color,${glColor(MOSAIC_COLORS.ivory)},letter*u_strength);
   gl_FragColor=vec4(color,alpha);
 }`;
 
@@ -140,33 +137,32 @@ function makeWebGL(canvas: HTMLCanvasElement, variant: MosaicVariant): Raster | 
   };
 }
 
-function makeCanvas(canvas: HTMLCanvasElement, variant: MosaicVariant): Raster | null {
+function makeCanvas(canvas: HTMLCanvasElement): Raster | null {
   const context = canvas.getContext('2d', { alpha: true });
   if (!context) return null;
   let cols = 1, rows = 1, masks: Uint8Array[] = [];
+  let image = context.createImageData(1, 1);
+  const deep = [6, 44, 32], ivory = [245, 240, 230];
   return {
     kind: 'canvas',
-    resize(columns, height, words) { cols = columns; rows = height; masks = words; canvas.width = cols; canvas.height = rows; },
+    resize(columns, height, words) {
+      cols = columns; rows = height; masks = words; canvas.width = cols; canvas.height = rows;
+      image = context.createImageData(cols, rows);
+    },
     draw(time, word, strength, volume, composition) {
-      context.clearRect(0, 0, cols, rows);
-      const mask = masks[word];
+      const data = image.data, mask = masks[word];
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-        const pixel = tileAt((x + .5) / cols, (y + .5) / rows, time + volume * .05, variant, x, y, composition);
-        if (!pixel.alpha) continue;
-        context.globalAlpha = pixel.alpha;
-        context.fillStyle = pixel.color;
-        context.fillRect(x, y, 1, 1);
+        const index = y * cols + x, offset = index * 4;
+        writeTile(data, offset, (x + .5) / cols, (y + .5) / rows, time + volume * .05, composition, x, y);
         if (strength > .001) {
-          context.globalAlpha = pixel.alpha * strength * .9;
-          context.fillStyle = MOSAIC_COLORS.deep; context.fillRect(x, y, 1, 1);
-          const letter = smoothstep(.16, .67, mask[y * cols + x] / 255);
-          if (letter > .01) {
-            context.globalAlpha = letter * strength;
-            context.fillStyle = MOSAIC_COLORS.ivory; context.fillRect(x, y, 1, 1);
+          const letter = smoothstep(.16, .67, mask[index] / 255) * strength;
+          for (let channel = 0; channel < 3; channel++) {
+            const base = data[offset + channel] + (deep[channel] - data[offset + channel]) * strength * .9;
+            data[offset + channel] = base + (ivory[channel] - base) * letter;
           }
         }
       }
-      context.globalAlpha = 1;
+      context.putImageData(image, 0, 0);
     },
     gpu() { return null; }, destroy() { context.clearRect(0, 0, cols, rows); },
   };
@@ -201,14 +197,14 @@ export async function createMosaicEngine(canvas: HTMLCanvasElement, host: HTMLEl
   if (!fallback) return null;
   const family = getComputedStyle(host).getPropertyValue('--font-display').trim() || 'Georgia, serif';
   // Glyph-only loading: Hindi fonts are not fetched until the artwork actually needs Hindi glyphs.
-  if (document.fonts) await document.fonts.load(`600 96px ${family}`, WORDS.join(' ')).catch(() => []);
+  if (options.wordReveal !== false && document.fonts) await document.fonts.load(`600 96px ${family}`, WORDS.join(' ')).catch(() => []);
   let raster = options.renderer === 'canvas' ? null : makeWebGL(canvas, options.variant);
-  raster ||= makeCanvas(fallback, options.variant);
+  raster ||= makeCanvas(fallback);
   if (!raster) return null;
   let destroyed = false, active = false, frozen = false, frame = 0, last = 0, lastDraw = 0;
   const initialScene = options.variant === 'paths' ? options.scene ?? 0 : VARIANT_NUMBER[options.variant];
   let sceneFrom = initialScene, sceneTo = initialScene, sceneValue = initialScene, sceneStarted = 0;
-  let elapsed = 0, volume = 0, tileSize = raster.kind === 'canvas' ? 16 : 12;
+  let elapsed = 0, volume = 0, tileSize = 9;
   let overBudget = 0, iterations = 0;
   const samples: number[] = [];
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -221,9 +217,11 @@ export async function createMosaicEngine(canvas: HTMLCanvasElement, host: HTMLEl
 
   const resize = () => {
     const rect = host.getBoundingClientRect();
-    const cols = Math.max(12, Math.min(128, Math.ceil(rect.width / tileSize)));
-    const rows = Math.max(10, Math.min(80, Math.ceil(rect.height / tileSize)));
-    raster!.resize(cols, rows, wordMasks(cols, rows, family));
+    const cols = Math.max(12, Math.min(192, Math.ceil(rect.width / tileSize)));
+    const rows = Math.max(10, Math.min(144, Math.ceil(rect.height / tileSize)));
+    host.style.setProperty('--mosaic-motif-x', String(800 / Math.max(1, rect.width)));
+    host.style.setProperty('--mosaic-motif-y', String((options.variant === 'flow' ? 640 : 480) / Math.max(1, rect.height)));
+    raster!.resize(cols, rows, options.wordReveal === false ? WORDS.map(() => new Uint8Array(cols * rows)) : wordMasks(cols, rows, family));
     host.dataset.mosaicGrid = `${cols}x${rows}`;
   };
   const stop = () => { cancelAnimationFrame(frame); frame = 0; last = 0; lastDraw = 0; };
@@ -241,7 +239,7 @@ export async function createMosaicEngine(canvas: HTMLCanvasElement, host: HTMLEl
       lastDraw = now;
       const word = Math.floor(elapsed / 8) % WORDS.length;
       const phase = elapsed % 8;
-      const strength = smoothstep(3.8, 4.4, phase) * (1 - smoothstep(5.9, 6.6, phase));
+      const strength = (options.wordReveal === false ? 0 : smoothstep(3.8, 4.4, phase)) * (1 - smoothstep(5.9, 6.6, phase));
       const started = performance.now();
       const sceneProgress = smoothstep(0, .6, elapsed - sceneStarted);
       sceneValue = sceneFrom + (sceneTo - sceneFrom) * sceneProgress;
@@ -260,7 +258,7 @@ export async function createMosaicEngine(canvas: HTMLCanvasElement, host: HTMLEl
         host.dataset.mosaicGpuMs = gpu === null ? 'unavailable' : gpu.toFixed(3);
         overBudget = p95 > 2 || gpu !== null && gpu > 2 ? overBudget + 1 : 0;
         if (overBudget >= 3) {
-          if (tileSize < 16) { tileSize = 16; resize(); samples.length = 0; overBudget = 0; }
+          if (tileSize < 10) { tileSize = 10; resize(); samples.length = 0; overBudget = 0; }
           else { freeze(); return; }
         }
       }
@@ -271,9 +269,9 @@ export async function createMosaicEngine(canvas: HTMLCanvasElement, host: HTMLEl
     event.preventDefault();
     if (destroyed || frozen) return;
     raster?.destroy();
-    raster = makeCanvas(fallback, options.variant);
+    raster = makeCanvas(fallback);
     if (!raster) { freeze(); return; }
-    tileSize = 16; samples.length = 0; overBudget = 0;
+    tileSize = 9; samples.length = 0; overBudget = 0;
     host.dataset.mosaicRenderer = 'canvas'; host.dataset.mosaicGpuMs = 'unavailable'; resize();
   };
   canvas.addEventListener('webglcontextlost', onLost);
