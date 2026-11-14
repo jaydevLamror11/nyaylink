@@ -6,13 +6,13 @@ import { LanguageInfo } from '@/lib/languages';
 import { IntakeAssessment } from '@/lib/ai/prompts';
 import { IntakeSummaryCard } from './IntakeSummaryCard';
 import { useT } from '@/lib/i18n/locale';
+import { aiApi } from '@/lib/api/ai';
 import { buttonClass, fieldBase } from '@/components/primitives/styles';
 
 export interface DisplayMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
-  provider?: string;
   intake?: IntakeAssessment | null;
 }
 
@@ -20,7 +20,7 @@ interface ChatThreadProps {
   messages: DisplayMessage[];
   isStreaming: boolean;
   streamingContent: string;
-  activeProvider?: string;
+  consultationId?: string;
   language: LanguageInfo;
   i18n: AskI18nStrings;
   onSendFollowUp: (text: string) => void;
@@ -31,7 +31,7 @@ export function ChatThread({
   messages,
   isStreaming,
   streamingContent,
-  activeProvider,
+  consultationId,
   language,
   i18n,
   onSendFollowUp,
@@ -40,11 +40,10 @@ export function ChatThread({
   const t = useT();
   const [inputText, setInputText] = useState('');
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
-  const [currentSentenceIndex, setCurrentSentenceIndex] = useState<number>(-1);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const audioQueueRef = useRef<{ sentence: string; audioUrl?: string; blob?: Blob }[]>([]);
+  const audioUrlsRef = useRef<Set<string>>(new Set());
   const isPlayingRef = useRef(false);
   const prefetchAbortRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -61,191 +60,70 @@ export function ChatThread({
     };
   }, []);
 
-  // Split text into clean sentences for sequential TTS
-  const splitIntoSentences = (text: string): string[] => {
-    if (!text) return [];
-    // Match sentence boundaries (Latin . ! ? or Devanagari । / Urdu ؟)
-    const matches = text.match(/[^.!?।\n]+[.!?।\n]+|[^.!?।\n]+$/g);
-    if (!matches) return [text];
-    return matches.map((s) => s.trim()).filter((s) => s.length > 0);
-  };
-
   const stopPlayback = () => {
     isPlayingRef.current = false;
     setIsPlayingAudio(false);
     setPlayingMessageId(null);
-    setCurrentSentenceIndex(-1);
-
-    if (prefetchAbortRef.current) {
-      prefetchAbortRef.current.abort();
-      prefetchAbortRef.current = null;
-    }
-
+    prefetchAbortRef.current?.abort();
+    prefetchAbortRef.current = null;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.onended = null;
       audioRef.current.onerror = null;
       audioRef.current = null;
     }
-
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-  };
-
-  // Browser SpeechSynthesis fallback
-  const playViaBrowserSpeech = (sentences: string[], startIndex: number) => {
-    if (!('speechSynthesis' in window)) {
-      stopPlayback();
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    let idx = startIndex;
-
-    const playNext = () => {
-      if (!isPlayingRef.current || idx >= sentences.length) {
-        stopPlayback();
-        return;
-      }
-
-      setCurrentSentenceIndex(idx);
-      const utterance = new SpeechSynthesisUtterance(sentences[idx]);
-      utterance.lang = language.code;
-      utterance.onend = () => {
-        idx++;
-        playNext();
-      };
-      utterance.onerror = () => {
-        idx++;
-        playNext();
-      };
-      window.speechSynthesis.speak(utterance);
-    };
-
-    playNext();
-  };
-
-  // Fetch audio blob for a single sentence
-  const fetchSentenceAudio = async (sentence: string, signal?: AbortSignal): Promise<Blob | null> => {
-    try {
-      const res = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: sentence,
-          language: language.code,
-        }),
-        signal,
-      });
-
-      // 204 No Content means server fallback to client speechSynthesis
-      if (res.status === 204 || !res.ok) {
-        return null;
-      }
-
-      const blob = await res.blob();
-      return blob;
-    } catch {
-      return null;
-    }
+    for (const url of audioUrlsRef.current) URL.revokeObjectURL(url);
+    audioUrlsRef.current.clear();
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   };
 
   const handlePlayTTS = async (messageId: string, fullText: string) => {
-    if (playingMessageId === messageId && isPlayingAudio) {
-      stopPlayback();
-      return;
-    }
-
+    const wasPlaying = playingMessageId === messageId && isPlayingAudio;
     stopPlayback();
+    if (wasPlaying) return;
+    const controller = new AbortController();
+    prefetchAbortRef.current = controller;
     setPlayingMessageId(messageId);
     setIsPlayingAudio(true);
     isPlayingRef.current = true;
-
-    // Clean text: strip code blocks, markdown headings, delimiter remnants
-    const cleanText = fullText
-      .replace(/<<<INTAKE>>>[\s\S]*$/gi, '')
-      .replace(/[#*`_~]/g, '')
-      .trim();
-
-    const sentences = splitIntoSentences(cleanText);
-    if (sentences.length === 0) {
-      stopPlayback();
-      return;
-    }
-
-    // Prefetch controller
-    const abortCtrl = new AbortController();
-    prefetchAbortRef.current = abortCtrl;
-
-    // Pre-allocate queue
-    audioQueueRef.current = sentences.map((s) => ({ sentence: s }));
-
-    // Helper to play sentence at index
-    const playSentenceAtIndex = async (index: number) => {
-      if (!isPlayingRef.current || index >= sentences.length) {
-        stopPlayback();
-        return;
-      }
-
-      setCurrentSentenceIndex(index);
-      const item = audioQueueRef.current[index];
-
-      // Pre-fetch next sentence concurrently
-      if (index + 1 < sentences.length && !audioQueueRef.current[index + 1].blob) {
-        fetchSentenceAudio(audioQueueRef.current[index + 1].sentence, abortCtrl.signal)
-          .then((nextBlob) => {
-            if (nextBlob && audioQueueRef.current[index + 1]) {
-              audioQueueRef.current[index + 1].blob = nextBlob;
-              audioQueueRef.current[index + 1].audioUrl = URL.createObjectURL(nextBlob);
-            }
-          })
-          .catch(() => {});
-      }
-
-      // If current item doesn't have blob yet, fetch it now
-      let blob = item.blob;
-      if (!blob) {
-        blob = (await fetchSentenceAudio(item.sentence, abortCtrl.signal)) || undefined;
-        if (blob) {
-          item.blob = blob;
-          item.audioUrl = URL.createObjectURL(blob);
-        }
-      }
-
-      if (!isPlayingRef.current) return;
-
-      // If server returned 204 or failed, fallback to browser speech synthesis
-      if (!blob || !item.audioUrl) {
-        playViaBrowserSpeech(sentences, index);
-        return;
-      }
-
-      const audio = new Audio(item.audioUrl);
+    const sentences = (fullText.replace(/[#*`_~]/g, '').match(/[^.!?।؟\n]+[.!?।؟\n]*|[^.!?।؟\n]+$/g) ?? [fullText])
+      .flatMap((sentence) => sentence.trim().match(/[\s\S]{1,300}(?:\s|$)|[\s\S]{1,300}/g) ?? [])
+      .map((sentence) => sentence.trim()).filter(Boolean);
+    const fetchAudio = (sentence: string) => aiApi.tts(sentence, language.code, controller.signal).catch(() => null);
+    const browserSpeak = (sentence: string) => new Promise<void>((resolve) => {
+      if (!('speechSynthesis' in window) || controller.signal.aborted) { resolve(); return; }
+      const utterance = new SpeechSynthesisUtterance(sentence);
+      utterance.lang = language.code;
+      utterance.onend = () => resolve();
+      utterance.onerror = () => resolve();
+      controller.signal.addEventListener('abort', () => resolve(), { once: true });
+      window.speechSynthesis.speak(utterance);
+    });
+    // Each sentence is fetched once; the next begins fetching while the current sentence plays.
+    let pending = sentences.length ? fetchAudio(sentences[0]) : Promise.resolve(null);
+    let useBrowser = false;
+    for (let index = 0; index < sentences.length && !controller.signal.aborted; index++) {
+      const blob = useBrowser ? null : await pending;
+      if (controller.signal.aborted) break;
+      if (!blob) useBrowser = true;
+      if (!useBrowser && index + 1 < sentences.length) pending = fetchAudio(sentences[index + 1]);
+      if (useBrowser) { await browserSpeak(sentences[index]); continue; }
+      const url = URL.createObjectURL(blob!);
+      audioUrlsRef.current.add(url);
+      const audio = new Audio(url);
       audioRef.current = audio;
-
-      audio.onended = () => {
-        if (item.audioUrl) {
-          URL.revokeObjectURL(item.audioUrl);
-        }
-        playSentenceAtIndex(index + 1);
-      };
-
-      audio.onerror = () => {
-        if (item.audioUrl) {
-          URL.revokeObjectURL(item.audioUrl);
-        }
-        // Fallback to browser synthesis
-        playViaBrowserSpeech(sentences, index + 1);
-      };
-
-      audio.play().catch(() => {
-        playViaBrowserSpeech(sentences, index);
+      let failed = false;
+      await new Promise<void>((resolve) => {
+        audio.onended = () => resolve();
+        audio.onerror = () => { failed = true; resolve(); };
+        controller.signal.addEventListener('abort', () => resolve(), { once: true });
+        audio.play().catch(() => { failed = true; resolve(); });
       });
-    };
-
-    // Begin playing sentence 0
-    playSentenceAtIndex(0);
+      URL.revokeObjectURL(url);
+      audioUrlsRef.current.delete(url);
+      if (failed && !controller.signal.aborted) await browserSpeak(sentences[index]);
+    }
+    if (prefetchAbortRef.current === controller) stopPlayback();
   };
 
   const handleInputSubmit = (e: React.FormEvent) => {
@@ -290,11 +168,6 @@ export function ChatThread({
                     <span className="font-display text-lead text-bronze-deep font-medium">
                       {t('NyayLink Intake Officer')}
                     </span>
-                    {msg.provider && (
-                      <span className="rounded-control border border-line px-1.5 py-0.5 font-mono text-caption text-muted">
-                        {msg.provider}
-                      </span>
-                    )}
                   </div>
 
                   {/* Listen / TTS Button */}
@@ -336,7 +209,7 @@ export function ChatThread({
 
                 {/* Embedded Intake Summary Card if present */}
                 {msg.intake && (
-                  <IntakeSummaryCard intake={msg.intake} language={language} i18n={i18n} />
+                  <IntakeSummaryCard intake={msg.intake} language={language} i18n={i18n} consultationId={consultationId} />
                 )}
               </div>
             )}
@@ -359,11 +232,6 @@ export function ChatThread({
               <span className="font-display text-lead text-bronze-deep font-medium">
                 {t('NyayLink Intake Officer')}
               </span>
-              {activeProvider && (
-                <span className="rounded-control border border-line px-1.5 py-0.5 font-mono text-caption text-muted">
-                  {activeProvider}
-                </span>
-              )}
             </div>
 
             <div className="text-body text-ink-soft whitespace-pre-wrap">
@@ -407,6 +275,7 @@ export function ChatThread({
           {/* Text Input */}
           <input
             type="text"
+            maxLength={4000}
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             disabled={isStreaming}

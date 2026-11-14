@@ -9,7 +9,7 @@ from app.core.accesslog import AccessLogMiddleware, silence_uvicorn_access_log
 from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
 from app.core.http_cache import CacheControlMiddleware, SelectiveGZipMiddleware
-from app.api.routes import admin, ai, auth, bookings, documents, health, internal, shared_documents, lawyers, leads, me
+from app.api.routes import admin, ai, auth, bookings, documents, health, internal, shared_documents, lawyers, leads, me, stubs
 from app.services.ai.conversations import ConversationStore
 
 
@@ -66,7 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     root.include_router(health.router)
     root.include_router(auth.router)
     root.include_router(auth.light)
-    for module in (lawyers, bookings, leads, me, admin, documents, shared_documents, internal, ai):
+    for module in (lawyers, bookings, leads, me, admin, documents, shared_documents, internal, ai, stubs):
         root.include_router(module.router)
     app.include_router(root)
     return app

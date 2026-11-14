@@ -13,6 +13,7 @@ interface IntakeSummaryCardProps {
   intake: IntakeAssessment;
   language: LanguageInfo;
   i18n: AskI18nStrings;
+  consultationId?: string;
 }
 
 const CATEGORY_NAMES: Record<IntakeAssessment['category'], string> = {
@@ -36,7 +37,7 @@ const RECOMMENDED_HELP_LABELS: Record<IntakeAssessment['recommended_help'], stri
   information_only: N('Informational Understanding / Pre-Litigation Review'),
 };
 
-export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardProps) {
+export function IntakeSummaryCard({ intake, language, i18n, consultationId }: IntakeSummaryCardProps) {
   const t = useT();
   // Checkbox state for interactive document checklist
   const [checkedDocs, setCheckedDocs] = useState<Record<number, boolean>>({});
@@ -172,7 +173,13 @@ export function IntakeSummaryCard({ intake, language, i18n }: IntakeSummaryCardP
 
         {/* Find a matching advocate button */}
         <Link
-          href={`/discover?category=${encodeURIComponent(categoryDisplayName)}&lang=${language.shortCode}&rank=true`}
+          href={`/discover?${new URLSearchParams({ category: intake.category, lang: intake.language, ...(intake.city ? { city: intake.city } : {}), rank: 'true' })}`}
+          onClick={() => {
+            try {
+              sessionStorage.setItem('nyaylink:intake', JSON.stringify(intake));
+              if (consultationId) sessionStorage.setItem('nyaylink:consultation', consultationId);
+            } catch { /* The directory can still use the query parameters. */ }
+          }}
           className={buttonClass({ variant: 'primary', size: 'lg', className: 'whitespace-normal text-center' })}
         >
           <span>{i18n.findLawyerButton}</span>

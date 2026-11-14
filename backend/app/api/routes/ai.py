@@ -6,15 +6,16 @@ import uuid
 from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import client_ip, now_dep, optional_user, redis_dep, require_admin, settings_dep
+from app.api.deps import client_ip, now_dep, optional_user, redis_dep, require_admin, require_client, settings_dep
 from app.core.config import Settings
 from app.core.constants import LANGUAGE_CODES
 from app.core.db import get_session
 from app.core.errors import AppError
 from app.core.redis import Redis, RedisError
-from app.models import User
+from app.models import Consultation, User
 from app.schemas.ai import ChatBody, ConsentBody, TTSBody
 from app.services import ratelimit
 from app.services.ai.audio import MAX_AUDIO_BYTES, duration_seconds
@@ -152,6 +153,14 @@ async def tts(body: TTSBody, request: Request, response: Response, sid=Depends(a
         return Response(status_code=204, headers={"Set-Cookie": response.headers["set-cookie"]})
     return Response(audio, media_type="audio/wav", headers={"Cache-Control": "private, no-store",
                                                            "Set-Cookie": response.headers["set-cookie"]})
+
+
+@router.get("/ai/consultations")
+async def saved_conversations(db: AsyncSession = Depends(get_session), user=Depends(require_client), now=Depends(now_dep)):
+    rows = (await db.scalars(select(Consultation).where(Consultation.user_id == user.id,
+            Consultation.delete_after > now).order_by(Consultation.created_at.desc()).limit(50))).all()
+    return [{"id": str(row.id), "language": row.language, "summary": (row.intake or {}).get("summary_en", ""),
+             "deleteAfter": row.delete_after.isoformat()} for row in rows]
 
 
 @router.get("/ai/consultations/{cid}")

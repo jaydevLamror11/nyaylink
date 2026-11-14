@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, Suspense, useCallback } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PenLine } from 'lucide-react';
@@ -16,6 +16,8 @@ import { VoiceInput } from '@/components/ask/VoiceInput';
 import { TranscriptReview } from '@/components/ask/TranscriptReview';
 import { ChatThread, DisplayMessage } from '@/components/ask/ChatThread';
 import { IntakeAssessment } from '@/lib/ai/prompts';
+import { aiApi } from '@/lib/api/ai';
+import { ApiError } from '@/lib/api/types';
 import { Navbar } from '@/components/Navbar';
 import { Notice } from '@/components/primitives/Notice';
 import { buttonClass } from '@/components/primitives/styles';
@@ -49,8 +51,7 @@ function AskPageContent() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/chat/availability')
-      .then((r) => (r.ok ? r.json() : null))
+    aiApi.availability()
       .then((data) => !cancelled && data && setAvailability(data))
       .catch(() => undefined);
     return () => {
@@ -67,10 +68,36 @@ function AskPageContent() {
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingContent, setStreamingContent] = useState('');
-  const [activeProvider, setActiveProvider] = useState<string>('');
-  const [latestIntake, setLatestIntake] = useState<IntakeAssessment | null>(
-    null,
-  );
+  const consultationId = useRef<string | undefined>(undefined);
+  const streamAbort = useRef<AbortController | null>(null);
+  const [saveConversation, setSaveConversation] = useState(false);
+  const [savingConsent, setSavingConsent] = useState(false);
+  const [consentError, setConsentError] = useState('');
+  useEffect(() => () => streamAbort.current?.abort(), []);
+  const resumeId = searchParams.get('consultation');
+  useEffect(() => {
+    if (!resumeId) return;
+    let cancelled = false;
+    aiApi.conversation(resumeId).then((conversation) => {
+      if (cancelled) return;
+      consultationId.current = conversation.id;
+      setSaveConversation(conversation.saved);
+      setMessages(conversation.turns.map((turn, index) => ({ ...turn, id: `saved_${index}` })));
+      setStage('chat');
+    }).catch(() => { if (!cancelled) setConsentError('This conversation could not be opened. Please sign in to the account that saved it.'); });
+    return () => { cancelled = true; };
+  }, [resumeId]);
+
+  const changeSaveConsent = async (save: boolean) => {
+    setSavingConsent(true);
+    setConsentError('');
+    try {
+      if (consultationId.current) await aiApi.consent(consultationId.current, save);
+      setSaveConversation(save);
+    } catch {
+      setConsentError(language.code === 'hi-IN' ? 'सेव करने की अनुमति बदली नहीं जा सकी। कृपया फिर कोशिश करें।' : 'Could not update saving consent. Please try again.');
+    } finally { setSavingConsent(false); }
+  };
 
   // Update language when URL param changes
   useEffect(() => {
@@ -131,121 +158,36 @@ function AskPageContent() {
     setStage('review');
   };
 
-  const executeChatRequest = async (
-    allTurns: { role: 'user' | 'assistant'; content: string }[],
-  ) => {
+  const executeChatRequest = async (text: string) => {
+    if (streamAbort.current) return;
+    const controller = new AbortController();
+    streamAbort.current = controller;
     setIsStreaming(true);
     setStreamingContent('');
-    setActiveProvider('');
-
+    let accumulated = '';
+    let parsedIntake: IntakeAssessment | null = null;
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: allTurns,
-          language: language.code,
-        }),
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        const errMsg = errorData.error || i18n.overloadedMessage;
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `err_${Date.now()}`,
-            role: 'assistant',
-            content: errMsg,
-          },
-        ]);
-        setIsStreaming(false);
-        return;
+      await aiApi.chat({ message: text, language: language.code, consultationId: consultationId.current, saveConversation }, {
+        meta: (id) => { consultationId.current = id; },
+        token: (piece) => { accumulated += piece; setStreamingContent(accumulated); },
+        intake: (intake) => { parsedIntake = intake; },
+      }, controller.signal);
+      setMessages((prev) => [...prev, { id: `asst_${Date.now()}`, role: 'assistant', content: accumulated, intake: parsedIntake }]);
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        const content = error instanceof ApiError && error.code === 'rate_limited'
+          ? error.message : i18n.overloadedMessage;
+        setMessages((prev) => [...prev, { id: `err_${Date.now()}`, role: 'assistant', content: accumulated ? `${accumulated}\n\n${content}` : content }]);
       }
-
-      const reader = res.body?.getReader();
-      if (!reader) {
-        setIsStreaming(false);
-        return;
-      }
-
-      const decoder = new TextDecoder();
-      let accumulated = '';
-      let parsedIntake: IntakeAssessment | null = null;
-      let usedProvider = res.headers.get('X-Provider-Used') || '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        const chunkText = decoder.decode(value, { stream: true });
-        const lines = chunkText.split('\n');
-
-        let currentEvent = 'message';
-        for (const line of lines) {
-          if (line.startsWith('event:')) {
-            currentEvent = line.replace('event:', '').trim();
-          } else if (line.startsWith('data:')) {
-            const dataStr = line.replace('data:', '').trim();
-            if (!dataStr) continue;
-
-            if (currentEvent === 'intake') {
-              try {
-                parsedIntake = JSON.parse(dataStr);
-                setLatestIntake(parsedIntake);
-              } catch (e) {
-                console.warn('Failed to parse SSE intake event:', e);
-              }
-            } else if (currentEvent === 'done') {
-              try {
-                const doneObj = JSON.parse(dataStr);
-                if (doneObj.provider) usedProvider = doneObj.provider;
-              } catch {
-                // ignore
-              }
-            } else {
-              try {
-                const parsed = JSON.parse(dataStr);
-                if (parsed.text) {
-                  accumulated += parsed.text;
-                  setStreamingContent(accumulated);
-                }
-              } catch {
-                // ignore
-              }
-            }
-          }
-        }
-      }
-
-      // Add finished assistant message
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `asst_${Date.now()}`,
-          role: 'assistant',
-          content: accumulated,
-          provider: usedProvider || activeProvider,
-          intake: parsedIntake,
-        },
-      ]);
-    } catch (err) {
-      console.error('Chat stream error:', err);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `err_${Date.now()}`,
-          role: 'assistant',
-          content: i18n.overloadedMessage,
-        },
-      ]);
     } finally {
+      streamAbort.current = null;
       setIsStreaming(false);
       setStreamingContent('');
     }
   };
 
   const handleSendQuery = async (queryText: string) => {
+    if (streamAbort.current || savingConsent) return;
     setIsSending(true);
 
     const userTurn: DisplayMessage = {
@@ -260,15 +202,11 @@ function AskPageContent() {
     setIsSending(false);
 
     // Call chat API
-    await executeChatRequest(
-      nextMessages.map((m) => ({
-        role: m.role,
-        content: m.content,
-      })),
-    );
+    await executeChatRequest(queryText);
   };
 
   const handleSendFollowUp = async (text: string) => {
+    if (streamAbort.current || savingConsent) return;
     const userTurn: DisplayMessage = {
       id: `usr_${Date.now()}`,
       role: 'user',
@@ -278,12 +216,7 @@ function AskPageContent() {
     const nextMessages = [...messages, userTurn];
     setMessages(nextMessages);
 
-    await executeChatRequest(
-      nextMessages.map((m) => ({
-        role: m.role,
-        content: m.content,
-      })),
-    );
+    await executeChatRequest(text);
   };
 
   return (
@@ -306,6 +239,17 @@ function AskPageContent() {
             onSelectLanguage={handleLanguageChange}
           />
         </div>
+        <p className="mb-4 text-small text-muted" role="note">
+          {language.code === 'hi-IN'
+            ? 'आपके संदेश और आवाज़ का जवाब देने के लिए AI सेवाएँ (Groq, Sarvam और Chrome में Google की वाक् पहचान) इस्तेमाल होती हैं। जब तक आप बातचीत सेव करने का विकल्प नहीं चुनते, हम उन्हें संग्रहीत नहीं करते।'
+            : "Your messages and voice are processed by AI services (Groq, Sarvam, and Google's speech recognition in Chrome) to answer you. We don't store them unless you choose to save the conversation."}
+        </p>
+        <label className="mb-6 flex min-h-11 items-center gap-3 text-small text-ink-soft">
+          <input type="checkbox" checked={saveConversation} disabled={isStreaming || savingConsent}
+            onChange={(event) => void changeSaveConsent(event.target.checked)} className="h-5 w-5 accent-bronze" />
+          {language.code === 'hi-IN' ? 'इस बातचीत को मेरे मामले में सेव करें (30 दिन)' : 'Save this conversation to my case (30 days)'}
+        </label>
+        {consentError && <Notice tone="warning" className="mb-4">{consentError}</Notice>}
         {availability && !availability.chat && stage !== 'chat' && (
           <Notice tone="info" className="mb-6 sm:items-center">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -398,7 +342,7 @@ function AskPageContent() {
             messages={messages}
             isStreaming={isStreaming}
             streamingContent={streamingContent}
-            activeProvider={activeProvider}
+            consultationId={consultationId.current}
             language={language}
             i18n={i18n}
             onSendFollowUp={handleSendFollowUp}
@@ -413,7 +357,7 @@ function AskPageContent() {
       {/* 4. Dignified Footer Disclaimer */}
       <footer className="w-full border-t border-line px-4 py-5 text-center">
         <p className="mx-auto max-w-2xl text-caption text-muted">
-          {i18n.disclaimerFooter}
+          {i18n.disclaimerFooter} {language.code === 'hi-IN' ? 'NyayLink किसी अधिवक्ता का समर्थन नहीं करता।' : 'NyayLink does not endorse any advocate.'}
         </p>
       </footer>
     </div>

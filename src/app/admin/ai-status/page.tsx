@@ -1,232 +1,74 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { aiApi, type AIStatus } from '@/lib/api/ai';
+import { RoleGuard } from '@/components/dashboard/RoleGuard';
+import { Notice } from '@/components/primitives/Notice';
+import { buttonClass } from '@/components/primitives/styles';
 
-interface ProviderStatus {
-  service: string;
-  name: string;
-  isConfigured: boolean;
-  model?: string;
-  isCooling: boolean;
-  coolingRemainingSeconds: number;
-  coolingReason?: string;
-  usage: {
-    requests: number;
-    characters: number;
-    tokens: number;
-  };
-  quota: {
-    dailyRequests?: number;
-    monthlyCharacters?: number;
-    thresholdPercent?: number;
-  };
-}
-
-export default function AdminAiStatusPage() {
-  const [providers, setProviders] = useState<ProviderStatus[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchStatus = async () => {
+function AIStatusView() {
+  const [status, setStatus] = useState<AIStatus | null>(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const refresh = useCallback(async () => {
     setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/admin/ai-status');
-      if (!res.ok) {
-        throw new Error(
-          res.status === 403
-            ? 'Access Forbidden. This page is only active in development mode.'
-            : 'Failed to fetch status.'
-        );
-      }
-      const data = await res.json();
-      setProviders(data.providers || []);
-    } catch (err: any) {
-      setError(err.message || 'Error loading AI provider status.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchStatus();
-    const interval = setInterval(fetchStatus, 15000);
-    return () => clearInterval(interval);
+    try { setStatus(await aiApi.status()); setError(''); }
+    catch { setError('Could not load AI status. Admin sign-in is required.'); }
+    finally { setLoading(false); }
   }, []);
-
+  useEffect(() => {
+    void refresh();
+    const timer = setInterval(() => void refresh(), 15000);
+    return () => clearInterval(timer);
+  }, [refresh]);
+  const reset = async () => {
+    setLoading(true);
+    try { await aiApi.resetSarvam(); await refresh(); }
+    catch { setError('Could not reset Sarvam cooldown. Please try again.'); setLoading(false); }
+  };
   return (
-    <div className="min-h-screen bg-paper text-ink p-6 md:p-12 font-sans selection:bg-bronze/30">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-8 border-b border-bronze/20 gap-4">
-          <div>
-            <div className="flex items-center space-x-2 text-xs font-mono uppercase tracking-[0.25em] text-bronze-deep mb-1">
-              <span>NyayLink Operations</span>
-              <span>•</span>
-              <span className="text-emerald-700">Dev Monitor</span>
-            </div>
-            <h1 className="font-serif text-3xl md:text-4xl font-medium text-ink">
-              AI Provider Health &amp; Quotas
-            </h1>
-          </div>
-
-          <div className="flex items-center space-x-3">
-            <button
-              onClick={fetchStatus}
-              disabled={loading}
-              className="px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider bg-sunk-deep border border-bronze/30 text-bronze-deep hover:bg-bronze/20 transition-all flex items-center space-x-2"
-            >
-              <svg
-                className={`w-3.5 h-3.5 stroke-current fill-none ${loading ? 'animate-spin' : ''}`}
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-              >
-                <path d="M1 4v6h6M23 20v-6h-6" />
-                <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15" />
-              </svg>
-              <span>{loading ? 'Refreshing…' : 'Refresh'}</span>
-            </button>
-            <Link
-              href="/ask"
-              className="px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider bg-bronze text-on-accent hover:bg-bronze transition-all"
-            >
-              Intake Desk →
-            </Link>
-          </div>
+    <main className="min-h-screen bg-paper px-4 py-12 text-ink md:px-10">
+      <div className="mx-auto max-w-6xl">
+        <Link href="/admin" className="text-small text-bronze-deep">Back to admin</Link>
+        <div className="my-6 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="font-display text-h1">AI provider status</h1>
+          <button type="button" onClick={() => void refresh()} disabled={loading} className={buttonClass({ variant: 'secondary' })}>Refresh</button>
         </div>
-
-        {error && (
-          <div className="mb-6 p-4 rounded bg-rose-50 border border-rose-300 text-rose-800 text-sm">
-            {error}
-          </div>
+        {error && <Notice tone="warning" className="mb-6">{error}</Notice>}
+        {status?.sarvamExhausted && (
+          <Notice tone="warning" className="mb-6">
+            <div className="flex flex-wrap items-center gap-4">
+              <span>Sarvam credit exhausted. Automatic fallback is active for 24 hours.</span>
+              <button type="button" onClick={() => void reset()} disabled={loading} className={buttonClass({ variant: 'secondary', size: 'sm' })}>Reset Sarvam cooldown</button>
+            </div>
+          </Notice>
         )}
-
-        {/* Table */}
-        <div className="overflow-x-auto rounded-lg border border-bronze/20 bg-sunk-deep/80 shadow-2xl">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-bronze/20 text-[11px] font-mono uppercase tracking-wider text-bronze-deep bg-paper">
-                <th className="py-3.5 px-4">Service</th>
-                <th className="py-3.5 px-4">Provider</th>
-                <th className="py-3.5 px-4">Configured</th>
-                <th className="py-3.5 px-4">Status / Cooldown</th>
-                <th className="py-3.5 px-4">Today&apos;s Usage</th>
-                <th className="py-3.5 px-4">Limit / Quota</th>
-                <th className="py-3.5 px-4">Model ID</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-bronze/10 text-sm">
-              {providers.map((p) => {
-                const dailyLimit = p.quota.dailyRequests;
-                const monthlyLimit = p.quota.monthlyCharacters;
-                let usagePercent = 0;
-                let usageLabel = `${p.usage.requests} reqs`;
-
-                if (dailyLimit) {
-                  usagePercent = Math.min(100, Math.round((p.usage.requests / dailyLimit) * 100));
-                  usageLabel = `${p.usage.requests} / ${dailyLimit.toLocaleString()} RPD`;
-                } else if (monthlyLimit) {
-                  usagePercent = Math.min(
-                    100,
-                    Math.round((p.usage.characters / monthlyLimit) * 100)
-                  );
-                  usageLabel = `${p.usage.characters.toLocaleString()} / ${monthlyLimit.toLocaleString()} chars`;
-                }
-
-                return (
-                  <tr key={p.name} className="hover:bg-sunk transition-colors">
-                    {/* Service */}
-                    <td className="py-3.5 px-4 font-mono text-xs text-muted">
-                      <span className="px-2 py-0.5 rounded bg-paper border border-bronze/20">
-                        {p.service}
-                      </span>
-                    </td>
-
-                    {/* Name */}
-                    <td className="py-3.5 px-4 font-medium text-ink">
-                      {p.name}
-                    </td>
-
-                    {/* Configured */}
-                    <td className="py-3.5 px-4">
-                      {p.isConfigured ? (
-                        <span className="inline-flex items-center space-x-1.5 text-xs text-emerald-700 font-medium">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
-                          <span>Configured</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center space-x-1.5 text-xs text-muted">
-                          <span className="w-1.5 h-1.5 rounded-full bg-stone-500 inline-block" />
-                          <span>Missing Key</span>
-                        </span>
-                      )}
-                    </td>
-
-                    {/* Status / Cooldown */}
-                    <td className="py-3.5 px-4">
-                      {p.isCooling ? (
-                        <div className="flex flex-col">
-                          <span className="inline-flex items-center space-x-1 text-xs text-amber-700 font-medium">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping inline-block" />
-                            <span>Cooling ({p.coolingRemainingSeconds}s)</span>
-                          </span>
-                          {p.coolingReason && (
-                            <span className="text-[10px] text-muted font-mono truncate max-w-[140px]">
-                              {p.coolingReason}
-                            </span>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="inline-flex items-center space-x-1.5 text-xs text-emerald-700">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
-                          <span>Active</span>
-                        </span>
-                      )}
-                    </td>
-
-                    {/* Usage */}
-                    <td className="py-3.5 px-4 font-mono text-xs text-bronze-deep">
-                      <div>{usageLabel}</div>
-                      {usagePercent > 0 && (
-                        <div className="w-24 bg-paper h-1.5 rounded-full overflow-hidden mt-1 border border-bronze/20">
-                          <div
-                            className={`h-full ${
-                              usagePercent > 80 ? 'bg-rose-500' : 'bg-bronze'
-                            }`}
-                            style={{ width: `${usagePercent}%` }}
-                          />
-                        </div>
-                      )}
-                    </td>
-
-                    {/* Quota Limit */}
-                    <td className="py-3.5 px-4 font-mono text-xs text-muted">
-                      {dailyLimit ? `${dailyLimit.toLocaleString()} / day` : ''}
-                      {monthlyLimit ? `${monthlyLimit.toLocaleString()} / mo` : ''}
-                    </td>
-
-                    {/* Model ID */}
-                    <td className="py-3.5 px-4 font-mono text-xs text-muted truncate max-w-[180px]">
-                      {p.model || '—'}
-                    </td>
-                  </tr>
-                );
-              })}
+        {status && !status.sarvamTrainingOptOutConfirmed && (
+          <Notice tone="info" className="mb-6">Sarvam is paused until its workspace training opt-out is confirmed in backend configuration.</Notice>
+        )}
+        <div className="overflow-x-auto rounded-panel border border-line bg-raised">
+          <table className="w-full text-left text-small">
+            <caption className="sr-only">Provider availability, cooldowns and today&apos;s request counts</caption>
+            <thead className="border-b border-line bg-sunk text-muted"><tr>
+              {['Service', 'Provider', 'Model', 'Status', 'Requests today (IST)'].map((label) => <th key={label} scope="col" className="p-4">{label}</th>)}
+            </tr></thead>
+            <tbody className="divide-y divide-line-soft">
+              {status?.providers.map((provider) => <tr key={`${provider.service}:${provider.provider}:${provider.model}`}>
+                <td className="p-4 uppercase">{provider.service}</td><td className="p-4">{provider.provider}</td>
+                <td className="p-4 font-mono text-caption">{provider.model}</td>
+                <td className="p-4">{provider.sarvamExhausted ? 'Sarvam credit exhausted' : !provider.enabled ? 'Disabled / not configured' : provider.cooldownSeconds > 0 ? `Cooling (${provider.cooldownSeconds}s)` : 'Available'}</td>
+                <td className="p-4">{provider.requestsToday}</td>
+              </tr>)}
             </tbody>
           </table>
         </div>
-
-        {/* Footer info */}
-        <div className="mt-8 text-xs text-muted flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <p>
-            Failover order: Primary provider executes first. On 429/5xx/timeout, provider enters cooldown (60s doubling to 15m) and fails over immediately.
-          </p>
-          <span className="font-mono text-[11px] text-bronze-deep">
-            Auto-refreshing every 15s
-          </span>
-        </div>
+        <p className="mt-5 text-caption text-muted">Auto-refreshes every 15 seconds. Counts contain no conversation content. Cooldowns use Retry-After, otherwise 60 seconds doubling to 15 minutes.</p>
       </div>
-    </div>
+    </main>
   );
+}
+
+export default function AdminAIStatusPage() {
+  return <RoleGuard role="admin"><AIStatusView /></RoleGuard>;
 }

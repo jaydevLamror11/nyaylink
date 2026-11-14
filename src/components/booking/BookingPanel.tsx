@@ -172,7 +172,7 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
         citizenPhone: phone,
         consentContact: true,
         consentShareSummary: shareSummary,
-        ...(shareSummary ? { intake: intake! } : {}),
+        ...(shareSummary ? { intake: intake!, consultationId: sessionStorage.getItem('nyaylink:consultation') || undefined } : {}),
       });
       const { confirmationToken, ...stored } = booking;
       // The checklist stays on this device (sessionStorage); the server never returns it on the confirmation page.

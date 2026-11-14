@@ -8,7 +8,7 @@ from sqlalchemy import text
 
 from app.api.deps import audio_store_dep, now_dep, redis_dep, store_dep
 from app.core import db as dbmod
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.db import get_session, make_engine
 from app.core.storage import ObjectStore
 from app.main import create_app
@@ -53,6 +53,8 @@ class FakeRedis:
 
 @pytest.fixture(autouse=True)
 def env(monkeypatch):
+    # Never load local credentials, even when pytest runs from backend/ beside a real .env.
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
     for k, v in {
         "ENVIRONMENT": "development", "JWT_SECRET": "test-secret-test-secret-test-secret-123",
         "OTP_DEMO_MODE": "true", "OTP_DEMO_CODE": "123456", "FRONTEND_ORIGIN": "http://localhost:3000",
