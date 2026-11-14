@@ -235,7 +235,7 @@ export function VaultWorkspace({ role }: { role: AppRole }) {
 
       {dragging && (
         <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-ink/40 p-6" aria-hidden>
-          <div className="rounded-sheet border-2 border-dashed border-gold-soft bg-raised px-10 py-8 font-display text-h3 text-ink">{t('Drop files to add them')}</div>
+          <div className="rounded-sheet border-2 border-dashed border-bronze bg-raised px-10 py-8 font-display text-h3 text-ink">{t('Drop files to add them')}</div>
         </div>
       )}
 

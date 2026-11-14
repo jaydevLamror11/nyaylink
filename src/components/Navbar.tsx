@@ -90,21 +90,16 @@ export const Navbar: React.FC = () => {
   const isActive = (item: NavItem) =>
     onHome ? item.section === activeSection : !!item.path && item.path !== '/' && pathname.startsWith(item.path);
 
-  // On the home page the bar floats over the hero (light text, no fill) until the page scrolls;
-  // everywhere else, and whenever the menu is open, it is paper with an ink wordmark.
+  // The same warm-light header on every route; scrolling changes elevation only.
   const solid = scrolled || mobileMenuOpen || !onHome;
-
   const close = () => setMobileMenuOpen(false);
-  const ctaCls = solid
-    ? buttonClass({ variant: 'primary', size: 'sm' })
-    : 'inline-flex h-10 items-center justify-center whitespace-nowrap rounded-control border border-gold px-4 text-caption font-medium text-gold-soft transition-colors duration-base hover:bg-gold hover:text-night';
+  const ctaCls = buttonClass({ variant: 'primary', size: 'sm' });
 
   return (
     <>
     <header
-      data-surface={solid ? undefined : 'dark'}
       className={`${onHome ? 'fixed' : 'sticky'} inset-x-0 top-0 z-40 border-b transition-colors duration-slow ease-standard ${
-        solid ? `border-line ${mobileMenuOpen ? 'bg-paper' : 'bg-paper/95 backdrop-blur-md'}` : 'border-gold/15 bg-transparent'
+        `border-line bg-paper ${solid ? 'shadow-paper' : ''}`
       }`}
     >
       <nav
@@ -113,13 +108,11 @@ export const Navbar: React.FC = () => {
       >
         <Link href="/" className="flex shrink-0 items-center gap-3 rounded-sm">
           <span className="relative block aspect-[40/46] w-[32px] shrink-0 sm:w-[36px]">
-            <Image src={solid ? '/logo-dark.svg' : '/logo.svg'} alt="" fill priority className="object-contain" />
+            <Image src="/logo.svg" alt="" fill priority className="object-contain" />
           </span>
           <span
             data-nl="nav-logo"
-            className={`pt-0.5 font-display text-[28px] font-medium leading-none transition-colors duration-slow ${
-              solid ? 'text-ink' : 'text-gold-soft'
-            }`}
+            className="pt-0.5 font-display text-[28px] font-medium leading-none text-ink transition-colors duration-slow"
           >
             NyayLink
           </span>
@@ -135,13 +128,7 @@ export const Navbar: React.FC = () => {
                   onClick={(e) => goToSection(e, item)}
                   aria-current={active ? 'true' : undefined}
                   className={`block whitespace-nowrap border-b-2 py-1.5 text-small transition-colors duration-base ${
-                    solid
-                      ? active
-                        ? 'border-bronze text-ink'
-                        : 'border-transparent text-muted hover:text-ink'
-                      : active
-                        ? 'border-gold text-cream'
-                        : 'border-transparent text-cream/80 hover:text-cream'
+                    active ? 'border-bronze text-ink' : 'border-transparent text-muted hover:text-ink'
                   }`}
                 >
                   {t(item.label)}
@@ -152,7 +139,7 @@ export const Navbar: React.FC = () => {
         </ul>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageToggle tone={solid ? 'light' : 'dark'} />
+          <LanguageToggle />
           {dashboardHref ? (
             <Link href={dashboardHref} className={`hidden sm:inline-flex ${ctaCls}`}>
               <span data-nl="nav-cta">{t(homeLabel)} &rarr;</span>
@@ -161,9 +148,7 @@ export const Navbar: React.FC = () => {
             <>
               <Link
                 href="/login"
-                className={`hidden whitespace-nowrap rounded-control px-3 py-2 text-small transition-colors duration-base sm:inline-block ${
-                  solid ? 'text-muted hover:text-ink' : 'text-cream/80 hover:text-cream'
-                }`}
+                className="hidden whitespace-nowrap rounded-control px-3 py-2 text-small text-muted transition-colors duration-base hover:text-ink sm:inline-block"
               >
                 {t('Sign in')}
               </Link>
@@ -175,9 +160,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((o) => !o)}
-            className={`-mr-2 flex h-11 w-11 items-center justify-center rounded-control transition-colors duration-base xl:hidden ${
-              solid ? 'text-ink hover:bg-sunk' : 'text-gold-soft hover:text-cream'
-            }`}
+            className="-mr-2 flex h-11 w-11 items-center justify-center rounded-control text-ink transition-colors duration-base hover:bg-sage xl:hidden"
             aria-label={mobileMenuOpen ? t('Close navigation menu') : t('Open navigation menu')}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"

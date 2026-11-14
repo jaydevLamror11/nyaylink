@@ -14,7 +14,7 @@ export function SiteFooter() {
       <div className="mx-auto grid w-full max-w-page gap-10 px-5 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link href="/" className="inline-flex items-center gap-3 rounded-sm">
-            <Image src="/logo-dark.svg" alt="" width={28} height={32} />
+            <Image src="/logo.svg" alt="" width={28} height={32} />
             <span className="font-display text-[24px] font-medium text-ink">NyayLink</span>
           </Link>
           <p className="mt-4 max-w-sm text-small text-muted">
@@ -42,7 +42,7 @@ export function SiteFooter() {
 
         <div className="mx-auto mt-12 w-full max-w-page px-5 sm:px-8">
         <div className="flex flex-col gap-2 border-t border-line pt-6 text-caption text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>{t('General information, not legal advice. For an emergency, call 112.')}</p>
+          <p>{t('General information, not legal advice. NyayLink does not endorse any advocate.')} {t('For an emergency, call 112.')}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <Link href="/privacy" className={linkCls}>{t('Privacy Policy')}</Link>
             <Link href="/terms" className={linkCls}>{t('Terms of Use')}</Link>

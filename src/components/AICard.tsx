@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Mic } from 'lucide-react';
+import { Mic, MessageCircle } from 'lucide-react';
 import { useT } from '@/lib/i18n/locale';
 
 interface LanguageChip {
@@ -32,46 +32,23 @@ export const AICard: React.FC = () => {
   return (
     <div
       data-nl="ai-card"
-      className="pointer-events-auto w-full h-full rounded-[22px] p-[clamp(20px,1.8vw,26px)] flex flex-col justify-between transition-transform duration-300 hover:scale-[1.01]"
-      style={{
-        background: 'rgba(9, 11, 15, 0.7)',
-        backdropFilter: 'blur(14px) saturate(1.1)',
-        WebkitBackdropFilter: 'blur(14px) saturate(1.1)',
-        border: '1px solid rgba(201, 164, 106, 0.35)',
-        boxShadow:
-          '0 20px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(201, 164, 106, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
-      }}
+      className="pointer-events-auto flex h-full w-full flex-col justify-between rounded-sheet border border-line bg-raised p-[clamp(20px,1.8vw,26px)] shadow-paper"
     >
-      {/* Top row: Sparkle icon + Title/Subtitle on left, Circular Gold Mic on right */}
+      {/* Accessible inquiry control and the existing language shortcuts. */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-[clamp(26px,2.2vw,30px)] h-[clamp(26px,2.2vw,30px)] shrink-0 flex items-center justify-center text-gold" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none" className="w-full h-full">
-              <path
-                d="M 16 1 C 16 8, 22 15, 30 15 C 22 15, 16 22, 16 29 C 16 22, 10 15, 2 15 C 10 15, 16 8, 16 1 Z"
-                fill="#C9A46A"
-              />
-              <path
-                d="M 26 3 C 26 5, 27.5 7, 30 7 C 27.5 7, 26 9, 26 11 C 26 9, 24.5 7, 22 7 C 24.5 7, 26 5, 26 3 Z"
-                fill="#E9CFA0"
-              />
-              <path
-                d="M 6 22 C 6 23.5, 7.5 25, 9.5 25 C 7.5 25, 6 26.5, 6 28 C 6 26.5, 4.5 25, 2.5 25 C 4.5 25, 6 23.5, 6 22 Z"
-                fill="#E9CFA0"
-              />
-            </svg>
-          </div>
+          <MessageCircle className="h-7 w-7 shrink-0 text-bronze" aria-hidden="true" />
 
           <div className="flex flex-col">
             <h3
               data-nl="card-title"
-              className="text-[clamp(18px,1.6vw,21px)] font-medium text-cream tracking-[-0.01em] leading-tight"
+              className="text-[clamp(18px,1.6vw,21px)] font-medium text-ink tracking-[-0.01em] leading-tight"
             >
               {t('Ask NyayLink AI')}
             </h3>
             <p
               data-nl="card-sub"
-              className="text-[clamp(13px,1.15vw,14px)] text-cream/80 font-normal leading-normal mt-0.5"
+              className="text-[clamp(13px,1.15vw,14px)] text-ink/80 font-normal leading-normal mt-0.5"
             >
               {t('Get instant legal guidance in your language.')}
             </p>
@@ -81,15 +58,11 @@ export const AICard: React.FC = () => {
         <button
           type="button"
           onClick={handleVoiceClick}
-          className="w-[clamp(48px,4vw,56px)] h-[clamp(48px,4vw,56px)] shrink-0 rounded-full flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95#F1D7A1]"
-          style={{
-            background: 'radial-gradient(circle at 40% 40%, #F1D7A1 0%, #C9A46A 100%)',
-            boxShadow: '0 0 20px rgba(201, 164, 106, 0.4)',
-          }}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-forest text-on-accent transition-colors hover:bg-forest-hover"
           aria-label={t('Voice Legal Guidance')}
           title={t('Speak to NyayLink AI')}
         >
-          <Mic className="w-6 h-6 text-night" strokeWidth={2.4} aria-hidden="true" />
+          <Mic className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
 
@@ -100,14 +73,10 @@ export const AICard: React.FC = () => {
             key={chip.code}
             type="button"
             onClick={() => handleLanguageSelect(chip.code)}
-            className="h-[clamp(36px,3vw,40px)] px-2 rounded-full flex items-center justify-center gap-1.5 text-[clamp(13px,1.1vw,14.5px)] text-cream font-normal transition-all duration-200 hover:bg-white/10 hover:border-gold/50"
-            style={{
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-            }}
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-field px-2 text-caption text-forest transition-colors hover:bg-sage"
           >
             <span>{chip.name}</span>
-            <span className="text-gold-soft text-[13px] font-medium leading-none select-none">
+            <span className="text-bronze text-[13px] font-medium leading-none select-none">
               &rarr;
             </span>
           </button>

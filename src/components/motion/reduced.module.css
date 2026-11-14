@@ -1,0 +1,15 @@
+/* CSS also covers the interval before client hooks have resolved the user's preference. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .draw {
+    opacity: 1 !important;
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .magneticContent {
+    transform: none !important;
+  }
+}

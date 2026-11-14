@@ -99,7 +99,7 @@ export function DashboardFrame({ role, children }: { role: AppRole; children: Re
       <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5 rounded-control">
-            <Image src="/logo-dark.svg" alt="" width={24} height={28} />
+            <Image src="/logo.svg" alt="" width={24} height={28} />
             <span className="font-display text-h3 font-medium">NyayLink</span>
             <span className="rounded-control border border-bronze/40 px-2 py-0.5 text-caption text-bronze-deep">
               {role === 'advocate' ? t('Advocate') : t('Client')}

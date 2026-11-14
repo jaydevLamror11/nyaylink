@@ -65,7 +65,7 @@ Ownership:
 
 ## 4. Tech stack
 
-Frontend: Next.js App Router + TypeScript (strict) + Tailwind CSS, zod, lucide-react, date-fns (display times in Asia/Kolkata / IST). No other UI component libraries or state libraries. Server Components by default.
+Frontend: Next.js App Router + TypeScript (strict) + Tailwind CSS, zod, lucide-react, motion, gsap (landing only), lenis (landing only), date-fns (display times in Asia/Kolkata / IST). No other UI component libraries or state libraries. Server Components by default.
 
 Backend: Python 3.13 (pinned on Render by `PYTHON_VERSION`), FastAPI, Pydantic v2 + pydantic-settings, SQLAlchemy 2.0 async + asyncpg, Alembic, argon2-cffi, PyJWT, httpx (also used for the Upstash REST API), boto3, cryptography, python-multipart, pytest + pytest-asyncio, email-validator.
 
@@ -75,33 +75,15 @@ Ask before adding any package not listed here. Secrets only in environment varia
 
 ## 5. Design system
 
-Direction: cinematic, restrained, premium; like a serious law institution, not a startup template. NO glassmorphism (except the existing landing hero card), NO sparkle icons, NO gradient blobs, NO emoji in UI, NO generic "AI product" styling.
+`docs/REDESIGN.md` is the single visual source of truth for the redesign and every later phase. The three owner-supplied references are preserved in `docs/redesign/`. It replaces the former dark-landing/light-app split.
 
-**Two themes, one accent.** The values live as RGB channels in `src/app/globals.css` and are exposed as Tailwind names in `tailwind.config.ts`. Use the names in components, never raw hex.
+One warm light theme everywhere: ivory page, raised warm cards, forest primary actions, sage selection/monograms, contrast-safe brass text and decorative gold. Newsreader + Geist; Noto Serif/Sans Devanagari on Hindi/glyph use without English preload. Tokens are CSS RGB channels exposed through Tailwind; exact colours, contrast pairs, typography, spacing, radii and shadows live in the redesign document.
 
-Paper theme (the default; every page except the landing hero):
-- paper #FAF6EE (page) · sunk #F4EEE2 / sunk-deep #EBE3D2 (fields, bands) · raised #FFFDF8 (cards, dialogs)
-- ink #1F1A12 · ink-soft #3B3429 · muted #6A6154 · hairlines are ink at 8 / 14 / 24 % (`line-soft`, `line`, `line-strong`)
-- bronze #8F6A2A (fills, borders, icons) · bronze-deep #7A5820 (accent text, AA on paper) · on-accent #FFFDF8 (text on bronze)
-- danger #B4452B / danger-deep #A33F27 · success #2F7A55 · warning #9A5B10
+No glassmorphism, glow blobs, sparkles, gradient orbs, emoji or photos/AI images of people. Use monogram tiles and the original linked-rings SVG wordmark. Lucide strokes are 1.5px. The original `<Mosaic>` signature has paths / flow / branch variants with strict static low-resource/reduced-motion fallbacks.
 
-Night theme (dark surfaces only: the landing hero, the navbar while it sits over the hero, the hero card):
-- night #141210 · night-deep #0E0C0A · cream #F3EDE2 (text) · stone #A39B8C (secondary text)
-- gold #C9A46A (accents, active states) · gold-bright #D4B47E (hover) · gold-soft #E9CFA0 (focus ring, `[data-surface='dark']`)
-- Headline gold gradient: #FFF6E4 → #F3DDB0 → #D9B477 (vertical, background-clip text)
+UI motion uses `motion/react`; GSAP/ScrollTrigger/Lenis are isolated to an opt-in landing helper. Preserve the complete reduced-motion experience. Shared component APIs connect to existing state/data in later phases, never replace their behaviour. The `/dev/design` specimen page is development-only and its sample data is explicitly illustrative.
 
-Gold (night) and bronze (paper) are the same accent adjusted for the background: gold on dark, bronze on light. Do not use gold tokens on paper or bronze on night.
-
-Which pages use which:
-- Night: the landing page `/` hero and its navbar (the page below the hero returns to paper). Nothing else.
-- Paper: the rest of the landing page, the auth pages (/login, /signup, /forgot-password, /reset-password), /ask, /discover, /lawyers/[slug], /book, /account, /dashboard, /admin, /my-cases, /privacy and /terms.
-- Status for the owner: the original brief called for dark navy auth pages (#0A0E16 / #111724 in `src/tokens/index.ts`). The code never shipped them, and the owner decided to keep the auth pages light. The unused navy token file (`src/tokens/index.ts`) has been removed.
-
-Typography: headings Playfair Display 500 (`font-display`); UI/body Geist Sans; eyebrow labels 12px uppercase, wide letter-spacing, in the theme's accent.
-
-Components: cards on `raised` with a 1px `line` border, radius `panel` (12px) or `sheet` (20px) for dialogs. Inputs 44px+, border `field`, radius `control` (8px), focus ring in `--focus`. Primary button: solid bronze with `on-accent` text on paper; a gold outline on night. Avatars: monogram initials only. NEVER real or AI-generated photos of people. Mobile-first (Android Chrome, slow networks).
-
-Auth pages (/login, /signup): a centered card on paper with the court photo very faint at the top, a Client | Advocate segmented toggle, clients use phone + OTP, advocates use email + password (or OTP), and advocate signup has 2 steps (enrollment details, then practice details).
+This foundation phase changes presentation, shared tokens, fonts and brand assets; it does not rebuild application page layouts. Preserve backend behaviour, API contracts, auth, route destinations, data logic, caching, session logic, waking-up banners and all section 6 rules. Before every redesign commit: TypeScript, lint (0 errors), build, internal-URL check and diff whitespace check pass.
 
 ---
 

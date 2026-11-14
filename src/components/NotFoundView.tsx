@@ -12,7 +12,7 @@ export function NotFoundView() {
     <div className="flex min-h-[100dvh] flex-col bg-paper text-ink">
       <Navbar />
       <main id="main-content" className="flex flex-1 flex-col items-center justify-center px-gutter py-section-sm text-center">
-        <Image src="/logo-dark.svg" alt="" width={44} height={50} />
+        <Image src="/logo.svg" alt="" width={44} height={50} />
         <p aria-hidden className="mt-8 font-display text-[clamp(96px,22vw,200px)] font-medium leading-none text-bronze-deep">
           404
         </p>

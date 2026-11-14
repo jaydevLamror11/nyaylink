@@ -1,11 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-/**
- * NyayLink design tokens: "chamber desk". Warm paper, ink, a bronze seal and hairline ledger rules.
- *
- * The raw values live as RGB channels in `src/app/globals.css`, so colours support opacity modifiers
- * (`bg-bronze/10`) and can be re-themed in one place. Use these names in components, not hex values.
- */
+/** One warm-light forest/brass system. Exact values and usage: docs/REDESIGN.md. */
 const channel = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
 
 const config: Config = {
@@ -35,19 +30,18 @@ const config: Config = {
         'danger-deep': channel('danger-deep'), // danger text (AA on paper and tints)
         success: channel('success'),
         warning: channel('warning'),
-        // The one dark moment: hero photograph, its overlays and dark surfaces
-        night: channel('night'),
-        'night-deep': channel('night-deep'),
-        gold: channel('gold'),
-        'gold-soft': channel('gold-soft'),
-        'gold-bright': channel('gold-bright'),
-        cream: channel('cream'),
-        stone: channel('stone'),
-        // Hairlines (ink at fixed strengths) and form-control borders (3:1 against paper)
-        'line-soft': 'rgb(var(--c-ink) / 0.08)',
-        line: 'rgb(var(--c-ink) / 0.14)',
-        'line-strong': 'rgb(var(--c-ink) / 0.24)',
-        field: 'rgb(var(--c-ink) / 0.5)',
+        forest: channel('forest'),
+        'forest-hover': channel('forest-hover'),
+        sage: channel('sage'),
+        'sage-deep': channel('sage-deep'),
+        gold: channel('gold'), // decorative only: meaningful text/icons use bronze
+        'success-tint': channel('success-tint'),
+        'warning-tint': channel('warning-tint'),
+        'danger-tint': channel('danger-tint'),
+        'line-soft': channel('line-soft'),
+        line: channel('line'),
+        'line-strong': channel('line-strong'),
+        field: channel('field'),
       },
       fontFamily: {
         display: ['var(--font-display)'],
@@ -55,40 +49,31 @@ const config: Config = {
         sans: ['var(--font-body)'],
         mono: ['var(--font-mono)'],
       },
-      // Type scale. Sizes below 15px are for captions and metadata only.
       fontSize: {
-        display: ['clamp(2.75rem, 6.4vw, 5rem)', { lineHeight: '1.02', letterSpacing: '-0.02em' }],
-        h1: ['clamp(2rem, 4vw, 2.875rem)', { lineHeight: '1.1', letterSpacing: '-0.015em' }],
-        h2: ['clamp(1.625rem, 3vw, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.01em' }],
-        h3: ['1.375rem', { lineHeight: '1.25' }],
-        lead: ['1.125rem', { lineHeight: '1.65' }],
-        body: ['1rem', { lineHeight: '1.65' }],
-        small: ['0.9375rem', { lineHeight: '1.55' }],
+        display: ['clamp(3rem, 6.7vw, 6rem)', { lineHeight: '1.02', letterSpacing: '-0.04em' }],
+        h1: ['clamp(2.25rem, 4vw, 3.75rem)', { lineHeight: '1.08', letterSpacing: '-0.035em' }],
+        h2: ['clamp(1.875rem, 2.8vw, 2.625rem)', { lineHeight: '1.15', letterSpacing: '-0.025em' }],
+        h3: ['clamp(1.5rem, 2vw, 1.625rem)', { lineHeight: '1.2', letterSpacing: '-0.02em' }],
+        lead: ['clamp(1.125rem, 1.6vw, 1.25rem)', { lineHeight: '1.55', letterSpacing: '-0.015em' }],
+        body: ['1rem', { lineHeight: '1.6', letterSpacing: '-0.01em' }],
+        small: ['0.9375rem', { lineHeight: '1.5' }],
         caption: ['0.8125rem', { lineHeight: '1.5' }],
-        eyebrow: ['0.75rem', { lineHeight: '1.3', letterSpacing: '0.16em' }],
+        eyebrow: ['0.75rem', { lineHeight: '1.4', letterSpacing: '0.16em' }],
+        stat: ['clamp(2.75rem, 4vw, 3.5rem)', { lineHeight: '1', letterSpacing: '-0.035em' }],
       },
-      // Radius scale: controls, panels (rows, notices), sheets (dialogs, bottom sheets).
-      borderRadius: {
-        control: '0.5rem',
-        panel: '0.75rem',
-        sheet: '1.25rem',
-      },
+      borderRadius: { control: '0.75rem', panel: '1rem', sheet: '1.25rem', dialog: '1.5rem', tile: '0.875rem' },
       boxShadow: {
-        paper: '0 1px 0 rgb(var(--c-ink) / 0.04), 0 1px 3px rgb(60 40 10 / 0.07)',
-        lift: '0 12px 36px -8px rgb(60 40 10 / 0.2)',
-        sheet: '0 24px 70px -12px rgb(60 40 10 / 0.3)',
-        bar: '0 -4px 20px rgb(60 40 10 / 0.08)',
+        paper: '0 2px 12px rgb(15 59 44 / .035), 0 1px 2px rgb(15 59 44 / .025)',
+        lift: '0 8px 24px rgb(15 59 44 / .07)',
+        sheet: '0 20px 60px rgb(15 59 44 / .12)',
+        bar: '0 -4px 20px rgb(15 59 44 / .045)',
       },
       spacing: {
-        gutter: 'clamp(1.25rem, 4vw, 2rem)',
-        section: 'clamp(4rem, 9vw, 7.5rem)',
-        'section-sm': 'clamp(2.5rem, 6vw, 4.5rem)',
+        gutter: 'clamp(1.25rem, 4.45vw, 4rem)',
+        section: 'clamp(3rem, 7vw, 6rem)',
+        'section-sm': '2rem',
       },
-      maxWidth: {
-        page: '72rem',
-        wide: '80rem',
-        prose: '42rem',
-      },
+      maxWidth: { page: '75rem', wide: '82rem', prose: '45rem' },
       transitionDuration: {
         fast: '120ms',
         base: '200ms',

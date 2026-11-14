@@ -1,6 +1,7 @@
 'use client';
 
 import type { ButtonHTMLAttributes } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { buttonClass, type ButtonSize, type ButtonVariant } from './styles';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -24,6 +25,7 @@ export function Button({ variant, size, full, className, type = 'button', loadin
     >
       {loading && <span aria-hidden className="nl-spin inline-block h-4 w-4 shrink-0 rounded-full border-2 border-current border-t-transparent" />}
       {loading && loadingText ? loadingText : children}
+      {variant === 'link' && !loading && <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden />}
     </button>
   );
 }

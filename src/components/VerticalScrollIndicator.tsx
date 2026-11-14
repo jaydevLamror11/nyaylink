@@ -17,7 +17,7 @@ export const VerticalScrollIndicator: React.FC = () => {
     >
       {/* "LEGAL" label rotated -90deg */}
       <span
-        className="text-[11px] font-normal tracking-[0.32em] text-gold uppercase mb-4"
+        className="text-[11px] font-normal tracking-[0.32em] text-bronze uppercase mb-4"
         style={{
           writingMode: 'vertical-rl',
           transform: 'rotate(180deg)',
@@ -27,9 +27,9 @@ export const VerticalScrollIndicator: React.FC = () => {
       </span>
 
       {/* 1px vertical gold line with 8px ivory dot ~25% down */}
-      <div className="relative w-[1px] h-[98px] bg-gold/50 my-2">
+      <div className="relative w-[1px] h-[98px] bg-bronze/50 my-2">
         <span
-          className="absolute -left-[3.5px] w-2 h-2 rounded-full bg-cream shadow-[0_0_8px_rgba(243,237,226,0.7)]"
+          className="absolute -left-[3.5px] w-2 h-2 rounded-full bg-ink "
           style={{ top: '25%' }}
         />
       </div>

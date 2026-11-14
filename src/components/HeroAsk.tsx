@@ -47,8 +47,8 @@ export const HeroAsk: React.FC = () => {
         <div
           className={`relative flex items-center w-full transition-colors duration-200 border-b pb-1 ${
             isFocused
-              ? 'border-gold'
-              : 'border-[rgba(243,237,226,0.4)]'
+              ? 'border-bronze'
+              : 'border-field'
           }`}
         >
           <input
@@ -60,14 +60,14 @@ export const HeroAsk: React.FC = () => {
             onBlur={() => setIsFocused(false)}
             placeholder="Describe your situation in your own words"
             autoComplete="off"
-            className="w-full bg-transparent py-2.5 pr-24 text-[18px] text-cream placeholder-stone/70 outline-none font-normal"
+            className="w-full bg-transparent py-2.5 pr-24 text-[18px] text-ink placeholder-muted/70 outline-none font-normal"
           />
 
           {/* Inside the right end of the input: outline microphone icon (20px, muted), 40x40 square gold-bordered submit button */}
           <div className="absolute right-0 flex items-center gap-2.5">
             <button
               type="button"
-              className="p-1 text-stone hover:text-cream transition-colors"
+              className="p-1 text-muted hover:text-ink transition-colors"
               aria-label="Voice question input"
               title="Voice question input"
               onClick={() => {
@@ -80,7 +80,7 @@ export const HeroAsk: React.FC = () => {
 
             <button
               type="submit"
-              className="w-10 h-10 shrink-0 rounded-[2px] border border-gold bg-transparent text-cream flex items-center justify-center hover:bg-gold hover:text-night-deep transition-all duration-200"
+              className="w-10 h-10 shrink-0 rounded-[2px] border border-bronze bg-transparent text-ink flex items-center justify-center hover:bg-bronze hover:text-ink transition-all duration-200"
               aria-label="Submit legal question"
             >
               <ArrowRight className="w-4 h-4 text-current" aria-hidden="true" />
@@ -89,7 +89,7 @@ export const HeroAsk: React.FC = () => {
         </div>
 
         {/* Below input: text-only language switcher "EN · हिं · தமிழ் · বাংলা", 13px, muted. Active is ivory with gold underline. */}
-        <div className="flex items-center gap-2 mt-3.5 text-[13px] text-stone">
+        <div className="flex items-center gap-2 mt-3.5 text-[13px] text-muted">
           {LANGUAGES.map((lang, index) => {
             const isActive = selectedLang === lang.code;
             return (
@@ -99,15 +99,15 @@ export const HeroAsk: React.FC = () => {
                   onClick={() => setSelectedLang(lang.code)}
                   className={`transition-colors py-0.5 ${
                     isActive
-                      ? 'text-cream border-b border-gold'
-                      : 'text-stone hover:text-cream'
+                      ? 'text-ink border-b border-bronze'
+                      : 'text-muted hover:text-ink'
                   }`}
                   aria-pressed={isActive}
                 >
                   {lang.label}
                 </button>
                 {index < LANGUAGES.length - 1 && (
-                  <span className="select-none text-stone/40" aria-hidden="true">
+                  <span className="select-none text-muted/40" aria-hidden="true">
                     ·
                   </span>
                 )}
@@ -117,7 +117,7 @@ export const HeroAsk: React.FC = () => {
         </div>
 
         {/* Helper line under that, 12px muted: "Anonymous. No sign-up needed to ask." */}
-        <p className="mt-2 text-[12px] text-stone tracking-[0.01em]">
+        <p className="mt-2 text-[12px] text-muted tracking-[0.01em]">
           Anonymous. No sign-up needed to ask.
         </p>
       </form>

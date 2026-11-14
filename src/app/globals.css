@@ -2,250 +2,111 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
- * Design tokens: "chamber desk". Warm paper, ink, a bronze seal, hairline rules.
- * Colours are stored as RGB channels so Tailwind can apply opacity (bg-bronze/10).
- * Tailwind names live in tailwind.config.ts; use those in components rather than hex values.
- *
- * Contrast (WCAG AA, 4.5:1 for text):
- *   ink, ink-soft, muted on paper/sunk/raised  -> pass
- *   bronze-deep on paper/sunk/raised           -> pass (use for accent text; bronze is for fills and icons)
- *   danger-deep, warning on paper/raised       -> pass
- *   on-accent on bronze / danger fills         -> pass
- *   cream, gold-soft on night                  -> pass (hero and other dark surfaces)
- */
+/* One warm-light NyayLink palette. Canonical roles and measured contrast: docs/REDESIGN.md. */
 :root {
-  --c-paper: 250 246 238;
-  --c-sunk: 244 238 226;
-  --c-sunk-deep: 235 227 210;
-  --c-raised: 255 253 248;
-
-  --c-ink: 31 26 18;
-  --c-ink-soft: 59 52 41;
-  --c-muted: 106 97 84;
-
-  --c-bronze: 143 106 42;
-  --c-bronze-deep: 122 88 32;
-  --c-on-accent: 255 253 248;
-
-  --c-danger: 180 69 43;
-  --c-danger-deep: 163 63 39;
-  --c-success: 47 122 85;
-  --c-warning: 154 91 16;
-
-  --c-night: 20 18 16;
-  --c-night-deep: 14 12 10;
-  --c-gold: 201 164 106;
-  --c-gold-soft: 233 207 160;
-  --c-gold-bright: 212 180 126;
-  --c-cream: 243 237 226;
-  --c-stone: 163 155 140;
-
-  /* Focus ring colour; dark surfaces switch to gold (see [data-surface='dark']). */
-  --focus: var(--c-bronze-deep);
-
-  /* Fonts are loaded in layout.tsx. Devanagari glyphs fall through to the Devanagari faces. */
-  --font-display: var(--nf-display), var(--nf-deva-serif), 'Noto Serif Devanagari', Georgia, serif;
-  --font-body: var(--nf-body), var(--nf-deva-sans), 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
-  --font-display-italic: var(--nf-display-italic), var(--nf-display), var(--nf-deva-serif), Georgia, serif;
+  --c-paper: 245 240 230;
+  --c-raised: 251 248 242;
+  --c-sunk: 238 232 221;
+  --c-sunk-deep: 230 223 210;
+  --c-forest: 15 59 44;
+  --c-forest-hover: 10 48 35;
+  --c-sage: 226 231 220;
+  --c-sage-deep: 205 216 200;
+  --c-ink: 16 45 36;
+  --c-ink-soft: 53 76 66;
+  --c-muted: 94 102 95;
+  --c-gold: 184 137 61;
+  --c-bronze: 128 96 39;
+  --c-bronze-deep: 109 80 31;
+  --c-on-accent: 251 248 242;
+  --c-line: 214 206 193;
+  --c-line-soft: 228 221 209;
+  --c-line-strong: 187 177 162;
+  --c-field: 124 134 123;
+  --c-danger: 163 63 50;
+  --c-danger-deep: 140 48 39;
+  --c-danger-tint: 244 226 220;
+  --c-success: 40 99 68;
+  --c-success-tint: 226 235 221;
+  --c-warning: 133 89 19;
+  --c-warning-tint: 242 230 204;
+  --focus: var(--c-forest);
+  --font-display: var(--nf-display), Georgia, serif;
+  --font-body: var(--nf-body), system-ui, -apple-system, sans-serif;
+  --font-display-italic: var(--nf-display-italic), var(--nf-display), Georgia, serif;
   --font-mono: var(--nf-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  color-scheme: light;
 }
 
-[data-surface='dark'] {
-  --focus: var(--c-gold-soft);
-}
-
-html,
-body {
+html, body {
   background-color: rgb(var(--c-paper));
   color: rgb(var(--c-ink));
-  -webkit-tap-highlight-color: transparent;
   font-family: var(--font-body);
   margin: 0;
-  padding: 0;
-  width: 100%;
   min-height: 100svh;
-  overflow-x: hidden;
+  width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: clip; }
+h1, h2, h3 { text-wrap: balance; }
+button, a, input, select, textarea, label { touch-action: manipulation; }
+svg.lucide { stroke-width: 1.5; flex-shrink: 0; }
+:focus-visible { outline: 2px solid rgb(var(--focus)); outline-offset: 3px; }
+::selection { background: rgb(var(--c-sage-deep)); color: rgb(var(--c-ink)); }
+.headline-display { color: rgb(var(--c-ink)); }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-}
-
-/* Reference Headline Gradient & Glow (hero only) */
-.headline-gradient {
-  background: linear-gradient(180deg, #FFF6E4 0%, #F3DDB0 55%, #D9B477 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  filter: drop-shadow(0 0 40px rgba(255, 214, 150, 0.25)) drop-shadow(0 4px 18px rgba(0, 0, 0, 0.35));
-}
-
-/* Badge Continuous Rotation (1 turn per 20s) */
-@keyframes spin-badge {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin-badge {
-  animation: spin-badge 20s linear infinite;
-  transform-origin: center center;
-}
-
-/* One focus ring for every interactive element. */
-:focus-visible {
-  outline: 2px solid rgb(var(--focus));
-  outline-offset: 2px;
-}
-
-/* ---------- Auth ---------- */
+/* The existing faint court treatment remains a light decorative auth surface. */
 .nl-auth-photo {
   height: 60vh;
-  background-image: url('/hero/court-soft.jpg'); /* 11 KB: it is shown at 7% opacity and blurred */
-  background-size: cover;
-  background-position: center top;
-  opacity: 0.07;
-  filter: blur(4px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+  background: url('/hero/court-soft.jpg') center top / cover;
+  opacity: .045;
+  mask-image: linear-gradient(to bottom, #000, transparent);
 }
 @media (max-width: 639px) {
   .nl-auth-photo { height: 200px; }
+  input:not([type='checkbox']):not([type='radio']), select, textarea { font-size: 16px !important; }
 }
 
-/* ---------- Motion ---------- */
-@keyframes nl-fade-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes nl-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes nl-sheet-up {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes nl-spin {
-  to { transform: rotate(360deg); }
-}
-@keyframes nl-shimmer {
-  to { background-position: -200% 0; }
-}
-.nl-fade-up { animation: nl-fade-up 250ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes nl-fade-up { from { opacity: .5; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes nl-fade-in { from { opacity: .5; } to { opacity: 1; } }
+@keyframes nl-sheet-up { from { opacity: .7; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes nl-page-in { from { opacity: .85; } to { opacity: 1; } }
+@keyframes nl-spin { to { transform: rotate(360deg); } }
+@keyframes nl-shimmer { to { background-position: -200% 0; } }
+@keyframes nl-lang-swap { from { opacity: .7; } to { opacity: 1; } }
+.nl-fade-up { animation: nl-fade-up 400ms cubic-bezier(.22,1,.36,1) both; }
 .nl-fade-in { animation: nl-fade-in 200ms ease-out both; }
-/* Never from opacity 0: Chrome does not report a first paint for text that starts invisible, and a page whose DOM
-   stays still after hydration (such as an advocate profile) then never gets a First Contentful Paint at all. */
-@keyframes nl-page-in {
-  from { opacity: 0.85; }
-  to { opacity: 1; }
-}
 .nl-page-in { animation: nl-page-in 180ms ease-out both; }
-.nl-sheet-up { animation: nl-sheet-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.nl-spin { animation: nl-spin 700ms linear infinite; }
-
-/* Loading placeholder: a slow sweep across a sunk surface. */
+.nl-sheet-up { animation: nl-sheet-up 280ms cubic-bezier(.22,1,.36,1) both; }
+.nl-spin { animation: nl-spin 800ms linear infinite; }
 .nl-skeleton {
-  background: linear-gradient(90deg, rgb(var(--c-sunk)) 25%, rgb(var(--c-sunk-deep) / 0.7) 50%, rgb(var(--c-sunk)) 75%);
+  background: linear-gradient(90deg, rgb(var(--c-sunk)) 25%, rgb(var(--c-sunk-deep) / .7) 50%, rgb(var(--c-sunk)) 75%);
   background-size: 200% 100%;
-  animation: nl-shimmer 1.6s linear infinite;
+  animation: nl-shimmer 1600ms linear infinite;
 }
+html.nl-lang-swap body { animation: nl-lang-swap 320ms ease-out; }
+.font-display.italic { font-family: var(--font-display-italic); }
 
-/* People who prefer reduced motion get no movement: animations and transitions collapse to instant. */
+/* Devanagari faces are not preloaded; only Hindi/glyph use requests their Unicode-ranged files. */
+html:lang(hi) {
+  --font-display: var(--nf-deva-serif), var(--nf-display), Georgia, serif;
+  --font-body: var(--nf-deva-sans), var(--nf-body), system-ui, sans-serif;
+  --font-display-italic: var(--nf-deva-serif), var(--nf-display-italic), Georgia, serif;
+}
+html:lang(hi) [class*='tracking-'], html:lang(hi) [class*='text-eyebrow'] { letter-spacing: 0 !important; }
+html:lang(hi) body { line-height: 1.7; }
+html:lang(hi) h1, html:lang(hi) h2, html:lang(hi) h3 { line-height: 1.35; }
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    transition-duration: .001ms !important;
     scroll-behavior: auto !important;
   }
-  .animate-spin-badge {
-    animation: none !important;
-  }
-  /* A spinner that stops looks broken; keep it, slowed down. */
-  .nl-spin {
-    animation-duration: 1.6s !important;
-    animation-iteration-count: infinite !important;
-  }
-  .nl-skeleton {
-    animation: none !important;
-  }
-}
-
-/* ---------- Mobile ---------- */
-/* iOS Safari zooms the page when a focused field is under 16px. */
-@media (max-width: 639px) {
-  input:not([type='checkbox']):not([type='radio']),
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
-}
-button,
-a,
-input,
-select,
-textarea,
-label {
-  touch-action: manipulation;
-}
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
-/* ---------- Hindi ---------- */
-/* Letter-spacing pulls Devanagari matras and conjuncts apart, so it is switched off for Hindi. */
-html:lang(hi) [class*='tracking-'],
-html:lang(hi) [class*='text-eyebrow'] {
-  letter-spacing: 0 !important;
-}
-/* Devanagari has tall headstrokes and matras: give lines more room than Latin text needs. */
-html:lang(hi) body {
-  line-height: 1.65;
-}
-html:lang(hi) h1,
-html:lang(hi) h2,
-html:lang(hi) h3 {
-  line-height: 1.3 !important;
-}
-html:lang(hi) .headline-gradient {
-  line-height: 1.22;
-  /* The gradient is painted only inside the box, so matras above the line would be cut off.
-     Extend the box upward and pull the layout back with a negative margin. */
-  padding: 0.3em 0.1em 0.12em;
-  margin: -0.3em -0.1em -0.12em;
-  /* Thin Devanagari strokes and matras need a darker halo to stay readable over the bright dome. */
-  filter: drop-shadow(0 0 40px rgba(255, 214, 150, 0.2)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7)) drop-shadow(0 4px 18px rgba(0, 0, 0, 0.5));
-}
-
-/* Soft cross-fade when the language changes. */
-@keyframes nl-lang-swap {
-  from { opacity: 0.35; }
-  to { opacity: 1; }
-}
-html.nl-lang-swap body {
-  animation: nl-lang-swap 320ms ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
-/* Newsreader italic is its own (lazy) font, so italic display text selects it explicitly. */
-.font-display.italic {
-  font-family: var(--font-display-italic);
+  .nl-spin, .nl-skeleton, html.nl-lang-swap body { animation: none !important; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
 }

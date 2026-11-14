@@ -61,7 +61,7 @@ export function AuthShell({ children, wide = false, dirty = false }: AuthShellPr
 
       <header className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-8 sm:py-6">
         <Link href="/" className="flex items-center gap-2.5 rounded-control">
-          <Image src="/logo-dark.svg" alt="" width={28} height={32} priority />
+          <Image src="/logo.svg" alt="" width={28} height={32} priority />
           <span className="font-display text-h3 font-medium text-ink">{t.brand}</span>
         </Link>
         <div className="flex items-center gap-4">
