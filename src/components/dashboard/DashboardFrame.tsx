@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { CalendarDays, FolderLock, Home, LayoutDashboard, LogOut, MessageSquareText, Search } from 'lucide-react';
+import { CalendarDays, FolderLock, Home, LayoutDashboard, LogOut, MessageSquareText, Search, CircleHelp, Settings, FolderOpen } from 'lucide-react';
 import { api, type AppRole } from '@/lib/api';
 import { useSession } from '@/lib/auth/use-session';
 import { Toaster } from '@/components/auth/toast';
@@ -34,14 +34,14 @@ const NAV: Record<AppRole, { main: NavLink[]; more: NavLink[] }> = {
   },
   client: {
     main: [
-      { href: '/account', label: N('Overview'), icon: LayoutDashboard, exact: true },
-      { href: '/account/calendar', label: N('Calendar'), icon: CalendarDays },
+      { href: '/ask', label: N('Ask NyayLink'), icon: MessageSquareText },
+      { href: '/discover', label: N('Find an advocate'), icon: Search },
+      { href: '/account#my-cases', label: N('My cases'), icon: FolderOpen },
       { href: '/account/documents', label: N('Documents'), icon: FolderLock },
     ],
     more: [
-      { href: '/ask', label: N('Ask a question'), icon: MessageSquareText },
-      { href: '/discover', label: N('Find an advocate'), icon: Search },
-      { href: '/', label: N('Home'), icon: Home, exact: true },
+      { href: '/#faq', label: N('Help'), icon: CircleHelp },
+      { href: '/account#settings', label: N('Settings'), icon: Settings },
     ],
   },
 };
@@ -92,7 +92,7 @@ export function DashboardFrame({ role, children }: { role: AppRole; children: Re
     );
   };
   // Phones: the three or four most-used destinations live in a bottom bar within thumb reach.
-  const tabs = [...NAV[role].main, ...NAV[role].more.filter((l) => l.href !== '/')];
+  const tabs = role === 'client' ? NAV.client.main : [...NAV[role].main, ...NAV[role].more.filter((l) => l.href !== '/')];
 
   return (
     <div className="min-h-[100dvh] bg-paper text-ink">
@@ -135,7 +135,8 @@ export function DashboardFrame({ role, children }: { role: AppRole; children: Re
         </nav>
         <main id="main-content" className="min-w-0">
           {children}
-          <p className="mt-10 text-caption text-muted">{t('General information, not legal advice.')}</p>
+          {role === 'client' && <div className="mt-6 flex gap-3 lg:hidden">{NAV.client.more.map((l) => renderLink(l, true))}</div>}
+          <p className="mt-10 text-caption text-muted">{t('General information, not legal advice. NyayLink does not endorse any advocate.')}</p>
         </main>
       </div>
       <nav
@@ -156,7 +157,7 @@ export function DashboardFrame({ role, children }: { role: AppRole; children: Re
                 >
                   {active && <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-bronze" />}
                   <l.icon className="h-6 w-6" strokeWidth={active ? 2 : 1.6} aria-hidden />
-                  <span className="max-w-full truncate">{t(l.label === 'Ask a question' ? 'Ask' : l.label === 'Find an advocate' ? 'Find' : l.label)}</span>
+                  <span className="max-w-full truncate">{t((l.label === 'Ask a question' || l.label === 'Ask NyayLink') ? 'Ask' : l.label === 'Find an advocate' ? 'Find' : l.label)}</span>
                 </Link>
               </li>
             );

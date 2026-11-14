@@ -85,7 +85,7 @@ export function HowItWorks() {
                   <p className="mt-5 font-display text-h3 font-semibold text-forest">{say('Tell us what happened.', 'बताएँ कि क्या हुआ।')}</p>
                   <svg aria-hidden="true" viewBox="0 0 320 100" className={styles.wave} fill="none">{Array.from({ length: 35 }, (_, i) => {
                     const height = 8 + Math.sin(i * .47) ** 2 * 63;
-                    return <path key={i} className={styles.waveBar} style={{ animationDelay: `${i * -47}ms` }} d={`M${7 + i * 9} ${50 - height / 2}v${height}`} stroke={i < 7 || i > 27 ? 'rgb(var(--c-bronze))' : 'rgb(var(--c-forest))'} strokeWidth="3" strokeLinecap="round" />;
+                    return <path key={i} className={styles.waveBar} style={{ animationDelay: `${i * -47}ms` }} d={`M${7 + i * 9} ${(50 - height / 2).toFixed(3)}v${height.toFixed(3)}`} stroke={i < 7 || i > 27 ? 'rgb(var(--c-bronze))' : 'rgb(var(--c-forest))'} strokeWidth="3" strokeLinecap="round" />;
                   })}</svg>
                   <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-sage px-4 py-2 text-caption text-forest"><MessageSquare className="h-4 w-4" aria-hidden />{say('Voice or text, in your language', 'आपकी भाषा में, आवाज़ या लिखित')}</div>
                   <p className="mt-6 text-caption text-muted">{say('An illustration of the process. No microphone is recording here.', 'प्रक्रिया का चित्रण। यहाँ माइक्रोफ़ोन रिकॉर्ड नहीं कर रहा है।')}</p>

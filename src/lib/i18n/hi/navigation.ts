@@ -1,5 +1,9 @@
 /** Public navigation and footer labels. Merge into HI alongside the shared foundation dictionary. */
 export const NAVIGATION_HI: Record<string, string> = {
+  'Welcome': 'स्वागत है',
+  'Ask NyayLink': 'NyayLink से पूछें',
+  'Help': 'सहायता',
+  'Settings': 'सेटिंग्स',
   'Interface language': 'इंटरफ़ेस की भाषा',
   'Read in English': 'अंग्रेज़ी में देखें',
   'Read in Hindi': 'हिंदी में देखें',
