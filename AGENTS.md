@@ -83,7 +83,7 @@ No glassmorphism, glow blobs, sparkles, gradient orbs, emoji or photos/AI images
 
 UI motion uses `motion/react`; GSAP/ScrollTrigger/Lenis are isolated to an opt-in landing helper. Preserve the complete reduced-motion experience. Shared component APIs connect to existing state/data in later phases, never replace their behaviour. The `/dev/design` specimen page is development-only and its sample data is explicitly illustrative.
 
-This foundation phase changes presentation, shared tokens, fonts and brand assets; it does not rebuild application page layouts. Preserve backend behaviour, API contracts, auth, route destinations, data logic, caching, session logic, waking-up banners and all section 6 rules. Before every redesign commit: TypeScript, lint (0 errors), build, internal-URL check and diff whitespace check pass.
+The foundation and landing/public navigation phases are implemented on `redesign`. The landing phase replaces `/` and its shared public navigation, with a private in-memory question handoff into the existing `/ask` review flow; full intake and dashboard layout redesigns remain later phases. See `docs/REDESIGN.md` section 14. Preserve backend behaviour, API contracts, auth, route destinations, data logic, caching, session logic, waking-up banners and all section 6 rules. Before every redesign commit: TypeScript, lint (0 errors), build, internal-URL check and diff whitespace check pass.
 
 ---
 

@@ -8,8 +8,8 @@
 .route { opacity: 1; }
 .rest { display: none; }
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .step { min-height: 290px; padding-bottom: 56px; }
-  .step:last-child { min-height: 240px; }
+  .step { min-height: 440px; padding-bottom: 56px; }
+  .step:last-child { min-height: 360px; }
   .visual { position: sticky; top: 112px; }
   .stepIcon { transition: color 280ms, background-color 280ms, border-color 280ms; }
   .story[data-story-enhanced='true'][data-story-active='0'] [data-story-step='0'] .stepIcon,

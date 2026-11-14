@@ -29,8 +29,8 @@ export function HowItWorks() {
         root.dataset.storyEnhanced = 'true';
         const triggers = [...root.querySelectorAll<HTMLElement>('[data-story-step]')].map((step, index) => ScrollTrigger.create({
           trigger: step,
-          start: 'top 56%',
-          end: 'bottom 56%',
+          start: 'top 36%',
+          end: 'bottom 36%',
           onEnter: () => { root.dataset.storyActive = String(index); },
           onEnterBack: () => { root.dataset.storyActive = String(index); },
         }));
