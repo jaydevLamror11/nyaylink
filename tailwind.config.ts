@@ -19,6 +19,7 @@ const config: Config = {
       colors: {
         // Surfaces
         paper: channel('paper'), // page background
+        parchment: channel('parchment'), // explicit parchment #F4EFE5
         sunk: channel('sunk'), // inset fields, alternate bands
         'sunk-deep': channel('sunk-deep'), // pressed / hover on sunk
         raised: channel('raised'), // cards, sheets, dialogs
@@ -26,10 +27,19 @@ const config: Config = {
         ink: channel('ink'), // primary text
         'ink-soft': channel('ink-soft'), // long-form reading text
         muted: channel('muted'), // secondary text (AA on paper and raised)
-        // Accent
-        bronze: channel('bronze'), // fills, borders, icons
-        'bronze-deep': channel('bronze-deep'), // accent text and hover fills (AA on paper)
-        'on-accent': channel('on-accent'), // text on bronze / danger fills
+        // Core Palette
+        forest: channel('forest'), // #203C34 primary buttons, headings, brand artwork
+        'forest-deep': channel('forest-deep'), // #182E28
+        'forest-hover': channel('forest-hover'), // #2A4E44
+        brass: channel('brass'), // #B49A70 muted brass decorative accents
+        'brass-deep': channel('brass-deep'), // #91764E
+        'brass-light': channel('brass-light'), // #E1D6C3
+        sage: channel('sage'), // #E4ECE6 pale sage selections and pills
+        'sage-deep': channel('sage-deep'), // #D2DED6
+        // Legacy Accent mapping to Forest / Brass
+        bronze: channel('bronze'), // fills, borders, icons (Forest)
+        'bronze-deep': channel('bronze-deep'), // accent text and hover fills
+        'on-accent': channel('on-accent'), // text on forest / danger fills
         // Status
         danger: channel('danger'),
         'danger-deep': channel('danger-deep'), // danger text (AA on paper and tints)

@@ -101,10 +101,10 @@ export function TranscriptReview({
           <button
             type="submit"
             disabled={!text.trim() || isSending}
-            className={`w-full sm:w-auto px-7 py-3 rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-200 flex items-center justify-center space-x-2 ${
+            className={`w-full sm:w-auto px-7 py-3 rounded-control text-xs font-semibold tracking-wider uppercase transition-all duration-200 flex items-center justify-center space-x-2 ${
               text.trim() && !isSending
-                ? 'bg-bronze text-on-accent hover:bg-bronze active:scale-95 shadow-[0_0_16px_rgba(143,106,42,0.25)]'
-                : 'bg-bronze/20 text-muted cursor-not-allowed border border-bronze/10'
+                ? 'bg-forest text-white hover:bg-forest-deep active:scale-95 shadow-sm'
+                : 'bg-sunk text-muted cursor-not-allowed border border-line'
             }`}
           >
             {isSending ? (

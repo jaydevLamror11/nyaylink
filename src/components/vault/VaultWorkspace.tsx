@@ -98,7 +98,7 @@ export function VaultWorkspace({ role }: { role: AppRole }) {
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-h1 font-medium">{t('Document vault')}</h1>
+          <h1 className="font-display text-forest text-h1 font-medium">{t('Document vault')}</h1>
           <p className="mt-2 max-w-xl text-small text-muted">
             {role === 'advocate'
               ? t('Keep case papers, orders, drafts and client documents in one place.')

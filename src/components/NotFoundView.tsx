@@ -1,10 +1,10 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { buttonClass } from '@/components/primitives/styles';
 import { useT } from '@/lib/i18n/locale';
+import { BrandLogo } from './BrandLogo';
 
 export function NotFoundView() {
   const t = useT();
@@ -12,11 +12,11 @@ export function NotFoundView() {
     <div className="flex min-h-[100dvh] flex-col bg-paper text-ink">
       <Navbar />
       <main id="main-content" className="flex flex-1 flex-col items-center justify-center px-gutter py-section-sm text-center">
-        <Image src="/logo-dark.svg" alt="" width={44} height={50} />
-        <p aria-hidden className="mt-8 font-display text-[clamp(96px,22vw,200px)] font-medium leading-none text-bronze-deep">
+        <BrandLogo size="lg" asLink={false} />
+        <p aria-hidden className="mt-8 font-display text-[clamp(96px,22vw,200px)] font-normal leading-none text-forest/20">
           404
         </p>
-        <h1 className="mt-4 font-display text-h1 font-medium text-ink">{t('This page could not be found')}</h1>
+        <h1 className="mt-4 font-display text-h1 font-medium text-forest">{t('This page could not be found')}</h1>
         <p className="mt-4 max-w-md text-lead text-muted">
           {t('The link may be broken or the page may have moved. You can go back home, ask a question or look for an advocate.')}
         </p>

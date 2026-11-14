@@ -205,7 +205,7 @@ export function VoiceInput({ language, i18n, onTranscriptComplete, autoStart = f
         {isRecording && (
           <>
             <div
-              className="absolute rounded-full border border-bronze/30 pointer-events-none transition-all duration-300"
+              className="absolute rounded-full border border-brass/40 pointer-events-none transition-all duration-300"
               style={{
                 width: `${56 + volumeLevel * 48}px`,
                 height: `${56 + volumeLevel * 48}px`,
@@ -213,7 +213,7 @@ export function VoiceInput({ language, i18n, onTranscriptComplete, autoStart = f
               }}
             />
             <div
-              className="absolute rounded-full border border-bronze/15 pointer-events-none transition-all duration-500"
+              className="absolute rounded-full border border-brass/20 pointer-events-none transition-all duration-500"
               style={{
                 width: `${56 + volumeLevel * 96}px`,
                 height: `${56 + volumeLevel * 96}px`,
@@ -231,8 +231,8 @@ export function VoiceInput({ language, i18n, onTranscriptComplete, autoStart = f
           aria-label={isRecording ? i18n.stopRecording : i18n.tapToSpeak}
           className={`relative z-10 w-14 h-14 rounded-full flex items-center justify-center transition-all duration-base ${
             isRecording
-              ? 'bg-bronze text-on-accent shadow-lift scale-105'
-              : 'border border-bronze bg-paper text-bronze-deep hover:bg-bronze/10 active:scale-95'
+              ? 'bg-forest text-white shadow-lift scale-105'
+              : 'border border-line-strong bg-sage text-forest hover:bg-sage-deep active:scale-95 shadow-xs'
           }`}
         >
           {isRecording ? (
@@ -249,7 +249,7 @@ export function VoiceInput({ language, i18n, onTranscriptComplete, autoStart = f
             <svg
               className="w-6 h-6 stroke-current fill-none"
               viewBox="0 0 24 24"
-              strokeWidth="1.8"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -267,20 +267,20 @@ export function VoiceInput({ language, i18n, onTranscriptComplete, autoStart = f
           <div className="flex flex-col items-center space-y-2">
             <div className="flex items-center space-x-3 text-sm text-ink">
               <span className="w-2.5 h-2.5 rounded-full bg-danger animate-ping inline-block" />
-              <span className="font-medium tracking-wide">{i18n.listening}</span>
+              <span className="font-medium tracking-wide text-forest">{i18n.listening}</span>
               <span className="text-muted font-mono text-xs">
                 {formatTime(elapsedSeconds)} / 1:00
               </span>
             </div>
 
-            {/* Audio level meter bars */}
-            <div className="flex items-center space-x-1 h-3 mt-1" aria-hidden="true">
-              {[0.4, 0.7, 1.0, 0.8, 0.5, 0.9, 0.6].map((multiplier, idx) => {
-                const height = Math.max(3, Math.min(16, volumeLevel * 20 * multiplier));
+            {/* Audio level meter bars in warm brass */}
+            <div className="flex items-center space-x-1.5 h-4 mt-1" aria-hidden="true">
+              {[0.4, 0.7, 1.0, 0.8, 0.5, 0.9, 0.6, 0.8, 0.4].map((multiplier, idx) => {
+                const height = Math.max(3, Math.min(18, volumeLevel * 24 * multiplier));
                 return (
                   <div
                     key={idx}
-                    className="w-1 bg-bronze rounded-full transition-all duration-75"
+                    className="w-1 bg-brass rounded-full transition-all duration-75"
                     style={{ height: `${height}px` }}
                   />
                 );
@@ -288,9 +288,9 @@ export function VoiceInput({ language, i18n, onTranscriptComplete, autoStart = f
             </div>
           </div>
         ) : isProcessing ? (
-          <div className="flex items-center space-x-2 text-sm text-bronze-deep">
+          <div className="flex items-center space-x-2 text-sm text-forest">
             <svg
-              className="nl-spin h-4 w-4 text-bronze-deep"
+              className="nl-spin h-4 w-4 text-forest"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -312,7 +312,7 @@ export function VoiceInput({ language, i18n, onTranscriptComplete, autoStart = f
             <span>{t('Transcribing audio…')}</span>
           </div>
         ) : (
-          <p className="text-sm font-medium text-bronze-deep">{i18n.tapToSpeak}</p>
+          <p className="text-sm font-medium text-forest">{i18n.tapToSpeak}</p>
         )}
       </div>
 

@@ -37,13 +37,13 @@ export function AdminReview() {
     <main className="min-h-[100dvh] bg-paper">
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-4">
-          <span className="font-display text-h3 font-medium">NyayLink · Admin</span>
-          <Link href="/admin/ai-status" className="text-small text-bronze-deep underline underline-offset-4">AI provider status</Link>
+          <span className="font-display text-forest text-h3 font-medium">NyayLink · Admin</span>
+          <Link href="/admin/ai-status" className="text-small text-forest underline underline-offset-4">AI provider status</Link>
           <button
             type="button"
             onClick={signOut}
             disabled={signingOut}
-            className="flex h-11 items-center gap-1.5 rounded-control border border-line-strong px-3 text-caption text-ink hover:border-bronze disabled:opacity-50"
+            className="flex h-11 items-center gap-1.5 rounded-control border border-line-strong px-3 text-caption text-ink hover:border-forest disabled:opacity-50"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden />
             {signingOut ? 'Signing out' : 'Sign out'}
@@ -51,7 +51,7 @@ export function AdminReview() {
         </div>
       </header>
       <div className="mx-auto max-w-4xl px-5 py-8">
-        <h1 className="font-display text-h1 font-medium">Advocates awaiting review</h1>
+        <h1 className="font-display text-forest text-h1 font-medium">Advocates awaiting review</h1>
         <p className="mt-2 text-small text-muted">Check the enrollment details against the Bar Council record, then verify or reject.</p>
         <div className="mt-6 space-y-4">
           {error ? (

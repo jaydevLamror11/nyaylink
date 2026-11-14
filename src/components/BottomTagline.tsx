@@ -15,20 +15,20 @@ export const BottomTagline: React.FC = () => {
       aria-label={t('Platform Motto')}
       className="flex items-center justify-center gap-4 px-5 pb-10 pt-2 text-center select-none"
     >
-      <span aria-hidden className="hidden h-px w-16 bg-bronze/50 md:block" />
-      <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-caption text-bronze-deep sm:text-small">
+      <span aria-hidden className="hidden h-px w-16 bg-brass/40 md:block" />
+      <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-caption text-brass font-medium sm:text-small">
         {TAGLINE_ITEMS.map((item, idx) => (
           <React.Fragment key={item}>
             <span className="whitespace-nowrap uppercase tracking-[0.22em] sm:tracking-[0.3em]">{t(item)}</span>
             {idx < TAGLINE_ITEMS.length - 1 && (
-              <span aria-hidden className="select-none font-light text-bronze/60">
+              <span aria-hidden className="select-none font-light text-brass/50">
                 /
               </span>
             )}
           </React.Fragment>
         ))}
       </p>
-      <span aria-hidden className="hidden h-px w-16 bg-bronze/50 md:block" />
+      <span aria-hidden className="hidden h-px w-16 bg-brass/40 md:block" />
     </div>
   );
 };

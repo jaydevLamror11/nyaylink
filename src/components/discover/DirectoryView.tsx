@@ -109,7 +109,7 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
 
       <main id="main-content" className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-14">
         <header className="max-w-prose">
-          <h1 className="font-display text-h1 font-medium">{t('Find an advocate')}</h1>
+          <h1 className="font-display text-forest text-h1 font-medium">{t('Find an advocate')}</h1>
           <p className="mt-4 text-small text-muted">
             {rank ? t('Ranked by how well each advocate fits your question. Order is never paid.') : USE_MOCKS ? t('A neutral list. Order is newest first, never paid. NyayLink is in demo mode: booking is a demonstration and no advocate is contacted.') : t('A neutral list. Order is newest first, never paid.')}
           </p>
@@ -228,7 +228,11 @@ function StatusLabel({ status }: { status: Lawyer['verificationStatus'] }) {
         ? t('Enrollment check pending')
         : t('Enrollment not verified');
   return (
-    <span className="inline-block rounded-full border border-line px-2.5 py-1 text-caption text-muted">
+    <span className={`inline-block rounded-full border px-2.5 py-1 text-caption ${
+      status === 'verified'
+        ? 'border-forest/20 bg-sage text-forest font-medium'
+        : 'border-line text-muted'
+    }`}>
       {text}
     </span>
   );
@@ -246,7 +250,7 @@ function LawyerRow({ lawyer: l, index }: { lawyer: Lawyer; index: number }) {
           <AdvocateMonogram name={l.name} size="md" />
           <div className="min-w-0">
             <h2 className="font-display text-h3 font-medium">
-              <Link href={href} className="rounded-sm hover:text-bronze-deep hover:underline underline-offset-4">{t.opt(l.name)}</Link>
+              <Link href={href} className="text-forest rounded-sm hover:text-forest-deep hover:underline underline-offset-4">{t.opt(l.name)}</Link>
             </h2>
             <p className="mt-1 text-small text-muted">
               {t.opt(l.city)} · {t('enrolled {year}', { year: l.enrollmentYear })}{years > 0 ? ` (${t('{n} yrs', { n: years })})` : ''}
@@ -259,17 +263,17 @@ function LawyerRow({ lawyer: l, index }: { lawyer: Lawyer; index: number }) {
         </div>
 
         <div className="min-w-0">
-          <p className="text-small text-bronze-deep">{l.practiceAreas.map((p) => t(practiceAreaLabel(p))).join(' · ')}</p>
+          <p className="text-small text-forest font-medium">{l.practiceAreas.map((p) => t(practiceAreaLabel(p))).join(' · ')}</p>
           <dl className="mt-3 space-y-1.5 text-small">
             <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted">{t('Languages')}</dt><dd>{l.languages.map(languageLabel).join(', ')}</dd></div>
             <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted">{t('Modes')}</dt><dd>{l.modes.map((m) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)).join(', ')}</dd></div>
           </dl>
           {l.reasons && l.reasons.length > 0 && (
             <div className="mt-3">
-              <p className="text-caption text-muted">{t('Why this matched')}</p>
+              <p className="text-caption text-brass uppercase font-medium tracking-wider">{t('Why this matched')}</p>
               <ul className="mt-1.5 flex flex-wrap gap-1.5">
                 {l.reasons.map((r) => (
-                  <li key={r.code + (r.value ?? '')} className="rounded-full border border-bronze/30 bg-bronze/[0.06] px-2.5 py-1 text-caption text-bronze-deep">{reasonText(t, r)}</li>
+                  <li key={r.code + (r.value ?? '')} className="rounded-full border border-brass/30 bg-brass/10 px-2.5 py-1 text-caption text-brass-deep">{reasonText(t, r)}</li>
                 ))}
               </ul>
             </div>
@@ -279,13 +283,13 @@ function LawyerRow({ lawyer: l, index }: { lawyer: Lawyer; index: number }) {
         <div className="flex items-center justify-between gap-5 lg:flex-col lg:items-end lg:justify-start">
           <div className="lg:text-right">
             <p className="text-caption text-muted">{t('Indicative fee')}</p>
-            <p className="font-display text-h3 text-ink">₹{l.feeInr.toLocaleString('en-IN')}</p>
+            <p className="font-display text-h3 text-forest">₹{l.feeInr.toLocaleString('en-IN')}</p>
           </div>
           <div className="flex flex-col gap-2 lg:items-end">
             <p className={`text-small ${l.nextAvailableAt ? 'text-ink-soft' : 'text-muted'}`}>
               {l.nextAvailableAt ? t('Next available: {when}', { when: istDateTime(l.nextAvailableAt, locale) }) : t('No slots open')}
             </p>
-            <Link href={href} className={buttonClass({ variant: 'secondary', size: 'md' })}>
+            <Link href={href} className={buttonClass({ variant: 'primary', size: 'md', className: '!bg-forest text-white' })}>
               {t('View profile and book')}
             </Link>
           </div>

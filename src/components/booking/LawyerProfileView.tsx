@@ -96,7 +96,7 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
         <section aria-label={t('Practice areas')}>
           <div className="flex flex-wrap gap-1.5">
             {l.practiceAreas.map((p) => (
-              <span key={p} className="rounded-full border border-bronze/30 px-3 py-1 text-small text-bronze-deep">
+              <span key={p} className="rounded-full border border-forest/20 bg-sage px-3 py-1 text-small text-forest font-medium">
                 {t(practiceAreaLabel(p))}
               </span>
             ))}
@@ -137,9 +137,9 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
       </article>
 
       <aside className="min-w-0 space-y-5 lg:sticky lg:top-24">
-        <div className="rounded-panel border border-bronze/40 bg-bronze/[0.06] p-5">
-          <p className="text-caption text-muted">{t('Indicative fee')}</p>
-          <p className="font-display text-h2 text-ink">₹{l.feeInr.toLocaleString('en-IN')}</p>
+        <div className="rounded-panel border border-line bg-raised p-5 shadow-paper">
+          <p className="text-caption text-brass uppercase font-medium tracking-wider">{t('Indicative fee')}</p>
+          <p className="font-display text-h2 text-forest">₹{l.feeInr.toLocaleString('en-IN')}</p>
           <p className="mt-1 text-small text-muted">
             {t('The final fee is agreed with the advocate.')}
             {l.feeNotes ? ` ${l.feeNotes}` : ''}

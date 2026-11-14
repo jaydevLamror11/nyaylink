@@ -76,10 +76,10 @@ export function IntakeSummaryCard({ intake, i18n, consultationId }: IntakeSummar
       {/* Top Header with Category Badge and Urgency */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
         <div>
-          <span className="mb-1 block text-caption text-bronze-deep">
+          <span className="mb-1 block text-caption font-medium uppercase tracking-wider text-brass">
             {i18n.intakeSummaryTitle}
           </span>
-          <h3 className="font-display text-h3 font-medium text-ink">
+          <h3 className="font-display text-h3 font-medium text-forest">
             {t(categoryDisplayName)}
           </h3>
           {intake.lawyer_specialisation && (

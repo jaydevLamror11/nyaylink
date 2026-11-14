@@ -40,7 +40,7 @@ export function ClientHome() {
   return (
     <DashboardFrame role="client">
       <div>
-        <h1 className="font-display text-h1 font-medium">
+        <h1 className="font-display text-forest text-h1 font-medium">
           {profile === undefined ? <Skeleton className="inline-block h-9 w-60 align-middle" /> : t('Welcome, {name}', { name: firstName ?? t('there') })}
         </h1>
         <p className="mt-2 text-small text-muted">{formatLongDay(now, locale)}</p>
@@ -48,7 +48,7 @@ export function ClientHome() {
 
       {/* Quick actions */}
       <section aria-label={t('Quick actions')} className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Link href="/ask" className={buttonClass({ size: 'md' })}>
+        <Link href="/ask" className={buttonClass({ variant: 'primary', size: 'md', className: '!bg-forest text-white' })}>
           <MessageSquareText className="h-4 w-4" aria-hidden />
           {t('Ask a question')}
         </Link>
@@ -66,13 +66,13 @@ export function ClientHome() {
 
       {/* Next consultation, then the numbers */}
       <section aria-label={t('At a glance')} className="mt-6 space-y-4">
-        <div className="rounded-panel border border-bronze/40 bg-bronze/[0.06] p-5 sm:p-6">
-          <p className="text-small font-medium text-bronze-deep">{t('Next consultation')}</p>
+        <div className="rounded-panel border border-line bg-raised p-5 sm:p-6 shadow-paper">
+          <p className="text-small font-medium text-forest">{t('Next consultation')}</p>
           {events === null ? (
             <Skeleton className="mt-4 h-12 w-full max-w-md" />
           ) : nextConsult ? (
             <>
-              <p className="mt-2 font-display text-h3 leading-snug">{nextConsult.sample ? t.opt(nextConsult.title) : nextConsult.title}</p>
+              <p className="mt-2 font-display text-forest text-h3 leading-snug">{nextConsult.sample ? t.opt(nextConsult.title) : nextConsult.title}</p>
               <p className="mt-1.5 text-small text-ink">
                 {relativeDay(eventStart(nextConsult), locale)?.label ?? formatLongDay(eventStart(nextConsult), locale)}
                 {!nextConsult.allDay && `, ${formatTime(eventStart(nextConsult), locale)}`}

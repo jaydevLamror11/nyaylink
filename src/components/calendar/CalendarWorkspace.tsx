@@ -192,7 +192,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-h1 font-medium">
+          <h1 className="font-display text-forest text-h1 font-medium">
             {role === 'advocate' ? t('Your schedule') : t('Your appointments')}
           </h1>
         </div>
@@ -483,7 +483,7 @@ function ViewButton({ active, onClick, icon, label }: { active: boolean; onClick
       onClick={onClick}
       aria-pressed={active}
       className={`inline-flex h-10 items-center justify-center gap-2 rounded-control px-4 text-small transition-colors ${
-        active ? 'bg-bronze/20 text-bronze-deep' : 'text-muted hover:text-ink'
+        active ? 'bg-sage text-forest font-medium shadow-xs' : 'text-muted hover:text-ink'
       }`}
     >
       {icon}
@@ -498,7 +498,7 @@ function IconBtn({ label, onClick, children }: { label: string; onClick: () => v
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="flex h-11 w-11 items-center justify-center rounded-control border border-line-strong text-ink transition-colors hover:border-bronze"
+      className="flex h-11 w-11 items-center justify-center rounded-control border border-line-strong text-ink transition-colors hover:border-forest/40"
     >
       {children}
     </button>

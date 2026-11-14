@@ -1,222 +1,320 @@
 'use client';
 
-import React from 'react';
-import Image from 'next/image';
-import { motion, useReducedMotion } from 'framer-motion';
-import { useT } from '@/lib/i18n/locale';
-import { RotatingBadge } from './RotatingBadge';
-import { VerticalScrollIndicator } from './VerticalScrollIndicator';
-import { AICard } from './AICard';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Mic, ArrowRight, Home, Briefcase, Users, ChevronDown, FileText } from 'lucide-react';
+import { useT, useLocale } from '@/lib/i18n/locale';
+import { buttonClass } from '@/components/primitives/styles';
+import { PixelArtwork } from '@/components/decorative/PixelArtwork';
+import { CourtTabs } from '@/components/decorative/CourtTabs';
 
-// 20px-wide JPEG of the photo (about 600 bytes), shown blurred until the real image arrives.
-const COURT_BLUR =
-  'data:image/jpeg;base64,/9j/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAALABQDASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAAMEBQb/xAAeEAEAAgICAwEAAAAAAAAAAAABAAIDERMxBSEiMv/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGREAAgMBAAAAAAAAAAAAAAAAAAEREkEC/9oADAMBAAIRAxEAPwDicWHkNialz48tio0/duzcyq2QdMZzZNV+311B2wea6huXBxZGlrGyEmVsqqsJSklwf//Z';
+type ShowcaseTab = 'ask' | 'find' | 'case';
+
+interface EverydayCategory {
+  id: string;
+  label: string;
+  icon: typeof Home;
+  query: string;
+}
+
+const EVERYDAY_CATEGORIES: EverydayCategory[] = [
+  { id: 'property', label: 'Rent & property', icon: Home, query: 'deposit or rent agreement' },
+  { id: 'labour', label: 'Work & salary', icon: Briefcase, query: 'unpaid salary or notice period' },
+  { id: 'family', label: 'Family matters', icon: Users, query: 'maintenance or custody' },
+  { id: 'consumer', label: 'Consumer & refunds', icon: FileText, query: 'defective product or refund' },
+];
 
 export const Hero: React.FC = () => {
   const t = useT();
-  const shouldReduceMotion = useReducedMotion();
+  const { locale } = useLocale();
+  const router = useRouter();
+
+  const [activeTab, setActiveTab] = useState<ShowcaseTab>('ask');
+  const [questionText, setQuestionText] = useState(
+    locale === 'hi' ? 'मेरा डिपॉज़िट वापस कैसे मिलेगा?' : 'My landlord has not returned my security deposit.'
+  );
+  const [selectedLang, setSelectedLang] = useState(locale === 'hi' ? 'hi' : 'en');
+
+  const handleStartReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = questionText.trim();
+    if (q) {
+      router.push(`/ask?q=${encodeURIComponent(q)}&lang=${selectedLang}`);
+    } else {
+      router.push(`/ask?lang=${selectedLang}`);
+    }
+  };
+
+  const handleVoiceClick = () => {
+    router.push(`/ask?voice=1&lang=${selectedLang}`);
+  };
 
   return (
     <section
       id="home"
-      data-surface="dark"
-      aria-label="NyayLink"
-      className="relative w-full h-[100svh] min-h-[700px] overflow-hidden bg-night"
+      aria-label={t('NyayLink Overview')}
+      className="relative w-full bg-paper pt-12 pb-16 md:pt-16 md:pb-24 overflow-hidden"
     >
-      {/* =========================================================================
-          BACKGROUND IMAGE & MINIMAL OVERLAYS
-          ========================================================================= */}
-      <motion.div
-        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute inset-0 w-full h-full pointer-events-none select-none z-0"
-        style={{ transform: 'none', filter: 'none', willChange: 'auto' }}
-      >
-        {/* Full-bleed court photo, no CSS filters. Served by next/image as AVIF/WebP at the visitor's width, with a tiny blurred placeholder while it loads. */}
-        <div className="absolute inset-0 w-full h-full" style={{ transform: 'none', filter: 'none' }}>
-          <Image
-            src="/hero/court-bg.jpg"
-            alt={t('Supreme Court of India illuminated at dusk')}
-            fill
-            priority
-            placeholder="blur"
-            blurDataURL={COURT_BLUR}
-            sizes="100vw"
-            className="w-full h-full object-cover object-[52%_24%]"
-          />
+      <div className="mx-auto w-full max-w-wide px-5 sm:px-8 xl:px-10">
+        {/* =========================================================================
+            CENTERED EDITORIAL HERO
+            ========================================================================= */}
+        <div className="mx-auto max-w-3xl text-center">
+          {/* Eyebrow */}
+          <p
+            data-nl="hero-eyebrow"
+            className="text-[12px] sm:text-[13px] uppercase tracking-[0.2em] font-medium text-brass mb-4"
+          >
+            {t('LEGAL HELP, IN YOUR LANGUAGE')}
+          </p>
+
+          {/* Heading */}
+          <h1 className="font-display text-forest text-[clamp(40px,6vw,72px)] leading-[1.08] tracking-[-0.015em] font-normal">
+            {t('A clearer path')} <br />
+            {t('to legal help.')}
+          </h1>
+
+          {/* Subtitle */}
+          <p className="mt-5 text-body sm:text-lead text-ink-soft max-w-xl mx-auto font-normal">
+            {t('Understand your options. Find an advocate. Take the next step.')}
+          </p>
+
+          {/* Dual Action CTAs */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <Link
+              href="/ask"
+              className={buttonClass({
+                variant: 'primary',
+                size: 'lg',
+                className: '!bg-forest hover:!bg-forest-deep text-white px-7 py-3.5 rounded-control shadow-sm',
+              })}
+            >
+              <span>{t('Ask a legal question')}</span>
+            </Link>
+
+            <Link
+              href="/discover"
+              className="inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium transition-colors duration-base border border-line-strong bg-raised px-7 py-3.5 text-body text-forest hover:bg-sunk hover:border-forest/40 shadow-xs"
+            >
+              <span>{t('Find an advocate')}</span>
+            </Link>
+          </div>
+
+          {/* Subtitle caption */}
+          <p className="mt-3.5 text-caption text-muted">
+            {t('Speak or type in Hindi, English and more')}
+          </p>
         </div>
 
-        {/* 1. Top darkening for navbar: linear-gradient(to bottom, rgba(14, 12, 10,0.75) 0%, rgba(14, 12, 10,0) 22%) */}
-        <div
-          className="absolute inset-x-0 top-0 h-[22vh] pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(to bottom, rgba(14, 12, 10, 0.75) 0%, rgba(14, 12, 10, 0) 100%)',
-          }}
-          aria-hidden="true"
-        />
+        {/* =========================================================================
+            TABBED PRODUCT SHOWCASE CARD (Matching Mockup 1)
+            ========================================================================= */}
+        <div className="mt-12 md:mt-16 mx-auto max-w-5xl">
+          {/* Tab bar header with CourtTabs on right edge */}
+          <div className="flex items-end justify-between px-2 sm:px-4">
+            {/* Left showcase tab pills */}
+            <div
+              role="tablist"
+              aria-label={t('Showcase Tabs')}
+              className="flex items-center gap-1.5 sm:gap-2 pb-2"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'ask'}
+                onClick={() => setActiveTab('ask')}
+                className={`px-4 sm:px-5 py-2 text-small font-medium rounded-full transition-colors duration-base ${
+                  activeTab === 'ask'
+                    ? 'bg-forest text-white shadow-xs'
+                    : 'bg-transparent text-ink-soft hover:text-forest'
+                }`}
+              >
+                {t('Ask in your language')}
+              </button>
 
-        {/* 1b. Small screens: darken the upper half so the headline stays legible over the dome */}
-        <div
-          className="absolute inset-x-0 top-0 h-[58vh] pointer-events-none lg:hidden"
-          style={{
-            background:
-              'linear-gradient(to bottom, rgba(14, 12, 10, 0.82) 0%, rgba(14, 12, 10, 0.55) 55%, rgba(14, 12, 10, 0) 100%)',
-          }}
-          aria-hidden="true"
-        />
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'find'}
+                onClick={() => setActiveTab('find')}
+                className={`px-4 sm:px-5 py-2 text-small font-medium rounded-full transition-colors duration-base ${
+                  activeTab === 'find'
+                    ? 'bg-forest text-white shadow-xs'
+                    : 'text-ink-soft hover:text-forest'
+                }`}
+              >
+                {t('Find an advocate')}
+              </button>
 
-        {/* 2. Bottom dissolve: the photograph fades into the paper colour of the page below, so there is no seam. */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-[34vh] pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(to top, rgb(var(--c-paper)) 0%, rgb(var(--c-paper) / 0.92) 14%, rgb(var(--c-paper) / 0.6) 40%, rgb(var(--c-paper) / 0.2) 72%, rgb(var(--c-paper) / 0) 100%)',
-          }}
-          aria-hidden="true"
-        />
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'case'}
+                onClick={() => setActiveTab('case')}
+                className={`hidden sm:inline-block px-4 sm:px-5 py-2 text-small font-medium rounded-full transition-colors duration-base ${
+                  activeTab === 'case'
+                    ? 'bg-forest text-white shadow-xs'
+                    : 'text-ink-soft hover:text-forest'
+                }`}
+              >
+                {t('Your case, organised')}
+              </button>
+            </div>
 
-        {/* 3. Small warm sun glint at right edge of the dome's drum (~61% left, ~38% top) */}
-        <div
-          className="absolute pointer-events-none select-none"
-          style={{
-            left: '61%',
-            top: '38%',
-            transform: 'translate(-50%, -50%)',
-            mixBlendMode: 'screen',
-          }}
-          aria-hidden="true"
-        >
-          <div
-            className="w-[72px] h-[72px] rounded-full"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(255, 235, 190, 1) 0%, rgba(255, 200, 110, 0.6) 24%, transparent 70%)',
-            }}
-          />
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[160px] h-[3px] rounded-full opacity-30"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(255, 235, 190, 1) 50%, transparent 100%)',
-            }}
-          />
+            {/* Overlapping CourtTabs silhouette on right edge */}
+            <CourtTabs className="hidden sm:flex mb-[1px]" />
+          </div>
+
+          {/* Card Body */}
+          <div className="relative rounded-sheet border border-line bg-raised p-4 sm:p-7 shadow-paper">
+            {activeTab === 'ask' && (
+              <div className="grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1.4fr)] items-center">
+                {/* Left: Pixel Artwork Panel */}
+                <div className="relative w-full aspect-[16/10] sm:aspect-[16/11] rounded-panel overflow-hidden border border-line shadow-xs bg-[#152B23]">
+                  <PixelArtwork variant="showcase" className="w-full h-full" />
+                </div>
+
+                {/* Right: Interactive Intake Card */}
+                <div className="flex flex-col justify-center px-1 sm:px-3">
+                  <h2 className="font-display text-forest text-h2 font-normal leading-tight">
+                    {t('Start with your question')}
+                  </h2>
+
+                  <form onSubmit={handleStartReview} className="mt-5 space-y-4">
+                    {/* Input box */}
+                    <div className="rounded-panel border border-line bg-paper/60 p-3.5 focus-within:border-forest focus-within:bg-raised transition-colors">
+                      <textarea
+                        value={questionText}
+                        onChange={(e) => setQuestionText(e.target.value)}
+                        placeholder={t('Speak or type your question in your own words…')}
+                        rows={3}
+                        className="w-full resize-none bg-transparent text-body text-ink placeholder:text-muted focus:outline-none"
+                      />
+
+                      {/* Bottom tools inside question box */}
+                      <div className="mt-3 pt-3 border-t border-line-soft flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          {/* Microphone Button */}
+                          <button
+                            type="button"
+                            onClick={handleVoiceClick}
+                            className="flex h-9 w-9 items-center justify-center rounded-full bg-sage text-forest hover:bg-sage-deep transition-colors"
+                            title={t('Speak to NyayLink')}
+                            aria-label={t('Voice input')}
+                          >
+                            <Mic className="h-4 w-4" />
+                          </button>
+
+                          <span className="h-4 w-px bg-line-strong" aria-hidden />
+
+                          {/* Language selector pill */}
+                          <div className="relative inline-flex items-center">
+                            <select
+                              value={selectedLang}
+                              onChange={(e) => setSelectedLang(e.target.value)}
+                              className="appearance-none rounded-full border border-line bg-raised py-1 pl-3 pr-7 text-caption font-medium text-forest hover:border-forest/40 focus:outline-none cursor-pointer"
+                            >
+                              <option value="hi">हिंदी (Hindi)</option>
+                              <option value="en">English</option>
+                              <option value="ta">தமிழ் (Tamil)</option>
+                              <option value="bn">বাংলা (Bengali)</option>
+                              <option value="te">తెలుగు (Telugu)</option>
+                              <option value="mr">मराठी (Marathi)</option>
+                            </select>
+                            <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-muted" />
+                          </div>
+                        </div>
+
+                        {/* Submit button */}
+                        <button
+                          type="submit"
+                          className="inline-flex items-center gap-1.5 rounded-control bg-forest px-4 py-2 text-small font-medium text-white hover:bg-forest-deep transition-colors shadow-xs"
+                        >
+                          <span>{t('Review your question')}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'find' && (
+              <div className="grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1.4fr)] items-center py-4">
+                <div className="relative w-full aspect-[16/10] sm:aspect-[16/11] rounded-panel overflow-hidden border border-line shadow-xs bg-[#152B23]">
+                  <PixelArtwork variant="intake" className="w-full h-full" />
+                </div>
+                <div className="flex flex-col justify-center px-1 sm:px-3">
+                  <h2 className="font-display text-forest text-h2 font-normal leading-tight">
+                    {t('Verified Bar Council Advocates')}
+                  </h2>
+                  <p className="mt-3 text-small text-ink-soft">
+                    {t('Browse advocates with factual profiles, indicative fees, and verified enrollment. Never paid placement or ads.')}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <Link
+                      href="/discover"
+                      className="inline-flex items-center gap-2 rounded-control bg-forest px-5 py-2.5 text-small font-medium text-white hover:bg-forest-deep transition-colors shadow-xs"
+                    >
+                      <span>{t('Explore advocate directory')}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'case' && (
+              <div className="grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1.4fr)] items-center py-4">
+                <div className="relative w-full aspect-[16/10] sm:aspect-[16/11] rounded-panel overflow-hidden border border-line shadow-xs bg-[#152B23]">
+                  <PixelArtwork variant="banner" className="w-full h-full" />
+                </div>
+                <div className="flex flex-col justify-center px-1 sm:px-3">
+                  <h2 className="font-display text-forest text-h2 font-normal leading-tight">
+                    {t('A place for every case file')}
+                  </h2>
+                  <p className="mt-3 text-small text-ink-soft">
+                    {t('Keep pleadings, rental agreements, notice drafts and hearing dates organised in one secure vault.')}
+                  </p>
+                  <div className="mt-6">
+                    <Link
+                      href="/account"
+                      className="inline-flex items-center gap-2 rounded-control bg-forest px-5 py-2.5 text-small font-medium text-white hover:bg-forest-deep transition-colors shadow-xs"
+                    >
+                      <span>{t('Open your workspace')}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      </motion.div>
 
-      {/* =========================================================================
-          EYEBROW (center ~16.5% from top)
-          ========================================================================= */}
-      <motion.div
-        initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute left-0 right-0 z-20 flex items-center justify-center gap-4 select-none px-4 pointer-events-none"
-        style={{ top: '13.6vh' }}
-      >
-        <span className="w-[48px] sm:w-[72px] h-[1px] bg-gold shrink-0" aria-hidden="true" />
-        <h2
-          data-nl="eyebrow"
-          className="text-[12px] sm:text-[14px] uppercase tracking-[0.45em] text-gold text-center font-normal"
-        >
-          {t('India’s Legal Access Platform')}
-        </h2>
-        <span className="w-[48px] sm:w-[72px] h-[1px] bg-gold shrink-0" aria-hidden="true" />
-      </motion.div>
+        {/* =========================================================================
+            EVERYDAY LEGAL CATEGORIES PILLS (Matching Mockup 1)
+            ========================================================================= */}
+        <div className="mt-14 md:mt-20 text-center">
+          <h2 className="font-display text-forest text-h2 font-normal">
+            {t('Legal questions start with everyday life.')}
+          </h2>
 
-      {/* =========================================================================
-          HEADLINE
-          Line 1: "Justice," + gap (~10.4vw) + "Made"
-          Line 2: "Accessible."
-          ========================================================================= */}
-      <div className="absolute inset-x-0 z-20 w-full flex flex-col items-center select-none pointer-events-none px-6">
-        <h1 className="w-full text-center font-display font-medium text-[clamp(48px,8.6vw,144px)] leading-[0.95] tracking-[-0.01em]">
-          <motion.div
-            initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="headline-gradient flex items-baseline justify-center flex-wrap sm:flex-nowrap gap-x-[0.3em] sm:gap-x-0"
-            style={{ marginTop: '22.6vh' }}
-          >
-            <span data-nl="line1-word1">{t("Justice,")}</span>
-            <span
-              data-nl="line1-gap"
-              className="hidden sm:inline-block w-[clamp(42px,10.9vw,198px)] shrink-0"
-              aria-hidden="true"
-            />
-            <span data-nl="line1-word2">{t("Made")}</span>
-          </motion.div>
-
-          <motion.div
-            initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
-            className="headline-gradient text-center mt-[1.2vh]"
-          >
-            <span data-nl="line2">{t("Accessible.")}</span>
-          </motion.div>
-        </h1>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+            {EVERYDAY_CATEGORIES.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/discover?category=${cat.id}`}
+                className="group inline-flex items-center gap-2.5 rounded-control border border-line bg-raised px-4 py-2.5 text-small font-normal text-ink transition-all duration-base hover:border-forest hover:bg-sage/40 hover:text-forest shadow-xs"
+              >
+                <cat.icon className="h-4 w-4 text-forest transition-colors group-hover:text-forest" />
+                <span>{t(cat.label)}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
-
-      {/* =========================================================================
-          ROTATING BADGE (center ~88.3% left, ~19% top, diameter ~7vw)
-          ========================================================================= */}
-      <div
-        className="absolute z-20 pointer-events-none hidden lg:block"
-        style={{
-          left: '88.3%',
-          top: '17.9%',
-          transform: 'translate(-50%, -50%)',
-          width: '7vw',
-          height: '7vw',
-          minWidth: '92px',
-          minHeight: '92px',
-          maxWidth: '118px',
-          maxHeight: '118px',
-        }}
-        aria-hidden="true"
-      >
-        <motion.div
-          initial={shouldReduceMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full h-full"
-        >
-          <RotatingBadge />
-        </motion.div>
-      </div>
-
-      {/* =========================================================================
-          VERTICAL SCROLL INDICATOR (right edge, LEGAL at ~31% vh)
-          ========================================================================= */}
-      <VerticalScrollIndicator />
-
-      {/* =========================================================================
-          AI CARD (left ~4.19vw, top ~69vh, width ~32.7vw, height ~19vh)
-          ========================================================================= */}
-      <motion.div
-        initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, delay: 0.48, ease: [0.16, 1, 0.3, 1] }}
-        className="ai-card-container absolute z-30 inset-x-0 mx-auto lg:right-auto lg:mx-0 w-[92vw] lg:w-[32.7vw] bottom-[17vh] sm:bottom-[12vh] lg:bottom-auto h-[176px] lg:h-[19vh] min-h-[168px] max-h-[236px]"
-      >
-        <AICard />
-      </motion.div>
-
-      <style jsx global>{`
-        @media (min-width: 1024px) {
-          .ai-card-container {
-            left: 4.19vw !important;
-            top: 69vh !important;
-            bottom: auto !important;
-            transform: none !important;
-            width: 32.7vw !important;
-            height: 19vh !important;
-          }
-        }
-      `}</style>
-
     </section>
   );
 };

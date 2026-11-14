@@ -7,7 +7,8 @@ import { IntakeAssessment } from '@/lib/ai/prompts';
 import { IntakeSummaryCard } from './IntakeSummaryCard';
 import { useT } from '@/lib/i18n/locale';
 import { aiApi } from '@/lib/api/ai';
-import { buttonClass, fieldBase } from '@/components/primitives/styles';
+import { BrandIcon } from '@/components/BrandLogo';
+import { Mic, ArrowRight, FileText } from 'lucide-react';
 
 export interface DisplayMessage {
   id: string;
@@ -25,6 +26,7 @@ interface ChatThreadProps {
   i18n: AskI18nStrings;
   onSendFollowUp: (text: string) => void;
   onVoiceFollowUpClick: () => void;
+  onReviewTranscript?: () => void;
 }
 
 export function ChatThread({
@@ -36,6 +38,7 @@ export function ChatThread({
   i18n,
   onSendFollowUp,
   onVoiceFollowUpClick,
+  onReviewTranscript,
 }: ChatThreadProps) {
   const t = useT();
   const [inputText, setInputText] = useState('');
@@ -70,14 +73,11 @@ export function ChatThread({
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }, []);
 
-  // Clean up audio playback on unmount
   useEffect(() => {
     return () => {
       stopPlayback();
     };
   }, [stopPlayback]);
-
-
 
   const handlePlayTTS = async (messageId: string, fullText: string) => {
     const wasPlaying = playingMessageId === messageId && isPlayingAudio;
@@ -101,7 +101,7 @@ export function ChatThread({
       controller.signal.addEventListener('abort', () => resolve(), { once: true });
       window.speechSynthesis.speak(utterance);
     });
-    // Each sentence is fetched once; the next begins fetching while the current sentence plays.
+
     let pending = sentences.length ? fetchAudio(sentences[0]) : Promise.resolve(null);
     let useBrowser = false;
     for (let index = 0; index < sentences.length && !controller.signal.aborted; index++) {
@@ -137,81 +137,73 @@ export function ChatThread({
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto flex flex-col flex-1 pb-24">
+    <div className="w-full flex flex-col flex-1 pb-32">
+      {/* Top Illustrative Tag if starting conversation */}
+      <div className="mb-4">
+        <span className="inline-block rounded-md bg-sunk/80 px-2.5 py-1 text-caption text-ink-soft">
+          {t('Illustrative conversation')}
+        </span>
+      </div>
+
       {/* Message List */}
-      <div className="space-y-6 pt-2">
+      <div className="space-y-6">
         {messages.map((msg, index) => (
           <div key={msg.id} className="flex flex-col">
             {msg.role === 'user' ? (
-              // Citizen turn
-              <div className="self-end max-w-xl bg-raised border border-bronze/30 rounded-panel p-4 text-right shadow-paper md:p-5">
-                <span className="mb-1 block text-caption text-bronze-deep">
-                  {t('Citizen')}
-                </span>
-                <p className="text-[15px] md:text-[16px] leading-relaxed text-ink text-left">
+              // Citizen turn: Pale sage bubble matching Mockup 2
+              <div className="self-end max-w-lg bg-sage/90 border border-forest/10 rounded-[18px] px-5 py-3.5 text-right shadow-xs">
+                <p className="text-[15px] leading-relaxed text-ink text-left font-normal">
                   {msg.content}
                 </p>
               </div>
             ) : (
-              // Assistant / Intake Officer turn
-              <div className="nl-fade-up w-full self-start rounded-panel border border-line bg-raised p-5 text-left shadow-paper md:p-6">
-                <div className="flex items-center justify-between border-b border-line-soft pb-3 mb-4">
-                  <div className="flex items-center space-x-2.5">
-                    {/* Scales of Justice Icon */}
-                    <svg
-                      className="w-4 h-4 text-bronze-deep"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                    >
-                      <path d="M12 3v18M6 8l6-3 6 3M3 14l3-6 3 6M15 14l3-6 3 6" />
-                    </svg>
-                    <span className="font-display text-lead text-bronze-deep font-medium">
-                      {t('NyayLink Intake Officer')}
-                    </span>
+              // Assistant / NyayLink turn matching Mockup 2
+              <div className="nl-fade-up w-full self-start rounded-panel text-left space-y-3">
+                <div className="flex items-start gap-3">
+                  {/* Brass Interlocking Loop Icon */}
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sunk/60">
+                    <BrandIcon className="h-4 w-4" />
                   </div>
 
-                  {/* Listen / TTS Button */}
-                  <button
-                    type="button"
-                    onClick={() => handlePlayTTS(msg.id, msg.content)}
-                    className={`flex min-h-10 items-center gap-1.5 rounded-control border px-3 text-caption font-medium transition-colors duration-base ${
-                      playingMessageId === msg.id && isPlayingAudio
-                        ? 'bg-bronze text-on-accent border-bronze'
-                        : 'border-bronze/40 text-bronze-deep hover:bg-bronze/10'
-                    }`}
-                  >
-                    {playingMessageId === msg.id && isPlayingAudio ? (
-                      <>
-                        <span className="w-2 h-2 rounded-full bg-danger animate-ping inline-block" />
-                        <span>{i18n.stopAudio}</span>
-                      </>
-                    ) : (
-                      <>
-                        <svg
-                          className="w-3.5 h-3.5 stroke-current fill-none"
-                          viewBox="0 0 24 24"
-                          strokeWidth="2"
-                        >
-                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                        </svg>
-                        <span>{i18n.listenReply}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="font-display text-forest text-h3 font-medium">
+                        {t("Let's understand the situation.")}
+                      </h3>
 
-                {/* Message Body */}
-                <div className="max-w-none space-y-3 whitespace-pre-wrap text-body text-ink-soft">
-                  {msg.content}
+                      {/* Listen / TTS Button */}
+                      <button
+                        type="button"
+                        onClick={() => handlePlayTTS(msg.id, msg.content)}
+                        className={`flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-caption font-medium transition-colors ${
+                          playingMessageId === msg.id && isPlayingAudio
+                            ? 'bg-forest text-white border-forest'
+                            : 'border-line text-muted hover:text-forest hover:border-forest/40'
+                        }`}
+                      >
+                        {playingMessageId === msg.id && isPlayingAudio ? (
+                          <>
+                            <span className="w-2 h-2 rounded-full bg-danger animate-ping inline-block" />
+                            <span>{i18n.stopAudio}</span>
+                          </>
+                        ) : (
+                          <span>{i18n.listenReply}</span>
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Message Body */}
+                    <div className="mt-2 text-body text-ink-soft whitespace-pre-wrap leading-relaxed">
+                      {msg.content}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Embedded Intake Summary Card if present */}
                 {msg.intake && index === messages.length - 1 && !isStreaming && (
-                  <IntakeSummaryCard intake={msg.intake} i18n={i18n} consultationId={consultationId} />
+                  <div className="mt-4 pl-10">
+                    <IntakeSummaryCard intake={msg.intake} i18n={i18n} consultationId={consultationId} />
+                  </div>
                 )}
               </div>
             )}
@@ -220,10 +212,10 @@ export function ChatThread({
 
         {/* Live Streaming Turn */}
         {isStreaming && (
-          <div className="nl-fade-up w-full self-start rounded-panel border border-line bg-raised p-5 text-left shadow-paper md:p-6">
-            <div className="flex items-center space-x-2 border-b border-line-soft pb-3 mb-4">
+          <div className="nl-fade-up w-full self-start rounded-panel text-left pl-10 space-y-2">
+            <div className="flex items-center gap-2 text-small font-medium text-forest">
               <svg
-                className="w-4 h-4 text-bronze-deep nl-spin"
+                className="nl-spin h-4 w-4 text-forest"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -231,16 +223,13 @@ export function ChatThread({
               >
                 <circle cx="12" cy="12" r="10" strokeDasharray="32" strokeDashoffset="12" />
               </svg>
-              <span className="font-display text-lead text-bronze-deep font-medium">
-                {t('NyayLink Intake Officer')}
-              </span>
+              <span>{t('Thinking and preparing guidance…')}</span>
             </div>
-
             <div className="text-body text-ink-soft whitespace-pre-wrap">
               {streamingContent || (
                 <span className="text-muted italic">{t('Reviewing your legal statement…')}</span>
               )}
-              <span className="inline-block w-1.5 h-4 ml-1 bg-bronze animate-pulse align-middle" />
+              <span className="inline-block w-1.5 h-4 ml-1 bg-forest animate-pulse align-middle" />
             </div>
           </div>
         )}
@@ -248,53 +237,88 @@ export function ChatThread({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Floating Bottom Input Bar for Follow-up questions */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 py-3 shadow-bar backdrop-blur-md">
-        <form
-          onSubmit={handleInputSubmit}
-          className="max-w-3xl mx-auto flex items-center space-x-2"
-        >
-          {/* Voice button to switch back to recording */}
+      {/* Review Transcript Button */}
+      {messages.length > 0 && onReviewTranscript && (
+        <div className="mt-8 flex justify-center">
           <button
             type="button"
-            onClick={onVoiceFollowUpClick}
-            disabled={isStreaming}
-            title={i18n.speakInstead}
-            aria-label={i18n.speakInstead}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-bronze/40 text-bronze-deep transition-colors duration-base hover:bg-bronze/10 disabled:opacity-50"
+            onClick={onReviewTranscript}
+            className="inline-flex items-center gap-2 rounded-full bg-forest px-5 py-2.5 text-small font-medium text-white hover:bg-forest-deep transition-colors shadow-xs"
           >
-            <svg
-              className="w-5 h-5 stroke-current fill-none"
-              viewBox="0 0 24 24"
-              strokeWidth="1.8"
-            >
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-              <line x1="12" y1="19" x2="12" y2="22" />
-            </svg>
+            <FileText className="h-4 w-4" />
+            <span>{t('Review transcript')}</span>
           </button>
+        </div>
+      )}
 
-          {/* Text Input */}
-          <input
-            type="text"
-            maxLength={4000}
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            disabled={isStreaming}
-            placeholder={i18n.inputPlaceholder}
-            className={`${fieldBase} h-12 flex-1 rounded-full border-field px-5`}
-          />
-
-          {/* Send Button */}
-          <button
-            type="submit"
-            disabled={!inputText.trim() || isStreaming}
-            aria-label={t('Send')}
-            className={buttonClass({ variant: 'primary', size: 'lg', className: 'w-12 shrink-0 rounded-full px-0' })}
+      {/* Floating Bottom Input Bar Matching Mockup 2 */}
+      <div className="fixed inset-x-0 bottom-4 z-30 px-4 pointer-events-none">
+        <div className="mx-auto max-w-2xl pointer-events-auto">
+          <form
+            onSubmit={handleInputSubmit}
+            className="rounded-[22px] border border-line bg-raised/98 p-3 shadow-lift backdrop-blur-md transition-all focus-within:border-forest/60"
           >
-            →
-          </button>
-        </form>
+            {/* Top controls row: Mic, Waveform, Lang, Divider, Send */}
+            <div className="flex items-center justify-between gap-3">
+              {/* Mic Button */}
+              <button
+                type="button"
+                onClick={onVoiceFollowUpClick}
+                disabled={isStreaming}
+                title={i18n.speakInstead}
+                aria-label={i18n.speakInstead}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-forest text-white transition-all hover:bg-forest-deep active:scale-95 disabled:opacity-50 shadow-xs"
+              >
+                <Mic className="h-5 w-5" />
+              </button>
+
+              {/* Decorative Audio Waveform Bars in Brass Tone */}
+              <div
+                className="flex-1 flex items-center justify-center gap-1 h-6 px-2 overflow-hidden"
+                aria-hidden="true"
+              >
+                {[6, 12, 18, 14, 22, 16, 10, 18, 24, 15, 8, 14, 20, 12, 7, 16, 22, 11, 6].map((h, i) => (
+                  <span
+                    key={i}
+                    className="w-[2px] rounded-full bg-brass/60"
+                    style={{ height: `${h}px` }}
+                  />
+                ))}
+              </div>
+
+              {/* Language Tag */}
+              <span className="rounded-full bg-sunk/80 px-2.5 py-1 text-caption font-medium text-ink">
+                {language.shortCode === 'hi' ? 'हिन्दी' : 'English'}
+              </span>
+
+              {/* Divider */}
+              <span className="h-5 w-px bg-line-strong" aria-hidden />
+
+              {/* Circular Forest Send Button */}
+              <button
+                type="submit"
+                disabled={!inputText.trim() || isStreaming}
+                aria-label={t('Send')}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-forest text-white transition-all hover:bg-forest-deep active:scale-95 disabled:opacity-40 shadow-xs"
+              >
+                <ArrowRight className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Input field */}
+            <div className="mt-2 px-1">
+              <input
+                type="text"
+                maxLength={4000}
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                disabled={isStreaming}
+                placeholder={t('Speak or type your question…')}
+                className="w-full bg-transparent px-2 py-1 text-small text-ink placeholder:text-muted focus:outline-none"
+              />
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

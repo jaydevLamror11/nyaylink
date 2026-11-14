@@ -83,9 +83,9 @@ export function DayStrip({ days, selected, onPick }: Props) {
                   onClick={() => onPick(date)}
                   className={`${TILE} flex flex-col items-center justify-center rounded-control border text-small transition-colors duration-base ${
                     on
-                      ? 'border-bronze bg-bronze/10 text-bronze-deep'
+                      ? 'border-forest/30 bg-sage text-forest font-medium shadow-xs'
                       : open
-                        ? 'border-line-strong text-ink hover:border-bronze'
+                        ? 'border-line-strong text-ink hover:border-forest/40'
                         : 'cursor-not-allowed border-line-soft bg-sunk/60 text-muted/70'
                   }`}
                 >

@@ -5,16 +5,16 @@ import type { Locale } from '@/lib/i18n/translate';
 
 const TONES = {
   dark: {
-    track: 'border-gold/50 bg-white/[0.06] hover:border-gold',
-    idle: 'text-cream/75',
-    on: 'text-night',
-    thumb: 'bg-gold',
-  },
-  light: {
-    track: 'border-bronze/50 bg-raised hover:border-bronze',
+    track: 'border-line bg-raised/80 hover:border-forest',
     idle: 'text-muted',
     on: 'text-on-accent',
-    thumb: 'bg-bronze',
+    thumb: 'bg-forest',
+  },
+  light: {
+    track: 'border-line bg-raised hover:border-forest/40',
+    idle: 'text-muted',
+    on: 'text-on-accent',
+    thumb: 'bg-forest',
   },
 } as const;
 

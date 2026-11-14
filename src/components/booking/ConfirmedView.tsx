@@ -59,7 +59,7 @@ export function ConfirmedView({ bookingId, initial }: { bookingId: string; initi
             <div className="flex items-start gap-4">
               <CheckCircle2 className="mt-1.5 h-8 w-8 shrink-0 text-success" strokeWidth={1.6} aria-hidden />
               <div>
-                <h1 className="font-display text-h1 font-medium">{t('Consultation requested')}</h1>
+                <h1 className="font-display text-forest text-h1 font-medium">{t('Consultation requested')}</h1>
                 <p className="mt-2 text-lead text-ink-soft">{t('The advocate will review your request and confirm the slot.')}</p>
               </div>
             </div>

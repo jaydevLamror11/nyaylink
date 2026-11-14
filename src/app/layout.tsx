@@ -46,8 +46,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  // Matches the paper-coloured header (--c-paper).
-  themeColor: '#FAF6EE',
+  // Matches the parchment-coloured header (--c-paper).
+  themeColor: '#F4EFE5',
 };
 
 export default async function RootLayout({
@@ -58,7 +58,7 @@ export default async function RootLayout({
   const { locale, detected } = await resolveLocale();
   return (
     <html lang={locale} className={fontVars}>
-      <body className="min-h-screen bg-paper text-ink antialiased selection:bg-bronze/25 selection:text-ink">
+      <body className="min-h-screen bg-paper text-ink antialiased selection:bg-forest/20 selection:text-forest-deep">
         <LocaleProvider initial={locale} detected={detected}>
           {children}
           <ApiWarmUp />

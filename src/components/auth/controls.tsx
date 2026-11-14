@@ -23,7 +23,7 @@ export const borderFor = fieldBorder;
 export function AuthHeading({ title, subtitle }: { title: string; subtitle?: ReactNode }) {
   return (
     <div className="mb-6">
-      <h1 className="font-display text-h2 font-medium text-ink">{title}</h1>
+      <h1 className="font-display text-h2 font-medium text-forest">{title}</h1>
       {subtitle && <p className="mt-2 text-body text-muted">{subtitle}</p>}
     </div>
   );
@@ -46,7 +46,7 @@ export function RoleToggle({ value, onChange }: { value: AppRole; onChange: (r: 
       role="tablist"
       aria-label={t.roleLabel}
       onKeyDown={onKey}
-      className="mb-6 grid h-12 grid-cols-2 gap-1 rounded-control border border-line-strong p-1"
+      className="mb-6 grid h-12 grid-cols-2 gap-1 rounded-control border border-line bg-paper/60 p-1"
     >
       {roles.map((r) => {
         const active = r === value;
@@ -62,7 +62,7 @@ export function RoleToggle({ value, onChange }: { value: AppRole; onChange: (r: 
             onClick={() => onChange(r)}
             className={`rounded-[6px] border text-small transition-colors duration-base ${
               active
-                ? 'border-bronze bg-bronze/10 text-bronze-deep'
+                ? 'border-forest/20 bg-sage text-forest font-medium shadow-xs'
                 : 'border-transparent text-muted hover:text-ink'
             }`}
           >

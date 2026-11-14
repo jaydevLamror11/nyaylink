@@ -23,7 +23,7 @@ export function LegalDocument({ title, intro, sections, other }: LegalDocumentPr
       <Navbar />
       <main id="main-content" className="mx-auto max-w-page px-5 py-12 sm:px-8 sm:py-16">
         <header className="max-w-prose">
-          <h1 className="font-display text-h1 font-medium">{t(title)}</h1>
+          <h1 className="font-display text-forest text-h1 font-medium">{t(title)}</h1>
           <p className="mt-3 text-caption text-muted">{t('Last updated: {date}', { date: t(LEGAL.updated) })}</p>
           <p className="mt-6 text-lead text-ink-soft">{t(intro)}</p>
         </header>

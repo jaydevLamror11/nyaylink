@@ -15,17 +15,30 @@
  *   cream, gold-soft on night                  -> pass (hero and other dark surfaces)
  */
 :root {
-  --c-paper: 250 246 238;
-  --c-sunk: 244 238 226;
-  --c-sunk-deep: 235 227 210;
-  --c-raised: 255 253 248;
+  --c-paper: 244 239 229;     /* #F4EFE5 Parchment */
+  --c-parchment: 244 239 229; /* #F4EFE5 */
+  --c-sunk: 238 232 220;      /* #EEE8DC */
+  --c-sunk-deep: 230 223 209; /* #E6DFD1 */
+  --c-raised: 255 255 255;    /* Crisp white panels */
 
-  --c-ink: 31 26 18;
-  --c-ink-soft: 59 52 41;
-  --c-muted: 106 97 84;
+  --c-ink: 31 36 33;          /* #1F2421 Dark readable body text */
+  --c-ink-soft: 55 62 58;     /* #373E3A */
+  --c-muted: 100 110 104;     /* #646E68 Secondary text */
 
-  --c-bronze: 143 106 42;
-  --c-bronze-deep: 122 88 32;
+  --c-forest: 32 60 52;       /* #203C34 Forest primary */
+  --c-forest-deep: 24 46 40;  /* #182E28 */
+  --c-forest-hover: 42 78 68; /* #2A4E44 */
+
+  --c-brass: 180 154 112;     /* #B49A70 Muted brass */
+  --c-brass-deep: 145 118 78; /* #91764E */
+  --c-brass-light: 225 214 195; /* #E1D6C3 */
+
+  --c-sage: 228 236 230;      /* #E4ECE6 Pale sage */
+  --c-sage-deep: 210 222 214; /* #D2DED6 */
+
+  /* Mapped for compatibility so existing components cleanly render in Forest */
+  --c-bronze: 32 60 52;
+  --c-bronze-deep: 24 46 40;
   --c-on-accent: 255 253 248;
 
   --c-danger: 180 69 43;
@@ -35,14 +48,14 @@
 
   --c-night: 20 18 16;
   --c-night-deep: 14 12 10;
-  --c-gold: 201 164 106;
-  --c-gold-soft: 233 207 160;
-  --c-gold-bright: 212 180 126;
-  --c-cream: 243 237 226;
-  --c-stone: 163 155 140;
+  --c-gold: 180 154 112;      /* Harmonized with brass */
+  --c-gold-soft: 210 185 145;
+  --c-gold-bright: 195 168 125;
+  --c-cream: 244 239 229;
+  --c-stone: 155 150 140;
 
-  /* Focus ring colour; dark surfaces switch to gold (see [data-surface='dark']). */
-  --focus: var(--c-bronze-deep);
+  /* Focus ring in Forest */
+  --focus: var(--c-forest);
 
   /* Fonts are loaded in layout.tsx. Devanagari glyphs fall through to the Devanagari faces. */
   --font-display: var(--nf-display), var(--nf-deva-serif), 'Noto Serif Devanagari', Georgia, serif;
