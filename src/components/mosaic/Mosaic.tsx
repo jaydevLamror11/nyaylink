@@ -2,13 +2,15 @@
 
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
-import { ASPECTS, overlayMarkup, type MosaicVariant } from './art';
+import { ASPECTS, SCENE_VARIANTS, overlayMarkup, type MosaicScene, type MosaicVariant } from './art';
 import { staticReason } from './policy';
 import type { MosaicEngine } from './engine';
 import './mosaic.css';
 
 export interface MosaicProps {
   variant?: MosaicVariant;
+  /** Stable paths canvas that morphs with the landing journey tabs, without restarting its engine. */
+  scene?: MosaicScene;
   className?: string;
   /** Optional externally supplied volume, 0..1. The artwork never requests microphone access. */
   volume?: number;
@@ -20,11 +22,17 @@ interface Connection extends EventTarget { saveData?: boolean }
 type CapableNavigator = Navigator & { deviceMemory?: number; connection?: Connection };
 
 /** Original tile artwork with a stable, pre-rendered first frame and deferred progressive enhancement. */
-export function Mosaic({ variant = 'paths', className = '', volume = 0, renderer = 'auto' }: MosaicProps) {
+export function Mosaic({ variant = 'paths', scene = 0, className = '', volume = 0, renderer = 'auto' }: MosaicProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<MosaicEngine | null>(null);
   const volumeRef = useRef(volume);
+  const sceneRef = useRef(scene);
+
+  useEffect(() => {
+    sceneRef.current = scene;
+    engineRef.current?.setScene(scene);
+  }, [scene]);
 
   useEffect(() => {
     volumeRef.current = volume;
@@ -83,11 +91,12 @@ export function Mosaic({ variant = 'paths', className = '', volume = 0, renderer
         // No animation code is fetched until capability policy AND visibility permit it.
         void import('./engine').then(async ({ createMosaicEngine }) => {
           if (disposed || reason()) return;
-          const engine = await createMosaicEngine(canvas, host, { variant, renderer });
+          const engine = await createMosaicEngine(canvas, host, { variant, renderer, scene: sceneRef.current });
           if (disposed || reason()) { engine?.destroy(); return; }
           if (!engine) { park('renderer-unavailable'); return; }
           engineRef.current = engine;
           engine.setVolume(volumeRef.current);
+          engine.setScene(sceneRef.current);
           engine.setActive(inView && !document.hidden);
         }).catch(() => park('renderer-unavailable')).finally(() => { loading = false; });
       };
@@ -134,14 +143,18 @@ export function Mosaic({ variant = 'paths', className = '', volume = 0, renderer
 
   return (
     <div ref={hostRef} className={`nyaylink-mosaic ${className}`} aria-hidden="true"
-      data-mosaic-variant={variant} data-mosaic-renderer="static" data-mosaic-reason="initial-frame"
+      data-mosaic-variant={variant} data-mosaic-scene={scene} data-mosaic-renderer="static" data-mosaic-reason="initial-frame"
       data-mosaic-active="false" data-mosaic-enhanced="false" data-mosaic-word-active="false"
       style={{ aspectRatio: ASPECTS[variant] }}>
-      <Image src={`/mosaic/${variant}.png`} alt="" fill sizes="(max-width: 768px) 100vw, 60vw" unoptimized
+      <Image src={`/mosaic/${variant === 'paths' ? SCENE_VARIANTS[scene] : variant}.png`} alt="" fill sizes="(max-width: 768px) 100vw, 60vw" unoptimized
         className="mosaic-static" draggable={false} />
       <canvas ref={canvasRef} className="mosaic-canvas mosaic-webgl" />
       <canvas className="mosaic-canvas mosaic-fallback" />
-      <div className="mosaic-overlay" dangerouslySetInnerHTML={{ __html: overlayMarkup(variant, true) }} />
+      <div className="mosaic-overlay">
+        {variant === 'paths' ? ([0, 1, 2] as const).map((value) => (
+          <div key={value} className={`mosaic-scene mosaic-scene-${value}`} dangerouslySetInnerHTML={{ __html: overlayMarkup(variant, true, value) }} />
+        )) : <div dangerouslySetInnerHTML={{ __html: overlayMarkup(variant, true) }} />}
+      </div>
     </div>
   );
 }

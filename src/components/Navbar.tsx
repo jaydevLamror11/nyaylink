@@ -1,226 +1,127 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
 import { homeForRole } from '@/lib/auth/redirect';
 import { useSession } from '@/lib/auth/use-session';
-import { useT } from '@/lib/i18n/locale';
-import { N } from '@/lib/i18n/translate';
+import { useLocale, useT } from '@/lib/i18n/locale';
 import { buttonClass } from '@/components/primitives/styles';
-import { LanguageToggle } from './LanguageToggle';
 
-interface NavItem {
-  label: string;
-  /** Section id on the home page. On other pages the item links to `/#section`. */
-  section?: string;
-  /** Page the item opens. Required when there is no section. */
-  path?: string;
+const PUBLIC_LINKS = [
+  { label: 'Ask a question', href: '/ask' },
+  { label: 'Find an advocate', href: '/discover' },
+  { label: 'For advocates', href: '/#for-advocates' },
+] as const;
+
+/** Public language names stay recognisable in either interface language. */
+function PublicLanguages() {
+  const { locale, setLocale } = useLocale();
+  const t = useT();
+  return (
+    <div className="inline-flex shrink-0 items-center gap-0.5" role="group" aria-label={t('Interface language')}>
+      <button type="button" lang="en" aria-label={t('Read in English')} aria-pressed={locale === 'en'} onClick={() => setLocale('en')} className={`inline-flex h-11 min-w-11 items-center justify-center rounded-control px-2.5 text-small font-medium transition-colors hover:bg-sage ${locale === 'en' ? 'bg-sage text-forest' : 'text-muted'}`}>EN</button>
+      <span aria-hidden className="text-muted">/</span>
+      <button type="button" lang="hi" aria-label={t('Read in Hindi')} aria-pressed={locale === 'hi'} onClick={() => setLocale('hi')} className={`inline-flex h-11 min-w-11 items-center justify-center rounded-control px-2.5 text-small font-medium transition-colors hover:bg-sage ${locale === 'hi' ? 'bg-sage text-forest' : 'text-muted'}`}>हिंदी</button>
+    </div>
+  );
 }
 
-/** The same links on every page that uses this header. */
-const NAV_ITEMS: NavItem[] = [
-  { label: N('Home'), section: 'home', path: '/' },
-  { label: N('About'), section: 'about' },
-  { label: N('Features'), section: 'features' },
-  { label: N('Practice areas'), section: 'areas' },
-  { label: N('Ask a question'), path: '/ask' },
-  { label: N('Find an advocate'), path: '/discover' },
-];
+/** Native modal semantics provide an inert background and a full-height mobile focus boundary. */
+function MobileNavigation({ onClose, dashboardHref, homeLabel }: { onClose: () => void; dashboardHref: string | null; homeLabel: string }) {
+  const t = useT();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-const SECTION_IDS = NAV_ITEMS.flatMap((i) => (i.section ? [i.section] : []));
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const opener = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    closeRef.current?.focus();
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
 
-export const Navbar: React.FC = () => {
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const closeOnDesktop = () => { if (desktop.matches) onClose(); };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, [onClose]);
+
+  return (
+    <dialog ref={dialogRef} data-lenis-prevent id="public-mobile-menu" aria-label={t('Navigation menu')} onCancel={(event) => { event.preventDefault(); onClose(); }} className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto border-0 bg-paper p-0 text-ink backdrop:bg-paper">
+      <div className="flex min-h-full flex-col px-5 pb-[max(24px,env(safe-area-inset-bottom))] sm:px-8">
+        <div className="flex h-20 shrink-0 items-center justify-between border-b border-line">
+          <Link href="/" onClick={onClose} aria-label={t('NyayLink home')} className="rounded-control"><Logo className="h-10 w-44" /></Link>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label={t('Close navigation menu')} className="inline-flex h-11 w-11 items-center justify-center rounded-control text-forest hover:bg-sage"><X className="h-6 w-6" aria-hidden /></button>
+        </div>
+        <nav aria-label={t('Primary')} className="py-8">
+          <ul className="divide-y divide-line">
+            {PUBLIC_LINKS.map((item) => <li key={item.href}><Link href={item.href} onClick={onClose} className="flex min-h-20 items-center rounded-control py-4 font-display text-[32px] font-medium leading-tight text-forest hover:text-bronze">{t(item.label)}</Link></li>)}
+          </ul>
+        </nav>
+        <div className="border-t border-line py-5"><PublicLanguages /></div>
+        <div className="mt-auto grid gap-3 pt-6">
+          {dashboardHref ? <Link href={dashboardHref} onClick={onClose} className={buttonClass({ full: true })}>{t(homeLabel)}</Link> : <>
+            <Link href="/signup" onClick={onClose} className={buttonClass({ full: true })}>{t('Get started')}</Link>
+            <Link href="/login" onClick={onClose} className={buttonClass({ variant: 'secondary', full: true })}>{t('Sign in')}</Link>
+          </>}
+          <p className="mt-4 text-caption text-muted">{t('General information, not legal advice. NyayLink does not endorse any advocate.')}</p>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export function Navbar() {
   const t = useT();
   const pathname = usePathname();
-  const onHome = pathname === '/';
-  const [activeSection, setActiveSection] = useState('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const session = useSession();
   const dashboardHref = session ? homeForRole(session.role) : null;
-  // Clients get their cases, advocates their dashboard, admins the admin screen.
   const homeLabel = session?.role === 'advocate' ? 'Dashboard' : session?.role === 'admin' ? 'Admin' : 'My cases';
 
   useEffect(() => {
-    if (!onHome) return;
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      // The active section is the last one whose top has passed the header.
-      let current = SECTION_IDS[0];
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 120) current = id;
-      }
-      setActiveSection(current);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [onHome]);
+    const update = () => setScrolled(window.scrollY > 24);
+    const frame = requestAnimationFrame(update);
+    window.addEventListener('scroll', update, { passive: true });
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', update); };
+  }, []);
 
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileMenuOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [mobileMenuOpen]);
-
-  const hrefFor = (item: NavItem) =>
-    onHome && item.section ? `#${item.section}` : (item.path ?? `/#${item.section}`);
-
-  const goToSection = (e: React.MouseEvent, item: NavItem) => {
-    if (!onHome || !item.section) return;
-    const el = document.getElementById(item.section);
-    if (!el) return;
-    e.preventDefault();
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-    history.replaceState(null, '', `#${item.section}`);
-    setMobileMenuOpen(false);
-  };
-
-  const isActive = (item: NavItem) =>
-    onHome ? item.section === activeSection : !!item.path && item.path !== '/' && pathname.startsWith(item.path);
-
-  // The same warm-light header on every route; scrolling changes elevation only.
-  const solid = scrolled || mobileMenuOpen || !onHome;
   const close = () => setMobileMenuOpen(false);
-  const ctaCls = buttonClass({ variant: 'primary', size: 'sm' });
-
   return (
-    <>
-    <header
-      className={`${onHome ? 'fixed' : 'sticky'} inset-x-0 top-0 z-40 border-b transition-colors duration-slow ease-standard ${
-        `border-line bg-paper ${solid ? 'shadow-paper' : ''}`
-      }`}
-    >
-      <nav
-        aria-label={t('Primary')}
-        className="mx-auto flex h-[72px] w-full max-w-wide items-center justify-between gap-4 px-5 sm:px-8 xl:px-10"
-      >
-        <Link href="/" className="flex shrink-0 items-center gap-3 rounded-sm">
-          <span className="relative block aspect-[40/46] w-[32px] shrink-0 sm:w-[36px]">
-            <Image src="/logo.svg" alt="" fill priority className="object-contain" />
-          </span>
-          <span
-            data-nl="nav-logo"
-            className="pt-0.5 font-display text-[28px] font-medium leading-none text-ink transition-colors duration-slow"
-          >
-            NyayLink
-          </span>
-        </Link>
-
-        <ul data-nl="nav-links" className="hidden items-center gap-[clamp(16px,1.7vw,32px)] xl:flex">
-          {NAV_ITEMS.map((item) => {
-            const active = isActive(item);
-            return (
-              <li key={item.label}>
-                <a
-                  href={hrefFor(item)}
-                  onClick={(e) => goToSection(e, item)}
-                  aria-current={active ? 'true' : undefined}
-                  className={`block whitespace-nowrap border-b-2 py-1.5 text-small transition-colors duration-base ${
-                    active ? 'border-bronze text-ink' : 'border-transparent text-muted hover:text-ink'
-                  }`}
-                >
-                  {t(item.label)}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageToggle />
-          {dashboardHref ? (
-            <Link href={dashboardHref} className={`hidden sm:inline-flex ${ctaCls}`}>
-              <span data-nl="nav-cta">{t(homeLabel)} &rarr;</span>
-            </Link>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="hidden whitespace-nowrap rounded-control px-3 py-2 text-small text-muted transition-colors duration-base hover:text-ink sm:inline-block"
-              >
-                {t('Sign in')}
-              </Link>
-              <Link href="/signup" className={`hidden sm:inline-flex ${ctaCls}`}>
-                <span data-nl="nav-cta">{t('Get Started')} &rarr;</span>
-              </Link>
-            </>
-          )}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((o) => !o)}
-            className="-mr-2 flex h-11 w-11 items-center justify-center rounded-control text-ink transition-colors duration-base hover:bg-sage xl:hidden"
-            aria-label={mobileMenuOpen ? t('Close navigation menu') : t('Open navigation menu')}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-menu"
-          >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
-        </div>
-      </nav>
-    </header>
-
-      {/* Outside <header>: its backdrop blur would otherwise become the containing block for this fixed panel. */}
-      {mobileMenuOpen && (
-        <div
-          id="mobile-menu"
-          className="nl-fade-in fixed inset-x-0 bottom-0 top-[72px] z-50 flex flex-col justify-between overflow-y-auto bg-paper px-5 pb-8 pt-2 sm:px-8 xl:hidden"
-        >
-          <ul className="mx-auto w-full max-w-prose">
-            {NAV_ITEMS.map((item, i) => {
-              const active = isActive(item);
-              return (
-                <li key={item.label} className="border-b border-line">
-                  <a
-                    href={hrefFor(item)}
-                    onClick={(e) => {
-                      goToSection(e, item);
-                      close();
-                    }}
-                    aria-current={active ? 'true' : undefined}
-                    className={`flex min-h-[56px] items-baseline gap-4 py-3 font-display text-[24px] transition-colors duration-base ${
-                      active ? 'text-bronze-deep' : 'text-ink hover:text-bronze-deep'
-                    }`}
-                  >
-                    <span aria-hidden className="w-6 shrink-0 font-mono text-caption text-bronze-deep">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    {t(item.label)}
-                  </a>
-                </li>
-              );
-            })}
+    // Reserve the initial bar height: compacting the fixed surface cannot shift page content.
+    <div className="h-16 xl:h-[76px]">
+      <header data-public-nav data-compact={scrolled ? 'true' : 'false'} className={`fixed inset-x-0 top-0 z-40 border-b border-line bg-paper transition-[box-shadow] duration-base ${scrolled ? 'shadow-paper' : ''}`}>
+        <nav aria-label={t('Primary')} className={`mx-auto flex h-16 w-full max-w-wide items-center justify-between gap-3 px-5 sm:px-8 xl:gap-5 xl:px-5 ${scrolled ? 'xl:h-16' : 'xl:h-[76px]'}`}>
+          <Link href="/" aria-label={t('NyayLink home')} className="shrink-0 rounded-control"><Logo className="h-9 w-40 sm:h-10 sm:w-44" /></Link>
+          <ul className="hidden items-center gap-7 xl:flex">
+            {PUBLIC_LINKS.map((item) => <li key={item.href}><Link href={item.href} aria-current={pathname === item.href ? 'page' : undefined} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-control text-small font-medium text-ink hover:text-bronze">{t(item.label)}</Link></li>)}
           </ul>
-
-          <div className="mx-auto mt-8 flex w-full max-w-prose flex-col gap-3">
-            {dashboardHref ? (
-              <Link href={dashboardHref} onClick={close} className={buttonClass({ variant: 'primary', size: 'lg', full: true })}>
-                {t(homeLabel)}
-              </Link>
-            ) : (
-              <>
-                <Link href="/signup" onClick={close} className={buttonClass({ variant: 'primary', size: 'lg', full: true })}>
-                  {t('Get Started')}
-                </Link>
-                <Link href="/login" onClick={close} className={buttonClass({ variant: 'secondary', size: 'lg', full: true })}>
-                  {t('Sign in')}
-                </Link>
-              </>
-            )}
+          <div className="hidden items-center gap-3 xl:flex">
+            <div className="mr-1 border-r border-line pr-4"><PublicLanguages /></div>
+            {dashboardHref ? <Link href={dashboardHref} className={buttonClass({ size: 'md' })}>{t(homeLabel)}</Link> : <>
+              <Link href="/login" className={buttonClass({ variant: 'secondary', size: 'md' })}>{t('Sign in')}</Link>
+              <Link href="/signup" className={buttonClass({ size: 'md' })}>{t('Get started')}</Link>
+            </>}
           </div>
-        </div>
-      )}
-    </>
+          <div className="flex items-center gap-2 xl:hidden">
+            <Link href="/ask" className={buttonClass({ size: 'sm' })}>{t('Ask')}</Link>
+            <button type="button" onClick={() => setMobileMenuOpen(true)} aria-label={t('Open navigation menu')} aria-expanded={mobileMenuOpen} aria-controls="public-mobile-menu" className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-control text-forest hover:bg-sage"><Menu className="h-6 w-6" aria-hidden /></button>
+          </div>
+        </nav>
+      </header>
+      {mobileMenuOpen && <MobileNavigation onClose={close} dashboardHref={dashboardHref} homeLabel={homeLabel} />}
+    </div>
   );
-};
+}

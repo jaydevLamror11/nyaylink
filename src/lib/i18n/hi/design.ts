@@ -1,5 +1,7 @@
 /** Shared foundation component labels; content supplied by callers is translated at the call site. */
 export const DESIGN_HI: Record<string, string> = {
+  'A clearer path to legal help. · NyayLink': 'कानूनी सहायता का एक स्पष्ट रास्ता। · NyayLink',
+  'Understand your options. Find an advocate. Take the next step.': 'अपने विकल्प समझें। अधिवक्ता खोजें। अगला कदम उठाएँ।',
   'Design foundation · NyayLink': 'रूपांकन आधार · NyayLink',
   'General information, not legal advice. NyayLink does not endorse any advocate.': 'यह सामान्य जानकारी है, कानूनी सलाह नहीं। NyayLink किसी अधिवक्ता का समर्थन नहीं करता।',
   'For an emergency, call 112.': 'आपात स्थिति में 112 पर कॉल करें।',

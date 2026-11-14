@@ -1,16 +1,17 @@
 /** Tiny native renderer. Loaded only after the shell's accessibility/resource policy passes. */
-import { MOSAIC_COLORS, VARIANT_NUMBER, WORDS, smoothstep, tileAt, type MosaicVariant } from './art';
+import { MOSAIC_COLORS, VARIANT_NUMBER, WORDS, smoothstep, tileAt, type MosaicVariant, type MosaicScene } from './art';
 
 export interface MosaicEngine {
   setActive(active: boolean): void;
   setVolume(value: number): void;
+  setScene(scene: MosaicScene): void;
   destroy(): void;
 }
-interface Options { variant: MosaicVariant; renderer: 'auto' | 'canvas' | 'static' }
+interface Options { variant: MosaicVariant; renderer: 'auto' | 'canvas' | 'static'; scene?: MosaicScene }
 interface Raster {
   kind: 'webgl' | 'canvas';
   resize(columns: number, rows: number, masks: Uint8Array[]): void;
-  draw(time: number, word: number, strength: number, volume: number): void;
+  draw(time: number, word: number, strength: number, volume: number, composition: number): void;
   gpu(): number | null;
   destroy(): void;
 }
@@ -35,9 +36,9 @@ void main(){
   vec2 cell=floor(pixel*u_grid); vec2 uv=(cell+.5)/u_grid;
   float wave=sin(uv.x*8.2+sin(uv.y*5.1+u_time*.11)*1.2+u_time*.09)*.5;
   float noise=sin(uv.x*19.3-uv.y*12.1+u_time*.14)*.16+sin(uv.y*23.7+uv.x*7.8-u_time*.08)*.09;
-  float bands=uv.x*.44+uv.y*.53;
-  if(u_variant>.5) bands=uv.x*.82+uv.y*.6;
-  if(u_variant>1.5) bands=uv.x*.64-uv.y*.3;
+  float first=clamp(u_variant,0.,1.);
+  float second=clamp(u_variant-1.,0.,1.);
+  float bands=mix(mix(uv.x*.44+uv.y*.53,uv.x*.82+uv.y*.6,first),uv.x*.64-uv.y*.3,second);
   float stripe=sin(bands*13.8+wave+noise+u_variant*1.9+u_time*.05+u_volume*.04);
   float ivory=max(0.,1.-abs(stripe-.12)/.25);
   float gold=max(0.,1.-abs(stripe+.47)/.17);
@@ -114,7 +115,7 @@ function makeWebGL(canvas: HTMLCanvasElement, variant: MosaicVariant): Raster | 
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uniforms.resolution, canvas.width, canvas.height); gl.uniform2f(uniforms.grid, cols, rows);
     },
-    draw(time, word, strength, volume) {
+    draw(time, word, strength, volume, composition) {
       if (query && timer && timer.getQueryObjectEXT(query, timer.QUERY_RESULT_AVAILABLE_EXT)) {
         if (!gl.getParameter(timer.GPU_DISJOINT_EXT)) gpuMs = Number(timer.getQueryObjectEXT(query, timer.QUERY_RESULT_EXT)) / 1e6;
         timer.deleteQueryEXT(query); query = null;
@@ -124,6 +125,7 @@ function makeWebGL(canvas: HTMLCanvasElement, variant: MosaicVariant): Raster | 
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, cols, rows, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, masks[word]);
         currentWord = word;
       }
+      gl.uniform1f(uniforms.variant, composition);
       gl.uniform1f(uniforms.time, time); gl.uniform1f(uniforms.strength, strength); gl.uniform1f(uniforms.volume, volume);
       let measuring = false;
       if (timer && !query && count++ % 60 === 0) {
@@ -145,11 +147,11 @@ function makeCanvas(canvas: HTMLCanvasElement, variant: MosaicVariant): Raster |
   return {
     kind: 'canvas',
     resize(columns, height, words) { cols = columns; rows = height; masks = words; canvas.width = cols; canvas.height = rows; },
-    draw(time, word, strength, volume) {
+    draw(time, word, strength, volume, composition) {
       context.clearRect(0, 0, cols, rows);
       const mask = masks[word];
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-        const pixel = tileAt((x + .5) / cols, (y + .5) / rows, time + volume * .05, variant, x, y);
+        const pixel = tileAt((x + .5) / cols, (y + .5) / rows, time + volume * .05, variant, x, y, composition);
         if (!pixel.alpha) continue;
         context.globalAlpha = pixel.alpha;
         context.fillStyle = pixel.color;
@@ -204,6 +206,8 @@ export async function createMosaicEngine(canvas: HTMLCanvasElement, host: HTMLEl
   raster ||= makeCanvas(fallback, options.variant);
   if (!raster) return null;
   let destroyed = false, active = false, frozen = false, frame = 0, last = 0, lastDraw = 0;
+  const initialScene = options.variant === 'paths' ? options.scene ?? 0 : VARIANT_NUMBER[options.variant];
+  let sceneFrom = initialScene, sceneTo = initialScene, sceneValue = initialScene, sceneStarted = 0;
   let elapsed = 0, volume = 0, tileSize = raster.kind === 'canvas' ? 16 : 12;
   let overBudget = 0, iterations = 0;
   const samples: number[] = [];
@@ -239,7 +243,9 @@ export async function createMosaicEngine(canvas: HTMLCanvasElement, host: HTMLEl
       const phase = elapsed % 8;
       const strength = smoothstep(3.8, 4.4, phase) * (1 - smoothstep(5.9, 6.6, phase));
       const started = performance.now();
-      raster!.draw(elapsed + 2.5, word, strength, volume);
+      const sceneProgress = smoothstep(0, .6, elapsed - sceneStarted);
+      sceneValue = sceneFrom + (sceneTo - sceneFrom) * sceneProgress;
+      raster!.draw(elapsed + 2.5, word, strength, volume, sceneValue);
       const spent = performance.now() - started;
       if (iterations++ > 8) { samples.push(spent); if (samples.length > 90) samples.shift(); }
       host.dataset.mosaicWord = WORDS[word];
@@ -280,6 +286,10 @@ export async function createMosaicEngine(canvas: HTMLCanvasElement, host: HTMLEl
       if (active === value) return;
       active = value; host.dataset.mosaicActive = String(active);
       if (active) { last = 0; frame = requestAnimationFrame(tick); } else stop();
+    },
+    setScene(value) {
+      if (options.variant !== 'paths' || value === sceneTo) return;
+      sceneFrom = sceneValue; sceneTo = value; sceneStarted = elapsed;
     },
     setVolume(value) { volume = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0)); },
     destroy() {

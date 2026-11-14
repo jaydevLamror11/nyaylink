@@ -58,15 +58,7 @@ svg.lucide { stroke-width: 1.5; flex-shrink: 0; }
 ::selection { background: rgb(var(--c-sage-deep)); color: rgb(var(--c-ink)); }
 .headline-display { color: rgb(var(--c-ink)); }
 
-/* The existing faint court treatment remains a light decorative auth surface. */
-.nl-auth-photo {
-  height: 60vh;
-  background: url('/hero/court-soft.jpg') center top / cover;
-  opacity: .045;
-  mask-image: linear-gradient(to bottom, #000, transparent);
-}
 @media (max-width: 639px) {
-  .nl-auth-photo { height: 200px; }
   input:not([type='checkbox']):not([type='radio']), select, textarea { font-size: 16px !important; }
 }
 

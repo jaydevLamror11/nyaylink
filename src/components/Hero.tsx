@@ -1,105 +1,25 @@
 'use client';
 
-import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { useT } from '@/lib/i18n/locale';
-import { VerticalScrollIndicator } from './VerticalScrollIndicator';
-import { AICard } from './AICard';
+import Link from 'next/link';
+import { HeadlineReveal } from '@/components/motion/HeadlineReveal';
+import { buttonClass } from '@/components/primitives/styles';
+import { useLocale } from '@/lib/i18n/locale';
+import { LandingPanel } from '@/components/home/LandingPanel';
 
-export const Hero: React.FC = () => {
-  const t = useT();
-  const shouldReduceMotion = useReducedMotion();
-
-  return (
-    <section
-      id="home"
-      aria-label="NyayLink"
-      className="relative w-full h-[100svh] min-h-[700px] overflow-hidden bg-paper"
-    >
-      {/* =========================================================================
-          EYEBROW (center ~16.5% from top)
-          ========================================================================= */}
-      <motion.div
-        initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute left-0 right-0 z-20 flex items-center justify-center gap-4 select-none px-4 pointer-events-none"
-        style={{ top: '13.6vh' }}
-      >
-        <span className="w-[48px] sm:w-[72px] h-[1px] bg-bronze shrink-0" aria-hidden="true" />
-        <h2
-          data-nl="eyebrow"
-          className="text-[12px] sm:text-[14px] uppercase tracking-[0.45em] text-bronze text-center font-normal"
-        >
-          {t('India’s Legal Access Platform')}
-        </h2>
-        <span className="w-[48px] sm:w-[72px] h-[1px] bg-bronze shrink-0" aria-hidden="true" />
-      </motion.div>
-
-      {/* =========================================================================
-          HEADLINE
-          Line 1: "Justice," + gap (~10.4vw) + "Made"
-          Line 2: "Accessible."
-          ========================================================================= */}
-      <div className="absolute inset-x-0 z-20 w-full flex flex-col items-center select-none pointer-events-none px-6">
-        <h1 className="w-full text-center font-display font-medium text-[clamp(48px,8.6vw,144px)] leading-[0.95] tracking-[-0.01em]">
-          <motion.div
-            initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="headline-display flex items-baseline justify-center flex-wrap sm:flex-nowrap gap-x-[0.3em] sm:gap-x-0"
-            style={{ marginTop: '22.6vh' }}
-          >
-            <span data-nl="line1-word1">{t("Justice,")}</span>
-            <span
-              data-nl="line1-gap"
-              className="hidden sm:inline-block w-[clamp(42px,10.9vw,198px)] shrink-0"
-              aria-hidden="true"
-            />
-            <span data-nl="line1-word2">{t("Made")}</span>
-          </motion.div>
-
-          <motion.div
-            initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
-            className="headline-display text-center mt-[1.2vh]"
-          >
-            <span data-nl="line2">{t("Accessible.")}</span>
-          </motion.div>
-        </h1>
+export function Hero() {
+  const { locale } = useLocale();
+  const say = (en: string, hi: string) => locale === 'hi' ? hi : en;
+  return <section id="home" className="px-5 pb-12 pt-9 sm:px-8 lg:px-10 lg:pb-16 lg:pt-8">
+    <div className="mx-auto mb-9 max-w-5xl text-center lg:mb-9">
+      <p className="mb-5 text-eyebrow font-semibold uppercase text-bronze sm:text-[14px]">{say('Legal help, in your language', 'कानूनी सहायता, आपकी भाषा में')}</p>
+      <HeadlineReveal as="h1" lines={locale==='hi'?['कानूनी सहायता का','एक स्पष्ट रास्ता।']:['A clearer path','to legal help.']} className="font-display text-display font-semibold" />
+      <p className="mx-auto mt-5 max-w-4xl text-lead text-muted lg:mt-6 lg:text-[22px]">{say('Understand your options. Find an advocate. Take the next step.', 'अपने विकल्प समझें। अधिवक्ता खोजें। अगला कदम उठाएँ।')}</p>
+      <div className="mx-auto mt-6 flex max-w-xl flex-col justify-center gap-3 sm:flex-row sm:gap-5 lg:mt-7">
+        <Link href="/ask" className={buttonClass({className:'sm:min-w-[264px] lg:text-[18px]'})}>{say('Ask a legal question', 'कानूनी प्रश्न पूछें')}</Link>
+        <Link href="/discover" className={buttonClass({variant:'secondary',className:'sm:min-w-[236px] lg:text-[18px]'})}>{say('Find an advocate', 'अधिवक्ता खोजें')}</Link>
       </div>
-
-      {/* =========================================================================
-          VERTICAL SCROLL INDICATOR (right edge, LEGAL at ~31% vh)
-          ========================================================================= */}
-      <VerticalScrollIndicator />
-
-      {/* =========================================================================
-          AI CARD (left ~4.19vw, top ~69vh, width ~32.7vw, height ~19vh)
-          ========================================================================= */}
-      <motion.div
-        initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, delay: 0.48, ease: [0.16, 1, 0.3, 1] }}
-        className="ai-card-container absolute z-30 inset-x-0 mx-auto lg:right-auto lg:mx-0 w-[92vw] lg:w-[32.7vw] bottom-[17vh] sm:bottom-[12vh] lg:bottom-auto h-[176px] lg:h-[19vh] min-h-[168px] max-h-[236px]"
-      >
-        <AICard />
-      </motion.div>
-
-      <style jsx global>{`
-        @media (min-width: 1024px) {
-          .ai-card-container {
-            left: 4.19vw !important;
-            top: 69vh !important;
-            bottom: auto !important;
-            transform: none !important;
-            width: 32.7vw !important;
-            height: 19vh !important;
-          }
-        }
-      `}</style>
-
-    </section>
-  );
-};
+      <p className="mt-3 text-small text-muted sm:text-body">{say('Speak or type in Hindi, English and more', 'हिंदी, अंग्रेज़ी और अन्य भाषाओं में बोलें या लिखें')}</p>
+    </div>
+    <LandingPanel />
+  </section>;
+}

@@ -57,7 +57,6 @@ export function AuthShell({ children, wide = false, dirty = false }: AuthShellPr
 
   return (
     <div className="relative min-h-[100dvh] w-full overflow-hidden bg-paper" onClickCapture={guard}>
-      <div aria-hidden className="nl-auth-photo pointer-events-none absolute inset-x-0 top-0" />
 
       <header className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-8 sm:py-6">
         <Link href="/" className="flex items-center gap-2.5 rounded-control">

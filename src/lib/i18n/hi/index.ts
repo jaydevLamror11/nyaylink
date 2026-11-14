@@ -1,3 +1,4 @@
+import { NAVIGATION_HI } from './navigation';
 import { DESIGN_HI } from './design';
 import { HOME } from './home';
 import { APP } from './app';
@@ -10,4 +11,4 @@ import { BOOKING_HI } from './booking';
 import { ERRORS_HI } from './errors';
 
 /** English text → Hindi. English is the lookup key, so missing entries fall back to English. */
-export const HI: Record<string, string> = { ...HOME, ...APP, ...MISC, ...NAMES, ...LEGAL_HI, ...VAULT_HI, ...LEADS_HI, ...BOOKING_HI, ...ERRORS_HI, ...DESIGN_HI };
+export const HI: Record<string, string> = { ...HOME, ...APP, ...MISC, ...NAMES, ...LEGAL_HI, ...VAULT_HI, ...LEADS_HI, ...BOOKING_HI, ...ERRORS_HI, ...DESIGN_HI, ...NAVIGATION_HI };

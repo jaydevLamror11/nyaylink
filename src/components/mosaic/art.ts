@@ -1,5 +1,8 @@
 /** Original NyayLink tile field and jali geometry; shared by the live and pre-rendered artwork. */
 export type MosaicVariant = 'paths' | 'flow' | 'branch';
+/** Landing journey: question fan, focused guidance, organised matters. */
+export type MosaicScene = 0 | 1 | 2;
+export const SCENE_VARIANTS: readonly MosaicVariant[] = ['paths', 'flow', 'branch'];
 export const MOSAIC_COLORS = {
   deep: '#082E22', forest: '#0F3B2C', green: '#335D49', sage: '#A4B39B',
   gold: '#B8893D', ivory: '#F5F0E6', surface: '#FBF8F2',
@@ -21,11 +24,13 @@ const PALETTE = Object.fromEntries(Object.entries(MOSAIC_COLORS).map(([k, v]) =>
 function blend(a: number[], b: number[], amount: number) { return a.map((n, i) => Math.round(n + (b[i] - n) * amount)); }
 
 /** Coordinates are normalised; the static export uses the identical composition as the dynamic field. */
-export function tileAt(x: number, y: number, time: number, variant: MosaicVariant, gx: number, gy: number) {
-  const v = VARIANT_NUMBER[variant];
+export function tileAt(x: number, y: number, time: number, variant: MosaicVariant, gx: number, gy: number, composition = VARIANT_NUMBER[variant]) {
+  const v = Math.max(0, Math.min(2, composition));
   const wave = Math.sin(x * 8.2 + Math.sin(y * 5.1 + time * .11) * 1.2 + time * .09) * .5;
   const noise = Math.sin(x * 19.3 - y * 12.1 + time * .14) * .16 + Math.sin(y * 23.7 + x * 7.8 - time * .08) * .09;
-  const bands = v === 1 ? x * .82 + y * .6 : v === 2 ? x * .64 - y * .3 : x * .44 + y * .53;
+  const focus = Math.min(v, 1), branch = Math.max(0, v - 1);
+  const a = x * .44 + y * .53, b = x * .82 + y * .6, c = x * .64 - y * .3;
+  const bands = (a + (b - a) * focus) * (1 - branch) + c * branch;
   const stripe = Math.sin(bands * 13.8 + wave + noise + v * 1.9 + time * .05);
   const near = Math.max(0, 1 - Math.abs(stripe - .12) / .25);
   const gold = Math.max(0, 1 - Math.abs(stripe + .47) / .17);
@@ -96,8 +101,8 @@ export const GEOMETRY: Record<MosaicVariant, { solid: string[]; dotted: string[]
 };
 
 /** Trusted, locally generated SVG only. No user-controlled markup or external asset URLs. */
-export function overlayMarkup(variant: MosaicVariant, dynamic = false) {
-  const geometry = GEOMETRY[variant];
+export function overlayMarkup(variant: MosaicVariant, dynamic = false, scene: MosaicScene = 0) {
+  const geometry = GEOMETRY[variant === 'paths' ? SCENE_VARIANTS[scene] : variant];
   const height = variant === 'flow' ? 640 : 480;
   const yScale = height / 480;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 ${height}" fill="none" aria-hidden="true"><g transform="scale(1 ${yScale})">` +

@@ -16,6 +16,8 @@ import { VoiceInput } from '@/components/ask/VoiceInput';
 import { TranscriptReview } from '@/components/ask/TranscriptReview';
 import { ChatThread, DisplayMessage } from '@/components/ask/ChatThread';
 import { IntakeAssessment } from '@/lib/ai/prompts';
+import { peekLandingDraft, clearLandingDraft } from '@/lib/ai/landing-draft';
+import { landingTopic } from '@/lib/ai/landing-topics';
 import { aiApi } from '@/lib/api/ai';
 import { ApiError } from '@/lib/api/types';
 import { Navbar } from '@/components/Navbar';
@@ -35,11 +37,13 @@ function AskPageContent() {
   const langParam = searchParams.get('lang');
   const voiceParam = searchParams.get('voice');
   const queryParam = searchParams.get('q');
+  const topicParam = searchParams.get('topic');
+  const [landingDraft] = useState(() => queryParam ? null : peekLandingDraft());
 
   // The question language follows the site language (Hindi or English) unless the visitor picked another one
   // here or their browser prefers a different supported language.
   const [language, setLanguage] = useState<LanguageInfo>(() =>
-    resolveLanguage(langParam ?? locale),
+    resolveLanguage(langParam ?? landingDraft?.language ?? locale),
   );
   const [i18n, setI18n] = useState<AskI18nStrings>(() =>
     getAskStrings(language.code),
@@ -60,8 +64,8 @@ function AskPageContent() {
   }, []);
 
   // Flow stage
-  const [stage, setStage] = useState<ConsultationStage>('record');
-  const [draftTranscript, setDraftTranscript] = useState<string>('');
+  const [stage, setStage] = useState<ConsultationStage>(landingDraft ? 'review' : 'record');
+  const [draftTranscript, setDraftTranscript] = useState<string>(landingDraft?.text ?? '');
   const [isSending, setIsSending] = useState(false);
 
   // Chat conversation state
@@ -76,6 +80,7 @@ function AskPageContent() {
   useEffect(() => () => streamAbort.current?.abort(), []);
   const resumeId = searchParams.get('consultation');
   useEffect(() => {
+    if (queryParam || topicParam || landingDraft) return;
     let id = resumeId;
     try { id ||= sessionStorage.getItem('nyaylink:saved-consultation'); } catch { /* storage disabled */ }
     if (!id) return;
@@ -91,7 +96,7 @@ function AskPageContent() {
       if (!cancelled && resumeId) setConsentError('This conversation could not be opened. Please sign in to the account that saved it.');
     });
     return () => { cancelled = true; };
-  }, [resumeId]);
+  }, [resumeId, queryParam, topicParam, landingDraft]);
 
   const changeSaveConsent = async (save: boolean) => {
     setSavingConsent(true);
@@ -128,15 +133,25 @@ function AskPageContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [langParam]);
 
+  useEffect(() => {
+    if (landingDraft) clearLandingDraft(landingDraft.id);
+  }, [landingDraft]);
+
   // Initial routing based on query params
   useEffect(() => {
     if (queryParam) {
       setDraftTranscript(queryParam);
       setStage('review');
+    } else if (topicParam && !landingDraft) {
+      const topic = landingTopic(topicParam);
+      if (topic?.prompt) {
+        setDraftTranscript(locale === 'hi' ? topic.promptHi : topic.prompt);
+        setStage('review');
+      }
     } else if (voiceParam === '1') {
       setStage('record');
     }
-  }, [queryParam, voiceParam]);
+  }, [queryParam, voiceParam, topicParam, locale, landingDraft]);
 
   const handleLanguageChange = (newLang: LanguageInfo) => {
     setLanguage(newLang);

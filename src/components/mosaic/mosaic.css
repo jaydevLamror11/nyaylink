@@ -20,6 +20,7 @@
 .nyaylink-mosaic .mosaic-static { object-fit: fill; opacity: 1; }
 .nyaylink-mosaic .mosaic-canvas { image-rendering: pixelated; opacity: 0; }
 .nyaylink-mosaic .mosaic-overlay { opacity: 0; transition: opacity 600ms ease; }
+.nyaylink-mosaic .mosaic-overlay > div { width: 100%; height: 100%; }
 .nyaylink-mosaic .mosaic-overlay svg { display: block; width: 100%; height: 100%; }
 .nyaylink-mosaic[data-mosaic-enhanced='true'] .mosaic-static { opacity: 0; }
 .nyaylink-mosaic[data-mosaic-enhanced='true'][data-mosaic-renderer='webgl'] .mosaic-webgl,
@@ -42,4 +43,19 @@
   .nyaylink-mosaic .mosaic-overlay { display: none; }
   .nyaylink-mosaic .mosaic-static { opacity: 1 !important; }
   .nyaylink-mosaic * { animation: none !important; transition: none !important; }
+}
+
+/* Journey changes keep one renderer and a fixed frame; only the tile field and geometry change. */
+.nyaylink-mosaic .mosaic-scene { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms ease; }
+.nyaylink-mosaic[data-mosaic-scene='0'] .mosaic-scene-0,
+.nyaylink-mosaic[data-mosaic-scene='1'] .mosaic-scene-1,
+.nyaylink-mosaic[data-mosaic-scene='2'] .mosaic-scene-2 { opacity: 1; }
+.nyaylink-mosaic .mosaic-scene .mosaic-motif,
+.nyaylink-mosaic .mosaic-scene .mosaic-dotted,
+.nyaylink-mosaic .mosaic-scene .mosaic-particle { animation-play-state: paused; }
+.nyaylink-mosaic[data-mosaic-active='true'][data-mosaic-scene='0'] .mosaic-scene-0 *,
+.nyaylink-mosaic[data-mosaic-active='true'][data-mosaic-scene='1'] .mosaic-scene-1 *,
+.nyaylink-mosaic[data-mosaic-active='true'][data-mosaic-scene='2'] .mosaic-scene-2 * { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) {
+  .nyaylink-mosaic .mosaic-scene { transition: none; }
 }
