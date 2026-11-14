@@ -42,6 +42,10 @@ class FakeRedis:
         self.store[key] = str(int(self.store.get(key, "0")) + 1)
         return int(self.store[key])
 
+    async def incrby(self, key, amount):
+        self.store[key] = str(int(self.store.get(key, "0")) + amount)
+        return int(self.store[key])
+
     async def expire(self, key, seconds):
         self.ttl[key] = seconds
         return 1
@@ -54,6 +58,7 @@ def env(monkeypatch):
         "OTP_DEMO_MODE": "true", "OTP_DEMO_CODE": "123456", "FRONTEND_ORIGIN": "http://localhost:3000",
         "ADMIN_EMAILS": "boss@example.com", "GOOGLE_OAUTH_CLIENT_ID": "",
         "FILE_ENCRYPTION_KEY": "test-file-encryption-key-not-a-real-secret", "CLEANUP_SECRET": "test-cleanup-secret",
+        "GROQ_API_KEY": "", "SARVAM_API_KEY": "", "UPSTASH_REDIS_REST_URL": "", "UPSTASH_REDIS_REST_TOKEN": "",
     }.items():
         monkeypatch.setenv(k, v)
     monkeypatch.delenv("COOKIE_DOMAIN", raising=False)
@@ -97,7 +102,7 @@ async def app(fake_redis, fake_s3, fake_audio):
     application.state.sessionmaker = sessionmaker
     yield application
     async with engine.begin() as conn:
-        await conn.execute(text("TRUNCATE users CASCADE"))
+        await conn.execute(text("TRUNCATE users, consultations CASCADE"))
     await engine.dispose()
 
 

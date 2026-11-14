@@ -4,7 +4,7 @@ import hmac
 import secrets
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, Header, Query
+from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -18,6 +18,9 @@ from app.schemas.base import IST
 from app.schemas.bookings import AdvocateBookingOut, BookingConfirmation, BookingCreate, BookingCreated
 from app.schemas.intake import IntakeSchema
 from app.services import availability
+from app.core.config import get_settings
+from app.models import Consultation
+from app.services.ai.conversations import session_id
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
 
@@ -46,6 +49,8 @@ def booking_for_advocate(b: Booking) -> AdvocateBookingOut:
 )
 async def create_booking(
     body: BookingCreate,
+    request: Request,
+    response: Response,
     db: AsyncSession = Depends(get_session),
     user: User | None = Depends(optional_user),
     now: datetime = Depends(now_dep),
@@ -69,6 +74,13 @@ async def create_booking(
     if start in taken:
         raise AppError(409, "slot_taken", "That slot is no longer available. Please choose another.")
 
+    consultation = None
+    if body.consent_share_summary and body.consultation_id is not None:
+        sid = session_id(request, response, get_settings())
+        consultation = await request.app.state.ai_conversations.get(
+            body.consultation_id, sid, user, "hi-IN", db, now
+        )
+        body.intake = consultation.intake
     intake: IntakeSchema | None = None
     if body.consent_share_summary and body.intake is not None:
         try:
@@ -109,6 +121,10 @@ async def create_booking(
         db.add(lead)
         await db.flush()
         booking.lead_id = lead.id
+        if consultation is not None and consultation.saved and intake is not None:
+            saved = await db.get(Consultation, consultation.id)
+            if saved is not None:
+                saved.lead_id = lead.id
         await db.commit()
     except IntegrityError:
         await db.rollback()

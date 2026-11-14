@@ -22,6 +22,8 @@ class BookingCreate(CamelModel):
     consent_share_summary: bool = False
     # Validated against IntakeSchema in the handler, and only used when consent_share_summary is true.
     intake: dict | None = None
+    # Authorised server-side consultation handoff. Ignored without summary consent.
+    consultation_id: uuid.UUID | None = None
 
     @field_validator("consent_contact")
     @classmethod

@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, func, text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -18,6 +18,8 @@ class Consultation(Base):
     )
     anonymous_session_id: Mapped[str | None] = mapped_column(String(64), index=True)
     language: Mapped[str] = mapped_column(String(16), nullable=False)
+    intake: Mapped[dict | None] = mapped_column(JSONB)
+    llm_model: Mapped[str | None] = mapped_column(String(160))
     consent_store_audio: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     delete_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     lead_id: Mapped[uuid.UUID | None] = mapped_column(
