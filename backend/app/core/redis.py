@@ -45,6 +45,9 @@ class Redis:
     async def incr(self, key: str) -> int:
         return await self.execute("INCR", key)
 
+    async def incrby(self, key: str, amount: int) -> int:
+        return await self.execute("INCRBY", key, amount)
+
     async def expire(self, key: str, seconds: int) -> int:
         return await self.execute("EXPIRE", key, seconds)
 

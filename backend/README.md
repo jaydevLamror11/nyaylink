@@ -11,8 +11,10 @@ Browser ── Vercel (Next.js, www.nyay.link)
            Render (this FastAPI app, api.nyay.link, Singapore)
               ├── Neon Postgres        pooled URL for the app, direct URL for Alembic
               ├── Neon Object Storage  private buckets "documents" (encrypted files) and "audio"
-              ├── Upstash Redis (REST) rate limits and OTP codes, called over httpx
-              └── Google               ID tokens verified through Google's tokeninfo endpoint
+              ├── Upstash Redis (REST) rate limits, OTP codes, AI cooldowns and counters (no transcripts)
+              ├── Google               ID tokens verified through Google's tokeninfo endpoint
+              ├── Groq                 streamed chat and Whisper fallback
+              └── Sarvam               optional STT/TTS/chat, organisation training opt-out required
 
 GitHub Actions: daily /internal/cleanup (20:30 UTC), nightly encrypted pg_dump to Backblaze B2 (21:30 UTC),
                 weekly copy of the documents bucket to B2 (Sunday 22:00 UTC)
@@ -29,15 +31,62 @@ Python 3.13.
 ```bash
 cd backend
 pip install -r requirements.txt
-cp .env.example .env        # fill in values; never commit .env
+cp .env.example .env        # only if missing; fill DEV values; never commit .env
 alembic upgrade head        # needs DATABASE_URL_DIRECT
 ENVIRONMENT=development python -m scripts.seed_dev      # optional sample advocates, see "Dev seed"
 python -m uvicorn app.main:app --reload --port 8000 --no-access-log
 ```
 
-Use a Neon `dev` branch (or a local Postgres) for development, never the production branch. Settings come from environment variables only. For the frontend, set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` and `FRONTEND_ORIGIN=http://localhost:3000`. `/docs` exists only when `ENVIRONMENT=development`.
+Use a throwaway local Postgres for tests and normal local smoke checks. Never run tests against Neon; the DEV Neon branch may be used for one final smoke check only, never production. Settings come from environment variables only. For the frontend, set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` and `FRONTEND_ORIGIN=http://localhost:3000`. `/docs` exists only when `ENVIRONMENT=development`.
 
 Without real SMS, set `OTP_DEMO_MODE=true` and `OTP_DEMO_CODE` to a code of your choice for local sign-in; the default code is `123456`.
+
+## AI intake (Stage 3)
+
+`app/services/ai/prompt.txt` is the single system prompt used for chat, extraction retry and evaluation. Chat is SSE over credentialed `fetch`; the browser sends one message and the consultation id. See AGENTS.md section 9 for event shapes and the STT/TTS wire contract. `/ask` keeps live Web Speech and records one Opus clip simultaneously, converts it locally to PCM WAV, then uploads one body. WAV validation measures the actual frames, not an untrusted duration form field. Browser sample-rate constraints alone are not a guarantee of 16 kHz.
+
+Unsaved messages live in one worker's bounded memory for one idle hour; a reaper sweeps every minute. They disappear on restart. Saved messages are rows with a fixed initial 30-day `delete_after`; the existing cleanup job deletes them. Revoking consent removes their rows immediately, while the active session may continue in memory. Audio is never stored. Upstash contains only counters and cooldown metadata with hashed session/IP keys. Keep one worker (the default uvicorn command); session affinity is necessary before scaling workers.
+
+Sarvam limits are reserved before provider calls: 600 seconds STT and 20 TTS sentences per anonymous session per IST day, then free fallbacks. HTTP credit errors (including `insufficient_quota_error` / 429 “Quota Exceeded”) pause all Sarvam services for 24 h. An allow-listed admin can see/reset this in `/admin/ai-status`; a reset never bypasses the training opt-out gate. All callers, including signed-in users, also receive separate anonymous-session and trusted-IP hourly limits (20 chat / 30 STT / 40 TTS).
+
+Sarvam API training must be disabled in the organisation before setting `SARVAM_TRAINING_OPT_OUT_CONFIRMED=true`. Defaults keep STT/TTS feature switches on but the privacy gate off. Synthetic evaluation scripts call adapters directly using invented scenarios, independent of this citizen-data gate. Groq's current retention controls are described in [Your Data](https://console.groq.com/docs/your-data); disable optional data sharing and abuse-monitoring retention in the provider account as appropriate. Do not assert that our no-store policy controls provider or Chrome retention. The proposed public wording is in `../docs/privacy-ai-draft.md` for owner review; it is not published automatically.
+
+### Throwaway local database
+
+```bash
+brew install postgresql@18
+PG_BIN="$(brew --prefix postgresql@18)/bin"
+"$PG_BIN/initdb" -D /private/tmp/nyaylink-stage3-pg -A trust
+"$PG_BIN/pg_ctl" -D /private/tmp/nyaylink-stage3-pg -l /private/tmp/nyaylink-stage3-pg.log \
+  -o '-p 55438 -h 127.0.0.1 -k /private/tmp' start
+"$PG_BIN/createdb" -h 127.0.0.1 -p 55438 nyaylink_stage3_test
+# From backend/. Explicit process overrides keep backend/.env's Neon URLs unused.
+export DATABASE_URL=postgresql://$(whoami)@127.0.0.1:55438/nyaylink_stage3_test
+export DATABASE_URL_DIRECT="$DATABASE_URL"
+export TEST_DATABASE_URL="$DATABASE_URL"
+.venv/bin/alembic upgrade head
+.venv/bin/python -m pytest
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log --no-proxy-headers
+# Separate terminal, repository root:
+npm run dev -- --port 3000
+```
+
+The disposable local cluster is not a login service. Stop it with `pg_ctl -D /private/tmp/nyaylink-stage3-pg stop` when finished. Do not copy these trust-auth settings into production.
+
+### Reproducing the evaluations
+
+From the repository root, with backend/.env populated:
+
+```bash
+backend/.venv/bin/python scripts/eval_llm.py
+# Make a synthetic Hindi/Hinglish WAV, or use an explicitly authorised synthetic sample:
+say -v Lekha -r 155 -o /private/tmp/nyaylink-stage3-hinglish.aiff \
+  'मेरे मकान मालिक ने rent agreement के बाद भी deposit वापस नहीं किया। मुझे क्या करना चाहिए?'
+afconvert -f WAVE -d LEI16@16000 -c 1 /private/tmp/nyaylink-stage3-hinglish.aiff /private/tmp/nyaylink-stage3-hinglish.wav
+backend/.venv/bin/python scripts/eval_speech.py --sample /private/tmp/nyaylink-stage3-hinglish.wav
+```
+
+Reports: `../docs/llm-eval.md` (36 synthetic candidate runs), `../docs/speech-eval.md` (v3 vs v4 plus Whisper and one TTS sentence). These scripts contact providers and consume their free-tier quotas. Language checks are heuristic and do not certify legal accuracy. No test or evaluation needs a Neon connection.
 
 ## Migrations
 
@@ -62,11 +111,11 @@ export TEST_DATABASE_URL=postgresql+asyncpg://user@127.0.0.1:5544/nyaytest   # a
 python -m pytest
 ```
 
-Unit tests run anywhere. API tests use a fake Redis, fake object storage and a migrated Postgres in `TEST_DATABASE_URL`; without it they are skipped. They truncate `users CASCADE`, so never point it at real data (Neon included). Frontend: `npx tsc --noEmit`, `npx eslint .`, `npm run test:tz`, `npm run build`.
+Unit tests run anywhere. API tests use a fake Redis, fake object storage and a migrated Postgres in `TEST_DATABASE_URL`; without it they are skipped. They disable `.env` loading and truncate `users, consultations CASCADE`, so never point it at real data (Neon included). Frontend: `npx tsc --noEmit`, `npm run lint`, `npm run test:ai`, `npm run test:tz`, `npm run test:cache`, `npm run build`, `bash scripts/check-no-internal-urls.sh`.
 
 ## Deploy
 
-**Backend (Render).** Create a Blueprint from `backend/render.yaml` (web service, Singapore, Starter, root directory `backend`, health check `/health`). Every variable except `PYTHON_VERSION` is `sync: false`: enter it in the Render dashboard. Add the custom domain `api.nyay.link`. `/health` touches no database, Redis or storage, so a database outage does not restart the service.
+**Backend (Render).** Create a Blueprint from `backend/render.yaml` (web service, Singapore, Starter, root directory `backend`, health check `/health`). Credentials use `sync: false`: enter them in the Render dashboard. Non-secret model/feature defaults are in the blueprint. Keep the Sarvam training opt-out gate false until an owner verifies the organisation setting. Add the custom domain `api.nyay.link`. `/health` touches no database, Redis or storage, so a database outage does not restart the service.
 
 **Frontend (Vercel).** Set the Vercel variables below and deploy the `main` branch.
 
@@ -105,6 +154,14 @@ Render (backend). Secrets are marked (s).
 | `OTP_DEMO_MODE` | `false`, or `true` with a secret `OTP_DEMO_CODE` until real SMS exists |
 | `OTP_DEMO_CODE` (s) | only when demo mode is on; not `123456` |
 | `PYTHON_VERSION` | `3.13.5` (already in `render.yaml`) |
+| `GROQ_API_KEY` (s) | chat and Whisper; missing key skips Groq |
+| `GROQ_LLM_MODELS` | `openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b`, in fallback order |
+| `GROQ_STT_MODEL` | `whisper-large-v3` |
+| `SARVAM_API_KEY` (s) | STT/TTS and optional chat; missing key skips Sarvam |
+| `SARVAM_STT_ENABLED`, `SARVAM_TTS_ENABLED`, `SARVAM_LLM_ENABLED` | `true`, `true`, `false` respectively |
+| `SARVAM_TRAINING_OPT_OUT_CONFIRMED` | `false` until Organisation > General > Model training is off; separately review Workspace > Data retention for Sarvam API; all citizen Sarvam calls are gated on this |
+| `SARVAM_STT_MODEL`, `SARVAM_TTS_MODEL`, `SARVAM_LLM_MODEL` | `saaras:v4`, `bulbul:v3`, `sarvam-105b` (or `sarvam-105b-conversations`) |
+| `AI_REPLY_TOKENS`, `AI_CONTEXT_CHARS` | `2048`, `16000`; bounded output and conservative UTF-8 byte context budget |
 
 Vercel (frontend). `NEXT_PUBLIC_*` values reach the browser only where the code reads them literally (`process.env.NEXT_PUBLIC_API_BASE_URL`); never read them as `process.env[name]` or by destructuring `process.env`.
 
@@ -114,9 +171,6 @@ Vercel (frontend). `NEXT_PUBLIC_*` values reach the browser only where the code 
 | `NEXT_PUBLIC_USE_MOCKS` | `false` (anything other than `true` uses the real API) |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | same Google client id as `GOOGLE_OAUTH_CLIENT_ID` |
 | `INTERNAL_API_SECRET` (s) | the same value as on Render. Server-side only: never give it a `NEXT_PUBLIC_` prefix. Without it the site still works, but all visitors share one rate-limit bucket |
-| `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | AI providers (any left empty is skipped) |
-| `SARVAM_API_KEY`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | speech providers |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | optional, for the AI routes' cooldowns |
 
 GitHub Actions secrets (repository settings).
 

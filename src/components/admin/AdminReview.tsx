@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { LogOut } from 'lucide-react';
+import Link from 'next/link';
 import { api, ApiError, type AdminAdvocate } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import { practiceAreaLabel } from '@/lib/constants/practice-areas';
@@ -37,6 +38,7 @@ export function AdminReview() {
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-4">
           <span className="font-display text-h3 font-medium">NyayLink · Admin</span>
+          <Link href="/admin/ai-status" className="text-small text-bronze-deep underline underline-offset-4">AI provider status</Link>
           <button
             type="button"
             onClick={signOut}

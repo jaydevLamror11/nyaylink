@@ -6,334 +6,196 @@ import { LanguageInfo } from '@/lib/languages';
 import { AskI18nStrings } from '@/lib/i18n/ask';
 import { Notice } from '@/components/primitives/Notice';
 import { buttonClass } from '@/components/primitives/styles';
+import { aiApi } from '@/lib/api/ai';
+import { toMonoWav } from '@/lib/ai/audio';
 
+interface Recognition {
+  lang: string; continuous: boolean; interimResults: boolean;
+  onresult: ((event: { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+  start(): void; stop(): void;
+}
 interface VoiceInputProps {
-  language: LanguageInfo;
-  i18n: AskI18nStrings;
-  onTranscriptComplete: (transcript: string) => void;
-  autoStart?: boolean;
+  language: LanguageInfo; i18n: AskI18nStrings;
+  onTranscriptComplete: (transcript: string) => void; autoStart?: boolean;
 }
 
-export function VoiceInput({
-  language,
-  i18n,
-  onTranscriptComplete,
-  autoStart = false,
-}: VoiceInputProps) {
+export function VoiceInput({ language, i18n, onTranscriptComplete, autoStart = false }: VoiceInputProps) {
   const t = useT();
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState('');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [volumeLevel, setVolumeLevel] = useState(0); // 0 to 1
+  const [volumeLevel, setVolumeLevel] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const isRecordingRef = useRef(false);
-  const recognitionRef = useRef<any>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const animFrameRef = useRef<number | null>(null);
-  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const accumulatedTranscriptRef = useRef<string>('');
+  const recognitionRef = useRef<Recognition | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const usingWebSpeechRef = useRef(false);
+  const contextRef = useRef<AudioContext | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const frameRef = useRef<number | null>(null);
+  const transcriptRef = useRef('');
+  const chunksRef = useRef<Blob[]>([]);
+  const recordingRef = useRef(false);
+  const mountedRef = useRef(true);
+  const startingRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
 
-  // Maximum recording time: 5 minutes (300 seconds)
-  const MAX_RECORDING_SECONDS = 300;
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      stopAllMedia();
-    };
-  }, []);
-
-  const stopAllMedia = useCallback(() => {
-    isRecordingRef.current = false;
-    setIsRecording(false);
-
-    if (timerIntervalRef.current) {
-      clearInterval(timerIntervalRef.current);
-      timerIntervalRef.current = null;
-    }
-
-    if (animFrameRef.current) {
-      cancelAnimationFrame(animFrameRef.current);
-      animFrameRef.current = null;
-    }
-
+  const cleanup = useCallback(() => {
+    recordingRef.current = false;
+    if (timerRef.current) clearInterval(timerRef.current);
+    if (frameRef.current) cancelAnimationFrame(frameRef.current);
     if (recognitionRef.current) {
-      try {
-        recognitionRef.current.onend = null;
-        recognitionRef.current.onerror = null;
-        recognitionRef.current.stop();
-      } catch {
-        // ignore
-      }
+      recognitionRef.current.onend = null;
+      recognitionRef.current.onresult = null;
+      recognitionRef.current.onerror = null;
+      try { recognitionRef.current.stop(); } catch { /* already stopped */ }
       recognitionRef.current = null;
     }
-
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      try {
-        mediaRecorderRef.current.stop();
-      } catch {
-        // ignore
-      }
-      mediaRecorderRef.current = null;
-    }
-
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-
-    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
-      try {
-        audioContextRef.current.close();
-      } catch {
-        // ignore
-      }
-      audioContextRef.current = null;
-    }
-
-    setVolumeLevel(0);
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    void contextRef.current?.close().catch(() => undefined);
+    contextRef.current = null;
   }, []);
 
-  // Web Audio volume visualizer
-  const setupAudioMeter = (stream: MediaStream) => {
-    try {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-      if (!AudioCtx) return;
-
-      const audioCtx = new AudioCtx();
-      audioContextRef.current = audioCtx;
-      const source = audioCtx.createMediaStreamSource(stream);
-      const analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 256;
-      source.connect(analyser);
-      analyserRef.current = analyser;
-
-      const dataArray = new Uint8Array(analyser.frequencyBinCount);
-
-      const updateVolume = () => {
-        if (!isRecordingRef.current) return;
-        analyser.getByteFrequencyData(dataArray);
-        let sum = 0;
-        for (let i = 0; i < dataArray.length; i++) {
-          sum += dataArray[i];
-        }
-        const avg = sum / dataArray.length;
-        // Normalize between 0 and 1
-        const normalized = Math.min(1, avg / 90);
-        setVolumeLevel(normalized);
-        animFrameRef.current = requestAnimationFrame(updateVolume);
-      };
-
-      updateVolume();
-    } catch (err) {
-      console.warn('AudioContext volume meter could not be started:', err);
-    }
-  };
-
-  // Fallback: Send audio chunk to server STT endpoint
-  const sendChunkToSTT = async (chunkBlob: Blob): Promise<string> => {
-    if (chunkBlob.size === 0) return '';
-    try {
-      const formData = new FormData();
-      formData.append('file', chunkBlob, 'audio.webm');
-      formData.append('language', language.code);
-
-      const res = await fetch('/api/stt', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!res.ok) {
-        console.warn('Server STT chunk transcription returned status', res.status);
-        return '';
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      abortRef.current?.abort();
+      const recorder = recorderRef.current;
+      if (recorder) {
+        recorder.onstop = null;
+        recorder.ondataavailable = null;
+        if (recorder.state !== 'inactive') recorder.stop();
       }
+      chunksRef.current = [];
+      cleanup();
+    };
+  }, [cleanup]);
 
-      const data = await res.json();
-      return data.text || '';
-    } catch (err) {
-      console.warn('Server STT chunk transcription error:', err);
-      return '';
+  const handleStopRecording = async () => {
+    if (!recordingRef.current) return;
+    recordingRef.current = false;
+    setIsRecording(false);
+    setIsProcessing(true);
+    // Stopping recognition cannot prevent the recorder's final dataavailable event.
+    const recorder = recorderRef.current;
+    let audio: Blob | null = null;
+    if (recorder && recorder.state !== 'inactive') {
+      audio = await new Promise<Blob>((resolve) => {
+        recorder.onstop = () => resolve(new Blob(chunksRef.current, { type: recorder.mimeType }));
+        recorder.stop();
+      });
     }
+    const browserTranscript = transcriptRef.current;
+    cleanup();
+    setVolumeLevel(0);
+    let transcript = browserTranscript;
+    try {
+      if (audio?.size) {
+        const wav = await toMonoWav(audio);
+        if (!mountedRef.current) return;
+        const controller = new AbortController();
+        abortRef.current = controller;
+        transcript = await aiApi.stt(wav, language.code, controller.signal) || browserTranscript;
+      }
+    } catch { /* Both server providers failed: keep the browser transcript for review. */ }
+    finally { chunksRef.current = []; recorderRef.current = null; }
+    if (!mountedRef.current) return;
+    setIsProcessing(false);
+    if (transcript.trim()) onTranscriptComplete(transcript.trim().slice(0, 4000));
+    else setErrorMessage('No speech detected. Please speak clearly or write your question below.');
   };
 
   const startRecording = async () => {
+    if (recordingRef.current || startingRef.current) return;
+    startingRef.current = true;
     setErrorMessage(null);
     setLiveTranscript('');
-    accumulatedTranscriptRef.current = '';
     setElapsedSeconds(0);
-
-    let stream: MediaStream;
+    transcriptRef.current = '';
+    chunksRef.current = [];
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          sampleRate: 16000,
-        },
-      });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: {
+        channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true,
+      } });
+      if (!mountedRef.current) { stream.getTracks().forEach((track) => track.stop()); return; }
       streamRef.current = stream;
-    } catch (err: any) {
-      console.error('Microphone permission denied or unavailable:', err);
-      setErrorMessage(
-        'Microphone access was denied. Please allow microphone permissions in your browser or type your query below.'
-      );
-      return;
-    }
-
-    isRecordingRef.current = true;
-    setIsRecording(true);
-    setupAudioMeter(stream);
-
-    // Start 5-minute timer
-    let count = 0;
-    timerIntervalRef.current = setInterval(() => {
-      count++;
-      setElapsedSeconds(count);
-      if (count >= MAX_RECORDING_SECONDS) {
-        // Cap reached
-        handleStopRecording();
+      recordingRef.current = true;
+      setIsRecording(true);
+      // Record one whole Opus clip alongside Web Speech, never upload partial container fragments.
+      if (typeof MediaRecorder !== 'undefined') {
+        const mime = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4']
+          .find((type) => MediaRecorder.isTypeSupported(type));
+        const recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 16000 });
+        recorderRef.current = recorder;
+        recorder.ondataavailable = (event) => { if (event.data.size) chunksRef.current.push(event.data); };
+        recorder.start();
       }
-    }, 1000);
-
-    // Check for Web Speech API support
-    const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-
-    if (SpeechRecognition) {
-      usingWebSpeechRef.current = true;
-      try {
-        const recognition = new SpeechRecognition();
-        recognitionRef.current = recognition;
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.lang = language.code;
-
-        let finalSegments = '';
-
-        recognition.onresult = (event: any) => {
-          let interimText = '';
-          for (let i = event.resultIndex; i < event.results.length; ++i) {
-            const piece = event.results[i][0].transcript;
-            if (event.results[i].isFinal) {
-              finalSegments += piece + ' ';
-              accumulatedTranscriptRef.current = finalSegments.trim();
-            } else {
-              interimText += piece;
-            }
-          }
-          const combined = (finalSegments + ' ' + interimText).trim();
-          setLiveTranscript(combined);
-        };
-
-        recognition.onerror = (event: any) => {
-          console.warn('[Web Speech API error]', event.error);
-          if (event.error === 'not-allowed') {
-            setErrorMessage('Microphone access not allowed.');
-            stopAllMedia();
-          }
-        };
-
-        recognition.onend = () => {
-          // If still marked as recording, restart recognition (handles browser timeout)
-          if (isRecordingRef.current) {
-            try {
-              recognition.start();
-            } catch {
-              // Ignore restart error
-            }
-          }
-        };
-
-        recognition.start();
-        return;
-      } catch (err) {
-        console.warn('Web Speech API failed to initialize, falling back to MediaRecorder:', err);
+      const speechWindow = window as typeof window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+      const Speech = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+      if (Speech) {
+        try {
+          const recognition = new Speech();
+          recognitionRef.current = recognition;
+          recognition.lang = language.code;
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          let finalText = '';
+          recognition.onresult = (event) => {
+            let partial = '';
+            // A result list contains all current results; rebuild it rather than duplicating final segments.
+            for (let i = 0; i < event.results.length; i++) partial += event.results[i][0].transcript + ' ';
+            transcriptRef.current = (finalText + partial).trim();
+            setLiveTranscript(transcriptRef.current);
+          };
+          recognition.onend = () => {
+            finalText = transcriptRef.current + ' ';
+            if (recordingRef.current) { try { recognition.start(); } catch { /* use the recording */ } }
+          };
+          recognition.onerror = () => undefined;
+          recognition.start();
+        } catch { /* The recording remains available without browser speech recognition. */ }
       }
-    }
-
-    // Fallback: MediaRecorder at 16kHz with 8-second chunk slicing
-    usingWebSpeechRef.current = false;
-    try {
-      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-        ? 'audio/webm;codecs=opus'
-        : MediaRecorder.isTypeSupported('audio/mp4')
-        ? 'audio/mp4'
-        : 'audio/webm';
-
-      const mediaRecorder = new MediaRecorder(stream, { mimeType });
-      mediaRecorderRef.current = mediaRecorder;
-
-      const audioChunks: Blob[] = [];
-
-      mediaRecorder.ondataavailable = async (e) => {
-        if (e.data && e.data.size > 0) {
-          audioChunks.push(e.data);
-          // Send 8-second slice to server
-          const text = await sendChunkToSTT(e.data);
-          if (text) {
-            accumulatedTranscriptRef.current = (
-              accumulatedTranscriptRef.current + ' ' + text
-            ).trim();
-            setLiveTranscript(accumulatedTranscriptRef.current);
-          }
-        }
+      if (!recorderRef.current && !recognitionRef.current) throw new Error('Recording unavailable');
+      const context = new AudioContext();
+      contextRef.current = context;
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 256;
+      context.createMediaStreamSource(stream).connect(analyser);
+      const levels = new Uint8Array(analyser.frequencyBinCount);
+      const meter = () => {
+        if (!recordingRef.current) return;
+        analyser.getByteFrequencyData(levels);
+        setVolumeLevel(Math.min(1, levels.reduce((sum, level) => sum + level, 0) / levels.length / 90));
+        frameRef.current = requestAnimationFrame(meter);
       };
-
-      // Slice every 8000ms
-      mediaRecorder.start(8000);
-    } catch (err) {
-      console.error('MediaRecorder fallback setup failed:', err);
-      setErrorMessage('Unable to record audio on this browser. Please type your query.');
-      stopAllMedia();
-    }
+      meter();
+      const started = Date.now();
+      timerRef.current = setInterval(() => {
+        const seconds = Math.floor((Date.now() - started) / 1000);
+        setElapsedSeconds(Math.min(60, seconds));
+        if (seconds >= 60) void handleStopRecording();
+      }, 200);
+    } catch {
+      cleanup();
+      setIsRecording(false);
+      setErrorMessage('Microphone access was denied. Please allow microphone permissions in your browser or type your query below.');
+    } finally { startingRef.current = false; }
   };
 
-  const handleStopRecording = async () => {
-    setIsProcessing(true);
-    const finalAccumulated = accumulatedTranscriptRef.current || liveTranscript;
-
-    // If using MediaRecorder fallback, finalize recording and gather any remaining audio
-    if (!usingWebSpeechRef.current && mediaRecorderRef.current && streamRef.current) {
-      try {
-        const recorder = mediaRecorderRef.current;
-        if (recorder.state !== 'inactive') {
-          recorder.stop();
-        }
-      } catch {
-        // ignore
-      }
-    }
-
-    stopAllMedia();
-    setIsProcessing(false);
-
-    // Hand off transcript to parent Review view
-    if (finalAccumulated.trim()) {
-      onTranscriptComplete(finalAccumulated.trim());
-    } else {
-      setErrorMessage('No speech detected. Please speak clearly or write your question below.');
-    }
-  };
-
-  // Auto start if ?voice=1 parameter is present
+  const startedAutomatically = useRef(false);
   useEffect(() => {
-    if (autoStart && !isRecording) {
-      startRecording();
+    if (autoStart && !startedAutomatically.current) {
+      startedAutomatically.current = true;
+      void startRecording();
     }
+    // Automatic start happens once per mount; subsequent recordings require a user gesture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoStart]);
-
-  // Format time mm:ss
-  const formatTime = (secs: number) => {
-    const mins = Math.floor(secs / 60);
-    const rem = secs % 60;
-    return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
-  };
+  const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
   return (
     <div className="w-full flex flex-col items-center text-center">
@@ -407,7 +269,7 @@ export function VoiceInput({
               <span className="w-2.5 h-2.5 rounded-full bg-danger animate-ping inline-block" />
               <span className="font-medium tracking-wide">{i18n.listening}</span>
               <span className="text-muted font-mono text-xs">
-                {formatTime(elapsedSeconds)} / 5:00
+                {formatTime(elapsedSeconds)} / 1:00
               </span>
             </div>
 

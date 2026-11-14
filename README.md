@@ -1,102 +1,53 @@
 # NyayLink (न्यायलिंक) — India's Legal Access Platform
 
-NyayLink is an Indian legal-access platform providing voice-first, multilingual legal pre-consultation and advocate matching. Designed with a calm, dignified institutional aesthetic that honors the integrity of Indian jurisprudence.
+NyayLink helps people in India describe a legal problem, receive plain-language general information, and find a relevant verified advocate. It provides general information, not legal advice, and does not endorse advocates.
 
-## AI Providers & Voice Consultation Architecture
+## AI intake architecture
 
-NyayLink's pre-consultation feature (`/ask`) is designed with resilient multi-tier fallback architecture, Indian PII privacy redaction, and support for 12 official Indian languages.
+The `/ask` interface calls FastAPI through `src/lib/api/ai.ts`. Provider keys live only in `backend/.env` or the backend deployment environment. The former Next.js `/api/chat`, `/api/stt` and `/api/tts` routes have been removed.
 
-### 1. Supported Languages
-- **en-IN** — English (India)
-- **hi-IN** — हिंदी (Hindi, default)
-- **bn-IN** — বাংলা (Bengali)
-- **ta-IN** — தமிழ் (Tamil)
-- **te-IN** — తెలుగు (Telugu)
-- **mr-IN** — मराठी (Marathi)
-- **gu-IN** — ગુજરાતી (Gujarati)
-- **kn-IN** — ಕನ್ನಡ (Kannada)
-- **ml-IN** — മലയാളം (Malayalam)
-- **pa-IN** — ਪੰਜਾਬੀ (Punjabi)
-- **or-IN** — ଓଡ଼ିଆ (Odia)
-- **ur-IN** — اردو (Urdu, RTL layout)
-
-### 2. Provider Routing & Automatic Failover
-
-All external API keys are strictly server-side and never exposed to the client. Any provider whose API key is missing is silently skipped.
-
-```
-Citizen Speech Input
-    │
-    ├── Browser Web Speech API (Primary low-latency STT)
-    │      └── Fallback: MediaRecorder 8s audio slices -> POST /api/stt
-    │             ├── Tier 1: Groq Whisper-large-v3
-    │             └── Tier 2: Sarvam AI Saaras:v3
-    │
-Intake Transcript Review ("Check what we heard")
-    │
-    ▼ POST /api/chat (SSE Stream)
-    ├── Indian PII Redaction (Applied if provider trains on data: Aadhaar, PAN, phone, etc.)
-    ├── Tier 1: Groq (openai/gpt-oss-120b)
-    ├── Tier 2: Cerebras (gpt-oss-120b, 8K context token window management)
-    ├── Tier 3: Google Gemini (gemini-2.0-flash)
-    └── Tier 4: OpenRouter (Free tier models array)
-    │
-Assistant Response & Plain-Language Intake Assessment
-    │
-    ▼ POST /api/tts (Sentence-by-sentence prefetching queue)
-    ├── Tier 1: Azure Speech Neural TTS (Dynamic region voice discovery)
-    ├── Tier 2: Sarvam AI Bulbul:v3 (Native Indic voices)
-    └── Tier 3: Browser SpeechSynthesis (HTTP 204 fallback)
+```mermaid
+flowchart LR
+  A[Voice + live browser transcript] --> B[One recording on Stop]
+  B --> C[FastAPI STT]
+  C --> D[Review and edit transcript]
+  D --> E[FastAPI chat SSE]
+  E --> F[Visible reply + validated intake]
+  F --> G[Relevant advocate directory]
+  F --> H[Listen: sentence TTS or browser speech]
 ```
 
-#### Cooldown & Quota Management
-- On HTTP 429, 5xx, network error, or timeout (STT: 20s, LLM: 25s, TTS: 15s), the failing provider enters a cooldown state.
-- Cooldown starts at 60 seconds and doubles up to 15 minutes, or adopts the `Retry-After` header value.
-- Automatic 90% proactive quota cutoff prevents hard billing or account freezes.
-- Distributed persistence via Upstash Redis with automatic in-memory fallback.
+- Chat: ordered, configurable Groq models. The evaluation-backed default is `openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b`. An optional Sarvam chat adapter is disabled by default.
+- STT: Sarvam `saaras:v4` → Groq `whisper-large-v3` → the browser transcript if both fail. Chrome Web Speech runs alongside one MediaRecorder clip. Before a single upload, the browser converts that clip to mono 16 kHz PCM WAV so the API can validate real duration and size. No partial-container uploads and no stored audio.
+- TTS: Sarvam `bulbul:v3` → HTTP 204 and browser speechSynthesis. Only Listen starts playback; the next sentence is prefetched once. Models are configurable.
+- Failover: Retry-After or 60-second exponential cooldowns up to 15 minutes, stored in Upstash. Sarvam credit exhaustion pauses every Sarvam service for 24 hours, or until an admin resets it. No cost/budget tracking.
+- Privacy: no transcript rows without default-off saving consent. Unsaved sessions use bounded process memory for one idle hour; saved chats expire after 30 days. Turning off saving deletes persisted turns. Audio is never stored. Common PII is minimised before external text inference; this is not comprehensive anonymisation.
+- Sarvam's citizen-data gate stays off until an owner confirms that **Settings → Organisation → General → Model training** is disabled. This is separate from workspace retention settings. A provider key alone does not establish a training opt-out.
+- Limits: each anonymous session and trusted client IP independently receives 20 chat, 30 STT and 40 TTS requests per hour. Input is capped at 4,000 characters. Sarvam receives at most 600 STT seconds and 20 TTS sentences per anonymous session per IST day, then fallbacks are used.
+- `/admin/ai-status` requires a signed-in admin whose email remains allow-listed, including in development. It shows models, availability, cooldowns, today's counts, the Sarvam exhaustion flag and an authorised reset control.
 
-### 3. PII Redaction
-Before any user messages are forwarded to models that train on inputs (e.g., Gemini, OpenRouter), sensitive Indian PII is sanitized:
-- **Aadhaar Numbers**: `\b\d{4}\s?\d{4}\s?\d{4}\b` -> `[AADHAAR_REDACTED]`
-- **Permanent Account Numbers (PAN)**: `\b[A-Z]{5}[0-9]{4}[A-Z]{1}\b` -> `[PAN_REDACTED]`
-- **Phone Numbers**: Indian mobile numbers (+91 / 0 / 10-digit) -> `[PHONE_REDACTED]`
-- **Email Addresses** -> `[EMAIL_REDACTED]`
-- **Vehicle Registration Numbers**: `[VEHICLE_REDACTED]`
+Supported intake languages: English, हिंदी, বাংলা, தமிழ், తెలుగు, मराठी, ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, ଓଡ଼ିଆ and اردو (RTL). The selected locale is preserved through intake and matching.
 
-### 4. Abuse & Rate Limits
-- `/api/chat`: 20 messages per IP/session per hour
-- `/api/stt`: 30 audio chunks per hour
-- `/api/tts`: 40 sentences per hour
-- Maximum input size: 4,000 characters
+## Local setup
 
-### 5. Dev-Only Monitoring Dashboard
-Access the real-time AI provider status dashboard at:
-`http://localhost:3000/admin/ai-status`
-Shows configuration state, active/cooling status, daily requests, and quota limits for every AI provider.
+Install the locked frontend dependencies with `npm ci`. Copy `.env.example` to `.env.local` only if it does not already exist. Set the API URL to `http://localhost:8000`, mocks to `false`, and the Google client ID. `INTERNAL_API_SECRET` must match the backend and must never be public. All AI credentials and Redis settings now belong in the backend.
 
----
+Follow [backend setup](backend/README.md) for Python 3.13, a throwaway local PostgreSQL cluster, migrations and the complete environment list. Never run tests against Neon. The DEV Neon branch may be used for one final smoke test only; this implementation used local Postgres throughout.
 
-## Getting Started
+Run uvicorn from `backend/` on port 8000, overriding **both** database URLs to the throwaway local database. Run the frontend in a separate terminal:
 
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+```bash
+npm run dev -- --port 3000
+```
 
-2. **Configure environment variables**:
-   Copy `.env.example` to `.env.local`:
-   ```bash
-   cp .env.example .env.local
-   ```
-   Add any available API keys. Missing keys will be automatically bypassed.
+Open [the intake desk](http://localhost:3000/ask), or [AI status](http://localhost:3000/admin/ai-status) after admin sign-in. See [AGENTS.md](AGENTS.md) for product rules and the REST/SSE contract.
 
-3. **Run the development server**:
-   ```bash
-   npm run dev
-   ```
+## Verification and review
 
-4. **Open the platform**:
-   - Landing page: [http://localhost:3000](http://localhost:3000)
-   - Legal Intake Desk: [http://localhost:3000/ask](http://localhost:3000/ask)
-   - Voice Consultation (Hindi direct): [http://localhost:3000/ask?lang=hi&voice=1](http://localhost:3000/ask?lang=hi&voice=1)
-   - AI Health Monitor: [http://localhost:3000/admin/ai-status](http://localhost:3000/admin/ai-status)
+- [Verification report](docs/ai-stage-3-verification.md)
+- [12-question, three-model evaluation](docs/llm-eval.md)
+- [Hindi/Hinglish speech comparison](docs/speech-eval.md)
+- [Privacy Policy draft for owner review](docs/privacy-ai-draft.md) — not published
+- [Remaining lint warnings](docs/LINT-TODO.md)
+
+Checks: `npx tsc --noEmit`, `npm run lint`, `npm run test:ai`, `npm run test:tz`, `npm run test:cache`, `npm run build`, `bash scripts/check-no-internal-urls.sh`, and the backend pytest suite against disposable local Postgres. Fake providers are used in automated tests; evaluation scripts separately contact real APIs with synthetic inputs. Valid JSON does not establish legal accuracy: the evaluation report records language and legal wording defects that require review before a broader rollout.

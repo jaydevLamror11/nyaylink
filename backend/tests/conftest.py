@@ -8,7 +8,7 @@ from sqlalchemy import text
 
 from app.api.deps import audio_store_dep, now_dep, redis_dep, store_dep
 from app.core import db as dbmod
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.db import get_session, make_engine
 from app.core.storage import ObjectStore
 from app.main import create_app
@@ -42,6 +42,10 @@ class FakeRedis:
         self.store[key] = str(int(self.store.get(key, "0")) + 1)
         return int(self.store[key])
 
+    async def incrby(self, key, amount):
+        self.store[key] = str(int(self.store.get(key, "0")) + amount)
+        return int(self.store[key])
+
     async def expire(self, key, seconds):
         self.ttl[key] = seconds
         return 1
@@ -49,11 +53,14 @@ class FakeRedis:
 
 @pytest.fixture(autouse=True)
 def env(monkeypatch):
+    # Never load local credentials, even when pytest runs from backend/ beside a real .env.
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
     for k, v in {
         "ENVIRONMENT": "development", "JWT_SECRET": "test-secret-test-secret-test-secret-123",
         "OTP_DEMO_MODE": "true", "OTP_DEMO_CODE": "123456", "FRONTEND_ORIGIN": "http://localhost:3000",
         "ADMIN_EMAILS": "boss@example.com", "GOOGLE_OAUTH_CLIENT_ID": "",
         "FILE_ENCRYPTION_KEY": "test-file-encryption-key-not-a-real-secret", "CLEANUP_SECRET": "test-cleanup-secret",
+        "GROQ_API_KEY": "", "SARVAM_API_KEY": "", "UPSTASH_REDIS_REST_URL": "", "UPSTASH_REDIS_REST_TOKEN": "",
     }.items():
         monkeypatch.setenv(k, v)
     monkeypatch.delenv("COOKIE_DOMAIN", raising=False)
@@ -97,7 +104,7 @@ async def app(fake_redis, fake_s3, fake_audio):
     application.state.sessionmaker = sessionmaker
     yield application
     async with engine.begin() as conn:
-        await conn.execute(text("TRUNCATE users CASCADE"))
+        await conn.execute(text("TRUNCATE users, consultations CASCADE"))
     await engine.dispose()
 
 

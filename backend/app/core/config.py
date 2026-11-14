@@ -62,6 +62,20 @@ class Settings(BaseSettings):
     cleanup_secret: str | None = None
     # Shared with the Next.js server (never a NEXT_PUBLIC_ variable). Requests that carry it may name the real visitor in X-Client-IP.
     internal_api_secret: str | None = None
+    groq_api_key: str | None = None
+    groq_llm_models: str = "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b"
+    groq_stt_model: str = "whisper-large-v3"
+    sarvam_api_key: str | None = None
+    sarvam_stt_enabled: bool = True
+    sarvam_tts_enabled: bool = True
+    sarvam_llm_enabled: bool = False
+    # An API key alone does not establish that workspace training is disabled.
+    sarvam_training_opt_out_confirmed: bool = False
+    sarvam_stt_model: str = "saaras:v4"
+    sarvam_tts_model: str = "bulbul:v3"
+    sarvam_llm_model: str = "sarvam-105b"
+    ai_reply_tokens: int = Field(default=2048, ge=512, le=4096)
+    ai_context_chars: int = Field(default=16000, ge=4000, le=24000)
     admin_emails: str = ""
 
     google_oauth_client_id: str | None = None

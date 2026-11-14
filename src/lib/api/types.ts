@@ -216,6 +216,7 @@ export interface BookingInput {
   /** Must be true. */
   consentContact: true;
   consentShareSummary?: boolean;
+  consultationId?: string;
   intake?: Record<string, unknown>;
 }
 

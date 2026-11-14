@@ -1,5 +1,12 @@
 /** Server error messages (lib/i18n/errors.ts) and match-reason chips (lib/i18n/reasons.ts). */
 export const ERRORS_HI: Record<string, string> = {
+  'AI guidance is temporarily unavailable. Please try again or find an advocate.': 'AI जानकारी अभी उपलब्ध नहीं है। कृपया फिर कोशिश करें या अधिवक्ता खोजें।',
+  'Please wait for the current reply.': 'कृपया मौजूदा जवाब पूरा होने तक प्रतीक्षा करें।',
+  'Please record again or type your question.': 'कृपया फिर से रिकॉर्ड करें या अपना प्रश्न लिखें।',
+  'Record at most 60 seconds.': 'अधिकतम 60 सेकंड रिकॉर्ड करें।',
+  'Saved AI conversations': 'सेव की गई AI बातचीत',
+  'Saved conversations could not be loaded.': 'सेव की गई बातचीत लोड नहीं हो सकी।',
+  'Delete conversation': 'बातचीत मिटाएँ',
   'Please sign in to continue.': 'जारी रखने के लिए कृपया साइन इन करें।',
   "This account can't do that.": 'यह खाता ऐसा नहीं कर सकता।',
   'We could not find that.': 'यह नहीं मिला।',

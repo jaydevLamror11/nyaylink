@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Briefcase, Check, Circle } from 'lucide-react';
-import { api, type ClientBooking, type VaultDocument } from '@/lib/api';
+import { api, USE_MOCKS, type ClientBooking, type VaultDocument } from '@/lib/api';
+import { aiApi, type SavedConversation } from '@/lib/api/ai';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
 import { istDateTime } from '@/lib/booking/ist';
 import { useLocale, useT } from '@/lib/i18n/locale';
@@ -20,9 +21,12 @@ export function MyCases() {
   const [bookings, setBookings] = useState<ClientBooking[] | null>(null);
   const [docs, setDocs] = useState<VaultDocument[]>([]);
   const [failed, setFailed] = useState(false);
+  const [savedChats, setSavedChats] = useState<SavedConversation[]>([]);
+  const [savedFailed, setSavedFailed] = useState(false);
 
   const load = useCallback(() => {
     setFailed(false);
+    if (!USE_MOCKS) aiApi.listSaved().then((chats) => { setSavedChats(chats); setSavedFailed(false); }).catch(() => setSavedFailed(true));
     Promise.all([api.listMyBookings(), api.listDocuments().catch(() => [] as VaultDocument[])])
       .then(([b, d]) => {
         setBookings(b);
@@ -37,6 +41,17 @@ export function MyCases() {
   return (
     <section id="my-cases" className="mt-6 scroll-mt-24" aria-labelledby="cases-h">
       <h2 id="cases-h" className="mb-4 font-display text-h3 font-medium">{t('My cases')}</h2>
+      {savedFailed && <Notice tone="warning" className="mb-4">{t.opt('Saved conversations could not be loaded.')} <button type="button" className="underline" onClick={load}>{t('Try again')}</button></Notice>}
+      {savedChats.length > 0 && <div className="mb-6 space-y-3">
+        <h3 className="font-display text-lead">{t.opt('Saved AI conversations')}</h3>
+        {savedChats.map((chat) => <article key={chat.id} className={`${panelCls} flex flex-wrap items-center justify-between gap-4 p-4`}>
+          <Link href={`/ask?lang=${encodeURIComponent(chat.language)}&consultation=${chat.id}`} className={linkCls}>{chat.summary || t('Ask a question')}</Link>
+          <button type="button" className={buttonClass({ variant: 'quiet', size: 'sm' })} onClick={async () => {
+            try { await aiApi.deleteConversation(chat.id); setSavedChats((current) => current.filter((item) => item.id !== chat.id)); }
+            catch { toast(t('Something went wrong. Please try again.')); }
+          }}>{t.opt('Delete conversation')}</button>
+        </article>)}
+      </div>}
       {failed ? (
         <Notice tone="danger" title={t('Your cases could not be loaded.')}>
           <button type="button" onClick={load} className="mt-2 underline underline-offset-4">{t('Try again')}</button>

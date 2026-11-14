@@ -54,12 +54,12 @@ Not built yet (roadmap): payments, real SMS OTP, video calls, reviews/complaints
 - File storage: Neon Object Storage (S3-compatible, path-style, per-branch endpoint). Buckets: "documents" (advocate vault) and "audio" (consultation recordings). Must stay provider-agnostic (may move to Cloudflare R2).
 - Cache / OTP / rate limits: Upstash Redis (Singapore), REST API.
 - Backups: nightly encrypted pg_dump to Backblaze B2 via GitHub Actions (30-day retention), plus a weekly copy of the (already encrypted) documents bucket under the `documents/` prefix.
-- AI pre-consultation: currently Next.js API routes (/api/chat, /api/stt, /api/tts); will move into FastAPI later.
+- AI pre-consultation: FastAPI `/ai/chat` (SSE), `/ai/stt`, `/ai/tts`, backed by `backend/app/services/ai/`. The browser uses `src/lib/api/ai.ts`; the former Next.js AI routes and provider adapters have been removed. Provider keys live only in the backend.
 - Do NOT use Replit's database, storage, auth or deployments in any form.
 
 Ownership:
 - The landing page "/" is DONE. Do not modify it except where a task explicitly says so.
-- /ask, /api/chat|stt|tts, lib/ai/, lib/privacy/, lib/languages.ts, lib/i18n/ask.ts belong to the AI intake feature. Do not modify unless a task says so.
+- /ask, backend /ai routes and services, lib/ai/, lib/languages.ts, lib/i18n/ask.ts belong to the AI intake feature. Do not modify unless a task says so. Stage 3 explicitly includes these files.
 
 ---
 
@@ -126,7 +126,7 @@ Privacy (India's DPDP Act 2023 + DPDP Rules 2025):
   2. Optional, `consentShareSummary`: "Also share my case summary from NyayLink AI." It is ticked by default only when an intake exists. The intake is stored on the lead only when this is true.
 - Every booking creates a lead (the request the advocate accepts or declines). A lead without a shared summary has no category, urgency, language or summary.
 - Advocates see only the case summary (if shared) until they accept a lead; the citizen's name and phone are revealed only after acceptance.
-- Audio recordings are stored only with explicit consent and deleted after 30 days by our cleanup job (Neon does not enforce lifecycle rules).
+- AI intake audio is NEVER stored, including when conversation saving is enabled. The existing audio-bucket cleanup handles legacy records only. Transcripts are saved only with the explicit, default-off “Save this conversation to my case” choice; saved records have `delete_after` 30 days after initial saving. Revoking saving deletes persisted turns immediately.
 - Files are encrypted at the application level (per-file AES-256-GCM key wrapped with FILE_ENCRYPTION_KEY). Buckets are private. The browser may only PUT a new file to a short-lived presigned URL under incoming/; encrypted objects are never given out by URL, they are decrypted and streamed by the API.
 - Never log request bodies, case text, transcripts, phone numbers or emails.
 - Text sent to AI providers that may train on data is passed through PII redaction first.
@@ -225,11 +225,19 @@ Final for everything that exists. The frontend implements it in `src/lib/api/htt
 
 **Admin** (role admin) · `GET /admin/advocates?status=` · `POST /admin/advocates/{id}/verify` · `POST /admin/advocates/{id}/reject {reason}` (reason required) → AdminAdvocate (name, email, phone, city, barCouncil, enrollmentNumber, enrollmentYear, practiceAreas, languages, verificationStatus, rejectionReason?).
 
-**AI consultations: planned (501)** (all routes under `/consultations` answer 501 `not_implemented` today; intended shape)
-- `POST /consultations {language, consentStoreAudio?}` → `{id}` (signed in or an anonymous session id; transcripts are deleted after `deleteAfter` unless saved).
-- `POST /consultations/{id}/turns {text}` → `{reply, intake?}`; `GET /consultations/{id}` → `{id, language, turns, intake?}`.
-- `POST /consultations/{id}/handoff` → the intake summary used by `/discover?rank=true` and `POST /bookings`.
-- `DELETE /consultations/{id}` → 204 (removes turns and any stored audio).
+**AI intake** (implemented in FastAPI; direct credentialed browser requests through `lib/api/ai.ts`)
+- `GET /ai/availability` → `{chat, voice}` and an httpOnly `anonymous_session` session cookie. The cookie is signed with JWT_SECRET, Secure outside local development, SameSite=Lax. Never expose it to JavaScript.
+- `POST /ai/chat {language, message, consultationId?, saveConversation?: false}` → SSE events `meta {consultationId}`, `token {text}`, `intake {intake: IntakeSchema|null}`, `done {consultationId, saved, deleteAfter}`. A stream failure produces `error {code, message}`. Only visible reply tokens stream; `<<<INTAKE>>>` and JSON are withheld. Invalid intake gets one extraction retry using the identical system prompt. The browser sends only the newest message; the server supplies the last six history messages, capped by AI_CONTEXT_CHARS (also enforced as UTF-8 bytes for conservative context sizing).
+- `POST /ai/stt?language=<BCP47>`: one raw `audio/wav` body, mono PCM16 at 16 kHz, actual duration 0.1–60 s, at most 1,924,096 bytes. The browser records one Opus clip alongside Web Speech, converts it locally to this canonical WAV, then sends it once after Stop. No multipart disk spooling or stored audio. Sarvam STT → Groq Whisper (explicit language) → browser transcript on failure; review/edit is mandatory before chat.
+- `POST /ai/tts {language, text}`: one sentence, 1–300 characters → `audio/wav`, or 204 for browser speechSynthesis. Only a Listen click starts playback, one sentence ahead is prefetched.
+- `GET /ai/consultations` (client) → up to 50 owned, unexpired saved summaries. `GET /ai/consultations/{id}` → owned turns/intake/saving status. `PATCH /ai/consultations/{id}/consent {saveConversation}` saves or immediately revokes persistence. `DELETE /ai/consultations/{id}` deletes the saved record and in-memory copy. Foreign/expired consultations return 404.
+- Unsaved content is bounded process memory only, expires after one idle hour (swept every minute), and is lost on restart. Deploy one worker; multi-worker deployments need session affinity. No conversation text goes into Redis. Saved content uses the existing cleanup job and stays owned by its signed-in user (or the signed anonymous session until associated with a user).
+- `POST /bookings` additionally accepts `consultationId`. Only with `consentShareSummary=true` does it read the owned server intake, attach it to the lead, and link any saved consultation. Existing callers may still submit `intake`. Sharing a summary does not save the transcript.
+- `GET /admin/ai-status` (real admin role AND current email allow-list, including development) → providers/models, enabled status, cooldown seconds, today's request counts (IST), shared Sarvam-exhausted flag, training-opt-out status. `POST /admin/ai-status/reset-sarvam` clears all Sarvam cooldowns and the exhaustion flag, never the privacy gate.
+- Limits apply independently to signed anonymous session and trusted client IP: chat 20/hour, STT 30/hour, TTS 40/hour. Chat input 1–4,000 characters; reply tokens capped. Daily Sarvam reservations per anonymous session: STT 600 seconds, TTS 20 sentences. Beyond the daily cap use fallbacks. No cost/budget tracking.
+- Models live in backend configuration: ordered `GROQ_LLM_MODELS`; `SARVAM_STT_MODEL=saaras:v4`; `SARVAM_TTS_MODEL=bulbul:v3`; optional `SARVAM_LLM_MODEL=sarvam-105b`, disabled by default. Sarvam requires both its feature flag and `SARVAM_TRAINING_OPT_OUT_CONFIRMED=true` after the organisation owner disables training. Missing keys skip providers. See the evaluation reports for measured selection evidence.
+- Provider cooldowns use Retry-After or 60 s doubling to 15 min in Upstash. Sarvam credit exhaustion sets a shared 24 h cooldown. A consultation keeps its model until failure; never splice different models after output starts. Attempt logs contain provider, model, status and latency only.
+- Legacy `/consultations` URLs retain their 501 stub for compatibility; new clients use `/ai/consultations`.
 
 **Internal** · `POST /internal/cleanup` (header `X-Cleanup-Secret`, 403 without it, 503 if `CLEANUP_SECRET` is unset). Idempotent; answers counts only: `{pendingRowsDeleted, orphanObjectsDeleted, consultationsDeleted, consultationAudioDeleted, passwordResetTokensDeleted, confirmationTokensCleared}`. It removes stale `incoming/` uploads and their pending rows (older than 1 hour), orphan `incoming/` objects, consultations past `delete_after` with their audio (a consultation whose audio cannot be deleted is kept and retried), expired password-reset tokens, and the hash of expired booking confirmation tokens. Run daily by `.github/workflows/cleanup.yml`. · `GET /health` (touches no database, Redis or storage; used by Render).
 
@@ -251,7 +259,7 @@ Both implementations must satisfy the same ApiClient interface.
 - Cap retries at 3.
 - Per-advocate vault quota: 200 MB (storage_used_bytes / storage_quota_bytes).
 - Allowed vault file types: PDF, JPG, PNG, DOCX; max 10 MB. Never lossy-compress legal documents; images may be converted to WebP.
-- Audio: Opus ~16 kbps mono, one object per recording, consent required, delete_after = 30 days.
+- AI audio: record Opus ~16 kbps mono in browser memory, upload one canonical 16 kHz WAV, never create an object. Transcript saving consent never authorises audio storage.
 
 ---
 
