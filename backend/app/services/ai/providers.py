@@ -1,6 +1,7 @@
 """Thin httpx adapters. Error bodies are classified, never logged or returned to clients."""
 import base64
 import json
+import math
 import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
@@ -37,6 +38,8 @@ def check_response(response: httpx.Response, provider: str) -> None:
                 seconds = max(1, parsedate_to_datetime(retry).timestamp() - time.time())
             except (ValueError, TypeError, OverflowError):
                 pass
+    if seconds is not None and not math.isfinite(seconds):
+        seconds = None
     raise ProviderError(response.status_code, seconds, exhausted)
 
 
@@ -149,12 +152,12 @@ class HTTPProviders:
 
     async def synthesize(self, candidate: Candidate, text: str, language: str) -> bytes:
         # Bulbul v3 best-practices speaker table; Urdu is unsupported and uses browser synthesis.
-        speakers = {"hi-IN": "shubh", "en-IN": "shubh", "ta-IN": "ishita", "te-IN": "shubh",
-                    "bn-IN": "shubh", "gu-IN": "shubh", "kn-IN": "shubh", "ml-IN": "shubh",
-                    "mr-IN": "shubh", "pa-IN": "shubh", "or-IN": "shubh"}
+        speakers = {"hi-IN": "shubh", "en-IN": "ratan", "ta-IN": "ishita", "te-IN": "shubh",
+                    "bn-IN": "rehan", "gu-IN": "ratan", "kn-IN": "shubh", "ml-IN": "shubh",
+                    "mr-IN": "ratan", "pa-IN": "mani", "or-IN": "shubh"}
         if language not in speakers:
             raise ProviderError(422)
-        body = {"text": text, "target_language_code": "od-IN" if language == "or-IN" else language,
+        body = {"text": text, "language_code": "od-IN" if language == "or-IN" else language,
                 "model": candidate.model, "speech_sample_rate": 16000, "output_audio_codec": "wav"}
         if candidate.model == "bulbul:v3":
             body["speaker"] = speakers[language]
@@ -164,7 +167,7 @@ class HTTPProviders:
                                              headers={"api-subscription-key": self.settings.sarvam_api_key or ""})
             check_response(response, candidate.provider)
             audio = base64.b64decode(response.json()["audios"][0], validate=True)
-            if not audio.startswith(b"RIFF") or len(audio) > 4 * 1024 * 1024:
+            if not audio.startswith(b"RIFF") or len(audio) < 44 or len(audio) > 4 * 1024 * 1024:
                 raise ProviderError(502)
             return audio
         except (httpx.HTTPError, ValueError, KeyError, IndexError):

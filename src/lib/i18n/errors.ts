@@ -50,6 +50,10 @@ const MESSAGES: Record<string, string> = {
   size_mismatch: N('The uploaded file does not match its declared size.'),
   upload_missing: N('The file was not received. Please add it again.'),
   storage_unavailable: N('File storage is temporarily unavailable. Please try again.'),
+  ai_unavailable: N('AI guidance is temporarily unavailable. Please try again or find an advocate.'),
+  conversation_busy: N('Please wait for the current reply.'),
+  invalid_audio: N('Please record again or type your question.'),
+  audio_too_large: N('Record at most 60 seconds.'),
 };
 
 export const hasErrorMessage = (code: string) => code in MESSAGES;

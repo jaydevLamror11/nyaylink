@@ -138,7 +138,7 @@ export function ChatThread({
     <div className="w-full max-w-3xl mx-auto flex flex-col flex-1 pb-24">
       {/* Message List */}
       <div className="space-y-6 pt-2">
-        {messages.map((msg) => (
+        {messages.map((msg, index) => (
           <div key={msg.id} className="flex flex-col">
             {msg.role === 'user' ? (
               // Citizen turn
@@ -208,7 +208,7 @@ export function ChatThread({
                 </div>
 
                 {/* Embedded Intake Summary Card if present */}
-                {msg.intake && (
+                {msg.intake && index === messages.length - 1 && !isStreaming && (
                   <IntakeSummaryCard intake={msg.intake} language={language} i18n={i18n} consultationId={consultationId} />
                 )}
               </div>

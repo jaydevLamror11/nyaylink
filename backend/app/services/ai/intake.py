@@ -1,5 +1,6 @@
 """Split the public answer from intake even when a delimiter straddles stream chunks."""
 import json
+import re
 from pathlib import Path
 
 from app.schemas.intake import IntakeSchema
@@ -48,4 +49,28 @@ def parse_intake(raw: str, language: str) -> IntakeSchema:
         text = text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
     value = IntakeSchema.model_validate(json.loads(text))
     # The requested locale, not the model's guess, drives directory handoff.
-    return value.model_copy(update={"language": language})
+    return value.model_copy(update={"language": language, "facts_missing": value.facts_missing[:2]})
+
+
+class ReplyLimit:
+    """Bound visible output without changing the hidden intake stream or cutting a streamed word in half."""
+    def __init__(self, words=180):
+        self.words = words
+        self.buffer = ""
+        self.emitted = 0
+        self.closed = False
+
+    def feed(self, text: str, final=False) -> str:
+        if self.closed:
+            return ""
+        self.buffer += text
+        # Buffer the incomplete final word until more text (or EOF) arrives.
+        matches = list(re.finditer(r"\S+\s+|\S+$", self.buffer))
+        ready = len(matches) if final or self.buffer[-1:].isspace() else max(0, len(matches) - 1)
+        count = min(ready, self.words - self.emitted)
+        end = matches[count - 1].end() if count else 0
+        visible, self.buffer = self.buffer[:end], self.buffer[end:]
+        self.emitted += count
+        if self.emitted >= self.words:
+            self.buffer, self.closed = "", True
+        return visible

@@ -6,7 +6,7 @@ import secrets
 import time
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import Request, Response
 from sqlalchemy import delete, select
@@ -27,7 +27,7 @@ def session_id(request: Request, response: Response, settings) -> str:
     if len(sid) != 32 or not hmac.compare_digest(expected, signature):
         sid = secrets.token_hex(16)
         signature = hmac.new(settings.jwt_secret.encode(), sid.encode(), hashlib.sha256).hexdigest()
-    # Session cookie: no persistent max-age. A closed browser does not restore anonymous access by design.
+    # Session cookie: no persistent max-age. In-memory content has a separate idle TTL.
     response.set_cookie(COOKIE, f"{sid}.{signature}", httponly=True, secure=settings.cookie_secure,
                         samesite="lax", domain=settings.cookie_domain, path="/")
     return sid
@@ -60,14 +60,16 @@ class ConversationStore:
     def __init__(self):
         self.items: dict[uuid.UUID, Conversation] = {}
 
-    def purge(self):
+    def purge(self, wall_now=None):
         now = time.monotonic()
+        wall_now = wall_now or datetime.now(timezone.utc)
         for key, item in list(self.items.items()):
-            if item.expires <= now and not item.lock.locked():
+            due = item.delete_after is not None and item.delete_after <= wall_now
+            if (item.expires <= now or due) and not item.lock.locked():
                 del self.items[key]
 
     async def get(self, cid, sid, user, language, db, now):
-        self.purge()
+        self.purge(now)
         if cid is None:
             if len(self.items) >= 1000:
                 raise AppError(503, "ai_unavailable", "Please try again shortly.")
@@ -75,6 +77,8 @@ class ConversationStore:
         else:
             item = self.items.get(cid)
             if item is None:
+                if len(self.items) >= 1000:
+                    raise AppError(503, "ai_unavailable", "Please try again shortly.")
                 row = await db.get(Consultation, cid)
                 if row is None or row.delete_after is None or row.delete_after <= now:
                     raise AppError(404, "not_found", "Conversation not found.")

@@ -12,7 +12,7 @@ from app.models import Consultation, ConsultationTurn, Lead
 from app.services.ai.router import AIRouter
 from app.services.ai.state import AIState
 from tests.conftest import FIXED_NOW
-from tests.helpers import INTAKE, booking_body, client_login, make_advocate, slot
+from tests.helpers import INTAKE, booking_body, client_login, make_admin, make_advocate, sign_in_as, slot
 from tests.test_ai_router import FakeProviders, settings
 
 
@@ -58,9 +58,10 @@ async def test_stream_only_reply_and_no_store_without_consent(client, sm, provid
     assert response.headers["cache-control"] == "private, no-store"
     assert "HttpOnly" in response.headers["set-cookie"]
     output = events(response)
-    assert [e for e, _ in output] == ["meta", "token", "intake", "done"]
+    assert output[0][0] == "meta" and [e for e, _ in output][-2:] == ["intake", "done"]
+    assert ''.join(data["text"] for event, data in output if event == "token") == "यह सामान्य जानकारी है।"
     assert "<<<INTAKE>>>" not in response.text
-    assert output[2][1]["intake"]["category"] == INTAKE["category"]
+    assert output[-2][1]["intake"]["category"] == INTAKE["category"]
     async with sm() as db:
         assert await db.scalar(select(func.count()).select_from(Consultation)) == 0
         assert await db.scalar(select(func.count()).select_from(ConsultationTurn)) == 0
@@ -160,6 +161,58 @@ async def test_admin_requires_real_admin_even_in_development(client, providers):
     assert (await client.post("/admin/ai-status/reset-sarvam")).status_code == 401
     await client_login(client)
     assert (await client.get("/admin/ai-status")).status_code == 403
+
+
+async def test_admin_status_counts_and_sarvam_reset(client, sm, providers, fake_redis):
+    admin = await make_admin(sm)
+    sign_in_as(client, admin, "admin")
+    state = AIState(fake_redis)
+    from app.services.ai.providers import candidates, ProviderError
+    candidate = candidates(settings(), "stt")[0]
+    await state.failure(candidate, ProviderError(429, exhausted=True))
+    status = await client.get("/admin/ai-status")
+    assert status.status_code == 200 and status.json()["sarvamExhausted"]
+    assert all("requestsToday" in row for row in status.json()["providers"])
+    assert (await client.post("/admin/ai-status/reset-sarvam")).json() == {"reset": True}
+    assert not (await client.get("/admin/ai-status")).json()["sarvamExhausted"]
+
+
+async def test_saved_list_owned_and_expired_memory_not_readable(client, sm, providers, app, new_client):
+    await client_login(client)
+    response = await ask(client, saveConversation=True)
+    cid = events(response)[0][1]["consultationId"]
+    saved = await client.get("/ai/consultations")
+    assert [row["id"] for row in saved.json()] == [cid]
+    stranger = await new_client()
+    await client_login(stranger, phone="9765432109")
+    assert (await stranger.get("/ai/consultations")).json() == []
+    item = app.state.ai_conversations.items[uuid.UUID(cid)]
+    item.delete_after = FIXED_NOW - dt.timedelta(seconds=1)
+    async with sm() as db:
+        row = await db.get(Consultation, uuid.UUID(cid))
+        row.delete_after = item.delete_after
+        await db.commit()
+    assert (await client.get(f"/ai/consultations/{cid}")).status_code == 404
+
+
+async def test_input_redacted_and_unrecoverable_intake_does_not_loop(client, providers):
+    async def invalid(candidate, messages):
+        providers.histories.append(messages)
+        yield 'उत्तर<<<INTAKE>>>{broken}'
+    providers.chat = invalid
+    response = await ask(client, message="My phone is +91 9876543210 and email is person@example.com")
+    assert len(providers.histories) == 2
+    assert events(response)[-2] == ("intake", {"intake": None})
+    assert "9876543210" not in str(providers.histories) and "person@example.com" not in str(providers.histories)
+
+
+async def test_stt_and_tts_hourly_limits(client, providers):
+    for _ in range(30):
+        await client.post("/ai/stt?language=hi-IN", content=wav(), headers={"Content-Type": "audio/wav"})
+    assert (await client.post("/ai/stt?language=hi-IN", content=wav(), headers={"Content-Type": "audio/wav"})).status_code == 429
+    for _ in range(40):
+        await client.post("/ai/tts", json={"language": "hi-IN", "text": "नमस्ते"})
+    assert (await client.post("/ai/tts", json={"language": "hi-IN", "text": "नमस्ते"})).status_code == 429
 
 
 async def test_booking_links_owned_server_intake_only_with_summary_consent(client, sm, providers):

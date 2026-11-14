@@ -16,7 +16,7 @@ export const IntakeSchema = z.object({
     'other',
   ]),
   urgency: z.enum(['low', 'medium', 'high', 'emergency']),
-  summary_en: z.string().min(3),
+  summary_en: z.string().min(1).max(4000),
   facts_missing: z.array(z.string()).default([]),
   documents_needed: z.array(z.string()).default([]),
   recommended_help: z.enum([

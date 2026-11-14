@@ -108,6 +108,16 @@ def test_splitter_at_every_delimiter_boundary():
         assert splitter.intake == '{"secret":true}'
 
 
+def test_reply_word_cap_across_arbitrary_chunk_boundaries():
+    from app.services.ai.intake import ReplyLimit
+    text = ' '.join(f'word{i}' for i in range(240))
+    for width in (1, 7, 5000):
+        limiter = ReplyLimit()
+        output = ''.join(limiter.feed(text[i:i+width]) for i in range(0, len(text), width))
+        output += limiter.feed('', final=True)
+        assert output.split() == text.split()[:180]
+
+
 @pytest.mark.asyncio
 async def test_adapter_contracts_and_disabled_privacy_gate():
     calls = []
@@ -116,7 +126,8 @@ async def test_adapter_contracts_and_disabled_privacy_gate():
         calls.append(req)
         if req.url.path.endswith("speech-to-text"):
             return httpx.Response(200, json={"transcript": "नमस्ते"})
-        return httpx.Response(200, json={"audios": ["UklGRg=="]})
+        import base64
+        return httpx.Response(200, json={"audios": [base64.b64encode(b"RIFF" + b"\0" * 40).decode()]})
 
     adapter = HTTPProviders(settings(), httpx.MockTransport(respond))
     await adapter.transcribe(Candidate("stt", "sarvam", "saaras:v4", True), b"audio", "hi-IN")
@@ -127,3 +138,30 @@ async def test_adapter_contracts_and_disabled_privacy_gate():
     assert '"text"' in calls[-1].content.decode() and '"inputs"' not in calls[-1].content.decode()
     from app.services.ai.providers import candidates
     assert not candidates(Settings(_env_file=None, sarvam_api_key="fake"), "stt")[0].enabled
+
+
+@pytest.mark.asyncio
+async def test_backoff_doubles_to_15_minutes_and_timeout_fallback():
+    import time
+    state = AIState(MemoryRedis())
+    candidate = Candidate("llm", "groq", "first", True)
+    for expected in [60, 120, 240, 480, 900, 900]:
+        await state.failure(candidate, ProviderError(504))
+        cooldown = await state.read("cooldown:" + candidate.key)
+        assert expected - 2 <= cooldown["until"] - time.time() <= expected
+
+
+@pytest.mark.asyncio
+async def test_partial_stream_failure_never_splices_fallback():
+    fake = FakeProviders()
+    async def broken(candidate, messages):
+        fake.calls.append(candidate.key)
+        yield 'partial reply'
+        raise ProviderError(504)
+    fake.chat = broken
+    router = AIRouter(settings(), AIState(MemoryRedis()), fake)
+    chunks = []
+    with pytest.raises(ProviderError):
+        async for chunk in router.chat([], SimpleNamespace(model=None)):
+            chunks.append(chunk)
+    assert chunks == ['partial reply'] and len(fake.calls) == 1

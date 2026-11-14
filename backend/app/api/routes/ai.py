@@ -20,7 +20,7 @@ from app.schemas.ai import ChatBody, ConsentBody, TTSBody
 from app.services import ratelimit
 from app.services.ai.audio import MAX_AUDIO_BYTES, duration_seconds
 from app.services.ai.conversations import persist, session_id
-from app.services.ai.intake import ReplySplitter, SYSTEM_PROMPT, parse_intake
+from app.services.ai.intake import ReplyLimit, ReplySplitter, SYSTEM_PROMPT, parse_intake
 from app.services.ai.messages import message
 from app.services.ai.privacy import redact
 from app.services.ai.providers import ProviderError, candidates
@@ -82,13 +82,13 @@ async def chat(body: ChatBody, request: Request, response: Response,
                     break
             messages = [{"role": "system", "content": SYSTEM_PROMPT},
                         {"role": "user", "content": f"Selected response language: {body.language}"}, *trimmed]
-            splitter, visible = ReplySplitter(), ""
+            splitter, limiter, visible = ReplySplitter(), ReplyLimit(), ""
             async for chunk in router.chat(messages, item):
-                text = splitter.feed(chunk)
+                text = limiter.feed(splitter.feed(chunk))
                 if text:
                     visible += text
                     yield sse("token", {"text": text})
-            tail = splitter.finish()
+            tail = limiter.feed(splitter.finish(), final=True)
             if tail:
                 visible += tail
                 yield sse("token", {"text": tail})
