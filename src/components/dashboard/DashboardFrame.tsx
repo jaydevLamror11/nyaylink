@@ -96,7 +96,7 @@ export function DashboardFrame({ role, children }: { role: AppRole; children: Re
 
   return (
     <div className="min-h-[100dvh] bg-paper text-ink">
-      <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-line bg-paper">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5 rounded-control">
             <Image src="/logo.svg" alt="" width={24} height={28} />
@@ -140,7 +140,7 @@ export function DashboardFrame({ role, children }: { role: AppRole; children: Re
       </div>
       <nav
         aria-label={t('Dashboard')}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-raised/97 pb-[env(safe-area-inset-bottom)] shadow-bar backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-raised pb-[env(safe-area-inset-bottom)] shadow-bar lg:hidden"
       >
         <ul className="mx-auto flex max-w-xl">
           {tabs.map((l) => {

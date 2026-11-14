@@ -60,7 +60,7 @@ export const HeroAsk: React.FC = () => {
             onBlur={() => setIsFocused(false)}
             placeholder="Describe your situation in your own words"
             autoComplete="off"
-            className="w-full bg-transparent py-2.5 pr-24 text-[18px] text-ink placeholder-muted/70 outline-none font-normal"
+            className="w-full bg-transparent py-2.5 pr-24 text-[18px] text-ink placeholder:text-muted outline-none font-normal"
           />
 
           {/* Inside the right end of the input: outline microphone icon (20px, muted), 40x40 square gold-bordered submit button */}
@@ -80,7 +80,7 @@ export const HeroAsk: React.FC = () => {
 
             <button
               type="submit"
-              className="w-10 h-10 shrink-0 rounded-[2px] border border-bronze bg-transparent text-ink flex items-center justify-center hover:bg-bronze hover:text-ink transition-all duration-200"
+              className="w-10 h-10 shrink-0 rounded-[2px] border border-bronze bg-transparent text-ink flex items-center justify-center hover:bg-bronze hover:text-on-accent transition-all duration-200"
               aria-label="Submit legal question"
             >
               <ArrowRight className="w-4 h-4 text-current" aria-hidden="true" />

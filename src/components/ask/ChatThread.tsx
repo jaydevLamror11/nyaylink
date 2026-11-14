@@ -249,7 +249,7 @@ export function ChatThread({
       </div>
 
       {/* Floating Bottom Input Bar for Follow-up questions */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 py-3 shadow-bar backdrop-blur-md">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper px-4 py-3 shadow-bar">
         <form
           onSubmit={handleInputSubmit}
           className="max-w-3xl mx-auto flex items-center space-x-2"

@@ -202,7 +202,7 @@ Every phase preserves AGENTS.md section 6:
 
 The owner authorises **motion, gsap, lenis, lucide-react and fonts**. Existing libraries remain available. Ask before any additional package. Use native WebGL/Canvas, not an unapproved graphics framework; use existing Sharp for procedural static asset export if needed. Replace old `framer-motion` imports with `motion/react` when the package is adopted so two UI animation runtimes are not deliberately maintained.
 
-Planned shared files:
+Shared implementation files:
 
 - `src/app/globals.css`, `tailwind.config.ts`: one token system.
 - `src/app/layout.tsx`: self-hosted Newsreader / Geist / conditional-use Devanagari fonts.
@@ -219,3 +219,9 @@ Planned shared files:
 Verify the developer page at **375px and 1440px**: no overflow, usable controls, visible focus, EN + HI coverage, all three Mosaic variants, static low-resource/reduced-motion paths, Canvas fallback, and developer-only production gating. Measure rendering work on the actual test machine and record the context of the result; do not claim unmeasured GPU timing as proof.
 
 Deliver a concise summary, screenshots at both widths, and a short recording of the real Mosaic animation. Keep the main branch untouched. Later page redesigns follow this document rather than reinterpreting the original mockups independently.
+
+## 13. Completed foundation
+
+The shared foundation is implemented. Use `src/components/design` for the component exports, `src/components/motion` for UI presets, and `useLandingMotion` only in a landing client boundary. `Mosaic` accepts `variant` (`paths`, `flow`, `branch`), optional `volume` (0–1), `className`, and an inspection `renderer` (`auto`, `canvas`, `static`); inspection never bypasses resource or reduced-motion safeguards. Reproduce its original static frames with `node scripts/render-mosaic-static.mjs`.
+
+Run `npm run dev` and open `/dev/design` to review the complete bilingual foundation. The route returns 404 in production. [Verification and review media](redesign/VALIDATION.md) record the measured limits and browser checks. This phase is complete at the shared foundation; application layout redesigns are subsequent work.
