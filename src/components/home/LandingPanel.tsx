@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { ArrowRight, CalendarDays, Check, FileText, Languages, LockKeyhole } from 'lucide-react';
@@ -11,7 +11,7 @@ import { QuestionBox } from './QuestionBox';
 
 const HoverIllustration = dynamic(() => import('@/components/design/HoverIllustration').then(module => module.HoverIllustration));
 
-export function LandingPanel() {
+export function LandingPanel({ initialFrame }: { initialFrame?: ReactNode }) {
   const { locale } = useLocale();
   const say = (en: string, hi: string) => locale === 'hi' ? hi : en;
   const [selected, setSelected] = useState<0|1|2>(0);
@@ -27,7 +27,7 @@ export function LandingPanel() {
       {labels.map((label,index) => <button key={index} ref={node=>{tabs.current[index]=node;}} role="tab" type="button" id={`journey-tab-${index}`} aria-selected={selected===index} aria-controls={`journey-panel-${index}`} tabIndex={selected===index?0:-1} onClick={()=>setSelected(index as 0|1|2)} onKeyDown={event=>activate(event,index)} className={`min-h-11 shrink-0 rounded-control px-4 text-small font-medium transition-colors sm:px-6 sm:text-[18px] ${selected===index?'bg-forest text-on-accent':'text-ink hover:bg-sage'}`}>{label}</button>)}
     </div>
     <div className="grid items-stretch md:grid-cols-[42%_58%]">
-      <div className="flex items-center bg-paper p-3 md:p-0"><Mosaic variant="paths" priority scene={selected} className="!rounded-panel md:!rounded-none" /></div>
+      <div className="flex items-center bg-paper p-3 md:p-0"><Mosaic variant="paths" priority staticFrame={initialFrame} scene={selected} className="!rounded-panel md:!rounded-none" /></div>
       <div className="min-w-0 p-5 sm:p-7 lg:px-10 lg:py-6">
         <div role="tabpanel" id="journey-panel-0" aria-labelledby="journey-tab-0" hidden={selected!==0} tabIndex={0} className="rounded-control">
           <h2 className="mb-5 font-display text-h2 font-semibold">{say('Start with your question', 'अपने प्रश्न से शुरू करें')}</h2><QuestionBox />

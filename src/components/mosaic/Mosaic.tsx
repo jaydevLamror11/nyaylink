@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ASPECTS, SCENE_VARIANTS, overlayMarkup, type MosaicScene, type MosaicVariant } from './art';
 import { staticReason } from './policy';
 import type { MosaicEngine } from './engine';
@@ -14,6 +14,8 @@ export interface MosaicProps {
   className?: string;
   /** Opt in only for the first above-the-fold landing image; other artwork stays lazy. */
   priority?: boolean;
+  /** Optional server-rendered vector first frame, used by the landing paths scene. */
+  staticFrame?: ReactNode;
   /** Optional externally supplied volume, 0..1. The artwork never requests microphone access. */
   volume?: number;
   /** Inspection mode cannot override reduced-motion, Save-Data or low-resource safeguards. */
@@ -24,7 +26,7 @@ interface Connection extends EventTarget { saveData?: boolean }
 type CapableNavigator = Navigator & { deviceMemory?: number; connection?: Connection };
 
 /** Original tile artwork with a stable, pre-rendered first frame and deferred progressive enhancement. */
-export function Mosaic({ variant = 'paths', scene = 0, className = '', priority = false, volume = 0, renderer = 'auto' }: MosaicProps) {
+export function Mosaic({ variant = 'paths', scene = 0, className = '', priority = false, staticFrame, volume = 0, renderer = 'auto' }: MosaicProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<MosaicEngine | null>(null);
@@ -153,9 +155,9 @@ export function Mosaic({ variant = 'paths', scene = 0, className = '', priority 
       data-mosaic-variant={variant} data-mosaic-scene={scene} data-mosaic-renderer="static" data-mosaic-reason="initial-frame"
       data-mosaic-active="false" data-mosaic-enhanced="false" data-mosaic-word-active="false"
       style={{ aspectRatio: ASPECTS[variant] }}>
-      <Image src={`/mosaic/${variant === 'paths' ? SCENE_VARIANTS[scene] : variant}.png`} alt="" fill sizes="(max-width: 768px) 100vw, 60vw"
+      {staticFrame && variant === 'paths' && scene === 0 ? staticFrame : <Image src={`/mosaic/${variant === 'paths' ? SCENE_VARIANTS[scene] : variant}.png`} alt="" fill sizes="(max-width: 768px) 100vw, 60vw"
         className="mosaic-static" draggable={false}
-        loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} />
+        loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} />}
       <canvas ref={canvasRef} className="mosaic-canvas mosaic-webgl" />
       <canvas className="mosaic-canvas mosaic-fallback" />
       <div className="mosaic-overlay">
