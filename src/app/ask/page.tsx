@@ -63,6 +63,7 @@ function AskPageContent() {
   const [draftTranscript, setDraftTranscript] = useState<string>('');
   const [inputText, setInputText] = useState<string>('');
   const [isSending, setIsSending] = useState(false);
+  const [showDemoExample, setShowDemoExample] = useState(false);
 
   // Audio recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -408,9 +409,9 @@ function AskPageContent() {
       {/* =========================================================================
           CENTER & RIGHT WORKSPACE
           ========================================================================= */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-hidden">
         {/* Top Bar matching Mockup 2 */}
-        <header className="h-[68px] border-b border-line bg-paper/95 px-5 sm:px-8 flex items-center justify-between gap-4">
+        <header className="h-[68px] shrink-0 border-b border-line bg-paper/95 px-5 sm:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -464,31 +465,24 @@ function AskPageContent() {
           </div>
         </header>
 
-        {/* Emergency helpline banner */}
-        <aside aria-label={t('Emergency helpline notice')}>
-          <Notice tone="emergency" bar role="note" className="justify-center text-center text-caption py-1.5">
-            {i18n.emergencyBanner}
-          </Notice>
-        </aside>
-
-        {/* 2-Column Main Body: Open Working Area & Right Sidebar */}
-        <div className="flex-1 p-5 sm:p-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
-          {/* Main Working Area: Open layout directly on paper, no redundant card nesting */}
-          <main className="flex flex-col min-h-[640px] justify-between">
+        {/* 2-Column Main Body: White Central Working Area & Parchment Right Rail */}
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] items-stretch min-h-0 lg:overflow-hidden">
+          {/* Main Working Area: Crisp white surface matching Mockup 2 */}
+          <main className="bg-white p-5 sm:p-7 lg:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-line min-h-0 overflow-y-auto">
             {/* Title & subtitle */}
-            <div>
-              <h1 className="font-display text-forest text-[clamp(32px,3.5vw,44px)] font-normal leading-[1.1]">
+            <div className="shrink-0">
+              <h1 className="font-display text-forest text-[clamp(28px,3vw,38px)] font-normal leading-[1.15]">
                 {i18n.deskTitle || t("Let's find your next step.")}
               </h1>
-              <p className="mt-2 text-[16px] text-ink-soft">
+              <p className="mt-1.5 text-[15px] text-ink-soft">
                 {i18n.deskSubtitle || t('Tell us what happened, in your own words.')}
               </p>
             </div>
 
-            {consentError && <Notice tone="warning" className="my-4">{consentError}</Notice>}
+            {consentError && <Notice tone="warning" className="my-3">{consentError}</Notice>}
 
             {/* Conversation Region */}
-            <div className="flex-1 py-8 flex flex-col justify-center">
+            <div className="flex-1 py-4 flex flex-col justify-center min-h-0">
               {stage === 'review' ? (
                 <TranscriptReview
                   initialText={draftTranscript || inputText}
@@ -522,65 +516,82 @@ function AskPageContent() {
                   }}
                 />
               ) : (
-                /* Illustrative conversation matching Mockup 2 */
+                /* Genuine Empty State with Topic Starters & Optional Demo Drawer */
                 <div className="space-y-6 my-auto max-w-2xl nl-fade-up py-4">
-                  {/* Badge */}
-                  <div>
-                    <span className="inline-block rounded-md bg-sunk px-2.5 py-1 text-caption font-medium text-ink-soft">
-                      {t('Illustrative conversation')}
-                    </span>
-                  </div>
+                  {/* Topic Starters Prompt */}
+                  <div className="rounded-[18px] border border-line bg-paper/60 p-5 sm:p-6 shadow-xs">
+                    <p className="text-[12px] font-semibold text-brass-deep uppercase tracking-wider mb-2">
+                      {t('Common questions to begin:')}
+                    </p>
+                    <p className="text-small text-ink-soft mb-4">
+                      {t('Select an everyday legal matter or type directly below in your own language.')}
+                    </p>
 
-                  {/* User bubble aligned right in pale sage */}
-                  <div className="flex justify-end">
-                    <div className="max-w-[85%] rounded-[18px] bg-sage px-5 py-3 text-body text-forest shadow-xs">
-                      <p>
-                        {language.shortCode === 'hi'
-                          ? 'मेरा मकान मालिक मेरा डिपॉज़िट वापस नहीं कर रहा है।'
-                          : 'My landlord has not returned my deposit.'}
-                      </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {[
+                        { en: 'My landlord has not returned my security deposit', labelEn: 'Security deposit or tenancy', hi: 'मेरा मकान मालिक मेरा डिपॉज़िट वापस नहीं कर रहा है', labelHi: 'सुरक्षा जमा या किरायेदारी' },
+                        { en: 'Company withholding final salary after resignation', labelEn: 'Unpaid salary or employment', hi: 'कंपनी नोटिस पीरियड के बाद वेतन नहीं दे रही है', labelHi: 'बकाया वेतन या रोजगार' },
+                        { en: 'Consumer refund refused for damaged product', labelEn: 'Consumer refund or defective goods', hi: 'खराब सामान के लिए रिफंड नहीं दिया जा रहा है', labelHi: 'उपभोक्ता रिफंड या ख़राब सामान' },
+                        { en: 'Ancestral property partition and mutation query', labelEn: 'Property boundary or partition', hi: 'पैतृक संपत्ति के बंटवारे और दाखिल-खारिज से जुड़ा सवाल', labelHi: 'संपत्ति सीमा या बंटवारा' },
+                      ].map((topic) => {
+                        const qText = language.shortCode === 'hi' ? topic.hi : topic.en;
+                        const labelText = language.shortCode === 'hi' ? topic.labelHi : topic.labelEn;
+                        return (
+                          <button
+                            key={topic.labelEn}
+                            type="button"
+                            onClick={() => setInputText(qText)}
+                            className="rounded-full border border-line bg-white px-3.5 py-1.5 text-caption font-medium text-forest hover:border-forest/60 hover:bg-sage/40 transition-colors shadow-xs"
+                          >
+                            {labelText}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
-                  {/* Assistant response bubble aligned left */}
-                  <div className="flex items-start gap-3 max-w-[90%]">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brass/15 text-brass-deep mt-0.5">
-                      <BrandIcon className="h-4 w-4" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <h3 className="font-display text-forest text-[20px] sm:text-[22px] font-medium leading-snug">
-                        {language.shortCode === 'hi'
-                          ? 'आइए स्थिति को समझें।'
-                          : "Let's understand the situation."}
-                      </h3>
-                      <p className="text-body text-ink-soft leading-relaxed">
-                        {language.shortCode === 'hi'
-                          ? 'आप वहां से कब निकले, और आपके किराये के समझौते में डिपॉज़िट के बारे में क्या लिखा है?'
-                          : 'When did you move out, and what does your rental agreement say about the deposit?'}
-                      </p>
-                    </div>
-                  </div>
+                  {/* Separate Optional Demonstration Component (Does not enter active chat or payload) */}
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowDemoExample((v) => !v)}
+                      className="inline-flex items-center gap-1.5 text-caption font-medium text-brass-deep hover:text-forest transition-colors"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      <span>{showDemoExample ? t('Close example') : t('See how NyayLink assists (Demonstration)')}</span>
+                    </button>
 
-                  {/* Neutral Topic Starters */}
-                  <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-line-soft text-caption text-muted">
-                    <span className="font-medium text-ink-soft">{t('Common topics:')}</span>
-                    {[
-                      { en: 'Security deposit or tenancy', hi: 'सुरक्षा जमा या किरायेदारी' },
-                      { en: 'Unpaid salary or employment', hi: 'बकाया वेतन या रोजगार' },
-                      { en: 'Consumer refund or defective goods', hi: 'उपभोक्ता रिफंड या ख़राब सामान' },
-                    ].map((topic) => {
-                      const text = language.shortCode === 'hi' ? topic.hi : topic.en;
-                      return (
-                        <button
-                          key={topic.en}
-                          type="button"
-                          onClick={() => setInputText(text)}
-                          className="rounded-full border border-line bg-raised px-3 py-1 text-caption text-forest hover:border-forest/50 hover:bg-sage/40 transition-colors"
-                        >
-                          {text}
-                        </button>
-                      );
-                    })}
+                    {showDemoExample && (
+                      <div className="mt-3 rounded-[18px] border border-line-soft bg-paper/50 p-5 space-y-4 nl-fade-up">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] uppercase tracking-wider text-muted font-medium">
+                            {t('Demonstration sample only — does not affect your current query')}
+                          </span>
+                        </div>
+                        {/* Demo user bubble */}
+                        <div className="flex justify-end">
+                          <div className="max-w-[85%] rounded-[16px] bg-sage/80 px-4 py-2.5 text-small text-forest">
+                            <p>{language.shortCode === 'hi' ? 'मेरा मकान मालिक मेरा डिपॉज़िट वापस नहीं कर रहा है।' : 'My landlord has not returned my deposit.'}</p>
+                          </div>
+                        </div>
+                        {/* Demo assistant bubble */}
+                        <div className="flex items-start gap-2.5 max-w-[90%]">
+                          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brass/15 text-brass-deep mt-0.5">
+                            <BrandIcon className="h-3.5 w-3.5" />
+                          </div>
+                          <div className="space-y-1">
+                            <p className="font-display text-forest text-[16px] font-medium leading-snug">
+                              {language.shortCode === 'hi' ? 'आइए स्थिति को समझें।' : "Let's understand the situation."}
+                            </p>
+                            <p className="text-caption text-ink-soft leading-relaxed">
+                              {language.shortCode === 'hi'
+                                ? 'आप वहां से कब निकले, और आपके किराये के समझौते में डिपॉज़िट के बारे में क्या लिखा है?'
+                                : 'When did you move out, and what does your rental agreement say about the deposit?'}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -591,7 +602,7 @@ function AskPageContent() {
               <div className="pt-4 space-y-3">
                 <form
                   onSubmit={handleComposerSubmit}
-                  className="rounded-[22px] border border-line bg-raised p-3 sm:p-4 shadow-paper transition-all focus-within:border-forest/60"
+                  className="rounded-[22px] border border-line bg-paper/60 p-3 sm:p-4 shadow-paper transition-all focus-within:border-forest/60 focus-within:bg-white"
                 >
                   <div className="flex items-center justify-between gap-3">
                     {/* Circular Dark Forest Mic Button */}
@@ -618,24 +629,29 @@ function AskPageContent() {
                       className="flex-1 flex items-center justify-center gap-1.5 h-6 px-2 overflow-hidden"
                       aria-hidden="true"
                     >
-                      {isRecording && (
-                        <span className="text-caption font-mono font-medium text-danger mr-1">
-                          0:{recordingSeconds.toString().padStart(2, '0')}
-                        </span>
+                      {isRecording ? (
+                        <>
+                          <span className="text-caption font-mono font-medium text-danger mr-1">
+                            0:{recordingSeconds.toString().padStart(2, '0')}
+                          </span>
+                          {[6, 12, 18, 14, 22, 16, 10, 18, 24, 15, 8, 14, 20, 12, 7, 16, 22, 11, 6].map((h, i) => (
+                            <span
+                              key={i}
+                              className="w-[2px] rounded-full transition-all duration-75 bg-forest animate-pulse"
+                              style={{
+                                height: `${Math.max(4, (h * (volumeLevel || 1.2)) % 24)}px`,
+                              }}
+                            />
+                          ))}
+                        </>
+                      ) : (
+                        /* Resting calm baseline: does not pretend to be recording */
+                        <div className="flex items-center gap-1 opacity-40">
+                          {Array.from({ length: 16 }).map((_, i) => (
+                            <span key={i} className="w-[2px] h-[3px] rounded-full bg-brass" />
+                          ))}
+                        </div>
                       )}
-                      {[6, 12, 18, 14, 22, 16, 10, 18, 24, 15, 8, 14, 20, 12, 7, 16, 22, 11, 6].map((h, i) => (
-                        <span
-                          key={i}
-                          className={`w-[2px] rounded-full transition-all duration-75 ${
-                            isRecording ? 'bg-forest animate-pulse' : 'bg-brass/60'
-                          }`}
-                          style={{
-                            height: isRecording
-                              ? `${Math.max(4, (h * (volumeLevel || 1.2)) % 24)}px`
-                              : `${h}px`,
-                          }}
-                        />
-                      ))}
                     </div>
 
                     {/* Language Tag */}
@@ -690,16 +706,16 @@ function AskPageContent() {
           </main>
 
           {/* =========================================================================
-              RIGHT SIDEBAR (Matching Mockup 2)
+              RIGHT SIDEBAR (Matching Mockup 2: Parchment background & Clean framing)
               ========================================================================= */}
-          <aside className="space-y-5">
+          <aside className="bg-paper p-5 sm:p-6 space-y-4 overflow-y-auto min-h-0">
             {/* Top Square Pixel Artwork Panel with Court Tabs Header */}
             <div>
-              <div className="flex justify-end px-3">
+              <div className="flex justify-end px-2">
                 <CourtTabs className="mb-[1px]" />
               </div>
-              <div className="rounded-[20px] border border-line bg-raised overflow-hidden shadow-paper p-3">
-                <div className="relative w-full aspect-square rounded-[14px] overflow-hidden border border-line bg-[#0B1C15]">
+              <div className="rounded-[16px] border border-line bg-[#0B1C15] overflow-hidden shadow-xs">
+                <div className="relative w-full aspect-square">
                   <PixelArtwork variant="intake" className="w-full h-full" />
                 </div>
               </div>
@@ -763,10 +779,17 @@ function AskPageContent() {
               </button>
             </div>
 
-            {/* Legal / General Information Disclaimer */}
-            <p className="text-caption italic text-muted text-center px-2">
-              {t('General information, not legal advice.')}
-            </p>
+            {/* Legal / General Information Disclaimer & Emergency Helpline */}
+            <div className="space-y-1 text-center px-2">
+              <p className="text-caption italic text-muted">
+                {t('General information, not legal advice.')}
+              </p>
+              <p className="text-[11px] text-muted/80">
+                {language.shortCode === 'hi'
+                  ? 'तत्काल खतरा? 112 डायल करें · निःशुल्क कानूनी सहायता: NALSA 15100'
+                  : 'Immediate danger? Dial 112 · Free legal aid: NALSA 15100'}
+              </p>
+            </div>
           </aside>
         </div>
       </div>

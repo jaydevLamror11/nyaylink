@@ -12,13 +12,14 @@ export function FolderIllustration({ className = 'w-24 h-20' }: { className?: st
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-full"
       >
-        {/* Dotted path curling out around the folder */}
+        {/* Dotted path curling out around the folder - responsive to card hover matching Recording D */}
         <path
           d="M 15 85 C 30 95, 80 100, 105 85 C 115 75, 115 50, 105 35 C 95 25, 75 25, 70 30"
           stroke="#B49A70"
           strokeWidth="2.5"
           strokeDasharray="4 5"
           strokeLinecap="round"
+          className="transition-all duration-700 ease-out group-hover:[stroke-dashoffset:-18px]"
         />
 
         {/* Back folder sheet */}
@@ -27,33 +28,36 @@ export function FolderIllustration({ className = 'w-24 h-20' }: { className?: st
         {/* Brass tab on back paper */}
         <path d="M 64 24 L 84 24 C 86 24, 88 26, 88 28 L 88 32 L 64 32 Z" fill="#B49A70" />
 
-        {/* Paper 1: White/Cream document */}
-        <rect
-          x="30"
-          y="26"
-          width="56"
-          height="45"
-          rx="3"
-          fill="#FFFDF8"
-          stroke="#E5DEC9"
-          strokeWidth="1"
-        />
-        {/* Document lines */}
-        <line x1="36" y1="34" x2="52" y2="34" stroke="#D5CAAF" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="36" y1="40" x2="78" y2="40" stroke="#D5CAAF" strokeWidth="1.2" strokeLinecap="round" />
-        <line x1="36" y1="46" x2="72" y2="46" stroke="#D5CAAF" strokeWidth="1.2" strokeLinecap="round" />
+        {/* Group with paper sheets that slightly elevate on hover */}
+        <g className="transition-transform duration-300 ease-out group-hover:-translate-y-1">
+          {/* Paper 1: White/Cream document */}
+          <rect
+            x="30"
+            y="26"
+            width="56"
+            height="45"
+            rx="3"
+            fill="#FFFDF8"
+            stroke="#E5DEC9"
+            strokeWidth="1"
+          />
+          {/* Document lines */}
+          <line x1="36" y1="34" x2="52" y2="34" stroke="#D5CAAF" strokeWidth="1.5" strokeLinecap="round" />
+          <line x1="36" y1="40" x2="78" y2="40" stroke="#D5CAAF" strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="36" y1="46" x2="72" y2="46" stroke="#D5CAAF" strokeWidth="1.2" strokeLinecap="round" />
 
-        {/* Paper 2: Offset second document */}
-        <rect
-          x="34"
-          y="30"
-          width="54"
-          height="44"
-          rx="3"
-          fill="#FAF6EE"
-          stroke="#E5DEC9"
-          strokeWidth="1"
-        />
+          {/* Paper 2: Offset second document */}
+          <rect
+            x="34"
+            y="30"
+            width="54"
+            height="44"
+            rx="3"
+            fill="#FAF6EE"
+            stroke="#E5DEC9"
+            strokeWidth="1"
+          />
+        </g>
 
         {/* Front folder flap: Dark Forest #203C34 */}
         <path

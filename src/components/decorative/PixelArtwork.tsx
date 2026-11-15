@@ -70,11 +70,11 @@ export const PixelArtwork: React.FC<PixelArtworkProps> = ({
 
     let width = 0;
     let height = 0;
-    // Tile size: 8-9px for high-density, closely packed ceramic mosaic
-    const tileSize = variant === 'banner' ? 9 : 8.5;
+    // High-density, closely packed ceramic mosaic tiles: 7.5px (8px on banner)
+    const tileSize = variant === 'banner' ? 8.5 : 7.5;
 
     // Interactive pointer state governed by Recording E:
-    // Animated pixel texture with local radial circular distortion around moving pointer (~75-90px radius)
+    // Moving texture with local radial circular distortion around moving pointer (~75-85px radius)
     const pointer = {
       x: 0,
       y: 0,
@@ -102,43 +102,6 @@ export const PixelArtwork: React.FC<PixelArtworkProps> = ({
     container.addEventListener('pointerleave', handlePointerLeave);
     container.addEventListener('pointerdown', handlePointerMove);
 
-    // Reference texture caching: load the clean crop from the approved visual references
-    let refImgLoaded = false;
-    let refImgCols = 0;
-    let refImgRows = 0;
-    let refImgData: Uint8ClampedArray | null = null;
-
-    const refImg = new Image();
-    refImg.crossOrigin = 'anonymous';
-    refImg.src = `/mosaic/${variant}_clean.png`;
-
-    const sampleReferenceImage = (cols: number, rows: number) => {
-      if (!refImgLoaded || cols <= 0 || rows <= 0) return;
-      try {
-        const offCanvas = document.createElement('canvas');
-        offCanvas.width = cols;
-        offCanvas.height = rows;
-        const offCtx = offCanvas.getContext('2d');
-        if (!offCtx) return;
-        offCtx.drawImage(refImg, 0, 0, cols, rows);
-        const imgData = offCtx.getImageData(0, 0, cols, rows);
-        refImgCols = cols;
-        refImgRows = rows;
-        refImgData = imgData.data;
-      } catch {
-        // Fallback gracefully to procedural shader if offscreen canvas fails
-        refImgData = null;
-      }
-    };
-
-    refImg.onload = () => {
-      refImgLoaded = true;
-      const cols = Math.ceil(width / tileSize);
-      const rows = Math.ceil(height / tileSize);
-      sampleReferenceImage(cols, rows);
-      if (prefersReducedMotion) renderFrame(0);
-    };
-
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -158,10 +121,6 @@ export const PixelArtwork: React.FC<PixelArtworkProps> = ({
         pointer.prevX = pointer.smoothX;
         pointer.prevY = pointer.smoothY;
       }
-
-      const cols = Math.ceil(width / tileSize);
-      const rows = Math.ceil(height / tileSize);
-      sampleReferenceImage(cols, rows);
     };
 
     resize();
@@ -213,200 +172,164 @@ export const PixelArtwork: React.FC<PixelArtworkProps> = ({
       const elapsed = (timestamp - startTime) * 0.00028; // slow, coordinated movement
       const cols = Math.ceil(width / tileSize);
       const rows = Math.ceil(height / tileSize);
-      const hoverRadius = 82; // ~75-90px circular disturbance matching Recording E
+      const hoverRadius = 80; // ~75-85px circular disturbance matching Recording E
 
-      // 1. Draw ceramic mosaic tiles
-      if (refImgData && refImgCols === cols && refImgRows === rows) {
-        // High-fidelity mode: Sampled directly from the approved reference artwork
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const idx = (r * cols + c) * 4;
-            const baseR = refImgData[idx];
-            const baseG = refImgData[idx + 1];
-            const baseB = refImgData[idx + 2];
-            const baseA = refImgData[idx + 3];
+      // =========================================================================
+      // LAYER 1: Background Ceramic Square Tiles
+      // Intentionally square tiles with subtle boundaries and varied forest/sage colours.
+      // Avoids dominant black grid lines and mudded smoothing.
+      // =========================================================================
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = c * tileSize;
+          const y = r * tileSize;
+          const nx = c / cols;
+          const ny = r / rows;
+          const noise = tileHash(c, r);
 
-            if (baseA < 15) continue;
-
-            const tx = (c + 0.5) * tileSize;
-            const ty = (r + 0.5) * tileSize;
-            const noise = tileHash(c, r);
-
-            // Banner variant left-edge dissolve: natural dithered dispersal into card background
-            if (variant === 'banner') {
-              const nx = c / cols;
-              const leftFade = Math.min(1, Math.max(0, (nx - 0.03) / 0.32));
-              if (leftFade < 0.94 && noise > leftFade * 1.1) {
-                continue; // Dithered dispersal into card background
-              }
-              ctx.globalAlpha = Math.min(1, leftFade * 1.25);
-            } else {
-              ctx.globalAlpha = 1;
-            }
-
-            let drawX = c * tileSize;
-            let drawY = r * tileSize;
-            let tileR = baseR;
-            let tileG = baseG;
-            let tileB = baseB;
-
-            // Recording E motion: Local radial circular distortion around moving pointer
-            if (pointer.strength > 0.01) {
-              const pdx = tx - pointer.smoothX;
-              const pdy = ty - pointer.smoothY;
-              const distSq = pdx * pdx + pdy * pdy;
-
-              if (distSq < hoverRadius * hoverRadius) {
-                const dist = Math.sqrt(distSq);
-                const u = dist / hoverRadius; // 0 at pointer, 1 at edge
-                // Smooth bell wave: zero at center and perimeter, peaks around u=0.45
-                const wave = Math.sin(u * Math.PI) * (1 - u);
-                const displacement = wave * 6.5 * pointer.strength;
-                const nxVec = dist > 0.001 ? pdx / dist : 0;
-                const nyVec = dist > 0.001 ? pdy / dist : 0;
-
-                drawX += nxVec * displacement;
-                drawY += nyVec * displacement;
-
-                // Color excitation in the disturbance zone: lifts tones toward luminous sage / warm highlight
-                const excite = (1 - u) * 0.32 * pointer.strength;
-                tileR = Math.min(255, Math.round(baseR + excite * 38));
-                tileG = Math.min(255, Math.round(baseG + excite * 62));
-                tileB = Math.min(255, Math.round(baseB + excite * 42));
-              }
-            }
-
-            // Flush ceramic square tile with 0.2px subtle hairline boundary
-            ctx.fillStyle = `rgb(${tileR},${tileG},${tileB})`;
-            ctx.fillRect(drawX, drawY, tileSize - 0.2, tileSize - 0.2);
+          // Outer boundary tile dispersal into surrounding card
+          const edgeDistX = Math.min(c, cols - 1 - c);
+          const edgeDistY = Math.min(r, rows - 1 - r);
+          const minEdge = Math.min(edgeDistX, edgeDistY);
+          if (minEdge < 2 && noise > (minEdge + 0.3) / 2.3) {
+            continue;
           }
-        }
-      } else {
-        // Instant Procedural Fallback Shader: draws until image is decoded
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const x = c * tileSize;
-            const y = r * tileSize;
-            const nx = c / cols;
-            const ny = r / rows;
-            const noise = tileHash(c, r);
 
-            // Subtle outer dispersal
-            const edgeDistX = Math.min(c, cols - 1 - c);
-            const edgeDistY = Math.min(r, rows - 1 - r);
-            const minEdge = Math.min(edgeDistX, edgeDistY);
-            if (minEdge < 2 && noise > (minEdge + 0.3) / 2.3) {
-              continue;
+          let flowVal = 0;
+          let isBrassPunctuation = false;
+
+          if (variant === 'showcase') {
+            // Sinuous river paths: question from lower-left flowing toward top and mid right
+            const wave1 = Math.sin(nx * 3.8 - ny * 3.2 + elapsed * 0.75);
+            const wave2 = Math.cos(nx * 2.4 + ny * 2.8 - elapsed * 0.45);
+            const mainRoute = Math.sin((nx * 1.4 + ny * 0.8) * 4.0 - elapsed * 0.6);
+            const combined = (wave1 * 0.45 + wave2 * 0.35 + mainRoute * 0.5) * 0.5 + 0.5;
+
+            // Sparse brass milestone punctuation squares
+            if (Math.abs(combined - 0.52) < 0.045 && noise > 0.92) {
+              isBrassPunctuation = true;
             }
+            flowVal = combined;
+          } else if (variant === 'intake') {
+            // Concentric vortex framing central spindle crystal
+            const cx = nx - 0.5;
+            const cy = ny - 0.44;
+            const dist = Math.sqrt(cx * cx * 1.3 + cy * cy * 0.9);
+            const angle = Math.atan2(cy, cx);
 
-            let flowVal = 0;
-            let isBrassPunctuation = false;
+            const spiral = Math.sin(dist * 7.2 - angle * 1.8 + elapsed * 0.65);
+            const conduit = Math.cos((nx + ny * 1.1) * 3.6 - elapsed * 0.5);
+            const combined = (spiral * 0.55 + conduit * 0.45) * 0.5 + 0.5;
 
-            if (variant === 'showcase') {
-              const wave1 = Math.sin(nx * 3.8 - ny * 3.2 + elapsed * 0.75);
-              const wave2 = Math.cos(nx * 2.4 + ny * 2.8 - elapsed * 0.45);
-              const mainRoute = Math.sin((nx * 1.4 + ny * 0.8) * 4.0 - elapsed * 0.6);
-              const combined = (wave1 * 0.45 + wave2 * 0.35 + mainRoute * 0.5) * 0.5 + 0.5;
-
-              if (Math.abs(combined - 0.52) < 0.045 && noise > 0.92) {
-                isBrassPunctuation = true;
-              }
-              flowVal = combined;
-            } else if (variant === 'intake') {
-              const cx = nx - 0.5;
-              const cy = ny - 0.46;
-              const dist = Math.sqrt(cx * cx * 1.3 + cy * cy * 0.9);
-              const angle = Math.atan2(cy, cx);
-
-              const spiral = Math.sin(dist * 7.2 - angle * 1.8 + elapsed * 0.65);
-              const conduit = Math.cos((nx + ny * 1.1) * 3.6 - elapsed * 0.5);
-              const combined = (spiral * 0.55 + conduit * 0.45) * 0.5 + 0.5;
-
-              if (Math.abs(combined - 0.5) < 0.05 && noise > 0.91) {
-                isBrassPunctuation = true;
-              }
-              flowVal = combined;
-            } else {
-              const wave1 = Math.sin(nx * 4.4 - ny * 2.2 + elapsed * 0.7);
-              const wave2 = Math.cos(nx * 2.8 + ny * 3.4 - elapsed * 0.45);
-              const combined = (wave1 * 0.5 + wave2 * 0.5) * 0.5 + 0.5;
-
-              if (Math.abs(combined - 0.54) < 0.045 && noise > 0.93) {
-                isBrassPunctuation = true;
-              }
-              flowVal = combined;
+            if (Math.abs(combined - 0.5) < 0.05 && noise > 0.91) {
+              isBrassPunctuation = true;
             }
+            flowVal = combined;
+          } else {
+            // Panoramic banner: Horizontal progressive waves flowing left to right
+            const wave1 = Math.sin(nx * 4.4 - ny * 2.2 + elapsed * 0.7);
+            const wave2 = Math.cos(nx * 2.8 + ny * 3.4 - elapsed * 0.45);
+            const combined = (wave1 * 0.5 + wave2 * 0.5) * 0.5 + 0.5;
 
-            let palIdx = 0;
-            if (isBrassPunctuation) {
-              palIdx = 16 + Math.floor(noise * 2.9);
-            } else {
-              const jittered = flowVal + (noise - 0.5) * 0.22;
-              const clamped = Math.max(0, Math.min(1, jittered));
-              palIdx = Math.floor(clamped * 14.9);
+            if (Math.abs(combined - 0.54) < 0.045 && noise > 0.93) {
+              isBrassPunctuation = true;
             }
+            flowVal = combined;
+          }
 
-            if (pointer.strength > 0.01) {
-              const tileCenterX = x + tileSize * 0.5;
-              const tileCenterY = y + tileSize * 0.5;
-              const dx = tileCenterX - pointer.smoothX;
-              const dy = tileCenterY - pointer.smoothY;
-              const distSq = dx * dx + dy * dy;
-              if (distSq < hoverRadius * hoverRadius) {
-                const d = Math.sqrt(distSq);
-                const factor = (1 - d / hoverRadius) * pointer.strength;
-                const shift = Math.floor(factor * 3.2);
+          let palIdx = 0;
+          if (isBrassPunctuation) {
+            palIdx = 16 + Math.floor(noise * 2.9);
+          } else {
+            // Green/sage palette with organic micro-dither variation between neighbors
+            const jittered = flowVal + (noise - 0.5) * 0.22;
+            const clamped = Math.max(0, Math.min(1, jittered));
+            palIdx = Math.floor(clamped * 14.9);
+          }
+
+          let drawX = x;
+          let drawY = y;
+
+          // Recording E: Local radial circular distortion around moving pointer
+          if (pointer.strength > 0.01) {
+            const tileCenterX = x + tileSize * 0.5;
+            const tileCenterY = y + tileSize * 0.5;
+            const pdx = tileCenterX - pointer.smoothX;
+            const pdy = tileCenterY - pointer.smoothY;
+            const distSq = pdx * pdx + pdy * pdy;
+
+            if (distSq < hoverRadius * hoverRadius) {
+              const dist = Math.sqrt(distSq);
+              const u = dist / hoverRadius; // 0 at pointer center, 1 at edge
+              // Smooth bell wave: zero at center, peak at u=0.45, zero at boundary
+              const wave = Math.sin(u * Math.PI) * (1 - u);
+              const displacement = wave * 6.5 * pointer.strength;
+              const nxVec = dist > 0.001 ? pdx / dist : 0;
+              const nyVec = dist > 0.001 ? pdy / dist : 0;
+
+              drawX += nxVec * displacement;
+              drawY += nyVec * displacement;
+
+              // Luminous tone excitation within active zone
+              const shift = Math.floor((1 - u) * 3.5 * pointer.strength);
+              if (isBrassPunctuation) {
+                palIdx = Math.min(18, palIdx + 1);
+              } else {
                 palIdx = Math.min(14, palIdx + shift);
               }
             }
-
-            if (variant === 'banner') {
-              const leftFade = Math.min(1, Math.max(0, (nx - 0.03) / 0.34));
-              if (leftFade < 0.92 && noise > leftFade * 1.1) {
-                continue;
-              }
-              ctx.globalAlpha = Math.min(1, leftFade * 1.25);
-            } else {
-              ctx.globalAlpha = 1;
-            }
-
-            ctx.fillStyle = PALETTE[palIdx];
-            ctx.fillRect(x, y, tileSize - 0.2, tileSize - 0.2);
           }
+
+          // Banner left-edge dissolve: natural dithered pixel dispersal into white card surface
+          if (variant === 'banner') {
+            const leftFade = Math.min(1, Math.max(0, (nx - 0.02) / 0.32));
+            if (leftFade < 0.94 && noise > leftFade * 1.1) {
+              continue;
+            }
+            ctx.globalAlpha = Math.min(1, leftFade * 1.25);
+          } else {
+            ctx.globalAlpha = 1;
+          }
+
+          // Crisp ceramic tile fill with subtle 0.2px boundary (no black wire-grid)
+          ctx.fillStyle = PALETTE[palIdx];
+          ctx.fillRect(drawX, drawY, tileSize - 0.2, tileSize - 0.2);
         }
       }
 
       ctx.globalAlpha = 1;
 
-      // 2. Draw fine curved trails with traveling ivory dots
-      renderDottedPaths(ctx, width, height, elapsed, variant, pointer.strength);
+      // =========================================================================
+      // LAYER 2: Fine, Clearly Resolved Paths & Traveling Ivory Dots
+      // =========================================================================
+      renderDottedPaths(ctx, width, height, elapsed, variant, pointer.smoothX, pointer.smoothY, pointer.strength);
 
-      // Subtle parallax on decorative overlay forms
-      const parallaxX = (pointer.smoothX - width * 0.5) * 0.02 * pointer.strength;
-      const parallaxY = (pointer.smoothY - height * 0.5) * 0.02 * pointer.strength;
-      const tilt = ((pointer.smoothX / (width || 1)) - 0.5) * 0.035 * pointer.strength;
+      // Subtle sub-pixel parallax for foreground geometry (preserving razor-sharp silhouette)
+      const parallaxX = (pointer.smoothX - width * 0.5) * 0.015 * pointer.strength;
+      const parallaxY = (pointer.smoothY - height * 0.5) * 0.015 * pointer.strength;
 
-      // 3. Fallback geometric nodes if reference image is not loaded
-      if (!refImgData) {
-        if (variant === 'showcase') {
-          // Origami pinwheel stars matching Mockup 1
-          drawOriginCluster(ctx, width * 0.04, height * 0.72);
-          drawOrigamiPinwheel(ctx, width * 0.70 + parallaxX, height * 0.20 + parallaxY, 26, tilt);
-          drawOrigamiPinwheel(ctx, width * 0.89 + parallaxX, height * 0.66 + parallaxY, 24, tilt);
-          drawOrigamiPinwheel(ctx, width * 0.66 + parallaxX, height * 0.78 + parallaxY, 22, tilt);
-        } else if (variant === 'intake') {
-          // Faceted vertical spindle crystal matching Mockup 2
-          drawFacetedSpindle(ctx, width * 0.5 + parallaxX * 0.7, height * 0.44 + parallaxY * 0.7, 34, 52, tilt * 0.5);
-          drawIvoryAnchorNode(ctx, width * 0.22, height * 0.22);
-          drawIvoryAnchorNode(ctx, width * 0.78, height * 0.22);
-          drawIvoryAnchorNode(ctx, width * 0.16, height * 0.78);
-          drawIvoryAnchorNode(ctx, width * 0.84, height * 0.84);
-        } else if (variant === 'banner') {
-          // Diamond nodes matching Mockup 3
-          drawFacetedDiamondNode(ctx, width * 0.62 + parallaxX * 0.8, height * 0.65 + parallaxY * 0.8, 16, tilt * 0.6);
-          drawFacetedDiamondNode(ctx, width * 0.74 + parallaxX * 0.8, height * 0.32 + parallaxY * 0.8, 20, tilt * 0.6);
-          drawFacetedDiamondNode(ctx, width * 0.88 + parallaxX * 0.8, height * 0.22 + parallaxY * 0.8, 24, tilt * 0.6);
-        }
+      // =========================================================================
+      // LAYER 3: Crisp Foreground Folded Geometry with Clean Silhouettes & Facets
+      // Rendered at full canvas resolution with clean vector paths (no chunky pixelation)
+      // =========================================================================
+      if (variant === 'showcase') {
+        // Landscape showcase: 3 crisp origami pinwheel stars matching Mockup 1
+        drawOriginCluster(ctx, width * 0.04, height * 0.72);
+        drawOrigamiPinwheel(ctx, width * 0.70 + parallaxX, height * 0.20 + parallaxY, 24);
+        drawOrigamiPinwheel(ctx, width * 0.89 + parallaxX, height * 0.66 + parallaxY, 22);
+        drawOrigamiPinwheel(ctx, width * 0.66 + parallaxX, height * 0.78 + parallaxY, 20);
+      } else if (variant === 'intake') {
+        // Square consultation card: Central 3D faceted vertical spindle crystal with needle finials matching Mockup 2
+        drawFacetedSpindle(ctx, width * 0.5 + parallaxX, height * 0.44 + parallaxY, 32, 50);
+        drawIvoryAnchorNode(ctx, width * 0.22, height * 0.22);
+        drawIvoryAnchorNode(ctx, width * 0.78, height * 0.22);
+        drawIvoryAnchorNode(ctx, width * 0.16, height * 0.78);
+        drawIvoryAnchorNode(ctx, width * 0.84, height * 0.84);
+      } else if (variant === 'banner') {
+        // Panoramic dashboard banner: 45°-tilted faceted diamond nodes matching Mockup 3
+        drawFacetedDiamondNode(ctx, width * 0.62 + parallaxX, height * 0.65 + parallaxY, 16);
+        drawFacetedDiamondNode(ctx, width * 0.74 + parallaxX, height * 0.32 + parallaxY, 20);
+        drawFacetedDiamondNode(ctx, width * 0.88 + parallaxX, height * 0.22 + parallaxY, 24);
       }
     };
 
@@ -447,7 +370,7 @@ export const PixelArtwork: React.FC<PixelArtworkProps> = ({
 };
 
 /**
- * Draws dotted paths through the pixel space
+ * Draws fine, clearly resolved curved paths with traveling ivory shimmer dots
  */
 function renderDottedPaths(
   ctx: CanvasRenderingContext2D,
@@ -455,6 +378,8 @@ function renderDottedPaths(
   h: number,
   t: number,
   variant: PixelArtworkVariant,
+  pointerX: number,
+  pointerY: number,
   pointerStrength: number = 0
 ) {
   ctx.save();
@@ -465,7 +390,7 @@ function renderDottedPaths(
     p2: [number, number],
     p3: [number, number],
     count: number,
-    dotSize: number = 2.4
+    dotSize: number = 2.2
   ) => {
     for (let i = 0; i <= count; i++) {
       const u = i / count;
@@ -475,10 +400,27 @@ function renderDottedPaths(
       const v2 = v * v;
       const v3 = v2 * v;
 
-      const x = v3 * p0[0] + 3 * v2 * u * p1[0] + 3 * v * u2 * p2[0] + u3 * p3[0];
-      const y = v3 * p0[1] + 3 * v2 * u * p1[1] + 3 * v * u2 * p2[1] + u3 * p3[1];
+      let x = v3 * p0[0] + 3 * v2 * u * p1[0] + 3 * v * u2 * p2[0] + u3 * p3[0];
+      let y = v3 * p0[1] + 3 * v2 * u * p1[1] + 3 * v * u2 * p2[1] + u3 * p3[1];
 
-      // Subtle traveling shimmer along paths matching Mockup and Recording E
+      // Local radial displacement on path dots when pointer is near
+      if (pointerStrength > 0.01) {
+        const pdx = x - pointerX;
+        const pdy = y - pointerY;
+        const dSq = pdx * pdx + pdy * pdy;
+        if (dSq < 80 * 80) {
+          const d = Math.sqrt(dSq);
+          const ratio = d / 80;
+          const wave = Math.sin(ratio * Math.PI) * (1 - ratio);
+          const disp = wave * 5.0 * pointerStrength;
+          const nx = d > 0.001 ? pdx / d : 0;
+          const ny = d > 0.001 ? pdy / d : 0;
+          x += nx * disp;
+          y += ny * disp;
+        }
+      }
+
+      // Fine traveling shimmer along the paths
       const speed = 2.2 + pointerStrength * 0.8;
       const shimmer = Math.sin(u * 12 - t * speed) * 0.28 + 0.72 + pointerStrength * 0.12;
       ctx.fillStyle = i % 5 === 0 ? '#EBE4D5' : '#FFFDF9';
@@ -491,14 +433,14 @@ function renderDottedPaths(
     // 3 distinct branching curved paths matching Mockup 1
     const origin: [number, number] = [w * 0.04, h * 0.72];
 
-    // Branch 1: Curves gracefully upward toward top pinwheel star
+    // Branch 1: Curves upward toward top pinwheel star
     drawDotsAlongBezier(
       origin,
       [w * 0.20, h * 0.68],
       [w * 0.32, h * 0.22],
       [w * 0.68, h * 0.20],
       46,
-      2.5
+      2.2
     );
 
     // Branch 2: Sweeps across toward middle-right pinwheel star
@@ -506,9 +448,9 @@ function renderDottedPaths(
       origin,
       [w * 0.30, h * 0.74],
       [w * 0.55, h * 0.68],
-      [w * 0.89, h * 0.66],
+      [w * 0.88, h * 0.66],
       42,
-      2.5
+      2.2
     );
 
     // Branch 3: Curves toward lower-center pinwheel star
@@ -516,9 +458,9 @@ function renderDottedPaths(
       origin,
       [w * 0.22, h * 0.82],
       [w * 0.42, h * 0.84],
-      [w * 0.66, h * 0.78],
+      [w * 0.65, h * 0.78],
       34,
-      2.5
+      2.2
     );
   } else if (variant === 'intake') {
     // Sinuous arches framing the central spindle matching Mockup 2
@@ -528,7 +470,7 @@ function renderDottedPaths(
       [w * 0.46, h * 0.28],
       [w * 0.5, h * 0.44],
       26,
-      2.4
+      2.2
     );
     drawDotsAlongBezier(
       [w * 0.78, h * 0.22],
@@ -536,7 +478,7 @@ function renderDottedPaths(
       [w * 0.54, h * 0.28],
       [w * 0.5, h * 0.44],
       26,
-      2.4
+      2.2
     );
     drawDotsAlongBezier(
       [w * 0.16, h * 0.78],
@@ -544,7 +486,7 @@ function renderDottedPaths(
       [w * 0.44, h * 0.66],
       [w * 0.5, h * 0.44],
       28,
-      2.4
+      2.2
     );
     drawDotsAlongBezier(
       [w * 0.84, h * 0.84],
@@ -552,7 +494,7 @@ function renderDottedPaths(
       [w * 0.56, h * 0.66],
       [w * 0.5, h * 0.44],
       28,
-      2.4
+      2.2
     );
   } else if (variant === 'banner') {
     // Branching circuit stems leading to ivory diamond nodes matching Mockup 3
@@ -562,7 +504,7 @@ function renderDottedPaths(
       [w * 0.54, h * 0.68],
       [w * 0.62, h * 0.65],
       24,
-      2.4
+      2.2
     );
     drawDotsAlongBezier(
       [w * 0.62, h * 0.65],
@@ -570,7 +512,7 @@ function renderDottedPaths(
       [w * 0.70, h * 0.38],
       [w * 0.74, h * 0.32],
       22,
-      2.4
+      2.2
     );
     drawDotsAlongBezier(
       [w * 0.74, h * 0.32],
@@ -578,7 +520,7 @@ function renderDottedPaths(
       [w * 0.84, h * 0.23],
       [w * 0.88, h * 0.22],
       18,
-      2.4
+      2.2
     );
     drawDotsAlongBezier(
       [w * 0.62, h * 0.65],
@@ -586,7 +528,7 @@ function renderDottedPaths(
       [w * 0.66, h * 0.73],
       [w * 0.68, h * 0.75],
       16,
-      2.4
+      2.2
     );
   }
 
@@ -607,46 +549,49 @@ function drawOriginCluster(ctx: CanvasRenderingContext2D, cx: number, cy: number
 }
 
 /**
- * Draws an ivory origami 4-pointed pinwheel star matching Mockup 1
+ * Draws a crisp ivory origami 4-pointed pinwheel star matching Mockup 1
+ * Razor-sharp facets, visible crease lines, and central brass punctuation.
  */
 function drawOrigamiPinwheel(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
-  radius: number,
-  angle: number
+  radius: number
 ) {
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(angle);
 
-  // 4 blades of the pinwheel
+  // 4 blades of the origami pinwheel
   for (let i = 0; i < 4; i++) {
     ctx.save();
     ctx.rotate((i * Math.PI) / 2);
 
-    // Lit half blade (pure crisp ivory)
+    // Lit half blade (pure crisp white #FFFDF9)
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(radius * 0.3, -radius * 0.3);
+    ctx.lineTo(radius * 0.35, -radius * 0.35);
     ctx.lineTo(0, -radius);
     ctx.closePath();
     ctx.fillStyle = '#FFFDF9';
     ctx.fill();
+    ctx.strokeStyle = 'rgba(70, 55, 35, 0.25)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
 
-    // Shaded half blade (soft ivory shadow)
+    // Shaded half blade (soft ivory shadow #DDD4C0)
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, -radius);
-    ctx.lineTo(-radius * 0.2, -radius * 0.4);
+    ctx.lineTo(-radius * 0.22, -radius * 0.42);
     ctx.closePath();
     ctx.fillStyle = '#DDD4C0';
     ctx.fill();
+    ctx.stroke();
 
     ctx.restore();
   }
 
-  // Center brass accent
+  // Center brass accent milestone
   ctx.fillStyle = '#B49A70';
   ctx.fillRect(-2, -2, 4, 4);
 
@@ -655,18 +600,17 @@ function drawOrigamiPinwheel(
 
 /**
  * Draws a faceted ivory vertical spindle crystal with needle finials matching Mockup 2
+ * Clean silhouette, razor-sharp creases, 4 distinct lit/shaded facets.
  */
 function drawFacetedSpindle(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
   w: number,
-  h: number,
-  tilt: number = 0
+  h: number
 ) {
   ctx.save();
   ctx.translate(cx, cy);
-  if (tilt !== 0) ctx.rotate(tilt);
 
   const hw = w / 2;
   const hh = h / 2;
@@ -680,7 +624,7 @@ function drawFacetedSpindle(
   ctx.fillStyle = '#D6CEC0';
   ctx.fill();
 
-  // Facet 2: Top Right (Bright lit white)
+  // Facet 2: Top Right (Pure crisp white)
   ctx.beginPath();
   ctx.moveTo(0, -hh);
   ctx.lineTo(hw, 0);
@@ -707,8 +651,8 @@ function drawFacetedSpindle(
   ctx.fillStyle = '#F5F0E4';
   ctx.fill();
 
-  // Center crease
-  ctx.strokeStyle = 'rgba(80, 65, 45, 0.25)';
+  // Center creases
+  ctx.strokeStyle = 'rgba(70, 55, 35, 0.3)';
   ctx.lineWidth = 0.6;
   ctx.beginPath();
   ctx.moveTo(0, -hh);
@@ -717,9 +661,9 @@ function drawFacetedSpindle(
   ctx.lineTo(hw, 0);
   ctx.stroke();
 
-  // Needle finials (spindle poles extending top and bottom)
+  // Needle finials (crisp vertical poles extending straight up and down)
   ctx.strokeStyle = '#FFFDF9';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(0, -hh - 14);
   ctx.lineTo(0, -hh);
@@ -750,12 +694,11 @@ function drawFacetedDiamondNode(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
-  size: number,
-  tilt: number = 0
+  size: number
 ) {
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(Math.PI / 4 + tilt);
+  ctx.rotate(Math.PI / 4);
 
   const hs = size / 2;
 

@@ -331,7 +331,9 @@ export const Hero: React.FC = () => {
                 href={`/discover?category=${cat.id}`}
                 className="group inline-flex items-center gap-2.5 rounded-control border border-line bg-raised px-4 py-2.5 text-[14px] font-normal text-ink transition-all duration-base hover:border-forest hover:bg-sage/40 hover:text-forest shadow-xs"
               >
-                <cat.icon className="h-4 w-4 text-forest transition-colors group-hover:text-forest" />
+                <div className="w-5 h-5 flex items-center justify-center shrink-0 text-forest transition-transform duration-200 group-hover:scale-110">
+                  <cat.icon className="h-4 w-4" />
+                </div>
                 <span>{t(cat.label)}</span>
               </Link>
             ))}

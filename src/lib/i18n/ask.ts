@@ -34,8 +34,8 @@ export interface AskI18nStrings {
 
 export const ASK_I18N: Record<string, AskI18nStrings> = {
   'en-IN': {
-    deskTitle: 'Legal Intake Desk',
-    deskSubtitle: 'Speak or write your legal query in confidence. Receive plain-language guidance on rights and next steps.',
+    deskTitle: "Let's find your next step.",
+    deskSubtitle: 'Tell us what happened, in your own words.',
     tapToSpeak: 'Tap to speak',
     listening: 'Listening… speak clearly',
     stopRecording: 'Done speaking',
@@ -67,8 +67,8 @@ export const ASK_I18N: Record<string, AskI18nStrings> = {
     emergencyBanner: 'In case of immediate physical danger, threat, or domestic violence, please dial 112 directly.',
   },
   'hi-IN': {
-    deskTitle: 'विधिक परामर्श केंद्र',
-    deskSubtitle: 'अपनी कानूनी समस्या बोलकर या लिखकर साझा करें। अपने अधिकारों और अगले कदमों की सरल भाषा में जानकारी पाएं।',
+    deskTitle: 'आइए आपका अगला कदम खोजें।',
+    deskSubtitle: 'क्या हुआ, अपने शब्दों में बताइए।',
     tapToSpeak: 'बोलने के लिए टैप करें',
     listening: 'सुन रहे हैं… कृपया बोलें',
     stopRecording: 'बोलना समाप्त हुआ',
