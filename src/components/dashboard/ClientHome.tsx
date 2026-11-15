@@ -91,8 +91,8 @@ export function ClientHome() {
               </div>
             </div>
 
-            {/* Right: Panoramic Mosaic Banner */}
-            <div className="relative w-full h-full min-h-[140px] lg:min-h-0 bg-[#0F241C] overflow-hidden">
+            {/* Right: Panoramic Mosaic Banner over transparent parchment */}
+            <div className="relative w-full h-full min-h-[140px] lg:min-h-0 bg-transparent overflow-hidden">
               <PixelArtwork variant="banner" className="w-full h-full" />
             </div>
           </div>

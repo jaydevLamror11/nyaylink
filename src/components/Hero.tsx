@@ -178,8 +178,8 @@ export const Hero: React.FC = () => {
           <div className="relative rounded-[22px] sm:rounded-[26px] border border-line bg-raised p-4 sm:p-6 lg:p-7 shadow-paper">
             {activeTab === 'ask' && (
               <div className="grid gap-6 lg:gap-8 lg:grid-cols-[1.1fr_1.25fr] items-center">
-                {/* Left: Pixel Mosaic Artwork Panel */}
-                <div className="relative w-full aspect-[16/10] sm:aspect-[16/10.5] rounded-xl sm:rounded-2xl overflow-hidden border border-line shadow-xs bg-[#0F221B]">
+                {/* Left: Pixel Mosaic Artwork Panel matching 1.9:1 mockup */}
+                <div className="relative w-full aspect-[1.9/1] rounded-xl sm:rounded-2xl overflow-hidden border border-line shadow-xs bg-[#0F221B]">
                   <PixelArtwork variant="showcase" className="w-full h-full" />
                 </div>
 

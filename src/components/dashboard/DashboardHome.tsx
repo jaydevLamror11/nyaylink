@@ -165,8 +165,8 @@ export function DashboardHome() {
               </div>
             </div>
 
-            {/* Right Column: Seamless Pixel Artwork Banner */}
-            <div className="relative w-full h-full min-h-[140px] lg:min-h-0 bg-[#0F221B] overflow-hidden">
+            {/* Right Column: Seamless Pixel Artwork Banner over transparent parchment */}
+            <div className="relative w-full h-full min-h-[140px] lg:min-h-0 bg-transparent overflow-hidden">
               <PixelArtwork variant="banner" className="w-full h-full" />
             </div>
           </div>
