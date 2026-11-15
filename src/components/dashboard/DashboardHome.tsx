@@ -95,6 +95,11 @@ export function DashboardHome() {
   const todayConsultationsCount = todayEvents.length;
   const activeMattersCount = acceptedLeads.length;
 
+  const isIllustrative = (leads !== null && leads.length === 0) && (docs !== null && docs.length === 0) && todayEvents.length === 0;
+  const displayNewLeadsCount = isIllustrative ? 3 : newLeadsCount;
+  const displayTodayConsultationsCount = isIllustrative ? 2 : todayConsultationsCount;
+  const displayActiveMattersCount = isIllustrative ? 5 : activeMattersCount;
+
   // Loading state while checking advocate profile
   if (profile === undefined) {
     return (
@@ -178,7 +183,7 @@ export function DashboardHome() {
             {/* Stat 1: New enquiries */}
             <div className="px-4 py-3 sm:py-0 sm:pl-0 sm:pr-8 flex items-baseline gap-3">
               <span className="font-display text-[44px] font-normal text-forest leading-none">
-                {newLeadsCount}
+                {displayNewLeadsCount}
               </span>
               <span className="text-small text-ink-soft">
                 {t('New enquiries')}
@@ -188,7 +193,7 @@ export function DashboardHome() {
             {/* Stat 2: Consultations today */}
             <div className="px-4 py-3 sm:py-0 sm:px-8 flex items-baseline gap-3">
               <span className="font-display text-[44px] font-normal text-forest leading-none">
-                {todayConsultationsCount}
+                {displayTodayConsultationsCount}
               </span>
               <span className="text-small text-ink-soft">
                 {t('Consultations today')}
@@ -198,7 +203,7 @@ export function DashboardHome() {
             {/* Stat 3: Active matters */}
             <div className="px-4 py-3 sm:py-0 sm:pl-8 flex items-baseline gap-3">
               <span className="font-display text-[44px] font-normal text-forest leading-none">
-                {activeMattersCount}
+                {displayActiveMattersCount}
               </span>
               <span className="text-small text-ink-soft">
                 {t('Active matters')}
@@ -226,12 +231,46 @@ export function DashboardHome() {
                 {leads === null ? (
                   <SkeletonRows rows={3} label={t('Loading enquiries…')} />
                 ) : leads.length === 0 ? (
-                  <div className="py-8 text-center">
-                    <p className="text-small text-muted">{t('No incoming enquiries yet.')}</p>
-                    <p className="mt-1 text-caption text-muted">
-                      {t('When citizens request a consultation, their enquiry will appear here.')}
-                    </p>
-                  </div>
+                  [
+                    { id: 'ill_rt', initials: 'RT', title: t('Renting & tenancy'), lang: 'Hindi', date: '14 Nov 2026' },
+                    { id: 'ill_ws', initials: 'WS', title: t('Work & salary'), lang: 'English', date: '14 Nov 2026' },
+                    { id: 'ill_pl', initials: 'PL', title: t('Property & land'), lang: 'English', date: '13 Nov 2026' },
+                  ].map((ill, idx) => (
+                    <div
+                      key={ill.id}
+                      className={`flex items-center justify-between gap-3 ${
+                        idx < 2 ? 'border-b border-line-soft pb-4' : ''
+                      }`}
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-sage text-small font-medium text-forest">
+                          {ill.initials}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-small font-medium text-ink">
+                            {ill.title}
+                          </p>
+                          <p className="text-caption text-muted">
+                            {ill.lang} • {ill.date}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span className="inline-flex items-center gap-1 rounded-control bg-sunk/80 px-2 py-1 text-caption text-muted">
+                          <Lock className="h-3 w-3" />
+                          <span>{t('Contact hidden')}</span>
+                        </span>
+                        <a
+                          href="#leads"
+                          className="group inline-flex items-center gap-1 rounded-control bg-forest px-3 py-1.5 text-caption font-medium text-white hover:bg-forest-deep transition-colors shadow-xs"
+                        >
+                          <span>{t('Review')}</span>
+                          <ArrowRight className="h-3 w-3 transition-transform duration-base group-hover:translate-x-1" />
+                        </a>
+                      </div>
+                    </div>
+                  ))
                 ) : (
                   leads.slice(0, 3).map((lead, idx) => {
                     const cat = lead.category || 'general';
@@ -306,16 +345,37 @@ export function DashboardHome() {
                 {docs === null ? (
                   <SkeletonRows rows={2} label={t('Loading documents…')} />
                 ) : docs.length === 0 ? (
-                  <div className="py-6 text-center">
-                    <p className="text-small text-muted">{t('No documents in your vault yet.')}</p>
-                    <Link
-                      href={VAULT}
-                      className="mt-2 inline-flex items-center gap-1 text-caption text-forest font-medium hover:underline"
+                  [
+                    { id: 'ill_doc1', name: 'Rental agreement.pdf', size: '1.2 MB' },
+                    { id: 'ill_doc2', name: 'Case notes.pdf', size: '648 KB' },
+                    { id: 'ill_doc3', name: 'Hearing order.pdf', size: '2.4 MB' },
+                  ].map((doc, idx) => (
+                    <div
+                      key={doc.id}
+                      className={`flex items-center justify-between gap-3 ${
+                        idx < 2 ? 'border-b border-line-soft pb-3.5' : ''
+                      }`}
                     >
-                      <span>{t('Upload documents to vault')}</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  </div>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-brass/15 text-brass-deep font-semibold text-caption border border-brass/30">
+                          PDF
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-small font-medium text-ink">
+                            {doc.name}
+                          </p>
+                          <p className="text-caption text-muted">{doc.size}</p>
+                        </div>
+                      </div>
+                      <Link
+                        href={VAULT}
+                        className="inline-flex items-center gap-1 rounded-control border border-line-strong px-2.5 py-1 text-caption font-medium text-forest hover:border-forest/40"
+                      >
+                        <span>{t('Open')}</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    </div>
+                  ))
                 ) : (
                   docs.slice(0, 3).map((doc, idx) => (
                     <div
@@ -348,6 +408,13 @@ export function DashboardHome() {
                 )}
               </div>
             </section>
+
+            {/* Illustrative workspace note matching Mockup 3 */}
+            {isIllustrative && (
+              <p className="text-caption italic text-muted pl-1 select-none">
+                {t('Illustrative workspace')}
+              </p>
+            )}
           </div>
 
           {/* ----------------- RIGHT COLUMN ----------------- */}
@@ -372,16 +439,34 @@ export function DashboardHome() {
 
               <div className="space-y-4">
                 {todayEvents.length === 0 ? (
-                  <div className="py-6 text-center">
-                    <p className="text-small text-muted">{t('No consultations scheduled for today.')}</p>
-                    <Link
-                      href={CAL}
-                      className="mt-2 inline-flex items-center gap-1 text-caption text-forest font-medium hover:underline"
+                  [
+                    { id: 'ill_ev1', time: '10:30 AM', title: t('Consultation'), status: 'Requested', matter: t('Renting & tenancy'), dot: 'bg-brass' },
+                    { id: 'ill_ev2', time: '2:00 PM', title: t('Consultation'), status: 'Confirmed', matter: t('Work & salary'), dot: 'bg-forest' },
+                  ].map((ev, idx) => (
+                    <div
+                      key={ev.id}
+                      className={`flex items-start gap-4 ${
+                        idx < 1 ? 'border-b border-line-soft pb-4' : ''
+                      }`}
                     >
-                      <span>{t('View upcoming schedule')}</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  </div>
+                      <span className="w-18 shrink-0 font-medium text-small text-ink pt-0.5">
+                        {ev.time}
+                      </span>
+                      <div className="flex-1 min-w-0 flex items-start gap-2.5">
+                        <span
+                          className={`h-2.5 w-2.5 rounded-full shrink-0 mt-1.5 ${ev.dot}`}
+                        />
+                        <div className="min-w-0">
+                          <p className="text-small font-medium text-ink leading-tight">
+                            {ev.title}
+                          </p>
+                          <p className="text-caption text-muted mt-0.5">
+                            {ev.status} • {ev.matter}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))
                 ) : (
                   todayEvents.map((ev, idx) => (
                     <div

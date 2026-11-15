@@ -522,39 +522,47 @@ function AskPageContent() {
                   }}
                 />
               ) : (
-                /* Initial Welcome & Neutral Guidance */
+                /* Illustrative conversation matching Mockup 2 */
                 <div className="space-y-6 my-auto max-w-2xl nl-fade-up py-4">
-                  <div className="rounded-[20px] border border-line bg-raised/70 p-6 sm:p-7 shadow-xs">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brass/15 text-brass-deep">
-                        <BrandIcon className="h-4.5 w-4.5" />
-                      </div>
-                      <h2 className="font-display text-forest text-[20px] sm:text-[22px] font-medium">
-                        {t('How pre-consultation works')}
-                      </h2>
-                    </div>
-                    <p className="text-body text-ink-soft leading-relaxed">
-                      {t('NyayLink helps you understand your legal options in simple, plain language before you speak to a lawyer.')}
-                    </p>
+                  {/* Badge */}
+                  <div>
+                    <span className="inline-block rounded-md bg-sunk px-2.5 py-1 text-caption font-medium text-ink-soft">
+                      {t('Illustrative conversation')}
+                    </span>
+                  </div>
 
-                    <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-line-soft">
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-semibold text-brass-deep uppercase tracking-wider">1. {t('Speak or type')}</span>
-                        <p className="text-caption text-ink-soft">{t('Describe what happened in Hindi, English, or your own language.')}</p>
-                      </div>
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-semibold text-brass-deep uppercase tracking-wider">2. {t('Know your rights')}</span>
-                        <p className="text-caption text-ink-soft">{t('Get plain-language legal options and a required document checklist.')}</p>
-                      </div>
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-semibold text-brass-deep uppercase tracking-wider">3. {t('Verified advocate')}</span>
-                        <p className="text-caption text-ink-soft">{t('Connect with verified advocates matching your specific matter.')}</p>
-                      </div>
+                  {/* User bubble aligned right in pale sage */}
+                  <div className="flex justify-end">
+                    <div className="max-w-[85%] rounded-[18px] bg-sage px-5 py-3 text-body text-forest shadow-xs">
+                      <p>
+                        {language.shortCode === 'hi'
+                          ? 'मेरा मकान मालिक मेरा डिपॉज़िट वापस नहीं कर रहा है।'
+                          : 'My landlord has not returned my deposit.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Assistant response bubble aligned left */}
+                  <div className="flex items-start gap-3 max-w-[90%]">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brass/15 text-brass-deep mt-0.5">
+                      <BrandIcon className="h-4 w-4" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <h3 className="font-display text-forest text-[20px] sm:text-[22px] font-medium leading-snug">
+                        {language.shortCode === 'hi'
+                          ? 'आइए स्थिति को समझें।'
+                          : "Let's understand the situation."}
+                      </h3>
+                      <p className="text-body text-ink-soft leading-relaxed">
+                        {language.shortCode === 'hi'
+                          ? 'आप वहां से कब निकले, और आपके किराये के समझौते में डिपॉज़िट के बारे में क्या लिखा है?'
+                          : 'When did you move out, and what does your rental agreement say about the deposit?'}
+                      </p>
                     </div>
                   </div>
 
                   {/* Neutral Topic Starters */}
-                  <div className="flex flex-wrap items-center gap-2 pt-1 text-caption text-muted">
+                  <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-line-soft text-caption text-muted">
                     <span className="font-medium text-ink-soft">{t('Common topics:')}</span>
                     {[
                       { en: 'Security deposit or tenancy', hi: 'सुरक्षा जमा या किरायेदारी' },
