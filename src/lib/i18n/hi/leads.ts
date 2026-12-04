@@ -1,6 +1,9 @@
 /** Leads panel, availability editor and advocate status labels. */
 export const LEADS_HI: Record<string, string> = {
   'Consultation requests': 'परामर्श अनुरोध',
+  'Review new requests from clients who chose you.': 'उन मुवक्किलों के नए अनुरोध देखें जिन्होंने आपको चुना है।',
+  'View pending requests': 'लंबित अनुरोध देखें',
+  'No pending consultation requests': 'परामर्श का कोई अनुरोध लंबित नहीं है',
   'Consultation request': 'परामर्श अनुरोध',
   'Your requests could not be loaded.': 'आपके अनुरोध लोड नहीं हो सके।',
   'No requests yet. New bookings from clients appear here.': 'अभी कोई अनुरोध नहीं। क्लाइंट की नई बुकिंग यहाँ दिखेगी।',

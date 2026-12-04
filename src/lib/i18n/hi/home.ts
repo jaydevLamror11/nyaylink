@@ -28,6 +28,8 @@ export const HOME: Record<string, string> = {
   'A STRONGER INDIA': 'सशक्त भारत',
   'Platform Motto': 'मंच का ध्येय',
   'Ask NyayLink AI': 'NyayLink AI से पूछें',
+  'Get information': 'जानकारी पाएँ',
+  'Get general legal information in your language.': 'अपनी भाषा में सामान्य कानूनी जानकारी पाएँ।',
   'Consult an advocate': 'अधिवक्ता से परामर्श लें',
   'Discuss your situation with a lawyer.': 'अपनी स्थिति के बारे में किसी अधिवक्ता से बात करें।',
   'Find the service you need': 'अपनी ज़रूरत की सेवा खोजें',

@@ -21,6 +21,7 @@ let fetchedAt = 0;
 let inflight: Promise<void> | null = null;
 let generation = 0; // bumped whenever the session is set directly, so older in-flight answers are ignored
 let setByAnnouncement = false;
+let sessionRequestFailed = false;
 const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach((l) => l());
@@ -35,10 +36,15 @@ function refresh(): Promise<void> {
       if (started !== generation) return;
       fetchedAt = Date.now();
       setByAnnouncement = false;
+      sessionRequestFailed = false;
       current = s;
       emit(); // also when unchanged: a stale "signed out" turns back into a fresh one
     })
-    .catch(() => undefined)
+    .catch(() => {
+      if (started !== generation || sessionRequestFailed) return;
+      sessionRequestFailed = true;
+      emit();
+    })
     .finally(() => {
       inflight = null;
     });
@@ -50,6 +56,7 @@ function announce(s: Session | null): void {
   inflight = null;
   fetchedAt = Date.now();
   setByAnnouncement = true;
+  sessionRequestFailed = false;
   const same = JSON.stringify(s) === JSON.stringify(current);
   current = s;
   if (!same) emit();
@@ -67,6 +74,8 @@ const subscribe = (cb: () => void) => {
 /** A "signed out" answer older than STALE_MS is not trusted to send anyone to /login: it reads as "loading" until
  * the refresh that useSession() starts has answered. (A signed-in answer is only ever shown, never acted on alone.) */
 const snapshot = () => (current === null && Date.now() - fetchedAt > STALE_MS ? undefined : current);
+// Public UI may recover after a lookup exhausts its retries. Guards still require a real answer.
+const publicSnapshot = () => (!current && sessionRequestFailed ? null : snapshot());
 
 let listening = false;
 /** Installed once for the whole page, not once per component. */
@@ -82,8 +91,8 @@ function listen(): void {
 }
 
 /** undefined = still loading; null = signed out. */
-export function useSession(): Session | null | undefined {
-  const session = useSyncExternalStore(subscribe, snapshot, () => undefined);
+export function useSession({ showPublicOnError = false } = {}): Session | null | undefined {
+  const session = useSyncExternalStore(subscribe, showPublicOnError ? publicSnapshot : snapshot, () => undefined);
   useEffect(() => {
     listen();
     if (current === undefined || Date.now() - fetchedAt > STALE_MS) void refresh();

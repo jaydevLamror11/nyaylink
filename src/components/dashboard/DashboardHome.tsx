@@ -27,7 +27,7 @@ const isAdvocate = (p: AdvocateProfile | ClientProfile | null): p is AdvocatePro
 
 const CAL = '/dashboard/calendar';
 
-export function DashboardHome() {
+export function DashboardHome({ pendingOnly, focusedLeadId }: { pendingOnly: boolean; focusedLeadId?: string }) {
   const t = useT();
   const { locale } = useLocale();
   const [profile, setProfile] = useState<AdvocateProfile | null | undefined>(undefined);
@@ -113,7 +113,7 @@ export function DashboardHome() {
       </div>
 
       <div className="mt-6">
-        <LeadsPanel />
+        <LeadsPanel pendingOnly={pendingOnly} focusedLeadId={focusedLeadId} />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-[1.35fr_1fr]">

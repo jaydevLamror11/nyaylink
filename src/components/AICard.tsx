@@ -18,7 +18,7 @@ const CHIPS: LanguageChip[] = [
   { name: 'বাংলা', code: 'bn' },
 ];
 
-export const AICard: React.FC = () => {
+export const AICard: React.FC<{ advocate?: boolean }> = ({ advocate = false }) => {
   const t = useT();
   const router = useRouter();
 
@@ -60,13 +60,13 @@ export const AICard: React.FC = () => {
               data-nl="card-title"
               className="text-[clamp(18px,1.6vw,21px)] font-medium text-cream tracking-[-0.01em] leading-tight"
             >
-              {t('Ask NyayLink AI')}
+              {advocate ? t('Get information') : t('Ask NyayLink AI')}
             </h3>
             <p
               data-nl="card-sub"
               className="text-[clamp(13px,1.15vw,14px)] text-cream/80 font-normal leading-normal mt-0.5"
             >
-              {t('Get instant legal guidance in your language.')}
+              {advocate ? t('Get general legal information in your language.') : t('Get instant legal guidance in your language.')}
             </p>
           </div>
         </div>

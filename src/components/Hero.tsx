@@ -4,10 +4,11 @@ import React from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useT } from '@/lib/i18n/locale';
+import { useSession } from '@/lib/auth/use-session';
 import { RotatingBadge } from './RotatingBadge';
 import { VerticalScrollIndicator } from './VerticalScrollIndicator';
 import { AICard } from './AICard';
-import { AdvocatePanel, ServiceSearchPanel } from './HeroServicePanels';
+import { AdvocatePanel, ConsultationRequestsPanel, ServiceSearchPanel } from './HeroServicePanels';
 import styles from './Hero.module.css';
 
 // 20px-wide JPEG of the photo (about 600 bytes), shown blurred until the real image arrives.
@@ -17,6 +18,8 @@ const COURT_BLUR =
 export const Hero: React.FC = () => {
   const t = useT();
   const shouldReduceMotion = useReducedMotion();
+  const session = useSession({ showPublicOnError: true });
+  const advocate = session?.role === 'advocate';
 
   return (
     <section
@@ -197,11 +200,20 @@ export const Hero: React.FC = () => {
         initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, delay: 0.48, ease: [0.16, 1, 0.3, 1] }}
-        className={`${styles.panels} relative z-30 mx-auto mt-auto grid`}
+        className={`${styles.panels} ${advocate ? styles.advocatePanels : ''} relative z-30 mx-auto mt-auto grid`}
+        aria-busy={session === undefined}
       >
-        <AICard />
-        <AdvocatePanel />
-        <ServiceSearchPanel />
+        {session === undefined ? <span className="sr-only">{t('Loading')}</span> : (
+          <>
+            <AICard advocate={advocate} />
+            {advocate ? <ConsultationRequestsPanel /> : (
+              <>
+                <AdvocatePanel />
+                <ServiceSearchPanel />
+              </>
+            )}
+          </>
+        )}
       </motion.div>
     </section>
   );

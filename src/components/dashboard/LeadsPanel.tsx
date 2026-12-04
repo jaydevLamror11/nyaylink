@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, FileText, Phone } from 'lucide-react';
 import { api, type Lead, type VaultDocument } from '@/lib/api';
+import { useSession } from '@/lib/auth/use-session';
 import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-areas';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import { downloadName, formatBytes } from '@/lib/vault/files';
@@ -18,49 +19,79 @@ const slotFormat = (iso: string, hi: boolean) =>
   }).format(new Date(iso));
 
 /** Consultation requests (leads) for the signed-in advocate: accept, decline, checklist and shared client files. */
-export function LeadsPanel() {
+export function LeadsPanel({ pendingOnly, focusedLeadId }: { pendingOnly: boolean; focusedLeadId?: string }) {
   const t = useT();
-  const errorText = useErrorText();
-  const { locale } = useLocale();
-  const [leads, setLeads] = useState<Lead[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  // /dashboard?lead=<id> (from a calendar booking) scrolls to and highlights that request.
-  const [focusId, setFocusId] = useState<string | null>(null);
-  useEffect(() => setFocusId(new URLSearchParams(window.location.search).get('lead')), []);
-
-  const load = useCallback(() => {
-    setError(null);
-    api.listLeads().then(setLeads).catch((e) => setError(errorText(e, t('Your requests could not be loaded.'))));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(load, [load]);
-
-  const replace = (lead: Lead) => setLeads((prev) => (prev ?? []).map((l) => (l.id === lead.id ? lead : l)));
-  const [problem, setProblem] = useState<string | null>(null);
-  const open = (leads ?? []).filter((l) => l.status !== 'declined');
+  const session = useSession();
 
   return (
-    <section className={`${panelCls} p-5 sm:p-6`} aria-labelledby="leads-h">
+    <section id="consultation-requests" className={`${panelCls} scroll-mt-20 p-5 sm:p-6`} aria-labelledby="leads-h">
       <h2 id="leads-h" className="font-display text-h3 font-medium">{t('Consultation requests')}</h2>
       <div className="mt-5 space-y-4">
-        {problem && <Notice tone="danger" role="alert">{problem}</Notice>}
-        {error ? (
-          <Notice tone="danger">{error}</Notice>
-        ) : leads === null ? (
-          <SkeletonRows rows={2} label={t('Loading')} />
-        ) : open.length === 0 ? (
-          <p className="text-small text-muted">{t('No requests yet. New bookings from clients appear here.')}</p>
+        {session?.role === 'advocate' ? (
+          <LeadQueue key={`${session.userId}:${pendingOnly}`} pendingOnly={pendingOnly} focusedLeadId={focusedLeadId} />
         ) : (
-          open.map((lead) => <LeadCard key={lead.id} lead={lead} hi={locale === 'hi'} onChange={replace} onProblem={setProblem} focused={lead.id === focusId} />)
+          <SkeletonRows rows={2} label={t('Loading')} />
         )}
       </div>
     </section>
   );
 }
 
+function LeadQueue({ pendingOnly, focusedLeadId }: { pendingOnly: boolean; focusedLeadId?: string }) {
+  const t = useT();
+  const errorText = useErrorText();
+  const { locale } = useLocale();
+  const [leads, setLeads] = useState<Lead[] | null>(null);
+  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    api.listLeads(pendingOnly ? 'new' : undefined).then((items) => {
+      if (active) setLeads(items);
+    }).catch((error: unknown) => {
+      if (active) setFailure({ error });
+    });
+    return () => { active = false; };
+  }, [pendingOnly]);
+
+  const replace = (lead: Lead) => setLeads((prev) => {
+    if (pendingOnly && lead.status !== 'new') return (prev ?? []).filter((item) => item.id !== lead.id);
+    return (prev ?? []).map((item) => (item.id === lead.id ? lead : item));
+  });
+  const open = (leads ?? []).filter((l) => l.status !== 'declined');
+
+  return (
+    <>
+      {problem && <Notice tone="danger" role="alert">{problem}</Notice>}
+      {failure ? (
+        <Notice tone="danger">{errorText(failure.error, t('Your requests could not be loaded.'))}</Notice>
+      ) : leads === null ? (
+        <SkeletonRows rows={2} label={t('Loading')} />
+      ) : open.length === 0 ? (
+        <p className="text-small text-muted" role="status">
+          {pendingOnly ? t('No pending consultation requests') : t('No requests yet. New bookings from clients appear here.')}
+        </p>
+      ) : (
+        open.map((lead) => (
+          <LeadCard
+            key={lead.id}
+            lead={lead}
+            hi={locale === 'hi'}
+            onChange={replace}
+            onProblem={setProblem}
+            focused={lead.id === focusedLeadId}
+            waitForConfirmation={pendingOnly}
+          />
+        ))
+      )}
+    </>
+  );
+}
+
 function LeadCard({
-  lead, hi, onChange, onProblem, focused,
-}: { lead: Lead; hi: boolean; onChange: (l: Lead) => void; onProblem: (text: string | null) => void; focused: boolean }) {
+  lead, hi, onChange, onProblem, focused, waitForConfirmation,
+}: { lead: Lead; hi: boolean; onChange: (l: Lead) => void; onProblem: (text: string | null) => void; focused: boolean; waitForConfirmation: boolean }) {
   const t = useT();
   const errorText = useErrorText();
   const ref = useRef<HTMLElement>(null);
@@ -76,20 +107,21 @@ function LeadCard({
 
   /**
    * Optimistic update: `optimistic` is shown at once, and replaced by the server's answer. If the server refuses,
-   * the card goes back to how it was and the error appears above the list (the card itself may be gone by then).
+   * the card goes back to how it was and the error appears above the list. In the pending queue the card
+   * stays visible until the server confirms the decision.
    */
   const run = async (optimistic: Lead, fn: () => Promise<Lead>) => {
     const before = lead;
     const mine = ++latest.current;
     setBusy(true);
     onProblem(null);
-    onChange(optimistic);
+    if (!waitForConfirmation) onChange(optimistic);
     setDeclining(false);
     try {
       const confirmed = await fn();
       if (mine === latest.current) onChange(confirmed);
     } catch (e) {
-      if (mine === latest.current) onChange(before);
+      if (!waitForConfirmation && mine === latest.current) onChange(before);
       onProblem(errorText(e, t('Something went wrong. Please try again.')));
     } finally {
       if (mine === latest.current) setBusy(false);

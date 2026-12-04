@@ -9,6 +9,7 @@ import styles from './Hero.module.css';
 
 const POPULAR_TOPICS = ['Rent deposit', 'Unpaid salary', 'Legal notice'];
 const panelTitle = 'text-[clamp(18px,1.65vw,23px)] font-medium leading-tight tracking-[-0.01em] text-cream';
+const panelLink = `${buttonBase} min-h-11 border border-gold px-5 text-sm text-gold-soft hover:bg-gold hover:text-night-deep`;
 
 export function AdvocatePanel() {
   const t = useT();
@@ -21,9 +22,25 @@ export function AdvocatePanel() {
       </div>
       <Link
         href="/discover"
-        className={`${buttonBase} min-h-11 border border-gold px-5 text-sm text-gold-soft hover:bg-gold hover:text-night-deep`}
+        className={panelLink}
       >
         {t('Find an advocate')}
+      </Link>
+    </section>
+  );
+}
+
+export function ConsultationRequestsPanel() {
+  const t = useT();
+
+  return (
+    <section aria-labelledby="hero-requests-title" className={`${styles.panel} flex flex-col items-start justify-between gap-4`}>
+      <div>
+        <h3 id="hero-requests-title" className={panelTitle}>{t('Consultation requests')}</h3>
+        <p className="mt-1 text-sm leading-normal text-cream/80">{t('Review new requests from clients who chose you.')}</p>
+      </div>
+      <Link href="/dashboard?requests=pending#consultation-requests" className={panelLink}>
+        {t('View pending requests')}
       </Link>
     </section>
   );
