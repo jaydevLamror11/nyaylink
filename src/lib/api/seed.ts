@@ -32,4 +32,16 @@ export const SEED_LAWYERS: Lawyer[] = [
     practiceAreas: ['family', 'documents', 'tenancy'], languages: ['bn-IN', 'ur-IN', 'en-IN'],
     feeInr: 900, modes: ['phone', 'video'], verificationStatus: 'verified', createdAt: '2024-01-04T00:00:00Z',
   },
+  {
+    id: 'sample_6', name: 'Kavya Belavadi', city: 'Bengaluru', barCouncil: 'KA',
+    enrollmentNumber: 'KA/MOCK-006/2017', enrollmentYear: 2017,
+    practiceAreas: ['criminal', 'labour', 'cyber', 'other'], languages: ['kn-IN', 'en-IN', 'hi-IN'],
+    feeInr: 1200, modes: ['video', 'phone'], verificationStatus: 'verified', createdAt: '2024-01-04T00:00:00Z',
+  },
+  {
+    id: 'sample_7', name: 'Devika Vellora', city: 'Kochi', barCouncil: 'KL',
+    enrollmentNumber: 'KL/MOCK-007/2012', enrollmentYear: 2012,
+    practiceAreas: ['property', 'documents', 'other'], languages: ['ml-IN', 'en-IN', 'ta-IN'],
+    feeInr: 2200, modes: ['in_person'], verificationStatus: 'verified', createdAt: '2024-01-04T00:00:00Z',
+  },
 ];
