@@ -32,4 +32,28 @@ export const SEED_LAWYERS: Lawyer[] = [
     practiceAreas: ['family', 'documents', 'tenancy'], languages: ['bn-IN', 'ur-IN', 'en-IN'],
     feeInr: 900, modes: ['phone', 'video'], verificationStatus: 'verified', createdAt: '2024-01-04T00:00:00Z',
   },
+  {
+    id: 'sample_6', name: 'Suresh Chandra Mishra', city: 'Kanpur', barCouncil: 'UP',
+    enrollmentNumber: 'DEMO/6/2004', enrollmentYear: 2004,
+    practiceAreas: ['property', 'documents'], languages: ['hi-IN', 'en-IN'],
+    feeInr: 1200, modes: ['phone', 'in_person'], verificationStatus: 'verified', createdAt: '2024-01-04T00:00:00Z',
+  },
+  {
+    id: 'sample_7', name: 'Prakash Patil', city: 'Pune', barCouncil: 'MH',
+    enrollmentNumber: 'DEMO/7/2007', enrollmentYear: 2007,
+    practiceAreas: ['criminal', 'labour'], languages: ['mr-IN', 'hi-IN', 'en-IN'],
+    feeInr: 2000, modes: ['video', 'in_person'], verificationStatus: 'verified', createdAt: '2024-01-04T00:00:00Z',
+  },
+  {
+    id: 'sample_8', name: 'Kavitha Gowda', city: 'Bengaluru', barCouncil: 'KA',
+    enrollmentNumber: 'DEMO/8/2014', enrollmentYear: 2014,
+    practiceAreas: ['cyber', 'other'], languages: ['kn-IN', 'en-IN', 'ta-IN'],
+    feeInr: 2200, modes: ['video', 'phone'], verificationStatus: 'verified', createdAt: '2024-01-04T00:00:00Z',
+  },
+  {
+    id: 'sample_9', name: 'Imran Qureshi', city: 'Hyderabad', barCouncil: 'TS',
+    enrollmentNumber: 'DEMO/9/2009', enrollmentYear: 2009,
+    practiceAreas: ['other'], languages: ['ur-IN', 'te-IN', 'en-IN'],
+    feeInr: 1000, modes: ['phone', 'in_person'], verificationStatus: 'verified', createdAt: '2024-01-04T00:00:00Z',
+  },
 ];
