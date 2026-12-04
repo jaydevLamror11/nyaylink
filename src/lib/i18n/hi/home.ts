@@ -128,8 +128,18 @@ export const HOME: Record<string, string> = {
   ' not met': ' पूरी नहीं हुई',
 
   // Directory
-  'A neutral list. Order is newest first, never paid. NyayLink is in demo mode: booking is a demonstration and no advocate is contacted.':
-    'एक निष्पक्ष सूची। क्रम नए से पुराने का है, कभी पैसे देकर तय नहीं होता। NyayLink डेमो मोड में है: बुकिंग केवल एक प्रदर्शन है और किसी अधिवक्ता से संपर्क नहीं किया जाता।',
+  'NyayLink is in demo mode: booking is a demonstration and no advocate is contacted.':
+    'NyayLink डेमो मोड में है। बुकिंग केवल एक प्रदर्शन है और किसी अधिवक्ता से संपर्क नहीं किया जाता।',
+  'City preference': 'पसंदीदा शहर',
+  'City is a preference. Advocates from other cities may also appear.': 'शहर आपकी पसंद है। अन्य शहरों के अधिवक्ता भी दिख सकते हैं।',
+  'Clear city': 'शहर की शर्त हटाएँ',
+  'Clear the city to search other locations with the same filters.': 'बाकी फ़िल्टर रखते हुए दूसरे शहरों में खोजने के लिए शहर की शर्त हटाएँ।',
+  'No advocates on this page.': 'इस पेज पर कोई अधिवक्ता नहीं है।',
+  'Back to first page': 'पहले पेज पर लौटें',
+  'Directory pages': 'निर्देशिका के पेज',
+  'Previous page': 'पिछला पेज',
+  'Next page': 'अगला पेज',
+  'Page {page} of {total}': '{total} में से पेज {page}',
   'Share my name and phone number with this advocate so they can arrange the consultation.':
     'अपना नाम और फ़ोन नंबर इस अधिवक्ता के साथ साझा करें, ताकि वे परामर्श तय कर सकें।',
   'Also share my case summary from NyayLink AI.': 'NyayLink AI से बना मेरा मामले का सारांश भी साझा करें।',

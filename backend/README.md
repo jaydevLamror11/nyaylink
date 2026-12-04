@@ -258,6 +258,8 @@ Every error is `{"error": {"code": "...", "message": "..."}}`; messages never co
 
 Routes live at the root in production. `API_ROOT_PATH=/v1` serves everything under a prefix, for example behind the Replit preview proxy.
 
+The public `/lawyers` list contains only verified advocates. Manual searches filter by exact city after case and whitespace normalization, alongside category, language, consultation mode, name, and maximum fee. They sort newest first. With `rank=true`, city, category, and language become ranking preferences while mode, name, and fee still filter. `X-Total-Count` is calculated after filtering, before pagination.
+
 Anonymous bookings get a confirmation token (random, only its hash stored, valid 7 days) returned once from `POST /bookings`. `GET /bookings/{id}/confirmation` needs it in the `X-Confirmation-Token` header (a header, so it stays out of access logs) unless the caller is the signed-in client who made the booking; otherwise 404.
 
 ## Production launch checklist

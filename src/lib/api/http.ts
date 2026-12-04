@@ -2,6 +2,7 @@ import { MAX_FILE_BYTES, checkFile, typeOf } from '@/lib/vault/files';
 import { setApiStatus } from './status';
 import {
   ApiError,
+  DIRECTORY_PAGE_SIZE,
   type AdminAdvocate,
   type AdvocateBooking,
   type AdvocateProfile,
@@ -268,7 +269,6 @@ export const httpDocuments: Pick<
 /** The role each phone number asked for a code as (the verify call needs it). */
 const otpRole = new Map<string, 'client' | 'advocate'>();
 
-const PAGE_SIZE = 12;
 const MAX_PAGES = 10;
 
 function lawyerQuery(f: Parameters<ApiClient['searchLawyers']>[0] = {}, page = 1): string {
@@ -367,7 +367,7 @@ export const httpApi: ApiClient = {
   async listLawyers(filters) {
     const first = await searchLawyers({ ...filters, page: 1 });
     const out = [...first.items];
-    const pages = Math.min(MAX_PAGES, Math.ceil(first.total / PAGE_SIZE));
+    const pages = Math.min(MAX_PAGES, Math.ceil(first.total / DIRECTORY_PAGE_SIZE));
     // Pages after the first are independent of each other: ask for them together, not one after another.
     const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => searchLawyers({ ...filters, page: i + 2 })));
     for (const r of rest) out.push(...r.items);

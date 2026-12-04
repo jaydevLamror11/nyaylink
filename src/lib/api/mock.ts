@@ -1,8 +1,10 @@
 import { SEED_LAWYERS } from './seed';
+import { cityKey, cityLabel } from '@/lib/directory/city';
 import { MAX_FILE_BYTES, checkFile, quotaFor, typeOf } from '@/lib/vault/files';
 import { deleteDoc, getDoc, getFile, listDocs, putDoc, type StoredDoc } from '@/lib/vault/idb';
 import {
   ApiError,
+  DIRECTORY_PAGE_SIZE,
   type AdminAdvocate,
   type AdvocateBooking,
   type AdvocateProfile,
@@ -322,7 +324,8 @@ export const mockApi: ApiClient = {
 
   async searchLawyers(filters) {
     const items = await mockApi.listLawyers(filters);
-    return { items, total: items.length };
+    const start = ((filters?.page ?? 1) - 1) * DIRECTORY_PAGE_SIZE;
+    return { items: items.slice(start, start + DIRECTORY_PAGE_SIZE), total: items.length };
   },
 
   async getLawyer(slug) {
@@ -349,7 +352,10 @@ export const mockApi: ApiClient = {
 
   async listCities() {
     const byKey = new Map<string, string>();
-    for (const l of allLawyers()) if (!byKey.has(l.city.trim().toLowerCase())) byKey.set(l.city.trim().toLowerCase(), l.city.trim());
+    for (const lawyer of allLawyers()) {
+      const key = cityKey(lawyer.city);
+      if (key && !byKey.has(key)) byKey.set(key, cityLabel(lawyer.city));
+    }
     return [...byKey.values()].sort((a, b) => a.localeCompare(b, 'en'));
   },
 
@@ -471,22 +477,24 @@ export const mockApi: ApiClient = {
     await delay();
     const all = allLawyers();
     const q = filters.query?.trim().toLowerCase();
-    const hard = !filters.rank; // an intake handoff ranks by category and language instead of filtering
+    const hard = !filters.rank;
+    const city = cityKey(filters.city ?? '');
     const matches = all.filter((l) => {
       if (filters.maxFeeInr != null && l.feeInr > filters.maxFeeInr) return false;
       if (hard && filters.practiceArea && !l.practiceAreas.includes(filters.practiceArea)) return false;
       if (hard && filters.language && !l.languages.includes(filters.language)) return false;
+      if (hard && city && cityKey(l.city) !== city) return false;
       if (filters.mode && !l.modes.includes(filters.mode)) return false;
       if (q && !l.name.toLowerCase().includes(q)) return false;
       return true;
     });
-    // Same weights as the backend (AGENTS.md section 8); city only ever adds score. Stable sort keeps newest first.
-    const city = filters.city?.trim().toLowerCase();
-    const score = (l: Lawyer) =>
+    const score = (l: Lawyer) => hard ? 0 :
       (filters.practiceArea && l.practiceAreas.includes(filters.practiceArea) ? 40 : 0) +
       (filters.language && l.languages.includes(filters.language) ? 25 : 0) +
-      (city && l.city.trim().toLowerCase() === city ? 20 : 0);
-    return matches.map((l, i) => ({ l, i, s: score(l) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => withNextAvailable(x.l));
+      (city && cityKey(l.city) === city ? 20 : 0);
+    return matches.map((l) => ({ l, s: score(l) }))
+      .sort((a, b) => b.s - a.s || Date.parse(b.l.createdAt) - Date.parse(a.l.createdAt))
+      .map(({ l }) => withNextAvailable(l));
   },
   async listEvents() {
     return read<CalendarEvent[]>(eventsKey(currentUserId()), []);

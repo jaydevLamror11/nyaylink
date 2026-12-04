@@ -15,7 +15,7 @@ assert.match(server, /if \(forwardSession && revalidate\) throw/, 'lookup must r
 for (const [call] of server.matchAll(/(?:fetchLawyer|lookup<string\[\]>)\([^;]*PUBLIC_REVALIDATE_S[^;]*;/g)) {
   assert.match(call, /, false,/, `cached lookup must not forward the session: ${call}`);
 }
-const directory = server.slice(server.indexOf('async function directoryPage'), server.indexOf('const DIRECTORY_PAGE_SIZE'));
+const directory = server.slice(server.indexOf('async function directoryPage'), server.indexOf('export async function fetchDirectory'));
 assert.ok(directory.includes('revalidate') && !/cookie/i.test(directory), 'directory fetch is cached and carries no cookie');
 
 const policy = http.slice(http.indexOf('function cachePolicy'), http.indexOf('/**\n * One attempt'));

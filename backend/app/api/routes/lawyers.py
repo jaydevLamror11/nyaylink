@@ -57,16 +57,18 @@ async def list_lawyers(
         raise _bad("lang")
     if mode and mode not in CONSULT_MODES:
         raise _bad("mode")
-    city = city.strip() if city else None
+    city = " ".join(city.split()) if city else None
 
-    # Mode, max fee and name are always hard filters. Category and language are hard filters when the user chose
-    # them in the directory, and only rank (rank=true) when they come from an AI intake handoff. City never filters.
+    # The AI handoff keeps city, category and language as preferences. In manual searches they restrict the list.
     stmt = _verified_pair()
     if not rank:
         if category:
             stmt = stmt.where(AdvocateProfile.specialisations.contains([category]))
         if lang:
             stmt = stmt.where(AdvocateProfile.languages.contains([lang]))
+        if city:
+            stored_city = func.trim(func.regexp_replace(AdvocateProfile.city, r"\s+", " ", "g"))
+            stmt = stmt.where(func.lower(stored_city) == city.lower())
     if mode:
         stmt = stmt.where(AdvocateProfile.consult_modes.contains([mode]))
     if max_fee is not None:
@@ -80,7 +82,7 @@ async def list_lawyers(
     response.headers["X-Page"] = str(page)
     response.headers["X-Page-Size"] = str(PAGE_SIZE)
 
-    if not need.active:
+    if not rank or not need.active:
         total = (await db.execute(select(func.count()).select_from(stmt.subquery()))).scalar_one()
         rows = (await db.execute(
             stmt.order_by(AdvocateProfile.created_at.desc(), AdvocateProfile.id).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE)
@@ -112,7 +114,7 @@ async def list_cities(db: AsyncSession = Depends(get_session)):
     )
     by_key: dict[str, str] = {}
     for city in sorted(c for (c,) in rows):  # sorted first, so the spelling kept for a repeated city is stable
-        name = city.strip()
+        name = " ".join(city.split())
         if name:
             by_key.setdefault(name.lower(), name)
     return sorted(by_key.values(), key=str.lower)

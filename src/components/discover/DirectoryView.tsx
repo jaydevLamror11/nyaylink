@@ -1,9 +1,10 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, USE_MOCKS, type Lawyer } from '@/lib/api';
+import { useEffect, useRef, useState } from 'react';
+import { api, DIRECTORY_PAGE_SIZE, USE_MOCKS, type Lawyer } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
+import { cityKey, cityLabel } from '@/lib/directory/city';
 import {
   CONSULTATION_MODES,
   PRACTICE_AREAS,
@@ -30,7 +31,10 @@ const FEE_STEPS = [1000, 2000, 3000, 5000];
 
 const selectCls = `${fieldCls} appearance-none [&>option]:bg-raised`;
 
-export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; cities: string[] } }) {
+type DirectoryPage = { items: Lawyer[]; total: number };
+type DirectoryResult = { key: string; data: DirectoryPage | null };
+
+export function DirectoryView({ initial }: { initial?: DirectoryPage & { cities: string[] } }) {
   const t = useT();
   const params = useSearchParams();
   const router = useRouter();
@@ -40,40 +44,37 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
   const langParam = params.get('lang');
   const language = langParam ? resolveLanguage(langParam).code : '';
   const mode = params.get('mode') ?? '';
-  const rank = params.get('rank') === 'true'; // set by the /ask handoff: category and language rank instead of filter
-  const city = params.get('city') ?? '';
+  const rank = params.get('rank') === 'true';
+  const city = cityLabel(params.get('city') ?? '');
+  const requestedPage = Number(params.get('page'));
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 && requestedPage <= 10000 ? requestedPage : 1;
   const maxFeeParam = Number(params.get('maxFee'));
   const maxFee = FEE_STEPS.includes(maxFeeParam) ? maxFeeParam : 0;
   const [query, setQuery] = useState(params.get('q') ?? '');
 
-  // The server sends the unfiltered list; it only counts for the first load of an unfiltered URL.
-  const unfiltered = params.toString() === '';
-  const serverList = useRef(unfiltered ? initial : undefined);
-  const [lawyers, setLawyers] = useState<Lawyer[] | null>(serverList.current?.lawyers ?? null);
-  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const key = JSON.stringify([city, maxFee, area, language, mode, query, rank, page, retry]);
+  const initialPage = params.toString() === '' ? initial : undefined;
+  const initialKey = useRef(initialPage ? key : null);
+  const [result, setResult] = useState<DirectoryResult | null>(initialPage ? { key, data: initialPage } : null);
   const [cities, setCities] = useState<string[]>(initial?.cities ?? []);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const setParam = useCallback(
-    (key: string, value: string) => {
-      const q = new URLSearchParams(params.toString());
-      if (value) q.set(key, value);
-      else q.delete(key);
-      if (key === 'category' || key === 'lang') q.delete('rank'); // an explicit choice becomes a hard filter
-      router.replace(`${pathname}?${q.toString()}`, { scroll: false });
-    },
-    [params, pathname, router],
-  );
+  const setParam = (name: string, value: string) => {
+    const next = new URLSearchParams(params.toString());
+    if (name !== 'page') next.delete('page');
+    if (value) next.set(name, value);
+    else next.delete(name);
+    const search = next.toString();
+    router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
+  };
 
-  const load = useCallback(() => {
-    if (serverList.current) {
-      serverList.current = undefined; // the server already answered this exact view
-      return;
-    }
-    setError(false);
-    setLawyers(null);
-    api
-      .listLawyers({
+  useEffect(() => {
+    if (initialKey.current === key) return;
+    initialKey.current = null;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      api.searchLawyers({
         city: city || null,
         maxFeeInr: maxFee || null,
         practiceArea: area || null,
@@ -81,10 +82,16 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
         mode: mode || null,
         query: englishFromHindi(query),
         rank,
+        page,
       })
-      .then(setLawyers)
-      .catch(() => setError(true));
-  }, [city, maxFee, area, language, mode, query, rank]);
+        .then((data) => { if (active) setResult({ key, data }); })
+        .catch(() => { if (active) setResult({ key, data: null }); });
+    }, query ? 250 : 0);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [key, city, maxFee, area, language, mode, query, rank, page]);
 
   // The city list is its own small request, made at the same time as the list itself.
   useEffect(() => {
@@ -92,14 +99,15 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
     api.listCities().then(setCities).catch(() => undefined);
   }, [initial]);
 
-  useEffect(() => {
-    const id = window.setTimeout(load, query ? 250 : 0);
-    return () => window.clearTimeout(id);
-  }, [load, query]);
-
+  const current = result?.key === key ? result : null;
+  const lawyers = current?.data?.items;
+  const total = current?.data?.total ?? 0;
+  const pages = Math.min(10000, Math.ceil(total / DIRECTORY_PAGE_SIZE));
+  const isRanking = rank && !!(city || area || language);
   const hasSearchCriteria = !!(city || maxFee || area || language || mode || query.trim());
   // A city picked through a link stays selectable even if no listed advocate is there.
-  const cityOptions = city && !cities.some((c) => c.toLowerCase() === city.toLowerCase()) ? [...cities, city] : cities;
+  const canonicalCity = cities.find((option) => cityKey(option) === cityKey(city));
+  const cityOptions = city && !canonicalCity ? [...cities, city] : cities;
 
   const activeFilters = [city, maxFee, area, language, mode].filter(Boolean).length;
 
@@ -111,7 +119,9 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
         <header className="max-w-prose">
           <h1 className="font-display text-h1 font-medium">{t('Find an advocate')}</h1>
           <p className="mt-4 text-small text-muted">
-            {rank ? t('Ranked by how well each advocate fits your question. Order is never paid.') : USE_MOCKS ? t('A neutral list. Order is newest first, never paid. NyayLink is in demo mode: booking is a demonstration and no advocate is contacted.') : t('A neutral list. Order is newest first, never paid.')}
+            {isRanking ? t('Ranked by how well each advocate fits your question. Order is never paid.') : t('A neutral list. Order is newest first, never paid.')}
+            {rank && ` ${t('City is a preference. Advocates from other cities may also appear.')}`}
+            {USE_MOCKS && ` ${t('NyayLink is in demo mode: booking is a demonstration and no advocate is contacted.')}`}
           </p>
         </header>
 
@@ -121,7 +131,7 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
               <span className="mb-1.5 block text-caption text-muted">{t('Name')}</span>
               <span className="relative block">
                 <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('e.g. Ananya Sharma')} className={`${fieldCls} pl-10`} />
+                <input value={query} onChange={(e) => { setQuery(e.target.value); if (page > 1) setParam('page', ''); }} placeholder={t('e.g. Ananya Sharma')} className={`${fieldCls} pl-10`} />
               </span>
             </label>
             <button
@@ -141,8 +151,8 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
 
           <div id="directory-filters" className={`${filtersOpen ? 'nl-fade-up grid' : 'hidden'} mt-4 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-5`}>
             <label className="block">
-              <span className="mb-1.5 block text-caption text-muted">{t('City')}</span>
-              <select value={city} onChange={(e) => setParam('city', e.target.value)} className={selectCls}>
+              <span className="mb-1.5 block text-caption text-muted">{t(rank ? 'City preference' : 'City')}</span>
+              <select value={canonicalCity ?? city} onChange={(e) => setParam('city', e.target.value)} className={selectCls}>
                 <option value="">{t('Any')}</option>
                 {cityOptions.map((c) => <option key={c} value={c}>{t.opt(c)}</option>)}
               </select>
@@ -178,22 +188,30 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
           </div>
         </section>
 
-        <div className="mt-8" aria-live="polite" aria-busy={!error && lawyers === null}>
-          {error ? (
+        <div className="mt-8" aria-live="polite" aria-busy={!current}>
+          {current && !current.data ? (
             <Notice tone="danger" role="alert">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p>{t('The directory could not be loaded.')}</p>
-                <button type="button" onClick={load} className={buttonClass({ variant: 'secondary', size: 'sm' })}>{t('Try again')}</button>
+                <button type="button" onClick={() => setRetry((attempt) => attempt + 1)} className={buttonClass({ variant: 'secondary', size: 'sm' })}>{t('Try again')}</button>
               </div>
             </Notice>
-          ) : lawyers === null ? (
+          ) : !lawyers ? (
             <SkeletonRows rows={4} label={t('Loading advocates')} />
           ) : lawyers.length === 0 ? (
             <EmptyState
               icon={SearchX}
-              title={hasSearchCriteria ? t('No advocates match your search.') : t('No advocates are listed right now.')}
+              title={total > 0 ? t('No advocates on this page.') : hasSearchCriteria ? t('No advocates match your search.') : t('No advocates are listed right now.')}
               action={
-                hasSearchCriteria ? (
+                total > 0 ? (
+                  <button type="button" onClick={() => setParam('page', '')} className={buttonClass({ variant: 'secondary', size: 'md' })}>
+                    {t('Back to first page')}
+                  </button>
+                ) : !rank && city ? (
+                  <button type="button" onClick={() => setParam('city', '')} className={buttonClass({ variant: 'secondary', size: 'md' })}>
+                    {t('Clear city')}
+                  </button>
+                ) : hasSearchCriteria ? (
                   <button type="button" onClick={() => { setQuery(''); router.replace(pathname, { scroll: false }); }} className={buttonClass({ variant: 'secondary', size: 'md' })}>
                     {t('Clear all filters')}
                   </button>
@@ -204,18 +222,25 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
                 )
               }
             >
-              {hasSearchCriteria
+              {total > 0 ? null : !rank && city ? t('Clear the city to search other locations with the same filters.') : hasSearchCriteria
                 ? t('Try a different name or clear your filters to see all available profiles.')
                 : t('For free legal aid, call the National Legal Services Authority’s toll-free helpline.')}
             </EmptyState>
           ) : (
             <>
-              <p className="mb-2 text-caption text-muted">{lawyers.length} {lawyers.length === 1 ? t('advocate') : t('advocates')}</p>
+              <p className="mb-2 text-caption text-muted">{total} {total === 1 ? t('advocate') : t('advocates')}</p>
               <ul className="border-t border-line">
                 {lawyers.map((l, i) => (
                   <LawyerRow key={l.id} index={i} lawyer={l} />
                 ))}
               </ul>
+              {pages > 1 && (
+                <nav aria-label={t('Directory pages')} className="mt-5 flex items-center justify-center gap-3">
+                  <button type="button" disabled={page === 1} onClick={() => setParam('page', page === 2 ? '' : String(page - 1))} className={buttonClass({ variant: 'secondary', size: 'md' })}>{t('Previous page')}</button>
+                  <span className="text-caption text-muted">{t('Page {page} of {total}', { page, total: pages })}</span>
+                  <button type="button" disabled={page >= pages} onClick={() => setParam('page', String(page + 1))} className={buttonClass({ variant: 'secondary', size: 'md' })}>{t('Next page')}</button>
+                </nav>
+              )}
             </>
           )}
         </div>

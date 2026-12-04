@@ -93,20 +93,13 @@ async function directoryPage(page: number): Promise<{ items: Lawyer[]; total: nu
   }
 }
 
-const DIRECTORY_PAGE_SIZE = 12;
-const DIRECTORY_MAX_PAGES = 10;
-
 /**
- * The whole unfiltered directory and its city list, fetched together (and the later pages together), so the
- * page arrives with its content instead of drawing a skeleton and asking again. null: the browser loads it itself.
+ * The first unfiltered page and city list, fetched together so the browser can render them immediately.
  */
-export async function fetchDirectory(): Promise<{ lawyers: Lawyer[]; cities: string[] } | null> {
+export async function fetchDirectory(): Promise<{ items: Lawyer[]; total: number; cities: string[] } | null> {
   const [first, cities] = await Promise.all([directoryPage(1), lookup<string[]>('/lawyers/cities', false, {}, PUBLIC_REVALIDATE_S, [DIRECTORY_TAG])]);
   if (!first) return null;
-  const pages = Math.min(DIRECTORY_MAX_PAGES, Math.ceil(first.total / DIRECTORY_PAGE_SIZE));
-  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => directoryPage(i + 2)));
-  if (rest.some((r) => !r)) return null;
-  return { lawyers: [...first.items, ...rest.flatMap((r) => r!.items)], cities: cities.kind === 'found' ? cities.value : [] };
+  return { ...first, cities: cities.kind === 'found' ? cities.value : [] };
 }
 
 /**

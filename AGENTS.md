@@ -162,12 +162,12 @@ Supported languages: en-IN, hi-IN, bn-IN, ta-IN, te-IN, mr-IN, gu-IN, kn-IN, ml-
 ## 8. Matching (directory ranking)
 
 Filters versus ranking:
-- Hard filters (they remove advocates): mode, max fee, name query, and category and language when the user picked them in the /discover UI.
-- Soft ranking: with `rank=true` (intake handoff from /ask) category and language only affect the score and reasons. City is never a hard filter, at any time: it only adds score.
+- Mode, maximum fee and name are always hard filters. In a manual search, practice area, language and city also filter the verified directory before counting and pagination. City matches exactly after normalizing case and whitespace. Order manual results newest first.
+- With `rank=true` (intake handoff from /ask), practice area, language and city are preferences that affect the score and reasons. Other cities remain eligible. Label city as a preference in this view.
 - Same state: the state is looked up from the city in a fixed table (`backend/app/core/cities.py`, all state capitals and ~900 cities and district headquarters); an unknown city gets no state points. An explicit `state` request parameter overrides the lookup.
 - An advocate's `state` is chosen at signup ("State of practice", one of the states their Bar Council covers; it defaults to the principal state) and is editable in the profile.
 
-When the user arrives with a category, language or city, rank verified advocates by:
+When `rank=true` and the request supplies a ranking preference, rank verified advocates by:
 - Specialisation matches the category: +40
 - Speaks the user's language: +25
 - Same city: +20 (or same state: +10)
@@ -199,7 +199,7 @@ Final for everything that exists. The frontend implements it in `src/lib/api/htt
 **Time.** The calendar shows every booking and event by its Asia/Kolkata date and time, whatever the browser's timezone (`lib/calendar/dates.ts`: "wall" dates carry IST in their UTC fields). `npm run test:tz` runs the checks under UTC, America/New_York, Pacific/Auckland and Asia/Kolkata.
 
 **Directory** (public; verified advocates only)
-- `GET /lawyers?category|practiceArea&lang|language&city&state&mode&maxFee|maxFeeInr&query&rank&page` → Lawyer[]; total in the `X-Total-Count` header; 12 per page. Hard filters: category, lang, mode, maxFee, query, and state when given; with `rank=true` category and lang only score. `city` only adds score. Each item may carry `reasons`.
+- `GET /lawyers?category|practiceArea&lang|language&city&state&mode&maxFee|maxFeeInr&query&rank&page` → Lawyer[]; total after hard filters in the `X-Total-Count` header; 12 per page. Mode, maximum fee and name always filter. In a manual search, city, category and language filter, with newest first ordering. With `rank=true`, city, category and language only score, and `state` can override the state inferred from city. Ranked items may carry `reasons`.
 - `GET /lawyers/{slug}` → Lawyer (404 for unknown and for unverified advocates). The page `/lawyers/[slug]` fetches this on the server and calls `notFound()`, so an unknown slug returns a real HTTP 404; `/book/confirmed/[id]` does the same with the confirmation endpoint (the viewer's cookie is forwarded). If the backend is unreachable the page still renders and the browser retries. `GET /lawyers/{id}/slots?date=YYYY-MM-DD` → `{date, slots: [ISO]}` (id = advocate profile id; at most 30 days ahead).
 
 **Bookings and leads**

@@ -94,7 +94,8 @@ async def test_filters_and_aliases(client, sm):
     assert names(await lawyers(client, maxFee=1000)) == ["Cheap Phone"]
     assert names(await lawyers(client, maxFeeInr=5000)) == ["Cheap Phone", "Pricey Video"]  # types.ts name
     assert names(await lawyers(client, query="pricey")) == ["Pricey Video"]
-    assert (await lawyers(client, practiceArea="property", language="hi-IN")).json()[0]["reasons"][0]["code"] == "handles_category"
+    manual = await lawyers(client, practiceArea="property", language="hi-IN")
+    assert len(manual.json()) == 2 and all("reasons" not in x for x in manual.json())
     for bad in ({"category": "nonsense"}, {"lang": "xx"}, {"mode": "telepathy"}, {"page": 0}, {"maxFee": -1}):
         assert (await client.get("/lawyers", params=bad)).status_code == 422, bad
 
@@ -110,6 +111,11 @@ async def test_pagination_12_per_page(client, sm):
     r1 = await lawyers(client, category="property", rank="true", page=1)
     r2 = await lawyers(client, category="property", rank="true", page=2)
     assert len(r1.json()) == 12 and len(r2.json()) == 1 and r2.headers["x-total-count"] == "13"
+
+    await make_advocate(sm, name="Elsewhere", city="Ahmedabad")
+    city_page = await lawyers(client, city="  new \t DELHI ", page=2)
+    assert city_page.headers["x-total-count"] == "13"
+    assert len(city_page.json()) == 1 and city_page.json()[0]["city"] == "New Delhi"
 
 
 async def test_slots_exclude_past_and_booked_times_and_respect_window(client, sm, new_client):
@@ -148,22 +154,29 @@ async def test_public_routes_are_limited_to_60_per_minute(client, sm, fake_redis
     assert r.status_code == 429 and r.json()["error"]["code"] == "rate_limited"
 
 
-async def test_directory_filters_are_hard_but_city_and_rank_are_soft(client, sm):
-    await make_advocate(sm, name="Prop Hindi", areas=("property",), langs=("hi-IN",))
-    await make_advocate(sm, name="Prop English", areas=("property",), langs=("en-IN",), city="Pune", state="Maharashtra")
-    await make_advocate(sm, name="Family Hindi", areas=("family",), langs=("hi-IN",), city="Pune", state="Maharashtra")
-    names = lambda r: [x["name"] for x in r.json()]
-    # explicit directory filters: category and language remove advocates
-    assert sorted(names(await lawyers(client, category="property"))) == ["Prop English", "Prop Hindi"]
-    assert names(await lawyers(client, category="property", lang="hi-IN")) == ["Prop Hindi"]
-    assert names(await lawyers(client, category="family", lang="en-IN")) == []
-    # city never removes anyone, it only adds score and the reason
-    r = await lawyers(client, city="Pune")
-    assert r.headers["x-total-count"] == "3" and names(r)[:2] != ["Prop Hindi"] and {"code": "same_city"} in r.json()[0]["reasons"]
-    assert (await lawyers(client, city="Atlantis")).headers["x-total-count"] == "3"
-    # an intake handoff (rank=true) ranks instead of filtering
-    r = await lawyers(client, category="family", lang="en-IN", rank="true")
-    assert r.headers["x-total-count"] == "3" and names(r)[0] in ("Family Hindi", "Prop English")
+async def test_manual_city_filters_and_ai_city_only_ranks(client, sm):
+    older = dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
+    criteria = dict(areas=("labour",), langs=("hi-IN",), modes=("phone",))
+    await make_advocate(sm, name="Kavya Belavadi", city="Bengaluru", created_at=older, **criteria)
+    await make_advocate(sm, name="Mitali Vachhani", city="Ahmedabad", created_at=older + dt.timedelta(days=1), **criteria)
+    await make_advocate(sm, name="Pending in Bengaluru", city="Bengaluru", status="pending", **criteria)
+    await make_advocate(sm, name="Video only", city="Bengaluru", **{**criteria, "modes": ("video",)})
+    filters = dict(category="labour", lang="hi-IN", mode="phone", maxFee=1600)
+
+    manual = await lawyers(client, **filters, city="  bEnGaLuRu \t")
+    assert manual.headers["x-total-count"] == "1"
+    assert [x["name"] for x in manual.json()] == ["Kavya Belavadi"]
+    assert "reasons" not in manual.json()[0]
+    assert (await lawyers(client, **filters, city="Bengal", query="Kavya")).json() == []
+    assert (await lawyers(client, **filters, city="Bengaluru", query="Mitali")).json() == []
+
+    cleared = await lawyers(client, **filters)
+    assert [x["name"] for x in cleared.json()] == ["Mitali Vachhani", "Kavya Belavadi"]
+    ranked = await lawyers(client, **filters, city="Bengaluru", rank="true")
+    assert ranked.headers["x-total-count"] == "2"
+    assert [x["name"] for x in ranked.json()] == ["Kavya Belavadi", "Mitali Vachhani"]
+    assert {"code": "same_city"} in ranked.json()[0]["reasons"]
+    assert {"code": "same_city"} not in ranked.json()[1]["reasons"]
     assert (await client.get("/lawyers", params={"rank": "maybe"})).status_code == 422
 
 

@@ -58,15 +58,13 @@ export interface MatchReason {
 }
 
 /**
- * Hard filters (remove advocates): practiceArea and language when chosen in the /discover UI, plus mode,
- * maxFeeInr and query. `city` is never a hard filter: it only adds to the match score.
- * With `rank: true` (an intake handoff from /ask) practiceArea and language stop filtering too and only affect
- * the score and the "why this advocate" reasons.
+ * Mode, maximum fee and name are always hard filters. In manual search, city, practice area and language
+ * also filter. With `rank: true` (an intake handoff from /ask), they only affect score and match reasons.
  * Backend: GET /lawyers?category&lang&city&state&mode&maxFee&query&rank&page. The total count is in the
  * X-Total-Count response header.
  */
 export interface LawyerFilters {
-  /** Adds score for the same city (case-insensitive). Never removes an advocate. */
+  /** Exact city after normalizing case and whitespace in manual search, a preference when ranking. */
   city?: string | null;
   /** Soft filter: set when the request comes from an AI intake handoff (the URL carries rank=true). */
   rank?: boolean;
@@ -77,11 +75,13 @@ export interface LawyerFilters {
   mode?: string | null;
   /** Matches the advocate's name. */
   query?: string | null;
-  /** State of practice (a hard filter when set). */
+  /** Overrides the state inferred from the city when ranking. */
   state?: string | null;
   /** 1-based page, 12 per page. Only searchLawyers uses it; listLawyers collects every page. */
   page?: number;
 }
+
+export const DIRECTORY_PAGE_SIZE = 12;
 
 export interface AdvocateProfile extends Lawyer {
   email: string;
