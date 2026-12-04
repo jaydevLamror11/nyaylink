@@ -97,7 +97,7 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
     return () => window.clearTimeout(id);
   }, [load, query]);
 
-  const hasFilters = !!(city || maxFee || area || language || mode || query);
+  const hasSearchCriteria = !!(city || maxFee || area || language || mode || query.trim());
   // A city picked through a link stays selectable even if no listed advocate is there.
   const cityOptions = city && !cities.some((c) => c.toLowerCase() === city.toLowerCase()) ? [...cities, city] : cities;
 
@@ -178,7 +178,7 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
           </div>
         </section>
 
-        <div className="mt-8" aria-live="polite" aria-busy={lawyers === null}>
+        <div className="mt-8" aria-live="polite" aria-busy={!error && lawyers === null}>
           {error ? (
             <Notice tone="danger" role="alert">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -191,16 +191,22 @@ export function DirectoryView({ initial }: { initial?: { lawyers: Lawyer[]; citi
           ) : lawyers.length === 0 ? (
             <EmptyState
               icon={SearchX}
-              title={t('No advocates match these filters.')}
+              title={hasSearchCriteria ? t('No advocates match your search.') : t('No advocates are listed right now.')}
               action={
-                hasFilters ? (
+                hasSearchCriteria ? (
                   <button type="button" onClick={() => { setQuery(''); router.replace(pathname, { scroll: false }); }} className={buttonClass({ variant: 'secondary', size: 'md' })}>
                     {t('Clear all filters')}
                   </button>
-                ) : undefined
+                ) : (
+                  <a href="tel:15100" className={buttonClass({ variant: 'secondary', size: 'md' })}>
+                    {t('Call NALSA at 15100')}
+                  </a>
+                )
               }
             >
-              {t('Try a different city, fee or language, or remove a filter.')}
+              {hasSearchCriteria
+                ? t('Try a different name or clear your filters to see all available profiles.')
+                : t('For free legal aid, call the National Legal Services Authority’s toll-free helpline.')}
             </EmptyState>
           ) : (
             <>
