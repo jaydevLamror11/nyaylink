@@ -4,6 +4,7 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Mic } from 'lucide-react';
 import { useT } from '@/lib/i18n/locale';
+import styles from './Hero.module.css';
 
 interface LanguageChip {
   name: string;
@@ -32,15 +33,7 @@ export const AICard: React.FC = () => {
   return (
     <div
       data-nl="ai-card"
-      className="pointer-events-auto w-full h-full rounded-[22px] p-[clamp(20px,1.8vw,26px)] flex flex-col justify-between transition-transform duration-300 hover:scale-[1.01]"
-      style={{
-        background: 'rgba(9, 11, 15, 0.7)',
-        backdropFilter: 'blur(14px) saturate(1.1)',
-        WebkitBackdropFilter: 'blur(14px) saturate(1.1)',
-        border: '1px solid rgba(201, 164, 106, 0.35)',
-        boxShadow:
-          '0 20px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(201, 164, 106, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
-      }}
+      className={`${styles.panel} pointer-events-auto flex flex-col justify-between gap-5 transition-transform duration-300 hover:scale-[1.01]`}
     >
       {/* Top row: Sparkle icon + Title/Subtitle on left, Circular Gold Mic on right */}
       <div className="flex items-center justify-between gap-3">
@@ -81,7 +74,7 @@ export const AICard: React.FC = () => {
         <button
           type="button"
           onClick={handleVoiceClick}
-          className="w-[clamp(48px,4vw,56px)] h-[clamp(48px,4vw,56px)] shrink-0 rounded-full flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95#F1D7A1]"
+          className="w-[clamp(48px,4vw,56px)] h-[clamp(48px,4vw,56px)] shrink-0 rounded-full flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95"
           style={{
             background: 'radial-gradient(circle at 40% 40%, #F1D7A1 0%, #C9A46A 100%)',
             boxShadow: '0 0 20px rgba(201, 164, 106, 0.4)',
@@ -94,20 +87,16 @@ export const AICard: React.FC = () => {
       </div>
 
       {/* Bottom row: Four language chips */}
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-4 gap-1 sm:gap-2">
         {CHIPS.map((chip) => (
           <button
             key={chip.code}
             type="button"
             onClick={() => handleLanguageSelect(chip.code)}
-            className="h-[clamp(36px,3vw,40px)] px-2 rounded-full flex items-center justify-center gap-1.5 text-[clamp(13px,1.1vw,14.5px)] text-cream font-normal transition-all duration-200 hover:bg-white/10 hover:border-gold/50"
-            style={{
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-            }}
+            className="min-h-11 min-w-0 gap-1 rounded-full border border-white/[0.12] bg-white/5 px-0.5 text-cream flex items-center justify-center text-[clamp(12px,1vw,14px)] font-normal transition-colors duration-200 hover:bg-white/10 hover:border-gold/50"
           >
             <span>{chip.name}</span>
-            <span className="text-gold-soft text-[13px] font-medium leading-none select-none">
+            <span aria-hidden="true" className="hidden text-gold-soft text-[13px] font-medium leading-none select-none min-[380px]:inline">
               &rarr;
             </span>
           </button>

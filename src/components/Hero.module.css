@@ -1,0 +1,65 @@
+.hero {
+  --hero-backdrop-height: max(700px, 100svh);
+  min-height: var(--hero-backdrop-height);
+}
+
+.backdrop {
+  height: var(--hero-backdrop-height);
+}
+
+@media (max-width: 1199px) {
+  .hero {
+    background-image: linear-gradient(
+      to bottom,
+      rgb(var(--c-night)) calc(var(--hero-backdrop-height) - 34vh),
+      rgb(var(--c-paper)) var(--hero-backdrop-height)
+    );
+  }
+}
+
+.panels {
+  width: 92%;
+  gap: clamp(12px, 1.05vw, 18px);
+  padding-top: clamp(58px, 16svh, 144px);
+  padding-bottom: clamp(48px, 9svh, 88px);
+}
+
+.panel {
+  min-width: 0;
+  padding: clamp(15px, 1.55vw, 26px);
+  border: 1px solid rgb(var(--c-gold) / 0.35);
+  border-radius: 22px;
+  background: rgba(9, 11, 15, 0.7);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: 0 20px 40px rgb(0 0 0 / 0.5), 0 0 25px rgb(var(--c-gold) / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+@media (min-width: 720px) {
+  .panels {
+    max-width: 940px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .serviceSearch {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1200px) {
+  .backdrop {
+    height: 100%;
+  }
+
+  .panels {
+    max-width: none;
+    grid-template-columns: minmax(0, 36fr) minmax(0, 26fr) minmax(0, 38fr);
+    grid-auto-rows: minmax(clamp(174px, 19svh, 216px), auto);
+    padding-top: clamp(44px, 8svh, 96px);
+    padding-bottom: clamp(48px, 12svh, 125px);
+  }
+
+  .serviceSearch {
+    grid-column: auto;
+  }
+}

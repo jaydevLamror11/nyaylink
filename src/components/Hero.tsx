@@ -7,6 +7,8 @@ import { useT } from '@/lib/i18n/locale';
 import { RotatingBadge } from './RotatingBadge';
 import { VerticalScrollIndicator } from './VerticalScrollIndicator';
 import { AICard } from './AICard';
+import { AdvocatePanel, ServiceSearchPanel } from './HeroServicePanels';
+import styles from './Hero.module.css';
 
 // 20px-wide JPEG of the photo (about 600 bytes), shown blurred until the real image arrives.
 const COURT_BLUR =
@@ -21,7 +23,7 @@ export const Hero: React.FC = () => {
       id="home"
       data-surface="dark"
       aria-label="NyayLink"
-      className="relative w-full h-[100svh] min-h-[700px] overflow-hidden bg-night"
+      className={`${styles.hero} relative flex w-full flex-col overflow-hidden bg-night`}
     >
       {/* =========================================================================
           BACKGROUND IMAGE & MINIMAL OVERLAYS
@@ -30,7 +32,7 @@ export const Hero: React.FC = () => {
         initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute inset-0 w-full h-full pointer-events-none select-none z-0"
+        className={`${styles.backdrop} pointer-events-none absolute inset-x-0 top-0 z-0 select-none bg-night`}
         style={{ transform: 'none', filter: 'none', willChange: 'auto' }}
       >
         {/* Full-bleed court photo, no CSS filters. Served by next/image as AVIF/WebP at the visitor's width, with a tiny blurred placeholder while it loads. */}
@@ -130,14 +132,13 @@ export const Hero: React.FC = () => {
           Line 1: "Justice," + gap (~10.4vw) + "Made"
           Line 2: "Accessible."
           ========================================================================= */}
-      <div className="absolute inset-x-0 z-20 w-full flex flex-col items-center select-none pointer-events-none px-6">
+      <div className="pointer-events-none relative z-20 flex w-full select-none flex-col items-center px-6 pt-[22.6vh]">
         <h1 className="w-full text-center font-display font-medium text-[clamp(48px,8.6vw,144px)] leading-[0.95] tracking-[-0.01em]">
           <motion.div
             initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
             className="headline-gradient flex items-baseline justify-center flex-wrap sm:flex-nowrap gap-x-[0.3em] sm:gap-x-0"
-            style={{ marginTop: '22.6vh' }}
           >
             <span data-nl="line1-word1">{t("Justice,")}</span>
             <span
@@ -192,31 +193,16 @@ export const Hero: React.FC = () => {
           ========================================================================= */}
       <VerticalScrollIndicator />
 
-      {/* =========================================================================
-          AI CARD (left ~4.19vw, top ~69vh, width ~32.7vw, height ~19vh)
-          ========================================================================= */}
       <motion.div
         initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, delay: 0.48, ease: [0.16, 1, 0.3, 1] }}
-        className="ai-card-container absolute z-30 inset-x-0 mx-auto lg:right-auto lg:mx-0 w-[92vw] lg:w-[32.7vw] bottom-[17vh] sm:bottom-[12vh] lg:bottom-auto h-[176px] lg:h-[19vh] min-h-[168px] max-h-[236px]"
+        className={`${styles.panels} relative z-30 mx-auto mt-auto grid`}
       >
         <AICard />
+        <AdvocatePanel />
+        <ServiceSearchPanel />
       </motion.div>
-
-      <style jsx global>{`
-        @media (min-width: 1024px) {
-          .ai-card-container {
-            left: 4.19vw !important;
-            top: 69vh !important;
-            bottom: auto !important;
-            transform: none !important;
-            width: 32.7vw !important;
-            height: 19vh !important;
-          }
-        }
-      `}</style>
-
     </section>
   );
 };
