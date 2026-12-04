@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { AskI18nStrings } from '@/lib/i18n/ask';
 import { LanguageInfo } from '@/lib/languages';
 import { IntakeAssessment } from '@/lib/ai/prompts';
+import { AssistantReply } from './AssistantReply';
 import { IntakeSummaryCard } from './IntakeSummaryCard';
 import { useT } from '@/lib/i18n/locale';
 import { aiApi } from '@/lib/api/ai';
@@ -154,12 +155,12 @@ export function ChatThread({
               </div>
             ) : (
               // Assistant / Intake Officer turn
-              <div className="nl-fade-up w-full self-start rounded-panel border border-line bg-raised p-5 text-left shadow-paper md:p-6">
-                <div className="flex items-center justify-between border-b border-line-soft pb-3 mb-4">
+              <div className="w-full self-start rounded-panel border border-line bg-raised px-4 py-5 text-left shadow-paper md:px-7 md:py-6">
+                <div className="mb-4 flex min-h-[53px] items-center justify-between gap-2 border-b border-line-soft pb-3">
                   <div className="flex items-center space-x-2.5">
                     {/* Scales of Justice Icon */}
                     <svg
-                      className="w-4 h-4 text-bronze-deep"
+                      className="h-4 w-4 shrink-0 text-bronze-deep"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -176,7 +177,7 @@ export function ChatThread({
                   <button
                     type="button"
                     onClick={() => handlePlayTTS(msg.id, msg.content)}
-                    className={`flex min-h-10 items-center gap-1.5 rounded-control border px-3 text-caption font-medium transition-colors duration-base ${
+                    className={`flex min-h-10 shrink-0 items-center gap-1.5 rounded-control border px-3 text-caption font-medium transition-colors duration-base ${
                       playingMessageId === msg.id && isPlayingAudio
                         ? 'bg-bronze text-on-accent border-bronze'
                         : 'border-bronze/40 text-bronze-deep hover:bg-bronze/10'
@@ -205,9 +206,7 @@ export function ChatThread({
                 </div>
 
                 {/* Message Body */}
-                <div className="max-w-none space-y-3 whitespace-pre-wrap text-body text-ink-soft">
-                  {msg.content}
-                </div>
+                <AssistantReply content={msg.content} language={language.code} />
 
                 {/* Embedded Intake Summary Card if present */}
                 {msg.intake && index === messages.length - 1 && !isStreaming && (
@@ -220,8 +219,8 @@ export function ChatThread({
 
         {/* Live Streaming Turn */}
         {isStreaming && (
-          <div className="nl-fade-up w-full self-start rounded-panel border border-line bg-raised p-5 text-left shadow-paper md:p-6">
-            <div className="flex items-center space-x-2 border-b border-line-soft pb-3 mb-4">
+          <div className="w-full self-start rounded-panel border border-line bg-raised px-4 py-5 text-left shadow-paper md:px-7 md:py-6">
+            <div className="mb-4 flex min-h-[53px] items-center gap-2.5 border-b border-line-soft pb-3">
               <svg
                 className="w-4 h-4 text-bronze-deep nl-spin"
                 viewBox="0 0 24 24"
@@ -236,12 +235,11 @@ export function ChatThread({
               </span>
             </div>
 
-            <div className="text-body text-ink-soft whitespace-pre-wrap">
-              {streamingContent || (
-                <span className="text-muted italic">{t('Reviewing your legal statement…')}</span>
-              )}
-              <span className="inline-block w-1.5 h-4 ml-1 bg-bronze animate-pulse align-middle" />
-            </div>
+            {streamingContent ? (
+              <AssistantReply content={streamingContent} language={language.code} streaming />
+            ) : (
+              <p className="text-body italic text-muted">{t('Reviewing your legal statement…')}</p>
+            )}
           </div>
         )}
 
