@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, type GoogleOnboarding, type GoogleSignInResult } from '@/lib/api';
 import { safeNext } from '@/lib/auth/redirect';
 import { BAR_COUNCILS, practiceStates } from '@/lib/constants/bar-councils';
 import { CONSULTATION_MODES, PRACTICE_AREAS } from '@/lib/constants/practice-areas';
@@ -10,6 +10,8 @@ import { useAuthT } from '@/lib/i18n/auth';
 import { LANGUAGE_OPTIONS } from '@/lib/language-options';
 import { useT } from '@/lib/i18n/locale';
 import { CURRENT_YEAR, useAuthSchemas } from '@/lib/validation/auth';
+import { GoogleSignIn } from './GoogleSignIn';
+import { Notice } from '@/components/primitives/Notice';
 import {
   Checkbox,
   ChipGroup,
@@ -31,13 +33,16 @@ interface Props {
   next: string | null;
   onDirtyChange: (dirty: boolean) => void;
   onStep: (step: 1 | 2) => void;
+  googleOnboarding?: GoogleOnboarding | null;
+  onCancelGoogle?: () => void;
+  onGoogleDone?: (result: GoogleSignInResult) => void;
 }
 
-export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
+export function AdvocateSignup({ next, onDirtyChange, onStep, googleOnboarding, onCancelGoogle, onGoogleDone }: Props) {
   const t = useAuthT();
   const errorText = useErrorText();
   const tr = useT();
-  const { advocateStep1Schema, advocateStep2Schema } = useAuthSchemas();
+  const { advocateStep1Schema, advocateStep2Schema, advocateGoogleStep2Schema } = useAuthSchemas();
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
@@ -45,9 +50,14 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
   const busy = useRef(false);
 
   const s1 = useAuthForm(advocateStep1Schema, {
-    name: '', phone: '', barCouncil: '', enrollmentNumber: '', enrollmentYear: '', email: '',
+    name: googleOnboarding?.name ?? '',
+    phone: '',
+    barCouncil: '',
+    enrollmentNumber: '',
+    enrollmentYear: '',
+    email: googleOnboarding?.email ?? '',
   });
-  const s2 = useAuthForm(advocateStep2Schema, {
+  const s2 = useAuthForm(googleOnboarding ? advocateGoogleStep2Schema : advocateStep2Schema, {
     city: '', state: '', practiceAreas: [] as string[], languages: [] as string[], fee: '', modes: [] as string[],
     password: '', confirmPassword: '', declaration: false, terms: false,
   });
@@ -87,23 +97,40 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
     setLoading(true);
     setFormError(null);
     try {
-      // Explicit field mapping: confirmPassword and declaration never reach the API,
-      // and the mock stores only a SHA-256 hash of the password.
-      await api.signUpAdvocate({
-        name: s1.values.name,
-        phone: s1.values.phone,
-        email: s1.values.email,
-        barCouncil: s1.values.barCouncil,
-        enrollmentNumber: s1.values.enrollmentNumber,
-        enrollmentYear: Number(s1.values.enrollmentYear),
-        city: s2.values.city,
-        state: s2.values.state,
-        practiceAreas: s2.values.practiceAreas,
-        languages: s2.values.languages,
-        feeInr: Number(s2.values.fee),
-        modes: s2.values.modes,
-        password: s2.values.password,
-      });
+      if (googleOnboarding) {
+        await api.completeGoogleAdvocateSignup({
+          onboardingToken: googleOnboarding.token,
+          name: s1.values.name,
+          phone: s1.values.phone,
+          barCouncil: s1.values.barCouncil,
+          enrollmentNumber: s1.values.enrollmentNumber,
+          enrollmentYear: Number(s1.values.enrollmentYear),
+          city: s2.values.city,
+          state: s2.values.state,
+          practiceAreas: s2.values.practiceAreas,
+          languages: s2.values.languages,
+          feeInr: Number(s2.values.fee),
+          modes: s2.values.modes,
+        });
+      } else {
+        // Explicit field mapping: confirmPassword and declaration never reach the API,
+        // and the mock stores only a SHA-256 hash of the password.
+        await api.signUpAdvocate({
+          name: s1.values.name,
+          phone: s1.values.phone,
+          email: s1.values.email,
+          barCouncil: s1.values.barCouncil,
+          enrollmentNumber: s1.values.enrollmentNumber,
+          enrollmentYear: Number(s1.values.enrollmentYear),
+          city: s2.values.city,
+          state: s2.values.state,
+          practiceAreas: s2.values.practiceAreas,
+          languages: s2.values.languages,
+          feeInr: Number(s2.values.fee),
+          modes: s2.values.modes,
+          password: s2.values.password,
+        });
+      }
       submitted.current = true;
       onDirtyRef.current(false);
       router.push(safeNext(next && next.startsWith('/dashboard') ? next : null, '/dashboard'));
@@ -122,6 +149,20 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
         <span className={`h-1 rounded-full transition-colors duration-300 ${step === 2 ? 'bg-bronze' : 'bg-line'}`} />
       </div>
       <FormError message={formError} />
+      {googleOnboarding && (
+        <Notice tone="info" className="mb-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              {tr('Verified Google account')}: <strong className="font-medium text-ink">{googleOnboarding.email}</strong>
+            </span>
+            {onCancelGoogle && (
+              <TextButton onClick={onCancelGoogle} className="text-caption">
+                {tr('Cancel')}
+              </TextButton>
+            )}
+          </div>
+        </Notice>
+      )}
 
       {step === 1 ? (
         <form key="s1" onSubmit={toStep2} noValidate className="nl-fade-in">
@@ -130,15 +171,17 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
               <TextInput id="adv-name" autoComplete="name" value={s1.values.name}
                 onChange={(e) => s1.set('name', e.target.value)} onBlur={() => s1.blur('name')} error={s1.errors.name} />
             </Field>
-            <Field id="adv-phone" label={t.fields.mobile} error={s1.errors.phone}>
+            <Field id="adv-phone" label={t.fields.mobile} error={s1.errors.phone} className={googleOnboarding ? 'sm:col-span-2' : undefined}>
               <PhoneInput id="adv-phone" value={s1.values.phone} onValue={(v) => s1.set('phone', v)}
                 onBlur={() => s1.blur('phone')} error={s1.errors.phone} />
             </Field>
-            <Field id="adv-email" label={t.fields.email} error={s1.errors.email}>
-              <TextInput id="adv-email" type="email" autoComplete="email" placeholder={t.fields.emailPlaceholder}
-                value={s1.values.email} onChange={(e) => s1.set('email', e.target.value)}
-                onBlur={() => s1.blur('email')} error={s1.errors.email} />
-            </Field>
+            {!googleOnboarding && (
+              <Field id="adv-email" label={t.fields.email} error={s1.errors.email}>
+                <TextInput id="adv-email" type="email" autoComplete="email" placeholder={t.fields.emailPlaceholder}
+                  value={s1.values.email} onChange={(e) => s1.set('email', e.target.value)}
+                  onBlur={() => s1.blur('email')} error={s1.errors.email} />
+              </Field>
+            )}
             <Field id="adv-barCouncil" label={t.fields.barCouncil} error={s1.errors.barCouncil} className="sm:col-span-2">
               <SelectInput id="adv-barCouncil" value={s1.values.barCouncil}
                 onChange={(e) => s1.set('barCouncil', e.target.value)} onBlur={() => s1.blur('barCouncil')} error={s1.errors.barCouncil}>
@@ -162,6 +205,7 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
           </div>
           <p className="mt-5 border-l-2 border-bronze/50 pl-3 text-caption leading-relaxed text-muted">{t.signup.helper}</p>
           <PrimaryButton className="mt-6">{t.signup.continue}</PrimaryButton>
+          {!googleOnboarding && onGoogleDone && <GoogleSignIn role="advocate" onDone={onGoogleDone} />}
         </form>
       ) : (
         <form key="s2" onSubmit={create} noValidate className="nl-fade-in space-y-6">
@@ -210,21 +254,25 @@ export function AdvocateSignup({ next, onDirtyChange, onStep }: Props) {
             </div>
             {s2.errors.modes && <p id="adv-modes-error" className="mt-1.5 text-caption text-danger">{s2.errors.modes}</p>}
           </fieldset>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Field id="adv-password" label={t.fields.password} error={s2.errors.password}>
-              <PasswordInput id="adv-password" autoComplete="new-password" value={s2.values.password} hasHint
-                onChange={(e) => s2.set('password', e.target.value)} onBlur={() => s2.blur('password')}
-                error={s2.errors.password} />
-            </Field>
-            <Field id="adv-confirmPassword" label={t.fields.confirmPassword} error={s2.errors.confirmPassword}>
-              <PasswordInput id="adv-confirmPassword" autoComplete="new-password" value={s2.values.confirmPassword}
-                onChange={(e) => s2.set('confirmPassword', e.target.value)} onBlur={() => s2.blur('confirmPassword')}
-                error={s2.errors.confirmPassword} />
-            </Field>
-          </div>
-          <div className="-mt-3">
-            <StrengthHints password={s2.values.password} id="adv-password-hint" />
-          </div>
+          {!googleOnboarding && (
+            <>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <Field id="adv-password" label={t.fields.password} error={s2.errors.password}>
+                  <PasswordInput id="adv-password" autoComplete="new-password" value={s2.values.password} hasHint
+                    onChange={(e) => s2.set('password', e.target.value)} onBlur={() => s2.blur('password')}
+                    error={s2.errors.password} />
+                </Field>
+                <Field id="adv-confirmPassword" label={t.fields.confirmPassword} error={s2.errors.confirmPassword}>
+                  <PasswordInput id="adv-confirmPassword" autoComplete="new-password" value={s2.values.confirmPassword}
+                    onChange={(e) => s2.set('confirmPassword', e.target.value)} onBlur={() => s2.blur('confirmPassword')}
+                    error={s2.errors.confirmPassword} />
+                </Field>
+              </div>
+              <div className="-mt-3">
+                <StrengthHints password={s2.values.password} id="adv-password-hint" />
+              </div>
+            </>
+          )}
           <Checkbox id="adv-declaration" checked={s2.values.declaration}
             onChange={(v) => { s2.set('declaration', v); }} onBlur={() => s2.blur('declaration')} error={s2.errors.declaration}>
             {t.signup.declaration}

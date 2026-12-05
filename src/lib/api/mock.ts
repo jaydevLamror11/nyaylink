@@ -293,6 +293,12 @@ export const mockApi: ApiClient = {
   async signInWithGoogle() {
     throw new ApiError('google_not_configured', 'Google sign-in is not available in demo mode.');
   },
+  async completeGoogleClientSignup() {
+    throw new ApiError('google_not_configured', 'Google sign-in is not available in demo mode.');
+  },
+  async completeGoogleAdvocateSignup() {
+    throw new ApiError('google_not_configured', 'Google sign-in is not available in demo mode.');
+  },
 
   async forgotPassword() {
     await delay();

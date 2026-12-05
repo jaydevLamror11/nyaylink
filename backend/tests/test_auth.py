@@ -295,15 +295,70 @@ def google_on(monkeypatch):
     return monkeypatch
 
 
-async def test_google_creates_client_only_when_asked(client, google_on):
-    _fake_google(google_on, "new@example.com", "sub-1", "New Person")
-    r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "advocate"})
-    assert r.status_code == 404 and r.json()["error"]["code"] == "advocate_signup_required"
+async def test_google_new_user_requires_onboarding_and_completes_once(client, google_on, sm):
+    from sqlalchemy import func, select
+    from app.models import User
+
+    # Abandoning onboarding leaves no account and no session cookie
+    _fake_google(google_on, "new-client@example.com", "sub-new-c", "New Client")
     r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "client"})
-    assert r.status_code == 200 and r.json()["role"] == "client" and r.json()["name"] == "New Person"
-    # second time signs in to the same account
-    again = await client.post("/auth/google", json={"idToken": "t" * 30})
-    assert again.json()["userId"] == r.json()["userId"]
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "onboarding_required"
+    assert body["onboarding"]["role"] == "client"
+    assert body["onboarding"]["email"] == "new-client@example.com"
+    assert "nl_session" not in client.cookies
+    async with sm() as db:
+        assert (await db.execute(select(func.count(User.id)).where(User.email == "new-client@example.com"))).scalar_one() == 0
+
+    # Completing client onboarding requires OTP verification first
+    token = body["onboarding"]["token"]
+    unverified = await client.post("/auth/google/complete/client", json={
+        "onboardingToken": token, "name": "New Client", "phone": "9876543291", "language": "hi-IN",
+    })
+    assert unverified.status_code == 403 and unverified.json()["error"]["code"] == "phone_unverified"
+
+    await client.post("/auth/otp/request", json={"phone": "9876543291", "role": "client"})
+    await client.post("/auth/otp/verify", json={"phone": "9876543291", "code": "123456", "role": "client"})
+    done = await client.post("/auth/google/complete/client", json={
+        "onboardingToken": token, "name": "New Client", "phone": "9876543291", "language": "hi-IN",
+    })
+    assert done.status_code == 201 and done.json()["role"] == "client" and done.json()["name"] == "New Client"
+
+    # Reusing the single-use onboarding token fails cleanly
+    dup = await client.post("/auth/google/complete/client", json={
+        "onboardingToken": token, "name": "New Client", "phone": "9876543291", "language": "hi-IN",
+    })
+    assert dup.status_code == 400 and dup.json()["error"]["code"] == "onboarding_expired"
+
+    # Returning client signs in directly from either tab without changing role
+    await client.post("/auth/logout")
+    again = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "advocate"})
+    assert again.status_code == 200 and again.json()["role"] == "client" and again.json()["userId"] == done.json()["userId"]
+
+
+async def test_google_new_advocate_onboarding_passwordless_and_hidden_until_approved(client, google_on):
+    _fake_google(google_on, "new-adv@example.com", "sub-new-a", "Advocate Meera")
+    r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "advocate"})
+    assert r.status_code == 200 and r.json()["status"] == "onboarding_required"
+    token = r.json()["onboarding"]["token"]
+
+    adv_payload = {k: v for k, v in ADVOCATE.items() if k not in ("email", "password")}
+    done = await client.post("/auth/google/complete/advocate", json={
+        **adv_payload, "onboardingToken": token, "name": "Advocate Meera", "phone": "9876543292",
+    })
+    assert done.status_code == 201
+    assert done.json()["role"] == "advocate" and done.json()["verificationStatus"] == "pending"
+
+    # Hidden from public directory until approved
+    directory = await client.get("/lawyers")
+    assert all(l["name"] != "Advocate Meera" for l in directory.json())
+
+    # Expired/unknown onboarding token is rejected
+    expired = await client.post("/auth/google/complete/advocate", json={
+        **adv_payload, "onboardingToken": "x" * 32, "name": "Advocate Meera", "phone": "9876543293",
+    })
+    assert expired.status_code == 400 and expired.json()["error"]["code"] == "onboarding_expired"
 
 
 async def test_google_admin_from_allow_list(client, google_on):
@@ -312,7 +367,8 @@ async def test_google_admin_from_allow_list(client, google_on):
     assert r.status_code == 200 and r.json()["role"] == "admin"  # created even without role=client
     _fake_google(google_on, "other@example.com", "sub-other")
     r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "client"})
-    assert r.json()["role"] == "client"  # not on the list: never admin
+    assert r.status_code == 200 and r.json()["status"] == "onboarding_required"
+    assert r.json()["onboarding"]["role"] == "client"  # not on the list: never admin
 
 
 async def test_google_links_advocate_by_email_without_promoting(client, google_on):
@@ -448,7 +504,14 @@ async def test_google_token_rejected_by_google(monkeypatch):
 
 async def test_google_does_not_relink_an_email_to_another_google_account(client, google_on):
     _fake_google(google_on, "tied@example.com", "sub-first")
-    assert (await client.post("/auth/google", json={"idToken": "t" * 30, "role": "client"})).status_code == 200
+    start = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "client"})
+    assert start.status_code == 200 and start.json()["status"] == "onboarding_required"
+    await client.post("/auth/otp/request", json={"phone": "9876543294", "role": "client"})
+    await client.post("/auth/otp/verify", json={"phone": "9876543294", "code": "123456", "role": "client"})
+    done = await client.post("/auth/google/complete/client", json={
+        "onboardingToken": start.json()["onboarding"]["token"], "name": "Tied User", "phone": "9876543294", "language": "en-IN",
+    })
+    assert done.status_code == 201
     _fake_google(google_on, "tied@example.com", "sub-second")
     r = await client.post("/auth/google", json={"idToken": "t" * 30, "role": "client"})
     assert r.status_code == 401 and r.json()["error"]["code"] == "invalid_google_token"

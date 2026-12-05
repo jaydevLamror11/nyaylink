@@ -27,7 +27,10 @@ export const ERRORS_HI: Record<string, string> = {
   'No advocate account found for this number.': 'इस नंबर से कोई अधिवक्ता खाता नहीं मिला।',
   'No advocate account found for this Google account. Advocates must first sign up with their enrollment details.':
     'इस Google खाते से कोई अधिवक्ता खाता नहीं मिला। अधिवक्ताओं को पहले अपने नामांकन विवरण के साथ साइन अप करना होगा।',
-  'Google sign-in could not be verified.': 'Google साइन-इन सत्यापित नहीं हो सका।',
+  'Google sign-in could not be verified. If this email is already linked to another account, please sign in with that account first.':
+    'Google साइन-इन सत्यापित नहीं हो सका। यदि यह ईमेल पहले से किसी अन्य खाते से जुड़ा है, तो कृपया पहले उस खाते से साइन इन करें।',
+  'Your Google sign-up session has expired. Please continue with Google again.':
+    'आपका Google साइन-अप सत्र समाप्त हो गया है। कृपया फिर से Google के साथ जारी रखें।',
   'Could not reach Google. Please try again.': 'Google तक नहीं पहुँचा जा सका। कृपया फिर कोशिश करें।',
   'Google sign-in is not available yet.': 'Google साइन-इन अभी उपलब्ध नहीं है।',
   'Your enrollment must be verified before you can accept bookings.': 'बुकिंग स्वीकार करने से पहले आपके नामांकन का सत्यापन आवश्यक है।',

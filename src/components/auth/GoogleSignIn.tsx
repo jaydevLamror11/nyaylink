@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { api, ApiError, GOOGLE_CLIENT_ID, USE_MOCKS, type AppRole, type Session } from '@/lib/api';
+import { api, GOOGLE_CLIENT_ID, USE_MOCKS, type AppRole, type GoogleSignInResult, type Session } from '@/lib/api';
+import { homeForRole, safeNext } from '@/lib/auth/redirect';
 import { useT } from '@/lib/i18n/locale';
 import { useErrorText } from '@/lib/i18n/use-error-text';
 import { Notice } from '@/components/primitives/Notice';
-import { linkCls } from '@/components/primitives/styles';
+import { buttonClass } from '@/components/primitives/styles';
 import { OrDivider } from './controls';
 
 interface Gis {
@@ -42,22 +43,19 @@ function loadGis(): Promise<Gis> {
  * "Continue with Google" through Google Identity Services. The ID token goes to POST /auth/google, which verifies
  * it. Renders nothing when NEXT_PUBLIC_GOOGLE_CLIENT_ID is not set (or on the mock), divider included.
  */
-export function GoogleSignIn({ role, onDone }: { role: AppRole; onDone: (session: Session) => void }) {
+export function GoogleSignIn({ role, onDone }: { role: AppRole; onDone: (result: GoogleSignInResult) => void }) {
   const t = useT();
   const errorText = useErrorText();
   const box = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
-  const [problem, setProblem] = useState<{ text: string; needsSignup: boolean } | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const enabled = !USE_MOCKS && GOOGLE_CLIENT_ID !== '';
   const done = useRef(onDone);
   const fail = useRef<(err: unknown) => void>(() => undefined);
   useEffect(() => {
     done.current = onDone;
     fail.current = (err) =>
-      setProblem({
-        text: errorText(err, t('Google sign-in did not work. Please try again.')),
-        needsSignup: err instanceof ApiError && err.code === 'advocate_signup_required',
-      });
+      setProblem(errorText(err, t('Google sign-in did not work. Please try again.')));
   });
 
   useEffect(() => {
@@ -93,15 +91,29 @@ export function GoogleSignIn({ role, onDone }: { role: AppRole; onDone: (session
       <div ref={box} className="flex min-h-[44px] w-full justify-center" />
       {problem && (
         <Notice tone="danger" role="alert" className="mt-4">
-          {problem.text}
-          {problem.needsSignup && (
-            <>
-              {' '}
-              <Link href="/signup?role=advocate" className={linkCls}>{t('Sign up as an advocate')}</Link>
-            </>
-          )}
+          {problem}
         </Notice>
       )}
     </>
+  );
+}
+
+export function GoogleRoleMismatchNotice({ session, next }: { session: Session; next: string | null }) {
+  const t = useT();
+  const target = safeNext(next, homeForRole(session.role));
+  const isAdvocate = session.role === 'advocate';
+  return (
+    <Notice tone="info" role="status" className="mb-5">
+      <div className="space-y-3">
+        <p>
+          {isAdvocate
+            ? t('This Google account is registered as an advocate. Your account role stays advocate.')
+            : t('This Google account is registered as a client. Your account role stays client.')}
+        </p>
+        <Link href={target} className={buttonClass({ variant: 'primary', size: 'md' })}>
+          {isAdvocate ? t('Continue to advocate dashboard') : t('Continue to client account')}
+        </Link>
+      </div>
+    </Notice>
   );
 }

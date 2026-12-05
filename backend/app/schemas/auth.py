@@ -53,11 +53,9 @@ class ClientSignup(CamelModel):
         return v
 
 
-class AdvocateSignup(CamelModel):
+class AdvocateDetailsBase(CamelModel):
     name: Name
     phone: Phone
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
     bar_council: str
     enrollment_number: str = Field(min_length=4, max_length=30, pattern=r"^[A-Za-z0-9/-]+$")
     enrollment_year: int
@@ -68,13 +66,6 @@ class AdvocateSignup(CamelModel):
     modes: list[str]
     declaration: bool
     state: str | None = Field(default=None, max_length=120)  # state of practice; defaults from the Bar Council
-
-    @field_validator("password")
-    @classmethod
-    def _password(cls, v: str) -> str:
-        if not re.search(r"[A-Za-z]", v) or not re.search(r"\d", v):
-            raise ValueError("Use at least 8 characters with a letter and a number.")
-        return v
 
     @field_validator("bar_council")
     @classmethod
@@ -122,6 +113,26 @@ class AdvocateSignup(CamelModel):
         else:
             self.state = self.state.strip()
         return self
+
+
+class AdvocateSignup(AdvocateDetailsBase):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def _password(cls, v: str) -> str:
+        if not re.search(r"[A-Za-z]", v) or not re.search(r"\d", v):
+            raise ValueError("Use at least 8 characters with a letter and a number.")
+        return v
+
+
+class GoogleClientComplete(ClientSignup):
+    onboarding_token: str = Field(min_length=20, max_length=200)
+
+
+class GoogleAdvocateComplete(AdvocateDetailsBase):
+    onboarding_token: str = Field(min_length=20, max_length=200)
 
 
 class LoginRequest(CamelModel):

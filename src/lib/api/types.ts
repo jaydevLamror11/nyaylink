@@ -131,6 +131,22 @@ export interface AdvocateSignupData {
   password: string;
 }
 
+export interface GoogleOnboarding {
+  token: string;
+  role: AppRole;
+  email: string;
+  name: string;
+  expiresInSeconds: number;
+}
+
+export type GoogleSignInResult =
+  | { status: 'signed_in'; session: Session }
+  | { status: 'onboarding_required'; onboarding: GoogleOnboarding };
+
+export type GoogleAdvocateSignupData = Omit<AdvocateSignupData, 'email' | 'password'> & {
+  onboardingToken: string;
+};
+
 export interface VerifyOtpResult {
   verified: true;
   /** Null when the number has no account yet (e.g. during signup). */
@@ -351,7 +367,9 @@ export interface ApiClient {
   signUpAdvocate(data: AdvocateSignupData): Promise<Session>;
   signInAdvocate(email: string, password: string): Promise<Session>;
   /** Google Identity Services credential (an ID token). Needs NEXT_PUBLIC_GOOGLE_CLIENT_ID and the real backend. */
-  signInWithGoogle(idToken: string, role: AppRole): Promise<Session>;
+  signInWithGoogle(idToken: string, role: AppRole): Promise<GoogleSignInResult>;
+  completeGoogleClientSignup(data: ClientSignupData & { onboardingToken: string }): Promise<Session>;
+  completeGoogleAdvocateSignup(data: GoogleAdvocateSignupData): Promise<Session>;
   /** Advocates: emails a reset link. Always resolves for any address; rejects only when email is unavailable (503). */
   forgotPassword(email: string): Promise<void>;
   /** Sets a new password from an emailed token and signs out every existing session. Does not sign in. */

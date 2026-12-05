@@ -1,4 +1,5 @@
 import hashlib
+import json
 import logging
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -17,12 +18,14 @@ from app.core.redis import Redis
 from app.core.security import hash_password
 from app.models import PasswordResetToken, User
 from app.schemas.auth import (
-    AdvocateSignup, ClientSignup, ForgotPassword, GoogleLogin, ResetPassword, LoginRequest, OtpRequest, OtpSent, OtpVerify, SessionOut,
+    AdvocateSignup, ClientSignup, ForgotPassword, GoogleAdvocateComplete, GoogleClientComplete, GoogleLogin,
+    ResetPassword, LoginRequest, OtpRequest, OtpSent, OtpVerify, SessionOut,
 )
 from app.services import accounts, google, otp, ratelimit
 from app.services.email import get_email_provider
 
 RESET_TTL = timedelta(minutes=30)
+GOOGLE_ONBOARD_TTL = 900  # 15 minutes
 # Written through uvicorn's logger so the development link shows up in the server console.
 console = logging.getLogger("uvicorn.error")
 
@@ -197,17 +200,97 @@ async def password_reset(body: ResetPassword, db: AsyncSession = Depends(get_ses
     return {"reset": True}
 
 
+def _onboard_key(token: str) -> str:
+    return "google_onboard:" + _token_hash(token)
+
+
+async def _load_onboarding(redis: Redis, token: str, expected_role: str) -> dict:
+    expired = AppError(400, "onboarding_expired", "Your Google sign-up session has expired. Please continue with Google again.")
+    raw = await redis.get(_onboard_key(token))
+    if not raw:
+        raise expired
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError):
+        raise expired from None
+    if data.get("role") != expected_role or not data.get("sub") or not data.get("email"):
+        raise expired
+    return data
+
+
 @router.post("/google")
 async def google_login(
     body: GoogleLogin,
     response: Response,
+    redis: Redis = Depends(redis_dep),
     settings: Settings = Depends(settings_dep),
     db: AsyncSession = Depends(get_session),
 ) -> dict:
     if not settings.google_oauth_client_id:
         raise AppError(501, "google_not_configured", "Google sign-in is not available yet.")
     identity = await google.verify_id_token(body.id_token, settings.google_oauth_client_id)
-    user = await accounts.google_sign_in(db, identity, settings.admin_email_set, body.role == "client", body.role == "advocate")
+    user = await accounts.google_sign_in(db, identity, settings.admin_email_set)
+    if user is None:
+        token = secrets.token_urlsafe(32)
+        payload = json.dumps({"sub": identity.sub, "email": identity.email, "name": identity.name, "role": body.role})
+        await redis.set(_onboard_key(token), payload, ex=GOOGLE_ONBOARD_TTL)
+        return {
+            "status": "onboarding_required",
+            "onboarding": {
+                "token": token,
+                "role": body.role,
+                "email": identity.email,
+                "name": identity.name,
+                "expiresInSeconds": GOOGLE_ONBOARD_TTL,
+            },
+        }
+    set_session_cookie(response, settings, user)
+    return {"status": "signed_in", **_json(await session_out(db, user))}
+
+
+@router.post("/google/complete/client", status_code=201)
+async def google_complete_client(
+    body: GoogleClientComplete,
+    response: Response,
+    redis: Redis = Depends(redis_dep),
+    settings: Settings = Depends(settings_dep),
+    db: AsyncSession = Depends(get_session),
+) -> dict:
+    payload = await _load_onboarding(redis, body.onboarding_token, "client")
+    if not await otp.consume_verified(redis, body.phone):
+        raise AppError(403, "phone_unverified", "Please verify your mobile number first.")
+    if await accounts.get_user_by_phone(db, body.phone):
+        raise AppError(409, "phone_taken", "An account already exists for this mobile number.")
+    if await accounts.get_user_by_email(db, payload["email"]):
+        raise AppError(409, "email_taken", "An account already exists for this email. Please sign in.")
+    if await redis.delete(_onboard_key(body.onboarding_token)) != 1:
+        raise AppError(400, "onboarding_expired", "Your Google sign-up session has expired. Please continue with Google again.")
+    user = await accounts.create_client(
+        db, body.name, body.phone, body.language,
+        email=payload["email"], google_sub=payload["sub"],
+    )
+    set_session_cookie(response, settings, user)
+    return _json(await session_out(db, user))
+
+
+@router.post("/google/complete/advocate", status_code=201)
+async def google_complete_advocate(
+    body: GoogleAdvocateComplete,
+    response: Response,
+    redis: Redis = Depends(redis_dep),
+    settings: Settings = Depends(settings_dep),
+    db: AsyncSession = Depends(get_session),
+) -> dict:
+    payload = await _load_onboarding(redis, body.onboarding_token, "advocate")
+    if await accounts.get_user_by_email(db, payload["email"]):
+        raise AppError(409, "email_taken", "An advocate account already exists for this email. Please sign in.")
+    if await accounts.get_user_by_phone(db, body.phone):
+        raise AppError(409, "phone_taken", "An account already exists for this mobile number.")
+    if await redis.delete(_onboard_key(body.onboarding_token)) != 1:
+        raise AppError(400, "onboarding_expired", "Your Google sign-up session has expired. Please continue with Google again.")
+    user, _ = await accounts.create_advocate(
+        db, body, email_override=payload["email"], password=None, google_sub=payload["sub"],
+    )
     set_session_cookie(response, settings, user)
     return _json(await session_out(db, user))
 

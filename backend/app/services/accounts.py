@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import AppError
 from app.core.security import hash_password, verify_password
 from app.models import AdvocateProfile, User
-from app.schemas.auth import AdvocateSignup
+from app.schemas.auth import AdvocateDetailsBase, AdvocateSignup
 
 # Used to keep login timing similar whether or not the email exists.
 _DUMMY_HASH = hash_password("not-a-real-password-1")
@@ -58,8 +58,16 @@ async def _unique_slug(db: AsyncSession, name: str, city: str) -> str:
     return f"{base}-{secrets.token_hex(4)}"
 
 
-async def create_advocate(db: AsyncSession, data: AdvocateSignup) -> tuple[User, AdvocateProfile]:
-    email = data.email.lower()
+async def create_advocate(
+    db: AsyncSession,
+    data: AdvocateDetailsBase,
+    *,
+    email_override: str | None = None,
+    password: str | None = None,
+    google_sub: str | None = None,
+) -> tuple[User, AdvocateProfile]:
+    email = (email_override if email_override is not None else getattr(data, "email")).lower()
+    raw_password = password if password is not None else getattr(data, "password", None)
     if await get_user_by_email(db, email):
         raise AppError(409, "email_taken", "An advocate account already exists for this email. Please sign in.")
     if await get_user_by_phone(db, data.phone):
@@ -67,7 +75,9 @@ async def create_advocate(db: AsyncSession, data: AdvocateSignup) -> tuple[User,
 
     user = User(
         role="advocate", full_name=data.name, phone=data.phone, email=email,
-        password_hash=hash_password(data.password), preferred_language=data.languages[0],
+        password_hash=hash_password(raw_password) if raw_password else None,
+        google_sub=google_sub,
+        preferred_language=data.languages[0],
     )
     db.add(user)
     await db.flush()
@@ -111,11 +121,11 @@ async def authenticate_advocate(db: AsyncSession, email: str, password: str) -> 
     return user
 
 
-async def google_sign_in(db: AsyncSession, identity, admin_emails: frozenset[str], create_client_if_missing: bool, advocate_tab: bool = False) -> User:
-    """Find or create the user for a verified Google identity.
+async def google_sign_in(db: AsyncSession, identity, admin_emails: frozenset[str]) -> User | None:
+    """Find an existing user (or create an allow-listed admin) for a verified Google identity.
 
-    Emails in ADMIN_EMAILS become role='admin' (this is the only way an admin account is created).
-    Advocates are never promoted: they stay advocates.
+    Returns None when onboarding is required so no account is created before profile completion.
+    Emails in ADMIN_EMAILS become role='admin' (never promoting existing advocates).
     """
     is_admin_email = identity.email in admin_emails
     user = (await db.execute(select(User).where(User.google_sub == identity.sub))).scalar_one_or_none()
@@ -126,19 +136,10 @@ async def google_sign_in(db: AsyncSession, identity, admin_emails: frozenset[str
                 raise AppError(401, "invalid_google_token", "Google sign-in could not be verified.")
             user.google_sub = identity.sub  # Google verified this email
     if user is None:
-        if is_admin_email:
-            user = User(role="admin", full_name=identity.name, email=identity.email, google_sub=identity.sub)
-            db.add(user)
-        elif create_client_if_missing:
-            user = User(role="client", full_name=identity.name, email=identity.email, google_sub=identity.sub)
-            db.add(user)
-        elif advocate_tab:
-            raise AppError(
-                404, "advocate_signup_required",
-                "No advocate account found for this Google account. Advocates must first sign up with their enrollment details.",
-            )
-        else:
-            raise AppError(404, "account_not_found", "No account found. Please sign up first.")
+        if not is_admin_email:
+            return None
+        user = User(role="admin", full_name=identity.name, email=identity.email, google_sub=identity.sub)
+        db.add(user)
     elif is_admin_email and user.role == "client":
         user.role = "admin"
     try:

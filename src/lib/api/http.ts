@@ -319,7 +319,31 @@ export const httpApi: ApiClient = {
   },
 
   async signInWithGoogle(idToken, role) {
-    const session = await send<Session>('POST', '/auth/google', { idToken, role });
+    const out = await send<
+      | { status: 'onboarding_required'; onboarding: import('./types').GoogleOnboarding }
+      | ({ status?: 'signed_in' } & Session)
+    >('POST', '/auth/google', { idToken, role });
+    if (out.status === 'onboarding_required') {
+      return { status: 'onboarding_required', onboarding: out.onboarding };
+    }
+    const session: Session = {
+      role: out.role,
+      userId: out.userId,
+      name: out.name,
+      ...(out.verificationStatus ? { verificationStatus: out.verificationStatus } : {}),
+    };
+    sessionChanged(session);
+    return { status: 'signed_in', session };
+  },
+
+  async completeGoogleClientSignup(data) {
+    const session = await send<Session>('POST', '/auth/google/complete/client', data);
+    sessionChanged(session);
+    return session;
+  },
+
+  async completeGoogleAdvocateSignup(data) {
+    const session = await send<Session>('POST', '/auth/google/complete/advocate', { ...data, declaration: true });
     sessionChanged(session);
     return session;
   },

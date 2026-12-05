@@ -49,24 +49,29 @@ function build(t: AuthStrings) {
     email: emailSchema,
   });
 
-  const advocateStep2Schema = z
-    .object({
-      city: z.string().trim().min(2, { message: E.city }),
-      state: z.string().min(1, { message: E.state }),
-      practiceAreas: z.array(z.string()).min(1, { message: E.practiceAreas }),
-      languages: z.array(z.string()).min(1, { message: E.languages }),
-      fee: z
-        .string()
-        .trim()
-        .regex(/^\d+$/, { message: E.fee })
-        .refine((v) => Number(v) >= 0 && Number(v) <= 50000, { message: E.fee }),
-      modes: z.array(z.string()).min(1, { message: E.modes }),
+  const advocateStep2Base = z.object({
+    city: z.string().trim().min(2, { message: E.city }),
+    state: z.string().min(1, { message: E.state }),
+    practiceAreas: z.array(z.string()).min(1, { message: E.practiceAreas }),
+    languages: z.array(z.string()).min(1, { message: E.languages }),
+    fee: z
+      .string()
+      .trim()
+      .regex(/^\d+$/, { message: E.fee })
+      .refine((v) => Number(v) >= 0 && Number(v) <= 50000, { message: E.fee }),
+    modes: z.array(z.string()).min(1, { message: E.modes }),
+    declaration: accepted(E.declaration),
+    terms: accepted(E.terms),
+  });
+
+  const advocateStep2Schema = advocateStep2Base
+    .extend({
       password: passwordSchema,
       confirmPassword: z.string(),
-      declaration: accepted(E.declaration),
-      terms: accepted(E.terms),
     })
     .refine((d) => d.password === d.confirmPassword, { message: E.confirm, path: ['confirmPassword'] });
+
+  const advocateGoogleStep2Schema = advocateStep2Base;
 
   return {
     phoneLoginSchema,
@@ -74,6 +79,7 @@ function build(t: AuthStrings) {
     clientSignupSchema,
     advocateStep1Schema,
     advocateStep2Schema,
+    advocateGoogleStep2Schema,
   };
 }
 
