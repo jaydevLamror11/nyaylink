@@ -1,5 +1,6 @@
 import { API_CONFIGURED, API_URL, httpApi } from './http';
 import { mockApi } from './mock';
+import { pitchRole } from './pitch-demo';
 import type { ApiClient } from './types';
 
 export * from './types';
@@ -31,7 +32,7 @@ export const API_MISCONFIGURED = USE_REAL_AUTH && !API_CONFIGURED;
 export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 
 /** Single entry point for data access: both implementations satisfy ApiClient (see lib/api/types.ts). */
-export const api: ApiClient = USE_REAL_AUTH_WITH_MOCK_DIRECTORY
+const defaultApi: ApiClient = USE_REAL_AUTH_WITH_MOCK_DIRECTORY
   ? {
       ...httpApi,
       listLawyers: mockApi.listLawyers,
@@ -45,3 +46,12 @@ export const api: ApiClient = USE_REAL_AUTH_WITH_MOCK_DIRECTORY
   : USE_MOCKS
     ? mockApi
     : httpApi;
+
+/** A demo selection is tab-local. Resolve the API when called so signing in as a demo never changes other tabs. */
+export const api: ApiClient = USE_MOCKS
+  ? new Proxy(defaultApi, {
+      get(target, key) {
+        return Reflect.get(pitchRole() ? mockApi : target, key);
+      },
+    })
+  : defaultApi;

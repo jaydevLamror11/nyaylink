@@ -28,6 +28,9 @@ import { useAuthForm } from './use-auth-form';
 import { useRoleParam } from './use-role-param';
 import { useErrorText } from '@/lib/i18n/use-error-text';
 import { Notice } from '@/components/primitives/Notice';
+import { Button } from '@/components/primitives/Button';
+import { startPitchDemo } from '@/lib/api/mock';
+import { PITCH_DEMO_ENABLED } from '@/lib/api/pitch-demo';
 
 export function SignupView() {
   const t = useAuthT();
@@ -39,6 +42,16 @@ export function SignupView() {
   const [advStep, setAdvStep] = useState<1 | 2>(1);
   const [googleOnboarding, setGoogleOnboarding] = useState<GoogleOnboarding | null>(null);
   const [mismatchedSession, setMismatchedSession] = useState<Session | null>(null);
+  const [demoError, setDemoError] = useState(false);
+  const openDemo = (role: 'client' | 'advocate') => {
+    try {
+      startPitchDemo(role);
+    } catch {
+      setDemoError(true);
+      return;
+    }
+    router.push(role === 'client' ? '/discover' : '/dashboard');
+  };
   const stepLabel = advStep === 1 ? t.signup.step1 : t.signup.step2;
 
   const client = useAuthForm(googleClientSignupSchema, { name: '', language: 'hi-IN', terms: false });
@@ -104,6 +117,16 @@ export function SignupView() {
             onCancelGoogle={() => setGoogleOnboarding(null)}
             onGoogleDone={handleGoogleResult}
           />
+        )}
+        {PITCH_DEMO_ENABLED && !googleOnboarding && (
+          <section aria-label="Try the demo" className="mt-7 border-t border-line pt-5">
+            <p className="mb-3 text-small text-muted">Open one role per tab in the same browser to show both sides of a booking.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" onClick={() => openDemo('client')}>Demo client</Button>
+              <Button size="sm" variant="secondary" onClick={() => openDemo('advocate')}>Demo lawyer</Button>
+            </div>
+            {demoError && <p role="alert" className="mt-2 text-small text-danger-deep">Allow browser storage to open a demo account.</p>}
+          </section>
         )}
         <p className="mt-7 text-center text-small text-muted">
           {t.signup.haveAccount}{' '}

@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { PITCH_LAWYER, isPitchSession } from '@/lib/api/pitch-demo';
+import { useSession } from '@/lib/auth/use-session';
 import { ShieldCheck } from 'lucide-react';
 import { api, ApiError, type Lawyer } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
@@ -72,6 +74,9 @@ export function LawyerProfileView({ slug, initial }: { slug: string; initial?: L
 
 function Profile({ lawyer: l }: { lawyer: Lawyer }) {
   const t = useT();
+  const session = useSession({ showPublicOnError: true });
+  const demo = l.id === PITCH_LAWYER.id;
+  const canRequest = !isPitchSession(session) || (demo && session?.role === 'client');
   const years = l.yearsExperience ?? (l.enrollmentYear > 0 ? Math.max(0, new Date().getFullYear() - l.enrollmentYear) : 0);
   const modes = l.modes.map((m) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)).join(', ');
   const displayName = l.name ? t.opt(l.name) : `Name pending review (p. ${l.demoPage ?? '?'})`;
@@ -83,7 +88,9 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
           <AdvocateMonogram name={l.name} photoUrl={l.photoUrl} />
           <div className="min-w-0">
             <h1 className="font-display text-h1 font-medium">{displayName}</h1>
-            {l.isLocalDemoImport ? (
+            {demo ? (
+              <p className="mt-2 text-caption text-muted">Fictional demo profile</p>
+            ) : l.isLocalDemoImport ? (
               <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-caption text-muted">
                 Local scan import · Page {l.demoPage ?? '?'} (unverified)
               </p>
@@ -138,7 +145,7 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
               <Row k="Review flags">{l.demoFlags.join(', ')}</Row>
             )}
             {l.enrollmentNumber && <Row k={t('Enrollment no.')} mono>{l.enrollmentNumber}</Row>}
-            {!l.isLocalDemoImport && <Row k={t('Bar Council')}>{t(barCouncilName(l.barCouncil))}</Row>}
+            {!demo && !l.isLocalDemoImport && <Row k={t('Bar Council')}>{t(barCouncilName(l.barCouncil))}</Row>}
             {l.state && <Row k={t('State of practice')}>{t.opt(l.state)}</Row>}
             {l.enrollmentYear > 0 && (
               <Row k={t('Experience')}>
@@ -183,7 +190,9 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
             Demo availability — booking runs only inside this local mock demo. No calls, messages, or notifications are sent to the listed numbers.
           </Notice>
         )}
-        {l.nextAvailableAt ? (
+        {!canRequest ? (
+          <Notice tone="info">Use the demo client account to request a consultation with the demo lawyer.</Notice>
+        ) : l.nextAvailableAt ? (
           <BookingPanel lawyer={l} />
         ) : (
           <section aria-labelledby="book-h" className={`${panelCls} p-5 sm:p-6`}>

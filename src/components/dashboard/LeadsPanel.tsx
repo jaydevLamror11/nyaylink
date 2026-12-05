@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, FileText, Phone } from 'lucide-react';
 import { api, type Lead, type VaultDocument } from '@/lib/api';
+import { watchPitchBookings } from '@/lib/api/mock';
 import { useSession } from '@/lib/auth/use-session';
 import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-areas';
 import { useLocale, useT } from '@/lib/i18n/locale';
@@ -47,12 +48,22 @@ function LeadQueue({ pendingOnly, focusedLeadId }: { pendingOnly: boolean; focus
 
   useEffect(() => {
     let active = true;
-    api.listLeads(pendingOnly ? 'new' : undefined).then((items) => {
-      if (active) setLeads(items);
-    }).catch((error: unknown) => {
-      if (active) setFailure({ error });
-    });
-    return () => { active = false; };
+    const load = () => {
+      api.listLeads(pendingOnly ? 'new' : undefined).then((items) => {
+        if (active) {
+          setLeads(items);
+          setFailure(null);
+        }
+      }).catch((error: unknown) => {
+        if (active) setFailure({ error });
+      });
+    };
+    load();
+    const stop = watchPitchBookings('leads', load);
+    return () => {
+      active = false;
+      stop();
+    };
   }, [pendingOnly]);
 
   const replace = (lead: Lead) => setLeads((prev) => {

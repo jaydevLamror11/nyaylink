@@ -1,4 +1,5 @@
 import { SEED_LAWYERS } from './seed';
+import { PITCH_CLIENT, PITCH_DEMO_ENABLED, PITCH_LAWYER, pitchRole, pitchStorageKey, setPitchRole } from './pitch-demo';
 import { cityKey, cityLabel } from '@/lib/directory/city';
 import { MAX_FILE_BYTES, checkFile, quotaFor, typeOf } from '@/lib/vault/files';
 import { deleteDoc, getDoc, getFile, listDocs, putDoc, type StoredDoc } from '@/lib/vault/idb';
@@ -6,6 +7,7 @@ import {
   ApiError,
   DIRECTORY_PAGE_SIZE,
   type AdminAdvocate,
+  type AppRole,
   type AdvocateBooking,
   type AdvocateProfile,
   type AdvocateSignupData,
@@ -46,14 +48,21 @@ const hasStorage = () => typeof window !== 'undefined' && !!window.localStorage;
 function read<T>(key: string, fallback: T): T {
   if (!hasStorage()) return fallback;
   try {
-    const raw = window.localStorage.getItem(key);
+    const role = pitchRole();
+    if (role && key === SESSION_KEY) {
+      const session: Session = role === 'client'
+        ? { role, userId: PITCH_CLIENT.id, name: PITCH_CLIENT.name }
+        : { role, userId: PITCH_LAWYER.id, name: PITCH_LAWYER.name, verificationStatus: 'verified' };
+      return session as T;
+    }
+    const raw = window.localStorage.getItem(role ? pitchStorageKey(key) : key);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
   }
 }
 function write(key: string, value: unknown) {
-  if (hasStorage()) window.localStorage.setItem(key, JSON.stringify(value));
+  if (hasStorage()) window.localStorage.setItem(pitchRole() ? pitchStorageKey(key) : key, JSON.stringify(value));
 }
 
 function setSession(session: Session | null) {
@@ -96,8 +105,41 @@ interface MockLead extends Lead {
 }
 const BOOKINGS_KEY = 'nyaylink:mock:bookings';
 const LEADS_KEY = 'nyaylink:mock:leads';
+
+export function startPitchDemo(role: AppRole): Session {
+  if (!PITCH_DEMO_ENABLED) throw new ApiError('forbidden', 'Demo accounts are disabled.');
+  const previousRole = pitchRole();
+  setPitchRole(role);
+  try {
+    const clients = read<ClientProfile[]>(CLIENTS_KEY, []);
+    if (!clients.some((client) => client.id === PITCH_CLIENT.id)) write(CLIENTS_KEY, [...clients, PITCH_CLIENT]);
+    const advocates = read<StoredAdvocate[]>(ADVOCATES_KEY, []);
+    if (!advocates.some((advocate) => advocate.id === PITCH_LAWYER.id)) {
+      write(ADVOCATES_KEY, [...advocates, { ...PITCH_LAWYER, passwordHash: '' }]);
+    }
+  } catch (error) {
+    setPitchRole(previousRole);
+    throw error;
+  }
+  const session = currentSession()!;
+  window.dispatchEvent(new CustomEvent(SESSION_EVENT, { detail: session }));
+  return session;
+}
+
+export function watchPitchBookings(kind: 'bookings' | 'leads', reload: () => void): () => void {
+  if (!pitchRole()) return () => undefined;
+  const key = pitchStorageKey(kind === 'bookings' ? BOOKINGS_KEY : LEADS_KEY);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === key) reload();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => window.removeEventListener('storage', onStorage);
+}
 const availabilityKey = (userId: string) => `nyaylink:mock:availability:${userId}`;
 const DEFAULT_RULES: AvailabilityRule[] = [1, 2, 3, 4, 5].map((weekday) => ({ weekday, startTime: '10:00', endTime: '13:00' }));
+const PITCH_RULES: AvailabilityRule[] = Array.from({ length: 7 }, (_, weekday) => ({
+  weekday, startTime: '09:00', endTime: '21:00',
+}));
 // Like the real directory, only verified advocates are listed or bookable. Demo sign-ups stay pending.
 // When the private local roster import is enabled in dev, it replaces SEED_LAWYERS; otherwise SEED_LAWYERS is the fallback.
 let localRosterPromise: Promise<Lawyer[] | null> | null = null;
@@ -121,7 +163,7 @@ async function allLawyers(): Promise<Lawyer[]> {
   const signedUp = read<StoredAdvocate[]>(ADVOCATES_KEY, [])
     .map(toPublic)
     .reverse()
-    .filter((l) => l.verificationStatus === 'verified');
+    .filter((l) => l.id !== PITCH_LAWYER.id && l.verificationStatus === 'verified');
   const imported = await loadLocalRoster();
   if (imported) return [...signedUp, ...imported];
   return [...signedUp, ...SEED_LAWYERS.filter((l) => l.verificationStatus === 'verified')];
@@ -131,7 +173,11 @@ async function allLawyers(): Promise<Lawyer[]> {
 function mockSlots(lawyerId: string, date: string): string[] {
   const day = new Date(`${date}T00:00:00+05:30`);
   if (Number.isNaN(day.getTime())) throw new ApiError('validation_error', 'Choose a valid date.');
-  const rules = read<AvailabilityRule[]>(availabilityKey(lawyerId), DEFAULT_RULES).filter((r) => r.weekday === day.getUTCDay() || r.weekday === new Date(day.getTime() + 5.5 * 3600e3).getUTCDay());
+  const weekday = new Date(day.getTime() + 5.5 * 3600e3).getUTCDay();
+  const demo = lawyerId === PITCH_LAWYER.id;
+  const defaultRules = demo ? PITCH_RULES : DEFAULT_RULES;
+  const rules = read<AvailabilityRule[]>(availabilityKey(lawyerId), defaultRules)
+    .filter((r) => r.weekday === weekday || (!demo && r.weekday === day.getUTCDay()));
   const taken = new Set(read<MockBooking[]>(BOOKINGS_KEY, []).filter((b) => b.advocateId === lawyerId && b.status !== 'declined').map((b) => b.slotStart));
   const out: string[] = [];
   for (const r of rules) {
@@ -311,6 +357,11 @@ export const mockApi: ApiClient = {
   },
 
   async signOut() {
+    if (pitchRole()) {
+      setPitchRole(null);
+      window.dispatchEvent(new CustomEvent(SESSION_EVENT, { detail: null }));
+      return;
+    }
     await delay();
     setSession(null);
   },
@@ -361,6 +412,7 @@ export const mockApi: ApiClient = {
   },
 
   async getLawyer(slug) {
+    if (slug === PITCH_LAWYER.id && pitchRole()) return withNextAvailable(PITCH_LAWYER);
     const found = (await allLawyers()).find((l) => l.id === slug || (l.slug && l.slug === slug) || (l.name && l.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === slug));
     if (!found) throw new ApiError('not_found', 'Advocate not found.');
     return withNextAvailable(found);
@@ -393,11 +445,18 @@ export const mockApi: ApiClient = {
 
   async createBooking(input) {
     await delay();
-    const lawyer = (await allLawyers()).find((l) => l.id === input.lawyerId);
+    const demo = pitchRole();
+    if (demo && (demo !== 'client' || input.lawyerId !== PITCH_LAWYER.id)) {
+      throw new ApiError('forbidden', 'The demo client can only book the demo lawyer.');
+    }
+    const lawyer = demo ? PITCH_LAWYER : (await allLawyers()).find((l) => l.id === input.lawyerId);
     if (!lawyer) throw new ApiError('not_found', 'Advocate not found.');
     const bookings = read<MockBooking[]>(BOOKINGS_KEY, []);
     if (bookings.some((b) => b.advocateId === lawyer.id && b.slotStart === input.slotStart && b.status !== 'declined')) {
       throw new ApiError('slot_taken', 'That time was just booked. Please choose another.');
+    }
+    if (demo && !mockSlots(lawyer.id, input.slotStart.slice(0, 10)).includes(input.slotStart)) {
+      throw new ApiError('slot_taken', 'That time is no longer available. Please choose another.');
     }
     const end = new Date(new Date(input.slotStart).getTime() + 30 * 60000).toISOString();
     const leadId = id('lead');
@@ -408,7 +467,7 @@ export const mockApi: ApiClient = {
       id: id('bk'), status: 'requested', slotStart: input.slotStart, slotEnd: end, mode: input.mode,
       advocateName: lawyer.name, advocateSlug: lawyer.id, leadId, createdAt: new Date().toISOString(),
       advocateId: lawyer.id, clientUserId: currentSession()?.role === 'client' ? currentSession()!.userId : null,
-      citizenName: input.citizenName, citizenPhone: input.citizenPhone,
+      citizenName: demo ? PITCH_CLIENT.name : input.citizenName, citizenPhone: demo ? '' : input.citizenPhone,
       ...(shared ? { intake: { summary, documentsNeeded: docs, documentChecklist: docs.map((label) => ({ label, done: false })) } } : {}),
     };
     const lead: MockLead = {
@@ -487,7 +546,8 @@ export const mockApi: ApiClient = {
   },
 
   async getAvailability() {
-    return read<AvailabilityRule[]>(availabilityKey(requireRole('advocate').userId), DEFAULT_RULES);
+    const { userId } = requireRole('advocate');
+    return read<AvailabilityRule[]>(availabilityKey(userId), userId === PITCH_LAWYER.id ? PITCH_RULES : DEFAULT_RULES);
   },
   async setAvailability(rules) {
     write(availabilityKey(requireRole('advocate').userId), rules);

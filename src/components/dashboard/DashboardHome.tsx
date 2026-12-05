@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { PITCH_LAWYER } from '@/lib/api/pitch-demo';
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarClock, Plus } from 'lucide-react';
 import { api, USE_REAL_AUTH, type AdvocateProfile, type AvailabilityRule, type ClientProfile } from '@/lib/api';
@@ -46,6 +47,7 @@ export function DashboardHome({ pendingOnly, focusedLeadId }: { pendingOnly: boo
   const stats = useMemo(() => (events ? eventStats(events) : null), [events]);
   const upcoming = useMemo(() => (events ? upcomingEvents(events) : []), [events]);
   const firstName = profile?.name.split(' ')[0];
+  const isDemo = profile?.id === PITCH_LAWYER.id;
 
   return (
     <DashboardFrame role="advocate">
@@ -143,7 +145,7 @@ export function DashboardHome({ pendingOnly, focusedLeadId }: { pendingOnly: boo
               <h2 id="profile-h" className="font-display text-h3 font-medium">{t('Your listing')}</h2>
               {profile && (
                 <span className="rounded-full border border-bronze/40 px-2.5 py-1 text-caption text-bronze-deep">
-                  {!USE_REAL_AUTH ? t('Demo check') : profile.verificationStatus === 'verified' ? t('Enrollment verified') : profile.verificationStatus === 'rejected' ? t('Not verified') : t('Under review')}
+                  {isDemo ? 'Fictional demo profile' : !USE_REAL_AUTH ? t('Demo check') : profile.verificationStatus === 'verified' ? t('Enrollment verified') : profile.verificationStatus === 'rejected' ? t('Not verified') : t('Under review')}
                 </span>
               )}
             </div>
@@ -160,8 +162,12 @@ export function DashboardHome({ pendingOnly, focusedLeadId }: { pendingOnly: boo
                 <dl className="mt-5 space-y-3 text-small">
                   <Row k={t('Name on roll')} v={profile.name} />
                   <Row k={t('City')} v={t.opt(profile.city)} />
-                  <Row k={t('Bar Council')} v={t(barCouncilName(profile.barCouncil))} />
-                  <Row k={t('Enrollment')} v={`${profile.enrollmentNumber} · ${profile.enrollmentYear}`} mono />
+                  {!isDemo && (
+                    <>
+                      <Row k={t('Bar Council')} v={t(barCouncilName(profile.barCouncil))} />
+                      <Row k={t('Enrollment')} v={`${profile.enrollmentNumber} · ${profile.enrollmentYear}`} mono />
+                    </>
+                  )}
                   <Row k={t('Indicative fee')} v={`₹${profile.feeInr.toLocaleString('en-IN')}`} />
                   <Row k={t('Modes')} v={profile.modes.map((m) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)).join(', ')} />
                   <Row k={t('Languages')} v={profile.languages.map(languageLabel).join(', ')} />
@@ -171,9 +177,11 @@ export function DashboardHome({ pendingOnly, focusedLeadId }: { pendingOnly: boo
                     <span key={p} className="rounded-full border border-bronze/30 px-2.5 py-1 text-caption text-bronze-deep">{t(practiceAreaLabel(p))}</span>
                   ))}
                 </div>
-                <Button variant="secondary" size="sm" className="mt-5" onClick={() => setEditing(true)}>
-                  {t('Edit listing')}
-                </Button>
+                {!isDemo && (
+                  <Button variant="secondary" size="sm" className="mt-5" onClick={() => setEditing(true)}>
+                    {t('Edit listing')}
+                  </Button>
+                )}
                 <p className="mt-5 border-t border-line-soft pt-4 text-caption text-muted">
                   {!USE_REAL_AUTH ? t('Not verified with any Bar Council. Listings are neutral: no paid ranking, no ratings, no testimonials.') : t('Listings are neutral: no paid ranking, no ratings, no testimonials.')}{' '}
                   <Link href="/discover" className={linkCls}>{t('See the directory')}</Link>

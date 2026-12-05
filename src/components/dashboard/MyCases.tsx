@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Briefcase, Check, Circle } from 'lucide-react';
 import { api, USE_REAL_AUTH, type ClientBooking, type VaultDocument } from '@/lib/api';
+import { watchPitchBookings } from '@/lib/api/mock';
+import { pitchRole } from '@/lib/api/pitch-demo';
 import { aiApi, type SavedConversation } from '@/lib/api/ai';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
 import { istDateTime } from '@/lib/booking/ist';
@@ -26,7 +28,7 @@ export function MyCases() {
 
   const load = useCallback(() => {
     setFailed(false);
-    if (USE_REAL_AUTH) aiApi.listSaved().then((chats) => { setSavedChats(chats); setSavedFailed(false); }).catch(() => setSavedFailed(true));
+    if (USE_REAL_AUTH && !pitchRole()) aiApi.listSaved().then((chats) => { setSavedChats(chats); setSavedFailed(false); }).catch(() => setSavedFailed(true));
     Promise.all([api.listMyBookings(), api.listDocuments().catch(() => [] as VaultDocument[])])
       .then(([b, d]) => {
         setBookings(b);
@@ -34,7 +36,10 @@ export function MyCases() {
       })
       .catch(() => setFailed(true));
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => {
+    load();
+    return watchPitchBookings('bookings', load);
+  }, [load]);
 
   const replaceDoc = (next: VaultDocument) => setDocs((cur) => cur.map((d) => (d.id === next.id ? next : d)));
 

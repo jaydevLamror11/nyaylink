@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, type Lawyer, type SlotDays } from '@/lib/api';
+import { PITCH_CLIENT, PITCH_LAWYER } from '@/lib/api/pitch-demo';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
 import { istTime } from '@/lib/booking/ist';
 import { forgetSlots, getSlotDays, getSlots } from '@/lib/booking/slot-cache';
@@ -32,6 +33,7 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
   const { locale } = useLocale();
   const router = useRouter();
   const session = useSession();
+  const demo = lawyer.id === PITCH_LAWYER.id;
 
   const [mode, setMode] = useState(lawyer.modes.length === 1 ? lawyer.modes[0] : '');
   const [days, setDays] = useState<SlotDays['days'] | null>(null);
@@ -61,7 +63,7 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
   // A signed-in client gets their details filled in.
   const isClient = session?.role === 'client';
   useEffect(() => {
-    if (!isClient) return;
+    if (!isClient || demo) return;
     let alive = true;
     api
       .getProfile()
@@ -75,7 +77,7 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
     return () => {
       alive = false;
     };
-  }, [isClient]);
+  }, [demo, isClient]);
 
   const loadSlots = useCallback(
     (day: string, first?: string[]) => {
@@ -126,8 +128,8 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
     if (!mode) e.mode = t('Choose how you would like to consult.');
     if (!date) e.date = t('Choose a day.');
     else if (!slot) e.slot = t('Choose a time.');
-    if (name.trim().length < 2) e.name = t('Enter your name.');
-    if (!MOBILE.test(phone)) e.phone = t('Enter a valid 10-digit Indian mobile number.');
+    if (!demo && name.trim().length < 2) e.name = t('Enter your name.');
+    if (!demo && !MOBILE.test(phone)) e.phone = t('Enter a valid 10-digit Indian mobile number.');
     if (!consentContact) e.consent = t('Please agree to share your contact details to request a consultation.');
     return e;
   };
@@ -168,8 +170,8 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
         lawyerId: lawyer.id,
         slotStart: slot,
         mode,
-        citizenName: name.trim(),
-        citizenPhone: phone,
+        citizenName: demo ? PITCH_CLIENT.name : name.trim(),
+        citizenPhone: demo ? '' : phone,
         consentContact: true,
         consentShareSummary: shareSummary,
         ...(shareSummary ? { intake: intake!, consultationId: sessionStorage.getItem('nyaylink:consultation') || undefined } : {}),
@@ -290,15 +292,19 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
           </fieldset>
         )}
 
-        <div className="space-y-4">
-          <p className="text-caption text-muted">{t('4. Your details')}</p>
-          <Field id="book-name" label={t('Your name')} error={errors.name}>
-            <TextInput id="book-name" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
-          </Field>
-          <Field id="book-phone" label={t('Mobile number')} error={errors.phone}>
-            <PhoneInput id="book-phone" value={phone} onValue={setPhone} error={errors.phone} />
-          </Field>
-        </div>
+        {demo ? (
+          <p className="text-small text-muted">This practice request uses the demo client’s name. No one is contacted.</p>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-caption text-muted">{t('4. Your details')}</p>
+            <Field id="book-name" label={t('Your name')} error={errors.name}>
+              <TextInput id="book-name" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
+            </Field>
+            <Field id="book-phone" label={t('Mobile number')} error={errors.phone}>
+              <PhoneInput id="book-phone" value={phone} onValue={setPhone} error={errors.phone} />
+            </Field>
+          </div>
+        )}
 
         <div className="space-y-3">
           <Checkbox
@@ -310,7 +316,7 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
             }}
             error={errors.consent}
           >
-            {t('Share my name and phone number with this advocate so they can arrange the consultation.')}
+            {demo ? 'Share the demo client’s name with the demo lawyer.' : t('Share my name and phone number with this advocate so they can arrange the consultation.')}
           </Checkbox>
           {intake && (
             <Checkbox id="book-consent-summary" checked={consentSummary} onChange={setConsentSummary}>

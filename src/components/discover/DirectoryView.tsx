@@ -3,6 +3,8 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { api, DIRECTORY_PAGE_SIZE, USE_MOCKS, type Lawyer } from '@/lib/api';
+import { PITCH_LAWYER, isPitchSession } from '@/lib/api/pitch-demo';
+import { useSession } from '@/lib/auth/use-session';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import { cityKey, cityLabel } from '@/lib/directory/city';
 import {
@@ -52,6 +54,8 @@ export function DirectoryView({ initial }: { initial?: DirectoryPage & { cities:
   const maxFee = FEE_STEPS.includes(maxFeeParam) ? maxFeeParam : 0;
   const [query, setQuery] = useState(params.get('q') ?? '');
 
+  const session = useSession({ showPublicOnError: true });
+  const showDemoLawyer = session?.role === 'client' && isPitchSession(session);
   const [retry, setRetry] = useState(0);
   const key = JSON.stringify([city, maxFee, area, language, mode, query, rank, page, retry]);
   const initialPage = params.toString() === '' ? initial : undefined;
@@ -124,6 +128,16 @@ export function DirectoryView({ initial }: { initial?: DirectoryPage & { cities:
             {USE_MOCKS && ` ${t('NyayLink is in demo mode: booking is a demonstration and no advocate is contacted.')}`}
           </p>
         </header>
+
+        {showDemoLawyer && (
+          <section aria-labelledby="demo-lawyer-title" className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-panel border border-bronze/40 bg-raised p-5">
+            <div>
+              <h2 id="demo-lawyer-title" className="font-display text-h3">{PITCH_LAWYER.name}</h2>
+              <p className="mt-1 text-small text-muted">Practice booking a consultation and review the request in the demo lawyer’s portal.</p>
+            </div>
+            <Link href={'/lawyers/' + PITCH_LAWYER.id} className={buttonClass({ size: 'md' })}>Book demo lawyer</Link>
+          </section>
+        )}
 
         <section aria-label={t('Filters')} className="mt-8 border-y border-line py-5">
           <div className="flex items-end gap-3">
