@@ -5,24 +5,7 @@ import Link from 'next/link';
 import { useEffect, type MouseEvent, type ReactNode } from 'react';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { useAuthT } from '@/lib/i18n/auth';
-import { N } from '@/lib/i18n/translate';
-import { useT } from '@/lib/i18n/locale';
 import { Toaster } from './toast';
-
-const ASIDE_POINTS = [
-  {
-    title: N('Ask in your own language'),
-    body: N('Describe your situation in Hindi, English or ten other languages. No account is needed to ask.'),
-  },
-  {
-    title: N('Private by default'),
-    body: N('We ask only for what we need. Voice is turned into text and is not recorded.'),
-  },
-  {
-    title: N('A neutral advocate directory'),
-    body: N('Advocates are listed newest first. Position is never sold and profiles cannot advertise.'),
-  },
-];
 
 interface AuthShellProps {
   children: ReactNode;
@@ -33,7 +16,6 @@ interface AuthShellProps {
 
 export function AuthShell({ children, wide = false, dirty = false }: AuthShellProps) {
   const t = useAuthT();
-  const tr = useT();
   useEffect(() => {
     if (!dirty) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -73,20 +55,21 @@ export function AuthShell({ children, wide = false, dirty = false }: AuthShellPr
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto flex min-h-[calc(100dvh-88px)] w-full max-w-6xl flex-col items-center justify-center gap-12 px-4 pb-12 pt-2 sm:pt-4 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:px-8">
-        <aside className="hidden max-w-[400px] lg:block" aria-label={tr('About NyayLink')}>
-          <p className="font-display text-h2 font-medium text-ink">{tr('Legal help that starts with a conversation.')}</p>
-          <ul className="mt-10 divide-y divide-line-soft border-y border-line-soft">
-            {ASIDE_POINTS.map((p) => (
-              <li key={p.title} className="py-5">
-                <span className="block text-small font-medium text-ink">{tr(p.title)}</span>
-                <span className="mt-1 block text-small text-muted">{tr(p.body)}</span>
-              </li>
-            ))}
-          </ul>
+      <main className="relative z-10 mx-auto grid min-h-[calc(100dvh-88px)] w-full max-w-7xl grid-cols-1 items-center px-4 pb-10 pt-2 sm:pt-4 lg:grid-cols-[43%_57%] lg:items-center lg:px-8">
+        <aside aria-hidden className="hidden lg:block">
+          <div className="relative h-[calc(100dvh-132px)] min-h-[540px] max-h-[780px] w-full overflow-hidden rounded-panel border border-line/60">
+            <Image
+              src="/auth-corridor.jpg"
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1024px) 43vw, 0px"
+              className="object-cover object-center"
+            />
+          </div>
         </aside>
 
-        <div className="flex w-full flex-col items-center lg:w-auto lg:shrink-0">
+        <div className="flex w-full flex-col items-center justify-center lg:px-10">
           <div
             className={`nl-fade-up nl-auth-card relative w-full rounded-sheet border border-line bg-raised p-6 shadow-lift sm:p-10 ${
               wide ? 'sm:w-[560px] sm:max-w-[560px]' : 'sm:w-[440px] sm:max-w-[440px]'
