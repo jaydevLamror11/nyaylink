@@ -17,7 +17,6 @@ import {
   Checkbox,
   Field,
   FormError,
-  PhoneInput,
   PrimaryButton,
   RoleToggle,
   SelectInput,
@@ -25,7 +24,6 @@ import {
   TextInput,
   linkCls,
 } from './controls';
-import { OtpStep } from './OtpStep';
 import { useAuthForm } from './use-auth-form';
 import { useRoleParam } from './use-role-param';
 import { useErrorText } from '@/lib/i18n/use-error-text';
@@ -35,7 +33,7 @@ export function SignupView() {
   const t = useAuthT();
   const tr = useT();
   const router = useRouter();
-  const { clientSignupSchema } = useAuthSchemas();
+  const { googleClientSignupSchema } = useAuthSchemas();
   const { role, next, setRole, withParams } = useRoleParam();
   const [advDirty, setAdvDirty] = useState(false);
   const [advStep, setAdvStep] = useState<1 | 2>(1);
@@ -43,8 +41,8 @@ export function SignupView() {
   const [mismatchedSession, setMismatchedSession] = useState<Session | null>(null);
   const stepLabel = advStep === 1 ? t.signup.step1 : t.signup.step2;
 
-  const client = useAuthForm(clientSignupSchema, { name: '', phone: '', language: 'hi-IN', terms: false });
-  const clientDirty = !!(client.values.name || client.values.phone);
+  const client = useAuthForm(googleClientSignupSchema, { name: '', language: 'hi-IN', terms: false });
+  const clientDirty = !!googleOnboarding && !!client.values.name;
   const dirty = role === 'advocate' ? advDirty : clientDirty;
 
   const switchRole = (r: typeof role) => {
@@ -77,13 +75,19 @@ export function SignupView() {
     <AuthShell wide={activeRole === 'advocate'} dirty={dirty}>
       <AuthHeading
         title={googleOnboarding ? tr('Complete your profile') : t.signup.heading}
-        subtitle={activeRole === 'advocate' ? <span aria-live="polite">{stepLabel}</span> : t.signup.clientSubtitle}
+        subtitle={
+          activeRole === 'advocate'
+            ? googleOnboarding
+              ? <span aria-live="polite">{stepLabel}</span>
+              : t.signup.clientSubtitle
+            : t.signup.clientSubtitle
+        }
       />
       {!googleOnboarding && <RoleToggle value={role} onChange={switchRole} />}
       <div id="auth-panel" role="tabpanel" aria-labelledby={`role-tab-${activeRole}`}>
         {mismatchedSession && <GoogleRoleMismatchNotice session={mismatchedSession} next={next} />}
         {activeRole === 'client' ? (
-          <ClientSignup
+          <ClientGoogleSignup
             form={client}
             next={next}
             googleOnboarding={googleOnboarding}
@@ -112,16 +116,16 @@ export function SignupView() {
   );
 }
 
-type ClientForm = ReturnType<typeof useAuthForm<{ name: string; phone: string; language: string; terms: boolean }>>;
+export type GoogleClientForm = ReturnType<typeof useAuthForm<{ name: string; language: string; terms: boolean }>>;
 
-export function ClientSignup({
+export function ClientGoogleSignup({
   form,
   next,
   googleOnboarding,
   onCancelGoogle,
   onGoogleDone,
 }: {
-  form: ClientForm;
+  form: GoogleClientForm;
   next: string | null;
   googleOnboarding?: GoogleOnboarding | null;
   onCancelGoogle?: () => void;
@@ -131,80 +135,58 @@ export function ClientSignup({
   const tr = useT();
   const errorText = useErrorText();
   const router = useRouter();
-  const [stage, setStage] = useState<'form' | 'otp'>('form');
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [announce, setAnnounce] = useState('');
   const busy = useRef(false);
   const { values, errors, set, blur } = form;
   const languageOptions = useMemo(() => LANGUAGE_OPTIONS, []);
 
-  const sendOtp = async (e: FormEvent) => {
+  if (!googleOnboarding) {
+    return (
+      <div className="nl-fade-in space-y-5">
+        <p className="text-small text-muted">
+          {tr('Continue with Google to create your NyayLink account. No mobile number is required to sign up.')}
+        </p>
+        {onGoogleDone && <GoogleSignIn role="client" showDivider={false} onDone={onGoogleDone} />}
+      </div>
+    );
+  }
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy.current || !form.validateAll('su')) return;
     busy.current = true;
     setLoading(true);
     setFormError(null);
     try {
-      await api.requestOtp(values.phone, 'client');
-      setStage('otp');
-      setAnnounce(t.otp.announce);
+      await api.completeGoogleClientSignup({
+        onboardingToken: googleOnboarding.token,
+        name: values.name,
+        language: values.language,
+      });
+      router.push(safeNext(next, '/account'));
     } catch (err) {
       setFormError(errorText(err, t.errors.generic));
-    } finally {
       setLoading(false);
       busy.current = false;
     }
   };
 
-  const onVerified = async () => {
-    if (googleOnboarding) {
-      await api.completeGoogleClientSignup({
-        onboardingToken: googleOnboarding.token,
-        name: values.name,
-        phone: values.phone,
-        language: values.language,
-      });
-    } else {
-      await api.signUpClient({ name: values.name, phone: values.phone, language: values.language });
-    }
-    router.push(safeNext(next, '/account'));
-  };
-
-  if (stage === 'otp') {
-    return (
-      <>
-        <p className="sr-only" aria-live="polite">{announce}</p>
-        <OtpStep
-          phone={values.phone}
-          role="client"
-          onVerified={onVerified}
-          onChangeNumber={() => {
-            setStage('form');
-            requestAnimationFrame(() => document.getElementById('su-phone')?.focus());
-          }}
-        />
-      </>
-    );
-  }
-
   return (
-    <form onSubmit={sendOtp} noValidate className="nl-fade-in space-y-5">
+    <form onSubmit={submit} noValidate className="nl-fade-in space-y-5">
       <FormError message={formError} />
-      {googleOnboarding && (
-        <Notice tone="info">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>
-              {tr('Verified Google account')}: <strong className="font-medium text-ink">{googleOnboarding.email}</strong>
-            </span>
-            {onCancelGoogle && (
-              <TextButton onClick={onCancelGoogle} className="text-caption">
-                {tr('Cancel')}
-              </TextButton>
-            )}
-          </div>
-        </Notice>
-      )}
+      <Notice tone="info">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span>
+            {tr('Verified Google account')}: <strong className="font-medium text-ink">{googleOnboarding.email}</strong>
+          </span>
+          {onCancelGoogle && (
+            <TextButton onClick={onCancelGoogle} className="text-caption">
+              {tr('Cancel')}
+            </TextButton>
+          )}
+        </div>
+      </Notice>
       <Field id="su-name" label={t.fields.fullName} error={errors.name}>
         <TextInput
           id="su-name"
@@ -213,15 +195,6 @@ export function ClientSignup({
           onChange={(e) => set('name', e.target.value)}
           onBlur={() => blur('name')}
           error={errors.name}
-        />
-      </Field>
-      <Field id="su-phone" label={t.fields.mobile} error={errors.phone}>
-        <PhoneInput
-          id="su-phone"
-          value={values.phone}
-          onValue={(v) => set('phone', v)}
-          onBlur={() => blur('phone')}
-          error={errors.phone}
         />
       </Field>
       <Field id="su-language" label={t.fields.language} error={errors.language}>
@@ -245,10 +218,9 @@ export function ClientSignup({
         {t.signup.and}{' '}
         <a href="/privacy" target="_blank" rel="noopener noreferrer" className={linkCls}>{t.signup.privacy}</a>
       </Checkbox>
-      <PrimaryButton loading={loading} loadingText={t.login.sendingOtp}>
-        {t.login.sendOtp}
+      <PrimaryButton loading={loading} loadingText={tr('Creating account…')}>
+        {tr('Create account')}
       </PrimaryButton>
-      {!googleOnboarding && onGoogleDone && <GoogleSignIn role="client" onDone={onGoogleDone} />}
     </form>
   );
 }

@@ -22,6 +22,7 @@ class AdvocateProfileOut(LawyerOut):
 class ClientProfileOut(CamelModel):
     id: str
     name: str
+    email: str | None = None
     phone: str | None = None
     language: str | None = None
     created_at: IstDateTime

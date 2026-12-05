@@ -35,7 +35,7 @@ async def get_profile(user: User = Depends(get_current_user), db: AsyncSession =
         return advocate_profile_out(profile, user)
     if user.role == "client":
         return ClientProfileOut(
-            id=str(user.id), name=user.full_name, phone=user.phone, language=user.preferred_language,
+            id=str(user.id), name=user.full_name, email=user.email, phone=user.phone, language=user.preferred_language,
             created_at=user.created_at,
         )
     raise AppError(403, "forbidden", "This account has no profile.")

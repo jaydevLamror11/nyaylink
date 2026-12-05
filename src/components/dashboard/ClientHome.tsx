@@ -124,8 +124,15 @@ export function ClientHome() {
             ) : (
               <dl className="mt-5 space-y-3 text-small">
                 <div className="flex justify-between gap-4"><dt className="text-muted">{t('Name')}</dt><dd>{profile.name}</dd></div>
-                <div className="flex justify-between gap-4"><dt className="text-muted">{t('Mobile')}</dt><dd className="font-mono text-caption">{profile.phone}</dd></div>
-                <div className="flex justify-between gap-4"><dt className="text-muted">{t('Language')}</dt><dd lang={profile.language}>{languageLabel(profile.language)}</dd></div>
+                {profile.email && (
+                  <div className="flex justify-between gap-4"><dt className="text-muted">{t('Email')}</dt><dd className="text-caption">{profile.email}</dd></div>
+                )}
+                {profile.phone && (
+                  <div className="flex justify-between gap-4"><dt className="text-muted">{t('Mobile')}</dt><dd className="font-mono text-caption">{profile.phone}</dd></div>
+                )}
+                {profile.language && (
+                  <div className="flex justify-between gap-4"><dt className="text-muted">{t('Language')}</dt><dd lang={profile.language}>{languageLabel(profile.language)}</dd></div>
+                )}
               </dl>
             )}
             {!USE_REAL_AUTH && (

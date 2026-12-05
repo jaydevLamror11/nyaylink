@@ -55,7 +55,6 @@ class ClientSignup(CamelModel):
 
 class AdvocateDetailsBase(CamelModel):
     name: Name
-    phone: Phone
     bar_council: str
     enrollment_number: str = Field(min_length=4, max_length=30, pattern=r"^[A-Za-z0-9/-]+$")
     enrollment_year: int
@@ -116,6 +115,7 @@ class AdvocateDetailsBase(CamelModel):
 
 
 class AdvocateSignup(AdvocateDetailsBase):
+    phone: Phone
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
 
@@ -127,12 +127,27 @@ class AdvocateSignup(AdvocateDetailsBase):
         return v
 
 
-class GoogleClientComplete(ClientSignup):
+class GoogleClientComplete(CamelModel):
     onboarding_token: str = Field(min_length=20, max_length=200)
+    name: Name
+    language: Language
+
+    @field_validator("language")
+    @classmethod
+    def _lang(cls, v):
+        if v not in LANGUAGE_CODES:
+            raise ValueError("Unsupported language.")
+        return v
 
 
 class GoogleAdvocateComplete(AdvocateDetailsBase):
     onboarding_token: str = Field(min_length=20, max_length=200)
+
+
+class GoogleLinkPhone(CamelModel):
+    phone: Phone
+    code: str = Field(pattern=r"^\d{6}$")
+    id_token: str = Field(min_length=20, max_length=4096)
 
 
 class LoginRequest(CamelModel):

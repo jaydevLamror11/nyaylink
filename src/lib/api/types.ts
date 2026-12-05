@@ -95,7 +95,7 @@ export const DIRECTORY_PAGE_SIZE = 12;
 
 export interface AdvocateProfile extends Lawyer {
   email: string;
-  phone: string;
+  phone?: string;
   /** Why the enrollment check failed. Set only when verificationStatus is 'rejected'. */
   rejectionReason?: string | null;
 }
@@ -103,8 +103,9 @@ export interface AdvocateProfile extends Lawyer {
 export interface ClientProfile {
   id: string;
   name: string;
-  phone: string;
-  language: string;
+  email?: string;
+  phone?: string;
+  language?: string;
   createdAt: string;
 }
 
@@ -143,7 +144,13 @@ export type GoogleSignInResult =
   | { status: 'signed_in'; session: Session }
   | { status: 'onboarding_required'; onboarding: GoogleOnboarding };
 
-export type GoogleAdvocateSignupData = Omit<AdvocateSignupData, 'email' | 'password'> & {
+export type GoogleClientSignupData = {
+  onboardingToken: string;
+  name: string;
+  language: string;
+};
+
+export type GoogleAdvocateSignupData = Omit<AdvocateSignupData, 'email' | 'password' | 'phone'> & {
   onboardingToken: string;
 };
 
@@ -368,7 +375,7 @@ export interface ApiClient {
   signInAdvocate(email: string, password: string): Promise<Session>;
   /** Google Identity Services credential (an ID token). Needs NEXT_PUBLIC_GOOGLE_CLIENT_ID and the real backend. */
   signInWithGoogle(idToken: string, role: AppRole): Promise<GoogleSignInResult>;
-  completeGoogleClientSignup(data: ClientSignupData & { onboardingToken: string }): Promise<Session>;
+  completeGoogleClientSignup(data: GoogleClientSignupData): Promise<Session>;
   completeGoogleAdvocateSignup(data: GoogleAdvocateSignupData): Promise<Session>;
   /** Advocates: emails a reset link. Always resolves for any address; rejects only when email is unavailable (503). */
   forgotPassword(email: string): Promise<void>;

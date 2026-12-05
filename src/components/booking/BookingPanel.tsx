@@ -68,7 +68,7 @@ export function BookingPanel({ lawyer }: { lawyer: Lawyer }) {
       .then((p) => {
         if (alive && p && !('enrollmentNumber' in p)) {
           setName((cur) => cur || p.name);
-          setPhone((cur) => cur || p.phone);
+          setPhone((cur) => cur || p.phone || '');
         }
       })
       .catch(() => undefined);

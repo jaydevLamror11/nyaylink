@@ -43,7 +43,15 @@ function loadGis(): Promise<Gis> {
  * "Continue with Google" through Google Identity Services. The ID token goes to POST /auth/google, which verifies
  * it. Renders nothing when NEXT_PUBLIC_GOOGLE_CLIENT_ID is not set (or on the mock), divider included.
  */
-export function GoogleSignIn({ role, onDone }: { role: AppRole; onDone: (result: GoogleSignInResult) => void }) {
+export function GoogleSignIn({
+  role,
+  onDone,
+  showDivider = true,
+}: {
+  role: AppRole;
+  onDone: (result: GoogleSignInResult) => void;
+  showDivider?: boolean;
+}) {
   const t = useT();
   const errorText = useErrorText();
   const box = useRef<HTMLDivElement>(null);
@@ -87,7 +95,7 @@ export function GoogleSignIn({ role, onDone }: { role: AppRole; onDone: (result:
   if (!enabled || failed) return null;
   return (
     <>
-      <OrDivider />
+      {showDivider && <OrDivider />}
       <div ref={box} className="flex min-h-[44px] w-full justify-center" />
       {problem && (
         <Notice tone="danger" role="alert" className="mt-4">

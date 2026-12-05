@@ -67,14 +67,15 @@ async def create_advocate(
     google_sub: str | None = None,
 ) -> tuple[User, AdvocateProfile]:
     email = (email_override if email_override is not None else getattr(data, "email")).lower()
+    phone = getattr(data, "phone", None)
     raw_password = password if password is not None else getattr(data, "password", None)
     if await get_user_by_email(db, email):
         raise AppError(409, "email_taken", "An advocate account already exists for this email. Please sign in.")
-    if await get_user_by_phone(db, data.phone):
+    if phone is not None and await get_user_by_phone(db, phone):
         raise AppError(409, "phone_taken", "An account already exists for this mobile number.")
 
     user = User(
-        role="advocate", full_name=data.name, phone=data.phone, email=email,
+        role="advocate", full_name=data.name, phone=phone, email=email,
         password_hash=hash_password(raw_password) if raw_password else None,
         google_sub=google_sub,
         preferred_language=data.languages[0],

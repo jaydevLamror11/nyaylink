@@ -19,7 +19,6 @@ import {
   FormError,
   linkCls,
   PasswordInput,
-  PhoneInput,
   PrimaryButton,
   SelectInput,
   StrengthHints,
@@ -42,14 +41,14 @@ export function AdvocateSignup({ next, onDirtyChange, onStep, googleOnboarding, 
   const t = useAuthT();
   const errorText = useErrorText();
   const tr = useT();
-  const { advocateStep1Schema, advocateStep2Schema, advocateGoogleStep2Schema } = useAuthSchemas();
+  const { advocateStep1Schema, advocateGoogleStep1Schema, advocateStep2Schema, advocateGoogleStep2Schema } = useAuthSchemas();
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const busy = useRef(false);
 
-  const s1 = useAuthForm(advocateStep1Schema, {
+  const s1 = useAuthForm(googleOnboarding ? advocateGoogleStep1Schema : advocateStep1Schema, {
     name: googleOnboarding?.name ?? '',
     phone: '',
     barCouncil: '',
@@ -101,7 +100,6 @@ export function AdvocateSignup({ next, onDirtyChange, onStep, googleOnboarding, 
         await api.completeGoogleAdvocateSignup({
           onboardingToken: googleOnboarding.token,
           name: s1.values.name,
-          phone: s1.values.phone,
           barCouncil: s1.values.barCouncil,
           enrollmentNumber: s1.values.enrollmentNumber,
           enrollmentYear: Number(s1.values.enrollmentYear),
@@ -164,24 +162,20 @@ export function AdvocateSignup({ next, onDirtyChange, onStep, googleOnboarding, 
         </Notice>
       )}
 
-      {step === 1 ? (
+      {!googleOnboarding && onGoogleDone ? (
+        <div className="nl-fade-in space-y-5">
+          <p className="text-small text-muted">
+            {tr('Start with Google to create your advocate profile. You will add your Bar Council enrolment and practice details next.')}
+          </p>
+          <GoogleSignIn role="advocate" showDivider={false} onDone={onGoogleDone} />
+        </div>
+      ) : step === 1 ? (
         <form key="s1" onSubmit={toStep2} noValidate className="nl-fade-in">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field id="adv-name" label={t.fields.fullNameRoll} error={s1.errors.name} className="sm:col-span-2">
               <TextInput id="adv-name" autoComplete="name" value={s1.values.name}
                 onChange={(e) => s1.set('name', e.target.value)} onBlur={() => s1.blur('name')} error={s1.errors.name} />
             </Field>
-            <Field id="adv-phone" label={t.fields.mobile} error={s1.errors.phone} className={googleOnboarding ? 'sm:col-span-2' : undefined}>
-              <PhoneInput id="adv-phone" value={s1.values.phone} onValue={(v) => s1.set('phone', v)}
-                onBlur={() => s1.blur('phone')} error={s1.errors.phone} />
-            </Field>
-            {!googleOnboarding && (
-              <Field id="adv-email" label={t.fields.email} error={s1.errors.email}>
-                <TextInput id="adv-email" type="email" autoComplete="email" placeholder={t.fields.emailPlaceholder}
-                  value={s1.values.email} onChange={(e) => s1.set('email', e.target.value)}
-                  onBlur={() => s1.blur('email')} error={s1.errors.email} />
-              </Field>
-            )}
             <Field id="adv-barCouncil" label={t.fields.barCouncil} error={s1.errors.barCouncil} className="sm:col-span-2">
               <SelectInput id="adv-barCouncil" value={s1.values.barCouncil}
                 onChange={(e) => s1.set('barCouncil', e.target.value)} onBlur={() => s1.blur('barCouncil')} error={s1.errors.barCouncil}>

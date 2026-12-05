@@ -18,8 +18,8 @@ from app.core.redis import Redis
 from app.core.security import hash_password
 from app.models import PasswordResetToken, User
 from app.schemas.auth import (
-    AdvocateSignup, ClientSignup, ForgotPassword, GoogleAdvocateComplete, GoogleClientComplete, GoogleLogin,
-    ResetPassword, LoginRequest, OtpRequest, OtpSent, OtpVerify, SessionOut,
+    AdvocateSignup, ClientSignup, ForgotPassword, GoogleAdvocateComplete, GoogleClientComplete, GoogleLinkPhone,
+    GoogleLogin, ResetPassword, LoginRequest, OtpRequest, OtpSent, OtpVerify, SessionOut,
 )
 from app.services import accounts, google, otp, ratelimit
 from app.services.email import get_email_provider
@@ -257,16 +257,12 @@ async def google_complete_client(
     db: AsyncSession = Depends(get_session),
 ) -> dict:
     payload = await _load_onboarding(redis, body.onboarding_token, "client")
-    if not await otp.consume_verified(redis, body.phone):
-        raise AppError(403, "phone_unverified", "Please verify your mobile number first.")
-    if await accounts.get_user_by_phone(db, body.phone):
-        raise AppError(409, "phone_taken", "An account already exists for this mobile number.")
     if await accounts.get_user_by_email(db, payload["email"]):
         raise AppError(409, "email_taken", "An account already exists for this email. Please sign in.")
     if await redis.delete(_onboard_key(body.onboarding_token)) != 1:
         raise AppError(400, "onboarding_expired", "Your Google sign-up session has expired. Please continue with Google again.")
     user = await accounts.create_client(
-        db, body.name, body.phone, body.language,
+        db, body.name, None, body.language,
         email=payload["email"], google_sub=payload["sub"],
     )
     set_session_cookie(response, settings, user)
@@ -284,13 +280,43 @@ async def google_complete_advocate(
     payload = await _load_onboarding(redis, body.onboarding_token, "advocate")
     if await accounts.get_user_by_email(db, payload["email"]):
         raise AppError(409, "email_taken", "An advocate account already exists for this email. Please sign in.")
-    if await accounts.get_user_by_phone(db, body.phone):
-        raise AppError(409, "phone_taken", "An account already exists for this mobile number.")
     if await redis.delete(_onboard_key(body.onboarding_token)) != 1:
         raise AppError(400, "onboarding_expired", "Your Google sign-up session has expired. Please continue with Google again.")
     user, _ = await accounts.create_advocate(
         db, body, email_override=payload["email"], password=None, google_sub=payload["sub"],
     )
+    set_session_cookie(response, settings, user)
+    return _json(await session_out(db, user))
+
+
+@router.post("/google/link-phone", dependencies=[Depends(otp_ip_limit)])
+async def google_link_phone(
+    body: GoogleLinkPhone,
+    response: Response,
+    redis: Redis = Depends(redis_dep),
+    settings: Settings = Depends(settings_dep),
+    db: AsyncSession = Depends(get_session),
+) -> dict:
+    """Verified recovery path for existing phone-only accounts to link a Google identity."""
+    if not settings.google_oauth_client_id:
+        raise AppError(501, "google_not_configured", "Google sign-in is not available yet.")
+    user = await accounts.get_user_by_phone(db, body.phone)
+    if user is None:
+        raise AppError(404, "account_not_found", "No account found. Please sign up first.")
+    await otp.check_code(redis, settings, body.phone, body.code)
+    identity = await google.verify_id_token(body.id_token, settings.google_oauth_client_id)
+    if user.google_sub and user.google_sub != identity.sub:
+        raise AppError(401, "invalid_google_token", "Google sign-in could not be verified.")
+    other_sub = (await db.execute(select(User).where(User.google_sub == identity.sub))).scalar_one_or_none()
+    if other_sub is not None and other_sub.id != user.id:
+        raise AppError(409, "conflict", "This Google account is already linked to another account.")
+    other_email = await accounts.get_user_by_email(db, identity.email)
+    if other_email is not None and other_email.id != user.id:
+        raise AppError(409, "email_taken", "An account already exists for this email. Please sign in.")
+    user.google_sub = identity.sub
+    if not user.email:
+        user.email = identity.email
+    await db.commit()
     set_session_cookie(response, settings, user)
     return _json(await session_out(db, user))
 

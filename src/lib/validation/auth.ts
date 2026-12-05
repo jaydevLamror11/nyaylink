@@ -36,6 +36,12 @@ function build(t: AuthStrings) {
     terms: accepted(E.terms),
   });
 
+  const googleClientSignupSchema = z.object({
+    name: nameSchema,
+    language: z.string().min(1, { message: E.required }),
+    terms: accepted(E.terms),
+  });
+
   const advocateStep1Schema = z.object({
     name: nameSchema,
     phone: mobileSchema,
@@ -47,6 +53,17 @@ function build(t: AuthStrings) {
       .regex(/^\d{4}$/, { message: E.year(CURRENT_YEAR) })
       .refine((v) => Number(v) >= 1961 && Number(v) <= CURRENT_YEAR, { message: E.year(CURRENT_YEAR) }),
     email: emailSchema,
+  });
+
+  const advocateGoogleStep1Schema = z.object({
+    name: nameSchema,
+    barCouncil: z.string().min(1, { message: E.barCouncil }),
+    enrollmentNumber: enrollmentSchema,
+    enrollmentYear: z
+      .string()
+      .trim()
+      .regex(/^\d{4}$/, { message: E.year(CURRENT_YEAR) })
+      .refine((v) => Number(v) >= 1961 && Number(v) <= CURRENT_YEAR, { message: E.year(CURRENT_YEAR) }),
   });
 
   const advocateStep2Base = z.object({
@@ -77,7 +94,9 @@ function build(t: AuthStrings) {
     phoneLoginSchema,
     advocateLoginSchema,
     clientSignupSchema,
+    googleClientSignupSchema,
     advocateStep1Schema,
+    advocateGoogleStep1Schema,
     advocateStep2Schema,
     advocateGoogleStep2Schema,
   };
