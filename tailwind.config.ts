@@ -57,6 +57,7 @@ const config: Config = {
       },
       // Type scale. Sizes below 15px are for captions and metadata only.
       fontSize: {
+        mega: ['clamp(3.25rem, 9.5vw, 9rem)', { lineHeight: '0.95', letterSpacing: '-0.03em' }],
         display: ['clamp(2.75rem, 6.4vw, 5rem)', { lineHeight: '1.02', letterSpacing: '-0.02em' }],
         h1: ['clamp(2rem, 4vw, 2.875rem)', { lineHeight: '1.1', letterSpacing: '-0.015em' }],
         h2: ['clamp(1.625rem, 3vw, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.01em' }],

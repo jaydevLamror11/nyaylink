@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Mic } from 'lucide-react';
+import { Mic, Scale } from 'lucide-react';
 import { useT } from '@/lib/i18n/locale';
 import styles from './Hero.module.css';
 
@@ -35,24 +35,11 @@ export const AICard: React.FC<{ advocate?: boolean }> = ({ advocate = false }) =
       data-nl="ai-card"
       className={`${styles.panel} pointer-events-auto flex flex-col justify-between gap-5 transition-transform duration-300 hover:scale-[1.01]`}
     >
-      {/* Top row: Sparkle icon + Title/Subtitle on left, Circular Gold Mic on right */}
+      {/* Top row: Scales icon + Title/Subtitle on left, Circular Gold Mic on right */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-[clamp(26px,2.2vw,30px)] h-[clamp(26px,2.2vw,30px)] shrink-0 flex items-center justify-center text-gold" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none" className="w-full h-full">
-              <path
-                d="M 16 1 C 16 8, 22 15, 30 15 C 22 15, 16 22, 16 29 C 16 22, 10 15, 2 15 C 10 15, 16 8, 16 1 Z"
-                fill="#C9A46A"
-              />
-              <path
-                d="M 26 3 C 26 5, 27.5 7, 30 7 C 27.5 7, 26 9, 26 11 C 26 9, 24.5 7, 22 7 C 24.5 7, 26 5, 26 3 Z"
-                fill="#E9CFA0"
-              />
-              <path
-                d="M 6 22 C 6 23.5, 7.5 25, 9.5 25 C 7.5 25, 6 26.5, 6 28 C 6 26.5, 4.5 25, 2.5 25 C 4.5 25, 6 23.5, 6 22 Z"
-                fill="#E9CFA0"
-              />
-            </svg>
+          <div className="flex h-[clamp(38px,3vw,44px)] w-[clamp(38px,3vw,44px)] shrink-0 items-center justify-center rounded-full border border-gold/40 text-gold" aria-hidden="true">
+            <Scale className="h-[55%] w-[55%]" strokeWidth={1.6} />
           </div>
 
           <div className="flex flex-col">

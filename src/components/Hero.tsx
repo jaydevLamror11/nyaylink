@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useT } from '@/lib/i18n/locale';
 import { useSession } from '@/lib/auth/use-session';
 import { RotatingBadge } from './RotatingBadge';
@@ -20,6 +20,11 @@ export const Hero: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
   const session = useSession({ showPublicOnError: true });
   const advocate = session?.role === 'advocate';
+  // Scroll parallax: the photograph drifts down at a fraction of the scroll speed, the headline lifts away.
+  const { scrollY } = useScroll();
+  const photoY = useTransform(scrollY, [0, 900], [0, shouldReduceMotion ? 0 : 140]);
+  const headlineY = useTransform(scrollY, [0, 700], [0, shouldReduceMotion ? 0 : -70]);
+  const headlineFade = useTransform(scrollY, [0, 500], [1, shouldReduceMotion ? 1 : 0.15]);
 
   return (
     <section
@@ -39,7 +44,8 @@ export const Hero: React.FC = () => {
         style={{ transform: 'none', filter: 'none', willChange: 'auto' }}
       >
         {/* Full-bleed court photo, no CSS filters. Served by next/image as AVIF/WebP at the visitor's width, with a tiny blurred placeholder while it loads. */}
-        <div className="absolute inset-0 w-full h-full" style={{ transform: 'none', filter: 'none' }}>
+        <motion.div className="absolute inset-0 w-full h-full" style={{ y: photoY }}>
+          <div className="nl-kenburns absolute inset-0">
           <Image
             src="/hero/court-bg.jpg"
             alt={t('Supreme Court of India illuminated at dusk')}
@@ -50,7 +56,8 @@ export const Hero: React.FC = () => {
             sizes="100vw"
             className="w-full h-full object-cover object-[52%_24%]"
           />
-        </div>
+          </div>
+        </motion.div>
 
         {/* 1. Top darkening for navbar: linear-gradient(to bottom, rgba(14, 12, 10,0.75) 0%, rgba(14, 12, 10,0) 22%) */}
         <div
@@ -135,7 +142,7 @@ export const Hero: React.FC = () => {
           Line 1: "Justice," + gap (~10.4vw) + "Made"
           Line 2: "Accessible."
           ========================================================================= */}
-      <div className="pointer-events-none relative z-20 flex w-full select-none flex-col items-center px-6 pt-[22.6vh]">
+      <motion.div style={{ y: headlineY, opacity: headlineFade }} className="pointer-events-none relative z-20 flex w-full select-none flex-col items-center px-6 pt-[22.6vh]">
         <h1 className="w-full text-center font-display font-medium text-[clamp(48px,8.6vw,144px)] leading-[0.95] tracking-[-0.01em]">
           <motion.div
             initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
@@ -161,7 +168,7 @@ export const Hero: React.FC = () => {
             <span data-nl="line2">{t("Accessible.")}</span>
           </motion.div>
         </h1>
-      </div>
+      </motion.div>
 
       {/* =========================================================================
           ROTATING BADGE (center ~88.3% left, ~19% top, diameter ~7vw)

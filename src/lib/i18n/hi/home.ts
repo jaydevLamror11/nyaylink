@@ -211,4 +211,13 @@ export const HOME: Record<string, string> = {
   Filters: 'फ़िल्टर',
   'Loading advocates': 'अधिवक्ता लोड हो रहे हैं',
   Send: 'भेजें',
+  // Landing redesign: Article 39A band and footer
+  'The Constitution of India · Article 39A': 'भारत का संविधान · अनुच्छेद 39क',
+  'Equal justice and free legal aid': 'समान न्याय और निःशुल्क विधिक सहायता',
+  '“…to ensure that opportunities for securing justice are not denied to any citizen by reason of economic or other disabilities.”':
+    '“…यह सुनिश्चित करने के लिए कि आर्थिक या किसी अन्य निर्योग्यता के कारण कोई नागरिक न्याय प्राप्त करने के अवसर से वंचित न रह जाए।”',
+  'Free legal aid': 'निःशुल्क विधिक सहायता',
+  Emergency: 'आपातकाल',
+  'General information, not legal advice. NyayLink does not endorse any advocate.':
+    'सामान्य जानकारी, कानूनी सलाह नहीं। NyayLink किसी अधिवक्ता का समर्थन नहीं करता।',
 };

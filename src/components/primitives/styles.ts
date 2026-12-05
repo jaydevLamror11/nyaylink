@@ -12,19 +12,19 @@ export const fieldBorder = (error?: string | boolean) => (error ? 'border-danger
 export const fieldCls = `${fieldBase} ${fieldHeight} border-field`;
 
 export const buttonBase =
-  'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium transition-colors duration-base ease-standard disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium tracking-[0.01em] transition-[color,background-color,border-color,box-shadow,transform] duration-base ease-standard active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0';
 
 export const buttonVariants = {
-  primary: 'bg-bronze text-on-accent hover:bg-bronze-deep disabled:hover:bg-bronze',
+  primary: 'bg-bronze text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(60_40_10/0.25)] hover:bg-bronze-deep hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_20px_-6px_rgb(122_88_32/0.55)] disabled:hover:bg-bronze',
   secondary: 'border border-bronze text-bronze-deep hover:bg-bronze hover:text-on-accent disabled:hover:bg-transparent disabled:hover:text-bronze-deep',
   quiet: 'text-muted hover:bg-sunk-deep/60 hover:text-ink',
   danger: 'bg-danger text-on-accent hover:bg-danger-deep disabled:hover:bg-danger',
 } as const;
 
 export const buttonSizes = {
-  sm: 'h-10 px-3.5 text-caption',
-  md: 'h-11 px-5 text-small',
-  lg: 'h-12 px-6 text-body',
+  sm: 'h-10 px-4 text-caption',
+  md: 'h-11 px-6 text-small',
+  lg: 'h-12 px-7 text-body',
 } as const;
 
 export type ButtonVariant = keyof typeof buttonVariants;
@@ -47,7 +47,7 @@ export function chipClass(on: boolean, className = '') {
 }
 
 /** Surface for a dashboard section: hairline border on the raised paper tone. */
-export const panelCls = 'rounded-panel border border-line bg-raised';
+export const panelCls = 'rounded-panel border border-line bg-raised shadow-paper';
 
 /** Text link inside running copy. */
 export const linkCls = 'rounded-sm text-bronze-deep underline-offset-4 hover:underline';
