@@ -79,7 +79,7 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
   const canRequest = !isPitchSession(session) || (demo && session?.role === 'client');
   const years = l.yearsExperience ?? (l.enrollmentYear > 0 ? Math.max(0, new Date().getFullYear() - l.enrollmentYear) : 0);
   const modes = l.modes.map((m) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)).join(', ');
-  const displayName = l.name ? t.opt(l.name) : `Name pending review (p. ${l.demoPage ?? '?'})`;
+  const displayName = l.name ? t.opt(l.name) : 'Name unavailable';
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -90,11 +90,7 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
             <h1 className="font-display text-h1 font-medium">{displayName}</h1>
             {demo ? (
               <p className="mt-2 text-caption text-muted">Fictional demo profile</p>
-            ) : l.isLocalDemoImport ? (
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-caption text-muted">
-                Local scan import · Page {l.demoPage ?? '?'} (unverified)
-              </p>
-            ) : l.verificationStatus === 'verified' ? (
+            ) : !l.isLocalDemoImport && l.verificationStatus === 'verified' ? (
               <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success/[0.07] px-3 py-1 text-caption text-ink-soft">
                 <ShieldCheck className="h-4 w-4 text-success" aria-hidden />
                 {t('Enrollment verified')}
@@ -107,9 +103,9 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
           </div>
         </header>
 
-        <section aria-label={l.isLocalDemoImport ? 'Demo practice areas' : t('Practice areas')}>
+        <section aria-label={t('Practice areas')}>
           {l.isLocalDemoImport && (
-            <h2 className="mb-2 text-caption uppercase tracking-wider text-muted">Demo practice areas</h2>
+            <h2 className="mb-2 text-caption uppercase tracking-wider text-muted">{t('Practice areas')}</h2>
           )}
           <div className="flex flex-wrap gap-1.5">
             {l.isLocalDemoImport && l.demoTopics && l.demoTopics.length > 0
@@ -140,10 +136,6 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
             {l.isLocalDemoImport && l.demoAddress && <Row k="Address">{l.demoAddress}</Row>}
             {l.isLocalDemoImport && l.demoChamber && <Row k="Chamber">{l.demoChamber}</Row>}
             {l.isLocalDemoImport && l.demoBlock && <Row k="Block">{l.demoBlock}</Row>}
-            {l.isLocalDemoImport && l.demoPage && <Row k="Scan page">Page {l.demoPage}</Row>}
-            {l.isLocalDemoImport && l.demoFlags && l.demoFlags.length > 0 && (
-              <Row k="Review flags">{l.demoFlags.join(', ')}</Row>
-            )}
             {l.enrollmentNumber && <Row k={t('Enrollment no.')} mono>{l.enrollmentNumber}</Row>}
             {!demo && !l.isLocalDemoImport && <Row k={t('Bar Council')}>{t(barCouncilName(l.barCouncil))}</Row>}
             {l.state && <Row k={t('State of practice')}>{t.opt(l.state)}</Row>}
@@ -177,19 +169,21 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
       </article>
 
       <aside className="min-w-0 space-y-5 lg:sticky lg:top-24">
-        <div className="rounded-panel border border-bronze/40 bg-bronze/[0.06] p-5">
-          <p className="text-caption text-muted">{l.isLocalDemoImport ? 'Demo indicative fee' : t('Indicative fee')}</p>
-          <p className="font-display text-h2 text-ink">₹{l.feeInr.toLocaleString('en-IN')}</p>
-          <p className="mt-1 text-small text-muted">
-            {t('The final fee is agreed with the advocate.')}
-            {l.feeNotes ? ` ${l.feeNotes}` : ''}
-          </p>
-        </div>
         {l.isLocalDemoImport && (
           <Notice tone="info">
-            Demo availability — booking runs only inside this local mock demo. No calls, messages, or notifications are sent to the listed numbers.
+            This listing is unverified. Practice areas, fees, and availability are illustrative. Bookings are simulated and no advocate is contacted.
           </Notice>
         )}
+        <div className="rounded-panel border border-bronze/40 bg-bronze/[0.06] p-5">
+          <p className="text-caption text-muted">{t('Indicative fee')}</p>
+          <p className="font-display text-h2 text-ink">₹{l.feeInr.toLocaleString('en-IN')}</p>
+          {!l.isLocalDemoImport && (
+            <p className="mt-1 text-small text-muted">
+              {t('The final fee is agreed with the advocate.')}
+              {l.feeNotes ? ` ${l.feeNotes}` : ''}
+            </p>
+          )}
+        </div>
         {!canRequest ? (
           <Notice tone="info">Use the demo client account to request a consultation with the demo lawyer.</Notice>
         ) : l.nextAvailableAt ? (
