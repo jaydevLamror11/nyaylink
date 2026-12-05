@@ -23,6 +23,7 @@ import { Notice } from '@/components/primitives/Notice';
 import { buttonClass } from '@/components/primitives/styles';
 import { useLocale, useT } from '@/lib/i18n/locale';
 import type { Locale } from '@/lib/i18n/translate';
+import { ASK_DRAFT_STORAGE_KEY } from '@/lib/directory/service-search';
 
 type ConsultationStage = 'record' | 'review' | 'chat';
 
@@ -128,13 +129,24 @@ function AskPageContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [langParam]);
 
-  // Initial routing based on query params
+  // Initial routing based on query params or one-time hero draft in sessionStorage
   useEffect(() => {
     if (queryParam) {
       setDraftTranscript(queryParam);
       setStage('review');
     } else if (voiceParam === '1') {
       setStage('record');
+    } else {
+      try {
+        const draft = window.sessionStorage.getItem(ASK_DRAFT_STORAGE_KEY);
+        if (draft && draft.trim()) {
+          window.sessionStorage.removeItem(ASK_DRAFT_STORAGE_KEY);
+          setDraftTranscript(draft.trim());
+          setStage('review');
+        }
+      } catch {
+        // Ignore sessionStorage errors in restricted contexts.
+      }
     }
   }, [queryParam, voiceParam]);
 
