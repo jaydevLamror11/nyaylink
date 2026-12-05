@@ -268,29 +268,57 @@ function StatusLabel({ status }: { status: Lawyer['verificationStatus'] }) {
 function LawyerRow({ lawyer: l, index }: { lawyer: Lawyer; index: number }) {
   const t = useT();
   const { locale } = useLocale();
-  const years = new Date().getFullYear() - l.enrollmentYear;
+  const years = l.enrollmentYear > 0 ? new Date().getFullYear() - l.enrollmentYear : 0;
   const href = `/lawyers/${encodeURIComponent(l.slug ?? l.id)}`;
+  const displayName = l.name ? t.opt(l.name) : `Name pending review (p. ${l.demoPage ?? '?'})`;
   return (
     <li className="nl-fade-up border-b border-line py-7" style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}>
       <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_auto]">
         <div className="flex items-start gap-4">
-          <AdvocateMonogram name={l.name} size="md" />
+          <AdvocateMonogram name={l.name} photoUrl={l.photoUrl} size="md" />
           <div className="min-w-0">
             <h2 className="font-display text-h3 font-medium">
-              <Link href={href} className="rounded-sm hover:text-bronze-deep hover:underline underline-offset-4">{t.opt(l.name)}</Link>
+              <Link href={href} className="rounded-sm hover:text-bronze-deep hover:underline underline-offset-4">{displayName}</Link>
             </h2>
             <p className="mt-1 text-small text-muted">
-              {t.opt(l.city)} · {t('enrolled {year}', { year: l.enrollmentYear })}{years > 0 ? ` (${t('{n} yrs', { n: years })})` : ''}
+              {t.opt(l.city)}
+              {l.enrollmentYear > 0 && ` · ${t('enrolled {year}', { year: l.enrollmentYear })}${years > 0 ? ` (${t('{n} yrs', { n: years })})` : ''}`}
+              {l.isLocalDemoImport && l.demoPage ? ` · Scan p.${l.demoPage}` : ''}
             </p>
-            <p className="mt-1 text-caption text-muted">
-              <span className="font-mono">{l.enrollmentNumber}</span> · {t(barCouncilName(l.barCouncil))}
-            </p>
-            <div className="mt-3"><StatusLabel status={l.verificationStatus} /></div>
+            {l.enrollmentNumber && (
+              <p className="mt-1 text-caption text-muted">
+                <span className="font-mono">{l.enrollmentNumber}</span> · {t(barCouncilName(l.barCouncil))}
+              </p>
+            )}
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {l.isLocalDemoImport ? (
+                <span className="inline-block rounded-full border border-line px-2.5 py-1 text-caption text-muted">
+                  Local demo import (unverified)
+                </span>
+              ) : (
+                <StatusLabel status={l.verificationStatus} />
+              )}
+              {l.isLocalDemoImport && l.demoFlags && l.demoFlags.length > 0 && (
+                <span className="inline-block rounded-full border border-warning/40 bg-warning/[0.08] px-2.5 py-1 text-caption text-ink-soft">
+                  Flagged for review
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="min-w-0">
-          <p className="text-small text-bronze-deep">{l.practiceAreas.map((p) => t(practiceAreaLabel(p))).join(' · ')}</p>
+          {l.isLocalDemoImport && l.demoTopics && l.demoTopics.length > 0 ? (
+            <div>
+              <p className="text-caption text-muted">Demo practice areas</p>
+              <p className="mt-0.5 text-small text-bronze-deep">{l.demoTopics.join(' · ')}</p>
+              <p className="mt-0.5 text-caption text-muted">
+                {l.practiceAreas.map((p) => t(practiceAreaLabel(p))).join(' · ')}
+              </p>
+            </div>
+          ) : (
+            <p className="text-small text-bronze-deep">{l.practiceAreas.map((p) => t(practiceAreaLabel(p))).join(' · ')}</p>
+          )}
           <dl className="mt-3 space-y-1.5 text-small">
             <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted">{t('Languages')}</dt><dd>{l.languages.map(languageLabel).join(', ')}</dd></div>
             <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted">{t('Modes')}</dt><dd>{l.modes.map((m) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)).join(', ')}</dd></div>
@@ -309,12 +337,16 @@ function LawyerRow({ lawyer: l, index }: { lawyer: Lawyer; index: number }) {
 
         <div className="flex items-center justify-between gap-5 lg:flex-col lg:items-end lg:justify-start">
           <div className="lg:text-right">
-            <p className="text-caption text-muted">{t('Indicative fee')}</p>
+            <p className="text-caption text-muted">{l.isLocalDemoImport ? 'Demo indicative fee' : t('Indicative fee')}</p>
             <p className="font-display text-h3 text-ink">₹{l.feeInr.toLocaleString('en-IN')}</p>
           </div>
           <div className="flex flex-col gap-2 lg:items-end">
             <p className={`text-small ${l.nextAvailableAt ? 'text-ink-soft' : 'text-muted'}`}>
-              {l.nextAvailableAt ? t('Next available: {when}', { when: istDateTime(l.nextAvailableAt, locale) }) : t('No slots open')}
+              {l.nextAvailableAt
+                ? l.isLocalDemoImport
+                  ? `Demo availability: ${istDateTime(l.nextAvailableAt, locale)}`
+                  : t('Next available: {when}', { when: istDateTime(l.nextAvailableAt, locale) })
+                : t('No slots open')}
             </p>
             <Link href={href} className={buttonClass({ variant: 'secondary', size: 'md' })}>
               {t('View profile and book')}

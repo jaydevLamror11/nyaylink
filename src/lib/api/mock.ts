@@ -99,7 +99,33 @@ const LEADS_KEY = 'nyaylink:mock:leads';
 const availabilityKey = (userId: string) => `nyaylink:mock:availability:${userId}`;
 const DEFAULT_RULES: AvailabilityRule[] = [1, 2, 3, 4, 5].map((weekday) => ({ weekday, startTime: '10:00', endTime: '13:00' }));
 // Like the real directory, only verified advocates are listed or bookable. Demo sign-ups stay pending.
-const allLawyers = () => [...read<StoredAdvocate[]>(ADVOCATES_KEY, []).map(toPublic).reverse(), ...SEED_LAWYERS].filter((l) => l.verificationStatus === 'verified');
+// When the private local roster import is enabled in dev, it replaces SEED_LAWYERS; otherwise SEED_LAWYERS is the fallback.
+let localRosterPromise: Promise<Lawyer[] | null> | null = null;
+function loadLocalRoster(): Promise<Lawyer[] | null> {
+  if (typeof window === 'undefined') {
+    return Promise.resolve(null);
+  }
+  if (!localRosterPromise) {
+    localRosterPromise = fetch('/api/local-roster', { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        const body = (await res.json()) as { enabled?: boolean; lawyers?: Lawyer[] };
+        return body.enabled && Array.isArray(body.lawyers) && body.lawyers.length > 0 ? body.lawyers : null;
+      })
+      .catch(() => null);
+  }
+  return localRosterPromise;
+}
+
+async function allLawyers(): Promise<Lawyer[]> {
+  const signedUp = read<StoredAdvocate[]>(ADVOCATES_KEY, [])
+    .map(toPublic)
+    .reverse()
+    .filter((l) => l.verificationStatus === 'verified');
+  const imported = await loadLocalRoster();
+  if (imported) return [...signedUp, ...imported];
+  return [...signedUp, ...SEED_LAWYERS.filter((l) => l.verificationStatus === 'verified')];
+}
 
 /** Free slot starts of a mock advocate on a day (`YYYY-MM-DD`, IST), from their weekly rules minus bookings and the past. */
 function mockSlots(lawyerId: string, date: string): string[] {
@@ -329,7 +355,7 @@ export const mockApi: ApiClient = {
   },
 
   async getLawyer(slug) {
-    const found = allLawyers().find((l) => l.id === slug || l.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === slug);
+    const found = (await allLawyers()).find((l) => l.id === slug || (l.slug && l.slug === slug) || (l.name && l.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === slug));
     if (!found) throw new ApiError('not_found', 'Advocate not found.');
     return withNextAvailable(found);
   },
@@ -352,7 +378,7 @@ export const mockApi: ApiClient = {
 
   async listCities() {
     const byKey = new Map<string, string>();
-    for (const lawyer of allLawyers()) {
+    for (const lawyer of await allLawyers()) {
       const key = cityKey(lawyer.city);
       if (key && !byKey.has(key)) byKey.set(key, cityLabel(lawyer.city));
     }
@@ -361,7 +387,7 @@ export const mockApi: ApiClient = {
 
   async createBooking(input) {
     await delay();
-    const lawyer = allLawyers().find((l) => l.id === input.lawyerId);
+    const lawyer = (await allLawyers()).find((l) => l.id === input.lawyerId);
     if (!lawyer) throw new ApiError('not_found', 'Advocate not found.');
     const bookings = read<MockBooking[]>(BOOKINGS_KEY, []);
     if (bookings.some((b) => b.advocateId === lawyer.id && b.slotStart === input.slotStart && b.status !== 'declined')) {
@@ -475,7 +501,7 @@ export const mockApi: ApiClient = {
 
   async listLawyers(filters: LawyerFilters = {}) {
     await delay();
-    const all = allLawyers();
+    const all = await allLawyers();
     const q = filters.query?.trim().toLowerCase();
     const hard = !filters.rank;
     const city = cityKey(filters.city ?? '');

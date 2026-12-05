@@ -32,7 +32,7 @@ export function LawyerProfileView({ slug, initial }: { slug: string; initial?: L
     setState({ kind: 'loading' });
     api
       .getLawyer(slug)
-      .then((lawyer) => alive && setState(lawyer.verificationStatus === 'verified' ? { kind: 'ready', lawyer } : { kind: 'missing' }))
+      .then((lawyer) => alive && setState(lawyer.verificationStatus === 'verified' || lawyer.isLocalDemoImport ? { kind: 'ready', lawyer } : { kind: 'missing' }))
       .catch((err) => alive && setState(err instanceof ApiError && err.code === 'not_found' ? { kind: 'missing' } : { kind: 'error' }));
     return () => {
       alive = false;
@@ -72,20 +72,27 @@ export function LawyerProfileView({ slug, initial }: { slug: string; initial?: L
 
 function Profile({ lawyer: l }: { lawyer: Lawyer }) {
   const t = useT();
-  const years = l.yearsExperience ?? Math.max(0, new Date().getFullYear() - l.enrollmentYear);
+  const years = l.yearsExperience ?? (l.enrollmentYear > 0 ? Math.max(0, new Date().getFullYear() - l.enrollmentYear) : 0);
   const modes = l.modes.map((m) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)).join(', ');
+  const displayName = l.name ? t.opt(l.name) : `Name pending review (p. ${l.demoPage ?? '?'})`;
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <article className="min-w-0 space-y-8">
         <header className="flex items-start gap-5">
-          <AdvocateMonogram name={l.name} />
+          <AdvocateMonogram name={l.name} photoUrl={l.photoUrl} />
           <div className="min-w-0">
-            <h1 className="font-display text-h1 font-medium">{t.opt(l.name)}</h1>
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success/[0.07] px-3 py-1 text-caption text-ink-soft">
-              <ShieldCheck className="h-4 w-4 text-success" aria-hidden />
-              {t('Enrollment verified')}
-            </p>
+            <h1 className="font-display text-h1 font-medium">{displayName}</h1>
+            {l.isLocalDemoImport ? (
+              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-caption text-muted">
+                Local scan import · Page {l.demoPage ?? '?'} (unverified)
+              </p>
+            ) : l.verificationStatus === 'verified' ? (
+              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success/[0.07] px-3 py-1 text-caption text-ink-soft">
+                <ShieldCheck className="h-4 w-4 text-success" aria-hidden />
+                {t('Enrollment verified')}
+              </p>
+            ) : null}
             <p className="mt-3 text-small text-muted">
               {t.opt(l.city)}
               {l.state ? `, ${t.opt(l.state)}` : ''}
@@ -93,29 +100,55 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
           </div>
         </header>
 
-        <section aria-label={t('Practice areas')}>
+        <section aria-label={l.isLocalDemoImport ? 'Demo practice areas' : t('Practice areas')}>
+          {l.isLocalDemoImport && (
+            <h2 className="mb-2 text-caption uppercase tracking-wider text-muted">Demo practice areas</h2>
+          )}
           <div className="flex flex-wrap gap-1.5">
-            {l.practiceAreas.map((p) => (
-              <span key={p} className="rounded-full border border-bronze/30 px-3 py-1 text-small text-bronze-deep">
-                {t(practiceAreaLabel(p))}
-              </span>
-            ))}
+            {l.isLocalDemoImport && l.demoTopics && l.demoTopics.length > 0
+              ? l.demoTopics.map((topic) => (
+                  <span key={topic} className="rounded-full border border-bronze/30 px-3 py-1 text-small text-bronze-deep">
+                    {topic}
+                  </span>
+                ))
+              : l.practiceAreas.map((p) => (
+                  <span key={p} className="rounded-full border border-bronze/30 px-3 py-1 text-small text-bronze-deep">
+                    {t(practiceAreaLabel(p))}
+                  </span>
+                ))}
           </div>
+          {l.isLocalDemoImport && (
+            <p className="mt-2 text-caption text-muted">
+              Directory categories: {l.practiceAreas.map((p) => t(practiceAreaLabel(p))).join(' · ')}
+            </p>
+          )}
         </section>
 
         <section className={`${panelCls} p-5 sm:p-6`} aria-labelledby="facts-h">
           <h2 id="facts-h" className="font-display text-h3 font-medium">{t('Details')}</h2>
           <dl className="mt-4 space-y-3 text-small">
-            <Row k={t('Enrollment no.')} mono>{l.enrollmentNumber}</Row>
-            <Row k={t('Bar Council')}>{t(barCouncilName(l.barCouncil))}</Row>
+            {l.isLocalDemoImport && (
+              <Row k="Contact no." mono>{l.demoPhone || 'Not legible / not printed in scan'}</Row>
+            )}
+            {l.isLocalDemoImport && l.demoAddress && <Row k="Address">{l.demoAddress}</Row>}
+            {l.isLocalDemoImport && l.demoChamber && <Row k="Chamber">{l.demoChamber}</Row>}
+            {l.isLocalDemoImport && l.demoBlock && <Row k="Block">{l.demoBlock}</Row>}
+            {l.isLocalDemoImport && l.demoPage && <Row k="Scan page">Page {l.demoPage}</Row>}
+            {l.isLocalDemoImport && l.demoFlags && l.demoFlags.length > 0 && (
+              <Row k="Review flags">{l.demoFlags.join(', ')}</Row>
+            )}
+            {l.enrollmentNumber && <Row k={t('Enrollment no.')} mono>{l.enrollmentNumber}</Row>}
+            {!l.isLocalDemoImport && <Row k={t('Bar Council')}>{t(barCouncilName(l.barCouncil))}</Row>}
             {l.state && <Row k={t('State of practice')}>{t.opt(l.state)}</Row>}
-            <Row k={t('Experience')}>
-              {years < 1
-                ? t('Enrolled {year}', { year: l.enrollmentYear })
-                : years === 1
-                  ? t('1 year (enrolled {year})', { year: l.enrollmentYear })
-                  : t('{n} years (enrolled {year})', { n: years, year: l.enrollmentYear })}
-            </Row>
+            {l.enrollmentYear > 0 && (
+              <Row k={t('Experience')}>
+                {years < 1
+                  ? t('Enrolled {year}', { year: l.enrollmentYear })
+                  : years === 1
+                    ? t('1 year (enrolled {year})', { year: l.enrollmentYear })
+                    : t('{n} years (enrolled {year})', { n: years, year: l.enrollmentYear })}
+              </Row>
+            )}
             <Row k={t('City')}>{t.opt(l.city)}</Row>
             {l.courts && l.courts.length > 0 && <Row k={t('Courts')}>{l.courts.join(', ')}</Row>}
             <Row k={t('Languages')}>{l.languages.map(languageLabel).join(', ')}</Row>
@@ -138,13 +171,18 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
 
       <aside className="min-w-0 space-y-5 lg:sticky lg:top-24">
         <div className="rounded-panel border border-bronze/40 bg-bronze/[0.06] p-5">
-          <p className="text-caption text-muted">{t('Indicative fee')}</p>
+          <p className="text-caption text-muted">{l.isLocalDemoImport ? 'Demo indicative fee' : t('Indicative fee')}</p>
           <p className="font-display text-h2 text-ink">₹{l.feeInr.toLocaleString('en-IN')}</p>
           <p className="mt-1 text-small text-muted">
             {t('The final fee is agreed with the advocate.')}
             {l.feeNotes ? ` ${l.feeNotes}` : ''}
           </p>
         </div>
+        {l.isLocalDemoImport && (
+          <Notice tone="info">
+            Demo availability — booking runs only inside this local mock demo. No calls, messages, or notifications are sent to the listed numbers.
+          </Notice>
+        )}
         {l.nextAvailableAt ? (
           <BookingPanel lawyer={l} />
         ) : (

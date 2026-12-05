@@ -36,3 +36,11 @@ next-env.d.ts
 # Python evaluation scripts
 __pycache__/
 *.py[cod]
+
+# Private local demo extraction artifacts (keep raw scan & intermediate files local)
+/.local-roster/source.pdf
+/.local-roster/pages/
+/.local-roster/ocr/
+/.local-roster/extracted_raw.json
+/.local-roster/*.swift
+/.local-roster/*.py

@@ -1,0 +1,7298 @@
+[
+  {
+    "id": "sonipat_p01_c1_r1",
+    "slug": "sonipat_p01_c1_r1",
+    "name": "Aadesh Singh Khatri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "8396003375",
+    "demoAddress": "VPO-Uldepur,, Teh & Distt-Sonipat.",
+    "demoChamber": "Chamber No. 41",
+    "demoBlock": "Block - B",
+    "demoPage": 1,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p01_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p01_c1_r2",
+    "slug": "sonipat_p01_c1_r2",
+    "name": "A.S. Chhikara",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:01:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "09999050935",
+    "demoAddress": "Resi : 946/31, Malik, Colony, Sonipat., At Present 1051 Sec- 12",
+    "demoChamber": "Chamber No. 35",
+    "demoBlock": "Block. A",
+    "demoPage": 1,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p01_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p01_c1_r3",
+    "slug": "sonipat_p01_c1_r3",
+    "name": "Abhishek Jhamb",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:02:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "09992229171",
+    "demoAddress": "H. No. 109-L, Model, Town, Sonipat",
+    "demoChamber": "Chamber No. 92",
+    "demoBlock": "Block - D",
+    "demoPage": 1,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p01_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p01_c1_r4",
+    "slug": "sonipat_p01_c1_r4",
+    "name": "Aditya Sharma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:03:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "7738407340",
+    "demoAddress": "7 Professors Colony., Kakroi Road, Sonipat.",
+    "demoChamber": "Chamber No. 516",
+    "demoBlock": "",
+    "demoPage": 1,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p01_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p01_c1_r5",
+    "slug": "sonipat_p01_c1_r5",
+    "name": "Ajay Kumar Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:04:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "09466323035",
+    "demoAddress": "H. No. 25/27, Prem, Nagar, Kakroi Road,, Sonipat.",
+    "demoChamber": "Chamber No. 28 A",
+    "demoBlock": "Block - A",
+    "demoPage": 1,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p01_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p01_c2_r1",
+    "slug": "sonipat_p01_c2_r1",
+    "name": "A.K. Jain",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:05:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "09416195782, 07404351169",
+    "demoAddress": "H.No. 2276, Sector-12,, Sonipat",
+    "demoChamber": "Chamber No. 133/A",
+    "demoBlock": "Block-G",
+    "demoPage": 1,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p01_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p01_c2_r2",
+    "slug": "sonipat_p01_c2_r2",
+    "name": "Abhishek Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:06:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "01302240130",
+    "demoAddress": "Indira Colony, Behind, Minerva Cinema,, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 1,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p01_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p01_c2_r3",
+    "slug": "sonipat_p01_c2_r3",
+    "name": "Aditya Parashar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:07:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "9812123335",
+    "demoAddress": "H. No. 983 A/07, Jain, Bagh Colony, Gohana, Road, Sonipat",
+    "demoChamber": "Chamber No. 603",
+    "demoBlock": "Block -",
+    "demoPage": 1,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p01_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p01_c2_r4",
+    "slug": "sonipat_p01_c2_r4",
+    "name": "Ajay Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:08:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "9729838918",
+    "demoAddress": "H.No-1508, Sec-23,, Sonipat",
+    "demoChamber": "Chamber No. 102-A",
+    "demoBlock": "Block - E",
+    "demoPage": 1,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p01_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p01_c2_r5",
+    "slug": "sonipat_p01_c2_r5",
+    "name": "Ajay Garg",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:09:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "09812017464, 09813022228",
+    "demoAddress": "34, Old Housing Board, Colony, Sonepat",
+    "demoChamber": "Chamber No. 45-46",
+    "demoBlock": "Block- B",
+    "demoPage": 1,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p01_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p02_c1_r1",
+    "slug": "sonipat_p02_c1_r1",
+    "name": "Ajay Kohad",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:10:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "09215630919, 09467227100",
+    "demoAddress": "H. No. 283/4, Ward No., 9. Samalkha, Paniapat.",
+    "demoChamber": "Chamber No. 56, 57",
+    "demoBlock": "Block - B",
+    "demoPage": 2,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p02_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p02_c1_r2",
+    "slug": "sonipat_p02_c1_r2",
+    "name": "Ajay Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:11:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "09991113355, 09253112862",
+    "demoAddress": "737/22 Bharat Puri, Sonipat.",
+    "demoChamber": "Chamber No. 128 - A",
+    "demoBlock": "Block - Kachy (old ch.)",
+    "demoPage": 2,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p02_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p02_c1_r3",
+    "slug": "sonipat_p02_c1_r3",
+    "name": "Ajay Lakra",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:12:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "09050022282",
+    "demoAddress": "H.No. 1531, Sec - 14, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 2,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p02_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p02_c1_r4",
+    "slug": "sonipat_p02_c1_r4",
+    "name": "Ajay Rathee",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:13:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "9466039845",
+    "demoAddress": "H.No- 432/30, Garhi, Brahmanan. Sonipat",
+    "demoChamber": "Chamber No. 74 A",
+    "demoBlock": "Block C",
+    "demoPage": 2,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p02_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p02_c1_r5",
+    "slug": "sonipat_p02_c1_r5",
+    "name": "Ajay Singh Gahlawat",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:14:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "9729002823, 8168374750",
+    "demoAddress": "251/25, Arya Nagar, Pathar, Wali Gali, Sonipat., First Floor",
+    "demoChamber": "Chamber No. 614",
+    "demoBlock": "",
+    "demoPage": 2,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p02_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p02_c2_r1",
+    "slug": "sonipat_p02_c2_r1",
+    "name": "Ajay Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:15:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "09996613009",
+    "demoAddress": "46, Old Housing Board, Colony, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block- ----",
+    "demoPage": 2,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p02_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p02_c2_r2",
+    "slug": "sonipat_p02_c2_r2",
+    "name": "Ajay Kumar (Rathee)",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:16:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "7300000714, 7300000914",
+    "demoAddress": "H.547, Gali No.-6,, Ashok Vihar, Sonipat.",
+    "demoChamber": "Chamber No. 107 (A)",
+    "demoBlock": "Block-E",
+    "demoPage": 2,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p02_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p02_c2_r3",
+    "slug": "sonipat_p02_c2_r3",
+    "name": "Ajay Kumar Sharma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:17:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "9050446910, 8076908249, 9991446910",
+    "demoAddress": "V.P.O Kharkhoda,, Brahmin Mohalla, Sonepat.",
+    "demoChamber": "Chamber No. 118",
+    "demoBlock": "",
+    "demoPage": 2,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p02_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p02_c2_r4",
+    "slug": "sonipat_p02_c2_r4",
+    "name": "Ajay Sehrawat",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:18:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "09812231961",
+    "demoAddress": "H.No. 1414, Sec-23 Sonipat",
+    "demoChamber": "Chamber No. 141",
+    "demoBlock": "Block-",
+    "demoPage": 2,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p02_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p02_c2_r5",
+    "slug": "sonipat_p02_c2_r5",
+    "name": "Ajay Tyagi",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:19:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "09992408045, 01302461474",
+    "demoAddress": "H.No. 330/8, Tyagi Mohalla,, Ganaur, Sonepat., Building",
+    "demoChamber": "Chamber No. 704",
+    "demoBlock": "Block-IInd Floor New",
+    "demoPage": 2,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p02_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p03_c1_r1",
+    "slug": "sonipat_p03_c1_r1",
+    "name": "Ajit",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:20:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "9215271008",
+    "demoAddress": "V.P.O. Fazilpur, Distt., Sonipat",
+    "demoChamber": "Chamber No",
+    "demoBlock": "Block-",
+    "demoPage": 3,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p03_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p03_c1_r2",
+    "slug": "sonipat_p03_c1_r2",
+    "name": "Aakash",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:21:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "9138740000, 9813718928",
+    "demoAddress": "H No-38, Prem Colony,, Sonipat.",
+    "demoChamber": "Chamber No",
+    "demoBlock": "Block -",
+    "demoPage": 3,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p03_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p03_c1_r3",
+    "slug": "sonipat_p03_c1_r3",
+    "name": "Ajit Singh Chaudhary",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:22:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "9729589400",
+    "demoAddress": "E-1, Sujan Singh park,, Sonipat.",
+    "demoChamber": "Seat No. 17",
+    "demoBlock": "Block-",
+    "demoPage": 3,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p03_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p03_c1_r4",
+    "slug": "sonipat_p03_c1_r4",
+    "name": "Ajit Yadav",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:23:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "09416195876",
+    "demoAddress": "H.No. 516 G.No-6,, Ashok Vihar, Sonipat.",
+    "demoChamber": "Chamber No. 534",
+    "demoBlock": "Block - Ground Floor",
+    "demoPage": 3,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p03_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p03_c1_r5",
+    "slug": "sonipat_p03_c1_r5",
+    "name": "Alishan",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:24:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "09813773786",
+    "demoAddress": "V.P.O. Garhi Kalan, Teh., Ganaur, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-",
+    "demoPage": 3,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p03_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p03_c2_r1",
+    "slug": "sonipat_p03_c2_r1",
+    "name": "Ajita Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:25:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "9958263722",
+    "demoAddress": "1429, Bypass Road,, Near Indian School, Sonepat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 3,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p03_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p03_c2_r2",
+    "slug": "sonipat_p03_c2_r2",
+    "name": "Ajit Singh",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:26:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "9810176123",
+    "demoAddress": "454/19, Preet Viahr, Old, D.C. Road, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-",
+    "demoPage": 3,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p03_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p03_c2_r3",
+    "slug": "sonipat_p03_c2_r3",
+    "name": "Ajit Singh Verma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:27:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "9812440429, 8168029296",
+    "demoAddress": "H.No.1660, Sec-12,, Sonipat.",
+    "demoChamber": "Chamber No. 64-A",
+    "demoBlock": "Block-C",
+    "demoPage": 3,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p03_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p03_c2_r4",
+    "slug": "sonipat_p03_c2_r4",
+    "name": "Akansha Antil",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:28:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "9896291337, 9958424825",
+    "demoAddress": "H.No. 16, Sec-14,, Sonipat.",
+    "demoChamber": "Chamber No. 59",
+    "demoBlock": "Block-",
+    "demoPage": 3,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p03_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p03_c2_r5",
+    "slug": "sonipat_p03_c2_r5",
+    "name": "Alok Tyagi",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:29:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "09996201047, 08572001047",
+    "demoAddress": "56/8, Basant Vihar, Ganaur Mandi, Sonipat",
+    "demoChamber": "Chamber No. 23",
+    "demoBlock": "Block - A",
+    "demoPage": 3,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p03_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p04_c1_r1",
+    "slug": "sonipat_p04_c1_r1",
+    "name": "Amit Khatkar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:30:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "09467773573",
+    "demoAddress": "H.No. 1835/P. Sec - 12,, Sonepat.",
+    "demoChamber": "Chamber No. 60",
+    "demoBlock": "Block- B",
+    "demoPage": 4,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p04_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p04_c1_r2",
+    "slug": "sonipat_p04_c1_r2",
+    "name": "Amit Khatri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:31:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "09215870555",
+    "demoAddress": "H,No. : 8/5, Mohalla, Jatwara, Sonepat",
+    "demoChamber": "Chamber No. 31",
+    "demoBlock": "Block- A",
+    "demoPage": 4,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p04_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p04_c1_r3",
+    "slug": "sonipat_p04_c1_r3",
+    "name": "Amit Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:32:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "8901073330",
+    "demoAddress": "H.No. 249, Sidarth Colony, Bhalgarh Road,, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 4,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p04_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p04_c1_r4",
+    "slug": "sonipat_p04_c1_r4",
+    "name": "Amit Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:33:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "09812801693",
+    "demoAddress": "V.P.O Juan,, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-C",
+    "demoPage": 4,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p04_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p04_c1_r5",
+    "slug": "sonipat_p04_c1_r5",
+    "name": "Amit Kumar Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:34:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "8199991451",
+    "demoAddress": "Vill- Tihara Khuradh,, Distt-Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 4,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p04_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p04_c2_r1",
+    "slug": "sonipat_p04_c2_r1",
+    "name": "Amit Khatri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:35:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "09812321611",
+    "demoAddress": "E103, Apex Green, Sonipat",
+    "demoChamber": "Chamber No. 67 A",
+    "demoBlock": "Block - C",
+    "demoPage": 4,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p04_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p04_c2_r2",
+    "slug": "sonipat_p04_c2_r2",
+    "name": "Amit Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:36:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "8901528016",
+    "demoAddress": "H.No. 654/23, Aggarsain, Nagar, Near Post Office Wali, Gali, Gurmandi, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 4,
+    "demoFlags": [
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p04_c2_r3",
+    "slug": "sonipat_p04_c2_r3",
+    "name": "Amit Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:37:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "09466664012",
+    "demoAddress": "V.P.O. Jharoth, Teh-, Kharbhod Distt. Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 4,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p04_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p04_c2_r4",
+    "slug": "sonipat_p04_c2_r4",
+    "name": "Amit Kumar Bagri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:38:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "08901073330",
+    "demoAddress": "#249, Siddharth Colony,, Bhalgarh Road, Sonipat.",
+    "demoChamber": "Chamber No. 70",
+    "demoBlock": "Block - C",
+    "demoPage": 4,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p04_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p04_c2_r5",
+    "slug": "sonipat_p04_c2_r5",
+    "name": "Amit Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:39:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "09466692500",
+    "demoAddress": "763/24, Arya Nagar, Old, Court Sonipat.",
+    "demoChamber": "Chamber No. 76-A",
+    "demoBlock": "Block-C",
+    "demoPage": 4,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p04_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p05_c1_r1",
+    "slug": "sonipat_p05_c1_r1",
+    "name": "Amit Pal",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:40:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "09050282500, 09996299903",
+    "demoAddress": "765/24, Arya Nagar,, Sonepat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-",
+    "demoPage": 5,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p05_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p05_c1_r2",
+    "slug": "sonipat_p05_c1_r2",
+    "name": "Reebok",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:41:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "09729589400",
+    "demoAddress": "Amit Singh, E-1, Sujan Singh park,, Sonepat.",
+    "demoChamber": "Seat No. 17",
+    "demoBlock": "Block-",
+    "demoPage": 5,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p05_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p05_c1_r3",
+    "slug": "sonipat_p05_c1_r3",
+    "name": "Amit Tyagi",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:42:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "01302236104",
+    "demoAddress": "H.No. 1040,Sec-15, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block - ....",
+    "demoPage": 5,
+    "demoFlags": [
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p05_c1_r4",
+    "slug": "sonipat_p05_c1_r4",
+    "name": "Amrish Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:43:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "9812078048",
+    "demoAddress": "H. No. 65, Old Housing, Board Colony, Sonepat",
+    "demoChamber": "Chamber No. 207",
+    "demoBlock": "Block-D",
+    "demoPage": 5,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p05_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p05_c1_r5",
+    "slug": "sonipat_p05_c1_r5",
+    "name": "Anand Khatri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:44:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "01302233150",
+    "demoAddress": "132, Sec-14,, Sonipat.",
+    "demoChamber": "Chamber No. 47",
+    "demoBlock": "Block- B",
+    "demoPage": 5,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p05_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p05_c2_r1",
+    "slug": "sonipat_p05_c2_r1",
+    "name": "Amit Saini",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:45:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "09253029379",
+    "demoAddress": "36/17, Anand Nagar,, Sonepat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 5,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p05_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p05_c2_r2",
+    "slug": "sonipat_p05_c2_r2",
+    "name": "Amit Singh Boora",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:46:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "09050881000",
+    "demoAddress": "House No. 1202, Sec - 23,, Sonepat.",
+    "demoChamber": "Chamber No. 129",
+    "demoBlock": "Block- G",
+    "demoPage": 5,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p05_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p05_c2_r3",
+    "slug": "sonipat_p05_c2_r3",
+    "name": "Amita Arya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:47:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "8607490855",
+    "demoAddress": "H. No. 185, Ward No. 7, Delhi Road Kharkhoda,, Sonipat",
+    "demoChamber": "Chamber No. 825",
+    "demoBlock": "Block No.",
+    "demoPage": 5,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p05_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p05_c2_r4",
+    "slug": "sonipat_p05_c2_r4",
+    "name": "Amit Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:48:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "9729605520",
+    "demoAddress": "Vill. Salarpur Majra, P.O., Bhola, Ten. & Disttt., Sonepat.",
+    "demoChamber": "Chamber No. 108",
+    "demoBlock": "Block -",
+    "demoPage": 5,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p05_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p05_c2_r5",
+    "slug": "sonipat_p05_c2_r5",
+    "name": "Anand Khatri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:49:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "9416839967, 9354173411, 01302248279",
+    "demoAddress": "Village Garhi Brahaman,, Ward No. 30, Sonipat.",
+    "demoChamber": "Chamber No. 100",
+    "demoBlock": "Block - D",
+    "demoPage": 5,
+    "demoFlags": [
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p06_c1_r1",
+    "slug": "sonipat_p06_c1_r1",
+    "name": "Anand Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:50:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "9813123452",
+    "demoAddress": "Indira Colony, Liwaspur,, Gali No.1, P.O.Bahalgarh,, Sonipat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 6,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p06_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p06_c1_r2",
+    "slug": "sonipat_p06_c1_r2",
+    "name": "Ankit Tyagi",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:51:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "9996612128",
+    "demoAddress": "H. No. 331/8, Tyagi, Mohalla, Ganaur Sonepat.",
+    "demoChamber": "Chamber No. 813",
+    "demoBlock": "Block - New Building",
+    "demoPage": 6,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p06_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p06_c1_r3",
+    "slug": "sonipat_p06_c1_r3",
+    "name": "Anand Pal",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:52:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "09050282500",
+    "demoAddress": "765/24, Arya Nagar, Near, Old Court, Sonepat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 6,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p06_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p06_c1_r4",
+    "slug": "sonipat_p06_c1_r4",
+    "name": "Anand V. Khatri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:53:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "09810385853",
+    "demoAddress": "Dn 549/3, W.No. 14,, Nandwani Nagar, (9/13), Memorial Hospital, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-B",
+    "demoPage": 6,
+    "demoFlags": [
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p06_c1_r5",
+    "slug": "sonipat_p06_c1_r5",
+    "name": "Anil Dager",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:54:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "01302218518, 9215518518",
+    "demoAddress": "H.No. 118, Sec-15,, Sonipat.",
+    "demoChamber": "Chamber No. 806",
+    "demoBlock": "Block-",
+    "demoPage": 6,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p06_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p06_c2_r1",
+    "slug": "sonipat_p06_c2_r1",
+    "name": "Anand Kumar Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:55:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "09416943820",
+    "demoAddress": "H.No. - 1129/15, Sonep:",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-",
+    "demoPage": 6,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p06_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p06_c2_r2",
+    "slug": "sonipat_p06_c2_r2",
+    "name": "Anand Kumar Nagwan",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:56:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "09255571911, 08708774545",
+    "demoAddress": "H.No. 768-C/31 Gali No. 3,, Ashok Vihar, Sonepat.",
+    "demoChamber": "Chamber No. 733",
+    "demoBlock": "Block-",
+    "demoPage": 6,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p06_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p06_c2_r3",
+    "slug": "sonipat_p06_c2_r3",
+    "name": "Anand Singh",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:57:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "09416537592",
+    "demoAddress": "H.No. 962/31, Malik Colony, Gohana Road, Sonepat",
+    "demoChamber": "Chamber No.619",
+    "demoBlock": "Block-I",
+    "demoPage": 6,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p06_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p06_c2_r4",
+    "slug": "sonipat_p06_c2_r4",
+    "name": "Anil Antil",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:58:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "09671379502",
+    "demoAddress": "Village Palri Kalan P.O., Jhundpur, Distt. Sonipat., Near Past Office",
+    "demoChamber": "Chamber No. 616",
+    "demoBlock": "Block- New Building",
+    "demoPage": 6,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p06_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p06_c2_r5",
+    "slug": "sonipat_p06_c2_r5",
+    "name": "Anil Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T00:59:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "09416295341",
+    "demoAddress": "D/11 A, Prem Nagar, Atlas, Road, Sonepat.",
+    "demoChamber": "Chamber No. 223-24",
+    "demoBlock": "Block-H",
+    "demoPage": 6,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p06_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p07_c1_r1",
+    "slug": "sonipat_p07_c1_r1",
+    "name": "Anil Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:00:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "09355124201",
+    "demoAddress": "Amar Enclave, Opp. Cr2., Sr. Sec. School, Sonipat",
+    "demoChamber": "Chamber No. 03",
+    "demoBlock": "Block-",
+    "demoPage": 7,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p07_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p07_c1_r2",
+    "slug": "sonipat_p07_c1_r2",
+    "name": "Anil Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:01:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "08901527401",
+    "demoAddress": "V.P.O. Kakroi,, Sonipat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 7,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p07_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p07_c1_r3",
+    "slug": "sonipat_p07_c1_r3",
+    "name": "Anil Dhull",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:02:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "9034004070, 8273400004",
+    "demoAddress": "Sunshine City Ansal, Sonipat",
+    "demoChamber": "Chamber No. 35",
+    "demoBlock": "Block - A",
+    "demoPage": 7,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p07_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p07_c1_r4",
+    "slug": "sonipat_p07_c1_r4",
+    "name": "Anil Chugh",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:03:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "09896266467",
+    "demoAddress": "35 R 4th Floor Model, Town Sonipat",
+    "demoChamber": "",
+    "demoBlock": "",
+    "demoPage": 7,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p07_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p07_c1_r5",
+    "slug": "sonipat_p07_c1_r5",
+    "name": "Anil Kumar Gahlawat",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:04:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "9813422662",
+    "demoAddress": "Vikas Nagar, Gali No. 7, Near Chungi, Behind, Canara Bank, Sonepat.",
+    "demoChamber": "Chamber No. 86",
+    "demoBlock": "Block - D",
+    "demoPage": 7,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p07_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p07_c2_r1",
+    "slug": "sonipat_p07_c2_r1",
+    "name": "Anil Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:05:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "09813362000, 09713362000",
+    "demoAddress": "Vill. Garhi Bala, P.O., Bindhroli, Sonepat",
+    "demoChamber": "Chamber No. 511",
+    "demoBlock": "Block- New Complare",
+    "demoPage": 7,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p07_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p07_c2_r2",
+    "slug": "sonipat_p07_c2_r2",
+    "name": "Anil Dhankher",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:06:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "9991240017",
+    "demoAddress": "V.P.O. Hamayupur, Distt., Rohtrak",
+    "demoChamber": "Chamber No. 63",
+    "demoBlock": "Block -",
+    "demoPage": 7,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p07_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p07_c2_r3",
+    "slug": "sonipat_p07_c2_r3",
+    "name": "Anil Guliya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:07:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "9813380554",
+    "demoAddress": "Village Jaji, P.O. Juan, Teh. & Distt. Sonipat.",
+    "demoChamber": "Chamber No. 123-A, 124-A",
+    "demoBlock": "Block - F",
+    "demoPage": 7,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p07_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p07_c2_r4",
+    "slug": "sonipat_p07_c2_r4",
+    "name": "Anil Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:08:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "09991379757",
+    "demoAddress": "Bhagat Singh Colony,, Sonepat",
+    "demoChamber": "Chamber No",
+    "demoBlock": "Block -",
+    "demoPage": 7,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p07_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p07_c2_r5",
+    "slug": "sonipat_p07_c2_r5",
+    "name": "Anil Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:09:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "09729982844",
+    "demoAddress": "V.P.O Anulana Teh., Ganaur, Sonipat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 7,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p07_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p08_c1_r1",
+    "slug": "sonipat_p08_c1_r1",
+    "name": "Anil Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:10:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "09417111064",
+    "demoAddress": "H.No. 2738, Sec - 23,, Sonepat",
+    "demoChamber": "Chamber No. 525",
+    "demoBlock": "Block-",
+    "demoPage": 8,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p08_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p08_c1_r2",
+    "slug": "sonipat_p08_c1_r2",
+    "name": "Anil Kumar Bhardwaj",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:11:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "09416896908",
+    "demoAddress": "V.P.O- Malikpur,, Distt-Sonepat",
+    "demoChamber": "Chamber No. 25 A",
+    "demoBlock": "Block -",
+    "demoPage": 8,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p08_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p08_c1_r3",
+    "slug": "sonipat_p08_c1_r3",
+    "name": "Anil Kumar Antil",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:12:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "9991769520",
+    "demoAddress": "2nd Floor",
+    "demoChamber": "Chamber No. 717",
+    "demoBlock": "Block - New Building,",
+    "demoPage": 8,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p08_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p08_c1_r4",
+    "slug": "sonipat_p08_c1_r4",
+    "name": "Anil Kumar Khera",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:13:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "9813197120",
+    "demoAddress": "H.No. 21, 4 Maria, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 8,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p08_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p08_c2_r1",
+    "slug": "sonipat_p08_c2_r1",
+    "name": "Anil Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:14:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "",
+    "demoAddress": "Village : Shadip, ITI Post Off. EC, De, Road, Sonipat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 8,
+    "demoFlags": [
+      "unreadable_phone_glare"
+    ],
+    "photoUrl": "/api/local-roster/portrait/p08_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p08_c2_r2",
+    "slug": "sonipat_p08_c2_r2",
+    "name": "Anil Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:15:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "9896130441",
+    "demoAddress": "H.No. 98/6, V.P.O., Ganaur, Sonipat.",
+    "demoChamber": "Chamber No. 534",
+    "demoBlock": "Block -",
+    "demoPage": 8,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p08_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p08_c2_r3",
+    "slug": "sonipat_p08_c2_r3",
+    "name": "Anil Chauhan",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:16:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "09813130097",
+    "demoAddress": "V.P.O. Akbarpur Barota, Distt. Sonipat",
+    "demoChamber": "Chamber No. 4",
+    "demoBlock": "Block - Judicial Complex",
+    "demoPage": 8,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p08_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p08_c2_r4",
+    "slug": "sonipat_p08_c2_r4",
+    "name": "Anil Kumar Jain",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:17:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "9212726231",
+    "demoAddress": "H.No. 630/24, Mission, Road. Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 8,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p08_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p08_c2_r5",
+    "slug": "sonipat_p08_c2_r5",
+    "name": "Anil Kumar Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:18:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "08901247048, 09868906414",
+    "demoAddress": "H. No. 211-A/26. Arya, Nagar, Sonipat",
+    "demoChamber": "Chamber No. 807",
+    "demoBlock": "Block-",
+    "demoPage": 8,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p08_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p09_c1_r1",
+    "slug": "sonipat_p09_c1_r1",
+    "name": "Anil Kumar Sidher",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:19:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "09466515358",
+    "demoAddress": "H.No. 731, Sector - 23,, Sonepat, Ground Floor",
+    "demoChamber": "Chamber No. 525",
+    "demoBlock": "Block- New Court Complex",
+    "demoPage": 9,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p09_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p09_c1_r2",
+    "slug": "sonipat_p09_c1_r2",
+    "name": "Anil Lathwal",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:20:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "",
+    "demoAddress": "H.No. 731, Sec-2, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 9,
+    "demoFlags": [
+      "no_printed_phone",
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p09_c1_r3",
+    "slug": "sonipat_p09_c1_r3",
+    "name": "Anil Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:21:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "7206568201",
+    "demoAddress": "H. No. 99-L, Model, Towan, Sonipat",
+    "demoChamber": "Chamber No. 55,55-A",
+    "demoBlock": "Block - B",
+    "demoPage": 9,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p09_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p09_c1_r4",
+    "slug": "sonipat_p09_c1_r4",
+    "name": "Anil Pahal",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:22:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "09996446777",
+    "demoAddress": "H. No. 4/13, Ashok Nagar, Ganaur, Distt. Sonipat",
+    "demoChamber": "Chamber No. 124",
+    "demoBlock": "Block-E",
+    "demoPage": 9,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p09_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p09_c1_r5",
+    "slug": "sonipat_p09_c1_r5",
+    "name": "Anil Kumar Ranga",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:23:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "9416464185, 7988010416",
+    "demoAddress": "W.No.31,Garhi Brahmnan,, Near Chagan Mandir Wali, Gali, Opp. Sec-23,Sonipat.",
+    "demoChamber": "Chamber No. 31-AA",
+    "demoBlock": "Block -A",
+    "demoPage": 9,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p09_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p09_c2_r1",
+    "slug": "sonipat_p09_c2_r1",
+    "name": "Anil Kumar Sharma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:24:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "2101965, 9896533729",
+    "demoAddress": "Village Bandepur,, Rathdhana Road Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 9,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p09_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p09_c2_r2",
+    "slug": "sonipat_p09_c2_r2",
+    "name": "Anuraj Khatri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:25:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "9996977766",
+    "demoAddress": "H. No. 808/1, Near Water, Tanki, Purkhas Road, Jatwara, Sonepat.",
+    "demoChamber": "Chamber No. 41",
+    "demoBlock": "Block - B",
+    "demoPage": 9,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p09_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p09_c2_r3",
+    "slug": "sonipat_p09_c2_r3",
+    "name": "Anil Mor",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:26:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "9812001080, 7988078121",
+    "demoAddress": "EF-81/TF TDI Espania, Murthal, Sonipat",
+    "demoChamber": "Chamber No.126 & 126A",
+    "demoBlock": "Block- F",
+    "demoPage": 9,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p09_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p09_c2_r4",
+    "slug": "sonipat_p09_c2_r4",
+    "name": "Ajay",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:27:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "9917212117",
+    "demoAddress": "VPO Fazlipur, Sonepat.",
+    "demoChamber": "Chamber No. 612",
+    "demoBlock": "Block -",
+    "demoPage": 9,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p09_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p09_c2_r5",
+    "slug": "sonipat_p09_c2_r5",
+    "name": "Abhishek Khatri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:28:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "8607000205",
+    "demoAddress": "Vill. Raipur, PO. Shahpur, Turk, Sonepat.",
+    "demoChamber": "Chamber No. 10",
+    "demoBlock": "Block -",
+    "demoPage": 9,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p09_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p10_c1_r1",
+    "slug": "sonipat_p10_c1_r1",
+    "name": "Anil Sharma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:29:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "09466203033, 08930868138",
+    "demoAddress": "B68A/19 Near Manget, Darry Main Gali, New Tara, Nagar Sonepat",
+    "demoChamber": "Chamber No. 51",
+    "demoBlock": "Block B",
+    "demoPage": 10,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p10_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p10_c1_r2",
+    "slug": "sonipat_p10_c1_r2",
+    "name": "Anil",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:30:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "99911851192",
+    "demoAddress": "VPO Rabhra, Teh, Gohana, Sonepat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 10,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p10_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p10_c1_r3",
+    "slug": "sonipat_p10_c1_r3",
+    "name": "Anjit Khatri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:31:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "09812839999",
+    "demoAddress": "H.No. 433, Sec- 23,, Sonepat",
+    "demoChamber": "Chamber No. 67",
+    "demoBlock": "Block - A",
+    "demoPage": 10,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p10_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p10_c1_r4",
+    "slug": "sonipat_p10_c1_r4",
+    "name": "Anju Dagar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:32:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "09215518518",
+    "demoAddress": "H.No. 118, Sec-15, Sonepat.",
+    "demoChamber": "Chamber No. 806",
+    "demoBlock": "Block -...",
+    "demoPage": 10,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p10_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p10_c1_r5",
+    "slug": "sonipat_p10_c1_r5",
+    "name": "Ankur Dhaka",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:33:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "8295000407",
+    "demoAddress": "1013, Sec-15,, Sonipat.",
+    "demoChamber": "Chamber No. 60",
+    "demoBlock": "Block - B",
+    "demoPage": 10,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p10_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p10_c2_r1",
+    "slug": "sonipat_p10_c2_r1",
+    "name": "Anil Sharma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:34:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "09812650077",
+    "demoAddress": "954/24, Mission Chowk,, Sonepat",
+    "demoChamber": "Chamber No. 79,65",
+    "demoBlock": "Block - A",
+    "demoPage": 10,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p10_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p10_c2_r2",
+    "slug": "sonipat_p10_c2_r2",
+    "name": "Anjani Lata",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:35:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "9813051105",
+    "demoAddress": "Ward No. 6, Near Sen., Sec. School, Ganaur City,, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 10,
+    "demoFlags": [
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p10_c2_r3",
+    "slug": "sonipat_p10_c2_r3",
+    "name": "Miss. Anju Bala",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:36:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "09416427838",
+    "demoAddress": "H.No. 575/28, Subhash, Nagar, Sonepat.",
+    "demoChamber": "Chamber No. 823",
+    "demoBlock": "Block - 3",
+    "demoPage": 10,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p10_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p10_c2_r4",
+    "slug": "sonipat_p10_c2_r4",
+    "name": "Ankit Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:37:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "09354185300",
+    "demoAddress": "H.No. 789, Sec - 12,, Sonepat",
+    "demoChamber": "Chamber No. 146",
+    "demoBlock": "Block -",
+    "demoPage": 10,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p10_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p10_c2_r5",
+    "slug": "sonipat_p10_c2_r5",
+    "name": "Ankur Kumar Rohila",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:38:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "09896262618, 08901415847",
+    "demoAddress": "H. No. 847, Sec-15,, Sonipat",
+    "demoChamber": "Chamber No. 221 & 732",
+    "demoBlock": "Block - E",
+    "demoPage": 10,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p10_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p11_c1_r1",
+    "slug": "sonipat_p11_c1_r1",
+    "name": "Ankur Tyagi",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:39:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "09992072000",
+    "demoAddress": "Gali No. 5, New Court, Road, Ashok Vihar,, Sonipat.",
+    "demoChamber": "Chamber No. 74",
+    "demoBlock": "Block -C",
+    "demoPage": 11,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p11_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p11_c1_r2",
+    "slug": "sonipat_p11_c1_r2",
+    "name": "Asha Thakur",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:40:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "9466707268",
+    "demoAddress": "295, Gali No. 8, Dev Nagar, Sonepat.",
+    "demoChamber": "Chamber No",
+    "demoBlock": "Block -",
+    "demoPage": 11,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p11_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p11_c1_r3",
+    "slug": "sonipat_p11_c1_r3",
+    "name": "Anuj Bazard",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:41:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "09467825200",
+    "demoAddress": "V.P.O Panchi Jattan, Teh., Gannaor, Sonipat, Building",
+    "demoChamber": "Chamber No. 631, 528 Block- New Chamber",
+    "demoBlock": "",
+    "demoPage": 11,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p11_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p11_c1_r4",
+    "slug": "sonipat_p11_c1_r4",
+    "name": "Anuj Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:42:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "09253333687",
+    "demoAddress": "V.P.O Rai,, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-",
+    "demoPage": 11,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p11_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p11_c1_r5",
+    "slug": "sonipat_p11_c1_r5",
+    "name": "Ankur Dhaka",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:43:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "8295000407",
+    "demoAddress": "1048, Sec-15,, Sonipat.",
+    "demoChamber": "Chamber No. 60",
+    "demoBlock": "Block - B",
+    "demoPage": 11,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p11_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p11_c2_r1",
+    "slug": "sonipat_p11_c2_r1",
+    "name": "Anoop Singh Punia",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:44:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "09896960021",
+    "demoAddress": "H. No. 683/29, Vikas, Nagar, Gali No. 1,, Sonepat., New Buiding",
+    "demoChamber": "Chamber No. 720",
+    "demoBlock": "",
+    "demoPage": 11,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p11_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p11_c2_r2",
+    "slug": "sonipat_p11_c2_r2",
+    "name": "Anu Kumari",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:45:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "8816921816",
+    "demoAddress": "V.P.O. Kasanda,, The Gohana, Sonipat.",
+    "demoChamber": "Chamber No. 18",
+    "demoBlock": "Block",
+    "demoPage": 11,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p11_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p11_c2_r3",
+    "slug": "sonipat_p11_c2_r3",
+    "name": "Anuj Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:46:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "8010550040",
+    "demoAddress": "V.P.O. Sehri, Distt., Sonepat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-",
+    "demoPage": 11,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p11_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p11_c2_r4",
+    "slug": "sonipat_p11_c2_r4",
+    "name": "Anuj Kumar Tyagi",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:47:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "9416234088, 7015634704",
+    "demoAddress": "H.No. 956/31, Ashok, Vihar, Court Road, Sonipat.",
+    "demoChamber": "Chamber No. 636",
+    "demoBlock": "Block-",
+    "demoPage": 11,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p11_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p11_c2_r5",
+    "slug": "sonipat_p11_c2_r5",
+    "name": "Anup Singh Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:48:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "09215712500",
+    "demoAddress": "H.No. 3239, Sector - 15,, Sonepat",
+    "demoChamber": "Chamber No. 48-49",
+    "demoBlock": "Block - B",
+    "demoPage": 11,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p11_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p12_c1_r1",
+    "slug": "sonipat_p12_c1_r1",
+    "name": "Abhinav Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:49:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "8295301380",
+    "demoAddress": "H.No- 430, Ward No-30,, Garhi Brahmnam, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 12,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p12_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p12_c1_r2",
+    "slug": "sonipat_p12_c1_r2",
+    "name": "Archana Vashisth",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:50:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "01302222005",
+    "demoAddress": "H.No. 1599/31, Chhotu, Ram Colony, New Police, Line, Sonepat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 12,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p12_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p12_c1_r3",
+    "slug": "sonipat_p12_c1_r3",
+    "name": "Arjun Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:51:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "9518900010",
+    "demoAddress": "191-R, Model Town,, Sonepat",
+    "demoChamber": "Seat No. 30",
+    "demoBlock": "Block -",
+    "demoPage": 12,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p12_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p12_c1_r4",
+    "slug": "sonipat_p12_c1_r4",
+    "name": "Arun Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:52:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "9050184116",
+    "demoAddress": "# 486, V.P.O. Mandora,, Teh. Kharkhoda, Distt., Sonipat.",
+    "demoChamber": "Chamber No. 116",
+    "demoBlock": "Block-E",
+    "demoPage": 12,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p12_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p12_c1_r5",
+    "slug": "sonipat_p12_c1_r5",
+    "name": "Arun Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:53:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "09728155044",
+    "demoAddress": "Shastri Kalony,, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 12,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p12_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p12_c2_r1",
+    "slug": "sonipat_p12_c2_r1",
+    "name": "Anurag Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:54:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "",
+    "demoAddress": "H.No. 284-B/26, Ram, Nagar, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 12,
+    "demoFlags": [
+      "unreadable_phone_glare"
+    ],
+    "photoUrl": "/api/local-roster/portrait/p12_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p12_c2_r2",
+    "slug": "sonipat_p12_c2_r2",
+    "name": "Amarjeet",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:55:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "9215555990",
+    "demoAddress": "H. No. 173, Ward No. 2, Garhi Ghasita, Behind, Hindu Collage, Sonepa",
+    "demoChamber": "Chamber No. 247-248",
+    "demoBlock": "Block - H",
+    "demoPage": 12,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p12_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p12_c2_r3",
+    "slug": "sonipat_p12_c2_r3",
+    "name": "Abhinav Sharma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:56:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "8295555773",
+    "demoAddress": "171, Sector-15, Sonipat.",
+    "demoChamber": "Chamber No. 44,45,46",
+    "demoBlock": "Block - B",
+    "demoPage": 12,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p12_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p12_c2_r4",
+    "slug": "sonipat_p12_c2_r4",
+    "name": "Arun Chaudhary",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:57:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "9991008234",
+    "demoAddress": "H.No. 496, Sec- 15,, Sonepat",
+    "demoChamber": "Chamber No. 95-97",
+    "demoBlock": "Block - E",
+    "demoPage": 12,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p12_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p12_c2_r5",
+    "slug": "sonipat_p12_c2_r5",
+    "name": "Arun Kumar Rathi",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:58:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "01302221721, 9899336688",
+    "demoAddress": "H.No. 2196, Sec-7,, Opp Devilal Park, Sonipat",
+    "demoChamber": "Chamber No. 107",
+    "demoBlock": "Block -",
+    "demoPage": 12,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p12_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p13_c1_r1",
+    "slug": "sonipat_p13_c1_r1",
+    "name": "Arun Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T01:59:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "",
+    "demoAddress": "Vill. Nizampur Majra, P.O, Farmana, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-",
+    "demoPage": 13,
+    "demoFlags": [
+      "no_printed_phone"
+    ],
+    "photoUrl": "/api/local-roster/portrait/p13_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p13_c1_r2",
+    "slug": "sonipat_p13_c1_r2",
+    "name": "Arun Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:00:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "94164437770",
+    "demoAddress": "H.No.613/4, Jamal Pura,, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 13,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p13_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p13_c1_r3",
+    "slug": "sonipat_p13_c1_r3",
+    "name": "Arun Pahal",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:01:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "09812007509",
+    "demoAddress": "H.No. 489/15, Gandhi, Nagar, Ganaur",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 13,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p13_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p13_c1_r4",
+    "slug": "sonipat_p13_c1_r4",
+    "name": "Arun Tyagi",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:02:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "9996204849",
+    "demoAddress": "H. No. 79L, Model Town., Near Arya Samaj School,, Sonipat.",
+    "demoChamber": "Chamber No. 23 Block - A Seat no. 32",
+    "demoBlock": "",
+    "demoPage": 13,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p13_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p13_c1_r5",
+    "slug": "sonipat_p13_c1_r5",
+    "name": "Arvind Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:03:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "09958188689",
+    "demoAddress": "Sec - 23,, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 13,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p13_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p13_c2_r1",
+    "slug": "sonipat_p13_c2_r1",
+    "name": "Arun Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:04:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "7357718865",
+    "demoAddress": "ma, H. No. 1224/30, Laxmi, Nagar, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 13,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p13_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p13_c2_r2",
+    "slug": "sonipat_p13_c2_r2",
+    "name": "Arun Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:05:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "09215326660",
+    "demoAddress": "H.No. 3805, Sec - 15., Part III, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 13,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p13_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p13_c2_r3",
+    "slug": "sonipat_p13_c2_r3",
+    "name": "Arun Singh",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:06:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "09813489400",
+    "demoAddress": "H.No. 291, Sec - 13,, Sonepat",
+    "demoChamber": "Chamber No",
+    "demoBlock": "Block-C",
+    "demoPage": 13,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p13_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p13_c2_r4",
+    "slug": "sonipat_p13_c2_r4",
+    "name": "Arvind Dhanda",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:07:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "09813405515",
+    "demoAddress": "H. No. 2171, Sec-23,, Sonipat.",
+    "demoChamber": "Chamber No. 521",
+    "demoBlock": "Block-",
+    "demoPage": 13,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p13_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p13_c2_r5",
+    "slug": "sonipat_p13_c2_r5",
+    "name": "Amarjeet",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:08:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "9466035939",
+    "demoAddress": "H. No. 1185. Sec-23., Sonepat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 13,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p13_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p14_c1_r1",
+    "slug": "sonipat_p14_c1_r1",
+    "name": "Arvind Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:09:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "8295708668",
+    "demoAddress": "Vill Nathupur, Distt., Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 14,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p14_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p14_c1_r2",
+    "slug": "sonipat_p14_c1_r2",
+    "name": "Asha",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:10:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "9215853400",
+    "demoAddress": "Kalupur Chungi, Bhagat, Singh Colony, Sonipat",
+    "demoChamber": "Chamber No. 819",
+    "demoBlock": "Block-Illrd Floor",
+    "demoPage": 14,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p14_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p14_c1_r3",
+    "slug": "sonipat_p14_c1_r3",
+    "name": "Ashish Chahal",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:11:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "09996350911, 01302230993",
+    "demoAddress": "1397, H.B.C. Sec-14, Sonipat",
+    "demoChamber": "Chamber No. 116",
+    "demoBlock": "Block-E",
+    "demoPage": 14,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p14_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p14_c1_r4",
+    "slug": "sonipat_p14_c1_r4",
+    "name": "Ashish Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:12:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "09991309007",
+    "demoAddress": "268. Model Town,, Sonipat",
+    "demoChamber": "Chamber No. 137, 145",
+    "demoBlock": "Block -",
+    "demoPage": 14,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p14_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p14_c1_r5",
+    "slug": "sonipat_p14_c1_r5",
+    "name": "Ashish Garg",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:13:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "8053376688, 7015039422",
+    "demoAddress": "H.No. 654/23, Purana, Dakhkhana Wali Gali,, Agarsen Gur Mandi., Sonepat.",
+    "demoChamber": "Chamber No. 210",
+    "demoBlock": "Block - D",
+    "demoPage": 14,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p14_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p14_c2_r1",
+    "slug": "sonipat_p14_c2_r1",
+    "name": "Azad Singh Attri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:14:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "946629140",
+    "demoAddress": "Mahalana Road, Shiv, Mandir, B.S.N.L. Tower, House, Sec-23, Sonipat",
+    "demoChamber": "Chamber No. 128",
+    "demoBlock": "Block-",
+    "demoPage": 14,
+    "demoFlags": [
+      "nine_digit_printed_phone"
+    ],
+    "photoUrl": "/api/local-roster/portrait/p14_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p14_c2_r2",
+    "slug": "sonipat_p14_c2_r2",
+    "name": "Ashish",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:15:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "9050769344",
+    "demoAddress": "Resi : Vill Bhurri, P.O, Rajpur, Sonipat.",
+    "demoChamber": "Chamber No. 712",
+    "demoBlock": "Block New Building",
+    "demoPage": 14,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p14_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p14_c2_r3",
+    "slug": "sonipat_p14_c2_r3",
+    "name": "Abhishek Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:16:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "9996815222",
+    "demoAddress": "H No 268, Model Town., Near Haryana High School, Sonipat.",
+    "demoChamber": "Chamber No. 145",
+    "demoBlock": "Block -",
+    "demoPage": 14,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p14_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p14_c2_r4",
+    "slug": "sonipat_p14_c2_r4",
+    "name": "Ashish Dhiman",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:17:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "9896027175",
+    "demoAddress": "V.P.O. Bhigan, Teh,, Ganaur, Distt. Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-",
+    "demoPage": 14,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p14_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p14_c2_r5",
+    "slug": "sonipat_p14_c2_r5",
+    "name": "Ashish Khassa",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:18:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "9813035206",
+    "demoAddress": "H. No. 1448, Sec. 23, Sonepat",
+    "demoChamber": "Chamber No. 75 A",
+    "demoBlock": "Block - C",
+    "demoPage": 14,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p14_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p15_c1_r1",
+    "slug": "sonipat_p15_c1_r1",
+    "name": "Ashish Kumar Khatra",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:19:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "09466424467",
+    "demoAddress": "H.No. 469/1, Opp., Chopal, Jatwara, Sonepat",
+    "demoChamber": "Chamber No. 733",
+    "demoBlock": "Block - lind Floor",
+    "demoPage": 15,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p15_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p15_c1_r2",
+    "slug": "sonipat_p15_c1_r2",
+    "name": "Ashok Bhardwaj",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:20:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "9466438142",
+    "demoAddress": "Ashok Vihar, New Court, Road, Sonipat.",
+    "demoChamber": "Chamber No. : 2",
+    "demoBlock": "Block-",
+    "demoPage": 15,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p15_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p15_c1_r3",
+    "slug": "sonipat_p15_c1_r3",
+    "name": "Ashok Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:21:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "9466777320",
+    "demoAddress": "V.P.O. Jatheri,, Sonepat.",
+    "demoChamber": "Chamber No. 228",
+    "demoBlock": "Block - H",
+    "demoPage": 15,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p15_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p15_c1_r4",
+    "slug": "sonipat_p15_c1_r4",
+    "name": "Ashok Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:22:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "09896041278, 08950050122",
+    "demoAddress": "Deep Medical Store, Road,, Bahal garh, Distt Sonipat.",
+    "demoChamber": "Chamber No. 116A",
+    "demoBlock": "Block - E",
+    "demoPage": 15,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p15_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p15_c1_r5",
+    "slug": "sonipat_p15_c1_r5",
+    "name": "Ashok Kumar Jhanjhria",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:23:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "9466177320",
+    "demoAddress": "V.P.O. Jatheri, Teh. & Distt. Sonipat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "",
+    "demoPage": 15,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p15_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p15_c2_r1",
+    "slug": "sonipat_p15_c2_r1",
+    "name": "Ashish Vats",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:24:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "9416539084, 9255515924",
+    "demoAddress": "IS, au, V.P.O. Jakhauli, Distl. Sonipat.",
+    "demoChamber": "Chamber No. 33 A",
+    "demoBlock": "",
+    "demoPage": 15,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p15_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p15_c2_r2",
+    "slug": "sonipat_p15_c2_r2",
+    "name": "Ashok Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:25:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "09813360345, 01302244854",
+    "demoAddress": "H.No. 446/19, Preet Vihar,, Old DC Road, Sonepat.",
+    "demoChamber": "Chamber No. 102-A",
+    "demoBlock": "Block - D",
+    "demoPage": 15,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p15_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p15_c2_r3",
+    "slug": "sonipat_p15_c2_r3",
+    "name": "Ashok Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:26:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "9813872951",
+    "demoAddress": "V.P.O. Kheri Gujjar,, Sonipat.",
+    "demoChamber": "Chamber No. 75",
+    "demoBlock": "Block-C",
+    "demoPage": 15,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p15_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p15_c2_r4",
+    "slug": "sonipat_p15_c2_r4",
+    "name": "Ashok Kumar Gupta",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:27:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "9541351072, 09541351072",
+    "demoAddress": "8/438, Jamalpura, Near, Sardar Milk Dairy, Sonipat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 15,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p15_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p15_c2_r5",
+    "slug": "sonipat_p15_c2_r5",
+    "name": "Ashok Kumar Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:28:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "9416900760",
+    "demoAddress": "Vill. Dabarpur, P.O., Sitawali Distt. Sonepat",
+    "demoChamber": "Chamber No. 203",
+    "demoBlock": "Block -",
+    "demoPage": 15,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p15_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p16_c1_r1",
+    "slug": "sonipat_p16_c1_r1",
+    "name": "Ajay Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:29:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "9813210118",
+    "demoAddress": "H. No. 898/30, St. No. 2, Vikas Nagar, Kakroi, Road. Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 16,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p16_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p16_c1_r2",
+    "slug": "sonipat_p16_c1_r2",
+    "name": "Ashok Arya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:30:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "01302218687, 9215192999",
+    "demoAddress": "H. No. 1208, Sector-15., Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 16,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p16_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p16_c1_r3",
+    "slug": "sonipat_p16_c1_r3",
+    "name": "Ashok Saroha",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:31:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "09812023675, 7988039621",
+    "demoAddress": "Shop No. 140, Main Market,, Sec-14, Sonipat. H.No., 1081. Sec- 12",
+    "demoChamber": "Chamber No. 113.",
+    "demoBlock": "Block No.- F",
+    "demoPage": 16,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p16_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p16_c1_r4",
+    "slug": "sonipat_p16_c1_r4",
+    "name": "Ashu Nagpal",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:32:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "01302240411",
+    "demoAddress": "H. No. 21, Municipal, Colony, Sonipat.",
+    "demoChamber": "Chamber No",
+    "demoBlock": "Block-",
+    "demoPage": 16,
+    "demoFlags": [
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p16_c1_r5",
+    "slug": "sonipat_p16_c1_r5",
+    "name": "Ashutosh Sarhoa",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:33:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "08059487111",
+    "demoAddress": "V.P.O. Lehrara, Distt, Sonipat., Blook - A",
+    "demoChamber": "Chamber No. 39",
+    "demoBlock": "",
+    "demoPage": 16,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p16_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p16_c2_r1",
+    "slug": "sonipat_p16_c2_r1",
+    "name": "Ashok Pandit",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:34:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "09812165019, 01302234995",
+    "demoAddress": "Shiv Sadan, F-22, Sikka, Colony, Sonipat,",
+    "demoChamber": "Seat No.50",
+    "demoBlock": "",
+    "demoPage": 16,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p16_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p16_c2_r2",
+    "slug": "sonipat_p16_c2_r2",
+    "name": "Ashok Sharma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:35:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "09812042250, 9817191260",
+    "demoAddress": "H. No. 582/24, Mission, Road, Sonipat.",
+    "demoChamber": "Chamber No. 05, 220",
+    "demoBlock": "Block Library Hall",
+    "demoPage": 16,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p16_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p16_c2_r3",
+    "slug": "sonipat_p16_c2_r3",
+    "name": "Ashutosh Chhakkar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:36:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "8813888882, 8708401544",
+    "demoAddress": "City, Sec-18 Sonipat.",
+    "demoChamber": "Chamber No. 65 A",
+    "demoBlock": "Vill No-984, Block-E, Omaxe Block - C",
+    "demoPage": 16,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p16_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p16_c2_r4",
+    "slug": "sonipat_p16_c2_r4",
+    "name": "Abhishek Hooda",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:37:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "8395900909",
+    "demoAddress": "Ashray,G.No-3/A, Mayur, Vihar, Gohana Road,, Sonipat.",
+    "demoChamber": "Chamber No. 55",
+    "demoBlock": "Block - B",
+    "demoPage": 16,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p16_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p17_c1_r1",
+    "slug": "sonipat_p17_c1_r1",
+    "name": "Ashwani Mittal",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:38:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "01302212004, 8930230393",
+    "demoAddress": "H. No. 705/22, Bharat Puri,, Colony Kath Mandi, Sonipat.",
+    "demoChamber": "Chamber No",
+    "demoBlock": "Block-",
+    "demoPage": 17,
+    "demoFlags": [
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p17_c1_r2",
+    "slug": "sonipat_p17_c1_r2",
+    "name": "Ashwani Sharma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:39:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "9416285975",
+    "demoAddress": "M-11, Industrial Area,, Hindu Charitable Hospital, Road, Sonipat.",
+    "demoChamber": "Chamber No. 122",
+    "demoBlock": "Block - E",
+    "demoPage": 17,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p17_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p17_c1_r3",
+    "slug": "sonipat_p17_c1_r3",
+    "name": "Assem Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:40:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "09255389895",
+    "demoAddress": "760/24, Arya Nagar,, Sonepat",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-",
+    "demoPage": 17,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p17_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p17_c1_r4",
+    "slug": "sonipat_p17_c1_r4",
+    "name": "Atul Jain",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:41:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "09416168250",
+    "demoAddress": "Ist Floor, Moolchand Jain, Hospital, Ganaur",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block-",
+    "demoPage": 17,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p17_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p17_c1_r5",
+    "slug": "sonipat_p17_c1_r5",
+    "name": "Atul Sardana",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:42:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "09034355264",
+    "demoAddress": "H.No. 2296, Sec- 15,, Sonipat",
+    "demoChamber": "Chamber No.Seat in Hall",
+    "demoBlock": "Block-",
+    "demoPage": 17,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p17_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p17_c2_r1",
+    "slug": "sonipat_p17_c2_r1",
+    "name": "Ashwani Ohlayan",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:43:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "9416233182, 01302250260",
+    "demoAddress": "H. No. 1069/7 Gali No. 2, Jain Bhag, Colony, Sonipat.",
+    "demoChamber": "Chamber No",
+    "demoBlock": "Block-",
+    "demoPage": 17,
+    "demoFlags": [
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p17_c2_r2",
+    "slug": "sonipat_p17_c2_r2",
+    "name": "Ashwani Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:44:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "8708486755",
+    "demoAddress": "H.No. 806, Sec-23,, Sonipat., 1st Floor",
+    "demoChamber": "Chamber No. 613",
+    "demoBlock": "Block - New Building,",
+    "demoPage": 17,
+    "demoFlags": [
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p17_c2_r3",
+    "slug": "sonipat_p17_c2_r3",
+    "name": "Abhishek Khatri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:45:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "8607000202",
+    "demoAddress": "Vill Raipur PO Sahpur, Turk Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 17,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p17_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p17_c2_r4",
+    "slug": "sonipat_p17_c2_r4",
+    "name": "Atul Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:46:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "09813506900",
+    "demoAddress": "H. No. 365 Adarsh Nagar, Gohana Sonipat.",
+    "demoChamber": "Chamber No. 126",
+    "demoBlock": "Block - F",
+    "demoPage": 17,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p17_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p17_c2_r5",
+    "slug": "sonipat_p17_c2_r5",
+    "name": "Abhishek",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:47:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "9034259041",
+    "demoAddress": "H.No. 124,, Bainyapur Khurd, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 17,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p17_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p18_c1_r1",
+    "slug": "sonipat_p18_c1_r1",
+    "name": "Arvind Rathee",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:48:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "08950697916",
+    "demoAddress": "H. No. 59, H.B.C., Sec., 23, Sonipat.",
+    "demoChamber": "Chamber No. 728",
+    "demoBlock": "Block -",
+    "demoPage": 18,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p18_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p18_c1_r2",
+    "slug": "sonipat_p18_c1_r2",
+    "name": "Anjana Sharma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:49:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "9812416113",
+    "demoAddress": "V.P.O-Kakroi,, Sonepat",
+    "demoChamber": "Chamber No. 236",
+    "demoBlock": "Block- H",
+    "demoPage": 18,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p18_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p18_c1_r3",
+    "slug": "sonipat_p18_c1_r3",
+    "name": "Aditi Dahiya",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:50:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "9215712506",
+    "demoAddress": "H.No. 3239, Sec-15,, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 18,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p18_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p18_c1_r4",
+    "slug": "sonipat_p18_c1_r4",
+    "name": "Aditya Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:51:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "9050561700",
+    "demoAddress": "146/24, Arya Nagar,, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 18,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p18_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p18_c1_r5",
+    "slug": "sonipat_p18_c1_r5",
+    "name": "Ajay Atri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:52:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "9996512777",
+    "demoAddress": "Vill-Rajlu Garhi, Sonipat.",
+    "demoChamber": "Chamber No. 828,41",
+    "demoBlock": "Block - B",
+    "demoPage": 18,
+    "demoFlags": [
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p18_c2_r1",
+    "slug": "sonipat_p18_c2_r1",
+    "name": "Akshat Sharma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:53:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "",
+    "demoAddress": "207-L. Model To /n., Sonepat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 18,
+    "demoFlags": [
+      "unreadable_phone_glare"
+    ],
+    "photoUrl": "/api/local-roster/portrait/p18_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p18_c2_r2",
+    "slug": "sonipat_p18_c2_r2",
+    "name": "Adarsh Suhag",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:54:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "8950719522",
+    "demoAddress": "H.No-7/1, Jatwar, Sonipat.",
+    "demoChamber": "Chamber No. 712",
+    "demoBlock": "Block - New Building",
+    "demoPage": 18,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p18_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p18_c2_r3",
+    "slug": "sonipat_p18_c2_r3",
+    "name": "Aditya Verma",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:55:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "9416812009",
+    "demoAddress": "# 999, Sec-15, Sonipat.",
+    "demoChamber": "Chamber No. 39",
+    "demoBlock": "Block - A",
+    "demoPage": 18,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p18_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p18_c2_r4",
+    "slug": "sonipat_p18_c2_r4",
+    "name": "Ajay Dahiya Bhatgaon",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:56:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "8930654593",
+    "demoAddress": "VPO. Bhatgaon Dongran, Sonipat., Floor",
+    "demoChamber": "Chamber No. 613, 1st",
+    "demoBlock": "Block - New Complex",
+    "demoPage": 18,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p18_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p19_c1_r1",
+    "slug": "sonipat_p19_c1_r1",
+    "name": "Ajay Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:57:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "9991819801",
+    "demoAddress": "VPO Moi Majri, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 19,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p19_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p19_c1_r2",
+    "slug": "sonipat_p19_c1_r2",
+    "name": "Amit Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:58:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "9992427922",
+    "demoAddress": "H.No. 133, VPO Fazilpur, Sonipat.",
+    "demoChamber": "Chamber No. 146",
+    "demoBlock": "Block - G-I",
+    "demoPage": 19,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p19_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p19_c1_r3",
+    "slug": "sonipat_p19_c1_r3",
+    "name": "Ajay Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T02:59:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "9050300230",
+    "demoAddress": "Vill-Kalupur,, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 19,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p19_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p19_c1_r4",
+    "slug": "sonipat_p19_c1_r4",
+    "name": "Ajay Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:00:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "9050300230",
+    "demoAddress": "Vill-Kalupur,, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 19,
+    "demoFlags": [
+      "empty_photo_box"
+    ]
+  },
+  {
+    "id": "sonipat_p19_c1_r5",
+    "slug": "sonipat_p19_c1_r5",
+    "name": "Ajay Singh",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:01:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "8906322222",
+    "demoAddress": "H.No. 342, Sec-23,, Sonipat.",
+    "demoChamber": "Chamber No. 533",
+    "demoBlock": "Block -",
+    "demoPage": 19,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p19_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p19_c2_r1",
+    "slug": "sonipat_p19_c2_r1",
+    "name": "",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:02:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "9992419816",
+    "demoAddress": "Vill-Mukimpur,, PO-Dipalpur, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 19,
+    "demoFlags": [
+      "unreadable_surname_glare"
+    ],
+    "photoUrl": "/api/local-roster/portrait/p19_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p19_c2_r2",
+    "slug": "sonipat_p19_c2_r2",
+    "name": "Ajay Kumar Nain",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:03:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "9992206676",
+    "demoAddress": "VPO-Salimpur Torali,, Teh-Distt-Sonipat.",
+    "demoChamber": "Chamber No. 520",
+    "demoBlock": "Block -",
+    "demoPage": 19,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p19_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p19_c2_r3",
+    "slug": "sonipat_p19_c2_r3",
+    "name": "Ajay Kumar",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:04:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "8168152077",
+    "demoAddress": "1182/3, Sudama Nagar,, Murthal Adda, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 19,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p19_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p19_c2_r4",
+    "slug": "sonipat_p19_c2_r4",
+    "name": "Ajay Malik",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "cyber",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:05:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Online fraud",
+      "Contract & MSME disputes"
+    ],
+    "demoPhone": "9813210118",
+    "demoAddress": "H.No. 898/30,, St. No. 2 Vikash Nagar,, Kakroi Road Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 19,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p19_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p19_c2_r5",
+    "slug": "sonipat_p19_c2_r5",
+    "name": "Ajay Bhardwaj",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:06:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "9917212117, 8649003000",
+    "demoAddress": "VPO Fazilpur Sonipat.",
+    "demoChamber": "Chamber No. 145",
+    "demoBlock": "Block -",
+    "demoPage": 19,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p19_c2_r5.jpg"
+  },
+  {
+    "id": "sonipat_p20_c1_r1",
+    "slug": "sonipat_p20_c1_r1",
+    "name": "Ajay Atri",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "tenancy",
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:07:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Rent & deposit disputes",
+      "Property & land disputes"
+    ],
+    "demoPhone": "9996512777",
+    "demoAddress": "VP.O Rajlu Garhi, Teh Ganaur, Sonipat",
+    "demoChamber": "Chamber No. 41",
+    "demoBlock": "Block - B",
+    "demoPage": 20,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p20_c1_r1.jpg"
+  },
+  {
+    "id": "sonipat_p20_c1_r2",
+    "slug": "sonipat_p20_c1_r2",
+    "name": "Ajay",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "documents",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:08:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Documents & affidavits",
+      "Divorce & child custody"
+    ],
+    "demoPhone": "9255581205",
+    "demoAddress": "VPO-Purkhas Rathi,, Teh-Ganaur, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 20,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p20_c1_r2.jpg"
+  },
+  {
+    "id": "sonipat_p20_c1_r3",
+    "slug": "sonipat_p20_c1_r3",
+    "name": "Ajit Singh",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:09:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Family & succession disputes"
+    ],
+    "demoPhone": "8053518143, 8168279921",
+    "demoAddress": "VPO-Kheri Dahiya,, Teh-KKD. Sonipat., Biock -",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "",
+    "demoPage": 20,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p20_c1_r3.jpg"
+  },
+  {
+    "id": "sonipat_p20_c1_r4",
+    "slug": "sonipat_p20_c1_r4",
+    "name": "Akash Jain",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "business",
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:10:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Contract & MSME disputes",
+      "Consumer complaints"
+    ],
+    "demoPhone": "7988388428, 9728724697",
+    "demoAddress": "H.No. 1220, Sec-14, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 20,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p20_c1_r4.jpg"
+  },
+  {
+    "id": "sonipat_p20_c1_r5",
+    "slug": "sonipat_p20_c1_r5",
+    "name": "Akash",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "other",
+      "labour"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1200,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:11:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "General civil petitions",
+      "Employment & unpaid salary"
+    ],
+    "demoPhone": "8800775880",
+    "demoAddress": "Sonipat.",
+    "demoChamber": "Chamber No. 50",
+    "demoBlock": "Block - B",
+    "demoPage": 20,
+    "demoFlags": [],
+    "photoUrl": "/api/local-roster/portrait/p20_c1_r5.jpg"
+  },
+  {
+    "id": "sonipat_p20_c2_r1",
+    "slug": "sonipat_p20_c2_r1",
+    "name": "",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "property"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 1500,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:12:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Property & land disputes"
+    ],
+    "demoPhone": "",
+    "demoAddress": "Vill. Raipt, Sonipat.",
+    "demoChamber": "Chamber",
+    "demoBlock": "Block -",
+    "demoPage": 20,
+    "demoFlags": [
+      "cropped_at_page_edge",
+      "unreadable_name_and_phone"
+    ],
+    "photoUrl": "/api/local-roster/portrait/p20_c2_r1.jpg"
+  },
+  {
+    "id": "sonipat_p20_c2_r2",
+    "slug": "sonipat_p20_c2_r2",
+    "name": "",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "family",
+      "business"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 1800,
+    "modes": [
+      "in_person",
+      "video",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:13:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Divorce & child custody",
+      "Cheque bounce & recovery"
+    ],
+    "demoPhone": "",
+    "demoAddress": "H.No. 1758, Shastri Color, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 20,
+    "demoFlags": [
+      "cropped_at_page_edge",
+      "unreadable_name_and_phone"
+    ],
+    "photoUrl": "/api/local-roster/portrait/p20_c2_r2.jpg"
+  },
+  {
+    "id": "sonipat_p20_c2_r3",
+    "slug": "sonipat_p20_c2_r3",
+    "name": "Ajita",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "criminal",
+      "tenancy"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2000,
+    "modes": [
+      "in_person",
+      "video"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:14:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Police & bail matters",
+      "Rent & deposit disputes"
+    ],
+    "demoPhone": "",
+    "demoAddress": "1429 By Pass, Indian School",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 20,
+    "demoFlags": [
+      "cropped_at_page_edge",
+      "missing_phone"
+    ],
+    "photoUrl": "/api/local-roster/portrait/p20_c2_r3.jpg"
+  },
+  {
+    "id": "sonipat_p20_c2_r4",
+    "slug": "sonipat_p20_c2_r4",
+    "name": "Akash",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "consumer"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN"
+    ],
+    "feeInr": 2500,
+    "modes": [
+      "phone",
+      "in_person"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:15:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Consumer complaints"
+    ],
+    "demoPhone": "",
+    "demoAddress": "H.NO. 38, Sund, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 20,
+    "demoFlags": [
+      "cropped_at_page_edge",
+      "missing_phone"
+    ],
+    "photoUrl": "/api/local-roster/portrait/p20_c2_r4.jpg"
+  },
+  {
+    "id": "sonipat_p20_c2_r5",
+    "slug": "sonipat_p20_c2_r5",
+    "name": "Akash",
+    "city": "Sonipat",
+    "state": "Haryana",
+    "barCouncil": "PH",
+    "enrollmentNumber": "",
+    "enrollmentYear": 0,
+    "practiceAreas": [
+      "labour",
+      "family"
+    ],
+    "languages": [
+      "hi-IN",
+      "en-IN",
+      "pa-IN"
+    ],
+    "feeInr": 800,
+    "modes": [
+      "in_person",
+      "phone"
+    ],
+    "verificationStatus": "pending",
+    "createdAt": "2026-01-01T03:16:00Z",
+    "isLocalDemoImport": true,
+    "demoTopics": [
+      "Employment & unpaid salary",
+      "Family & succession disputes"
+    ],
+    "demoPhone": "",
+    "demoAddress": "Vill-Chhatehra, Te, Gohana, Sonipat.",
+    "demoChamber": "Chamber No.",
+    "demoBlock": "Block -",
+    "demoPage": 20,
+    "demoFlags": [
+      "cropped_at_page_edge",
+      "missing_phone"
+    ],
+    "photoUrl": "/api/local-roster/portrait/p20_c2_r5.jpg"
+  }
+]

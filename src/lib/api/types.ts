@@ -46,6 +46,16 @@ export interface Lawyer {
   reasons?: MatchReason[];
   /** First free slot in the next 14 days (ISO, IST). Absent when the advocate has no slots open in that time. */
   nextAvailableAt?: string;
+  /** Local-only demo import metadata (never sent by the real backend or committed to git). */
+  isLocalDemoImport?: boolean;
+  photoUrl?: string;
+  demoTopics?: string[];
+  demoPhone?: string;
+  demoAddress?: string;
+  demoChamber?: string;
+  demoBlock?: string;
+  demoPage?: number;
+  demoFlags?: string[];
 }
 
 /**

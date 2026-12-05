@@ -39,5 +39,9 @@ export default function config(phase) {
   return withBundleAnalyzer({
     reactStrictMode: true,
     images: { formats: ['image/avif', 'image/webp'], minimumCacheTTL: 60 * 60 * 24 * 30 },
+    outputFileTracingIncludes: {
+      '/api/local-roster': ['./.local-roster/roster.json'],
+      '/api/local-roster/portrait/[file]': ['./.local-roster/portraits/*'],
+    },
   });
 }
