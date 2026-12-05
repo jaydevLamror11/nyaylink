@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { PITCH_LAWYER, isPitchSession } from '@/lib/api/pitch-demo';
 import { useSession } from '@/lib/auth/use-session';
 import { ShieldCheck } from 'lucide-react';
-import { api, ApiError, type Lawyer } from '@/lib/api';
+import { api, ApiError, USE_MOCKS, type Lawyer } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-areas';
 import { languageLabel } from '@/lib/language-options';
@@ -76,6 +76,7 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
   const t = useT();
   const session = useSession({ showPublicOnError: true });
   const demo = l.id === PITCH_LAWYER.id;
+  const sampleContact = USE_MOCKS ? sampleChamberDetails(l.id) : null;
   const canRequest = !isPitchSession(session) || (demo && session?.role === 'client');
   const years = l.yearsExperience ?? (l.enrollmentYear > 0 ? Math.max(0, new Date().getFullYear() - l.enrollmentYear) : 0);
   const modes = l.modes.map((m) => t(CONSULTATION_MODES.find((c) => c.id === m)?.label ?? m)).join(', ');
@@ -130,12 +131,6 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
         <section className={`${panelCls} p-5 sm:p-6`} aria-labelledby="facts-h">
           <h2 id="facts-h" className="font-display text-h3 font-medium">{t('Details')}</h2>
           <dl className="mt-4 space-y-3 text-small">
-            {l.isLocalDemoImport && (
-              <Row k="Contact no." mono>{l.demoPhone || 'Not legible / not printed in scan'}</Row>
-            )}
-            {l.isLocalDemoImport && l.demoAddress && <Row k="Address">{l.demoAddress}</Row>}
-            {l.isLocalDemoImport && l.demoChamber && <Row k="Chamber">{l.demoChamber}</Row>}
-            {l.isLocalDemoImport && l.demoBlock && <Row k="Block">{l.demoBlock}</Row>}
             {l.enrollmentNumber && <Row k={t('Enrollment no.')} mono>{l.enrollmentNumber}</Row>}
             {!demo && !l.isLocalDemoImport && <Row k={t('Bar Council')}>{t(barCouncilName(l.barCouncil))}</Row>}
             {l.state && <Row k={t('State of practice')}>{t.opt(l.state)}</Row>}
@@ -155,6 +150,19 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
             {l.education && <Row k={t('Education')}>{l.education}</Row>}
           </dl>
         </section>
+
+        {sampleContact && (
+          <section className={panelCls + ' p-5 sm:p-6'} aria-labelledby="sample-contact-h">
+            <h2 id="sample-contact-h" className="font-display text-h3 font-medium">Sample contact details</h2>
+            <p className="mt-1 text-caption text-muted">Fictional details for this listing.</p>
+            <dl className="mt-4 space-y-3 text-small">
+              <Row k="Contact no." mono>{sampleContact.phone}</Row>
+              <Row k="Address">{sampleContact.address}</Row>
+              <Row k="Chamber">{sampleContact.chamber}</Row>
+              <Row k="Block">{sampleContact.block}</Row>
+            </dl>
+          </section>
+        )}
 
         {l.bio && (
           <section aria-labelledby="about-h">
@@ -197,6 +205,21 @@ function Profile({ lawyer: l }: { lawyer: Lawyer }) {
       </aside>
     </div>
   );
+}
+
+/** Stable example values keep the same profile consistent across reloads. */
+function sampleChamberDetails(lawyerId: string) {
+  let seed = 2166136261;
+  for (const character of lawyerId) {
+    seed = Math.imul(seed ^ character.charCodeAt(0), 16777619);
+  }
+  const hash = seed >>> 0;
+  return {
+    phone: '••••••' + String(hash % 10000).padStart(4, '0'),
+    address: String(100 + ((hash >>> 12) % 900)) + ', Example Chambers, Sample Court Road',
+    chamber: String(101 + ((hash >>> 4) % 399)),
+    block: 'ABCDEFGH'[(hash >>> 24) % 8],
+  };
 }
 
 function Row({ k, children, mono }: { k: string; children: React.ReactNode; mono?: boolean }) {
