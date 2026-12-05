@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarClock, Plus } from 'lucide-react';
-import { api, USE_MOCKS, type AdvocateProfile, type AvailabilityRule, type ClientProfile } from '@/lib/api';
+import { api, USE_REAL_AUTH, type AdvocateProfile, type AvailabilityRule, type ClientProfile } from '@/lib/api';
 import { barCouncilName } from '@/lib/constants/bar-councils';
 import { CONSULTATION_MODES, practiceAreaLabel } from '@/lib/constants/practice-areas';
 import { languageLabel } from '@/lib/language-options';
@@ -143,7 +143,7 @@ export function DashboardHome({ pendingOnly, focusedLeadId }: { pendingOnly: boo
               <h2 id="profile-h" className="font-display text-h3 font-medium">{t('Your listing')}</h2>
               {profile && (
                 <span className="rounded-full border border-bronze/40 px-2.5 py-1 text-caption text-bronze-deep">
-                  {USE_MOCKS ? t('Demo check') : profile.verificationStatus === 'verified' ? t('Enrollment verified') : profile.verificationStatus === 'rejected' ? t('Not verified') : t('Under review')}
+                  {!USE_REAL_AUTH ? t('Demo check') : profile.verificationStatus === 'verified' ? t('Enrollment verified') : profile.verificationStatus === 'rejected' ? t('Not verified') : t('Under review')}
                 </span>
               )}
             </div>
@@ -153,7 +153,7 @@ export function DashboardHome({ pendingOnly, focusedLeadId }: { pendingOnly: boo
               </div>
             ) : profile === null ? (
               <p className="mt-4 text-small text-muted">
-                {USE_MOCKS ? t('No advocate profile is stored on this device. Profiles live in this browser while NyayLink runs in demo mode.') : t('Your profile could not be loaded.')}
+                {!USE_REAL_AUTH ? t('No advocate profile is stored on this device. Profiles live in this browser while NyayLink runs in demo mode.') : t('Your profile could not be loaded.')}
               </p>
             ) : (
               <>
@@ -175,7 +175,7 @@ export function DashboardHome({ pendingOnly, focusedLeadId }: { pendingOnly: boo
                   {t('Edit listing')}
                 </Button>
                 <p className="mt-5 border-t border-line-soft pt-4 text-caption text-muted">
-                  {USE_MOCKS ? t('Not verified with any Bar Council. Listings are neutral: no paid ranking, no ratings, no testimonials.') : t('Listings are neutral: no paid ranking, no ratings, no testimonials.')}{' '}
+                  {!USE_REAL_AUTH ? t('Not verified with any Bar Council. Listings are neutral: no paid ranking, no ratings, no testimonials.') : t('Listings are neutral: no paid ranking, no ratings, no testimonials.')}{' '}
                   <Link href="/discover" className={linkCls}>{t('See the directory')}</Link>
                 </p>
               </>

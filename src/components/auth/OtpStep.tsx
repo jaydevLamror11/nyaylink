@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
-import { api, USE_MOCKS, type AppRole, type VerifyOtpResult } from '@/lib/api';
+import { api, USE_REAL_AUTH, type AppRole, type VerifyOtpResult } from '@/lib/api';
 import { useAuthT } from '@/lib/i18n/auth';
 import { FormError, PrimaryButton, TextButton, borderFor, quietLinkCls } from './controls';
 import { useErrorText } from '@/lib/i18n/use-error-text';
@@ -136,7 +136,7 @@ export function OtpStep({ phone, role, onVerified, onChangeNumber }: OtpStepProp
     <form onSubmit={submit} noValidate className="nl-fade-in">
       <p className="mb-5 text-small text-muted">{t.otp.sentTo(maskPhone(phone))}</p>
       <FormError message={error} />
-      <fieldset aria-describedby={fieldError ? 'otp-error' : USE_MOCKS ? 'otp-demo' : undefined}>
+      <fieldset aria-describedby={fieldError ? 'otp-error' : !USE_REAL_AUTH ? 'otp-demo' : undefined}>
         <legend className="sr-only">{t.otp.heading}</legend>
         <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
           {digits.map((d, i) => (
@@ -168,7 +168,7 @@ export function OtpStep({ phone, role, onVerified, onChangeNumber }: OtpStepProp
           {fieldError}
         </p>
       )}
-      {USE_MOCKS && (
+      {!USE_REAL_AUTH && (
         <p id="otp-demo" className="mt-2.5 text-caption text-muted">
           {t.otp.demo}
         </p>

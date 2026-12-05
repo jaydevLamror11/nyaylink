@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Briefcase, Check, Circle } from 'lucide-react';
-import { api, USE_MOCKS, type ClientBooking, type VaultDocument } from '@/lib/api';
+import { api, USE_REAL_AUTH, type ClientBooking, type VaultDocument } from '@/lib/api';
 import { aiApi, type SavedConversation } from '@/lib/api/ai';
 import { CONSULTATION_MODES } from '@/lib/constants/practice-areas';
 import { istDateTime } from '@/lib/booking/ist';
@@ -26,7 +26,7 @@ export function MyCases() {
 
   const load = useCallback(() => {
     setFailed(false);
-    if (!USE_MOCKS) aiApi.listSaved().then((chats) => { setSavedChats(chats); setSavedFailed(false); }).catch(() => setSavedFailed(true));
+    if (USE_REAL_AUTH) aiApi.listSaved().then((chats) => { setSavedChats(chats); setSavedFailed(false); }).catch(() => setSavedFailed(true));
     Promise.all([api.listMyBookings(), api.listDocuments().catch(() => [] as VaultDocument[])])
       .then(([b, d]) => {
         setBookings(b);

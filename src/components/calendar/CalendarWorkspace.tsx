@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowDownUp, CalendarDays, ChevronLeft, ChevronRight, List, Plus, Sparkles } from 'lucide-react';
-import { ApiError, USE_MOCKS, type CalendarEvent, type CalendarEventInput, type EventType, type Role } from '@/lib/api';
+import { ApiError, USE_REAL_AUTH, type CalendarEvent, type CalendarEventInput, type EventType, type Role } from '@/lib/api';
 import { toast } from '@/components/auth/toast';
 import { useEvents } from '@/lib/calendar/use-events';
 import { useBookings } from '@/lib/calendar/use-bookings';
@@ -415,7 +415,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
               <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 w-3 rounded-sm" style={{ backgroundColor: `${BRONZE}55` }} />{t('Completed')}</span>
             </p>
           )}
-          {USE_MOCKS && <p className="mt-6 text-caption text-muted">
+          {!USE_REAL_AUTH && <p className="mt-6 text-caption text-muted">
             {role === 'advocate' ? t('Demo mode: your calendar is saved in this browser only. Entries are not shared with clients and no reminders are sent.') : t('Demo mode: your calendar is saved in this browser only. Entries are not shared with advocates and no reminders are sent.')}
           </p>}
         </>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { API_URL, USE_MOCKS } from '@/lib/api';
+import { API_URL, USE_REAL_AUTH } from '@/lib/api';
 
 /**
  * The API host may be asleep or its connection cold. On the first load we quietly send one request to /health
@@ -10,10 +10,10 @@ import { API_URL, USE_MOCKS } from '@/lib/api';
  */
 export function ApiWarmUp() {
   useEffect(() => {
-    if (USE_MOCKS || !API_URL) return;
+    if (!USE_REAL_AUTH || !API_URL) return;
     fetch(`${API_URL}/health`, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', keepalive: true }).catch(() => undefined);
   }, []);
-  if (USE_MOCKS || !API_URL) return null;
+  if (!USE_REAL_AUTH || !API_URL) return null;
   // React hoists these into <head>; the connection is opened while the page is still being parsed.
   return (
     <>

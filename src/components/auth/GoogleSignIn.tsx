@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { api, GOOGLE_CLIENT_ID, USE_MOCKS, type AppRole, type GoogleSignInResult, type Session } from '@/lib/api';
+import { api, GOOGLE_CLIENT_ID, USE_REAL_AUTH, type AppRole, type GoogleSignInResult, type Session } from '@/lib/api';
 import { homeForRole, safeNext } from '@/lib/auth/redirect';
 import { useT } from '@/lib/i18n/locale';
 import { useErrorText } from '@/lib/i18n/use-error-text';
@@ -49,7 +49,7 @@ export function GoogleSignIn({ role, onDone }: { role: AppRole; onDone: (result:
   const box = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const enabled = !USE_MOCKS && GOOGLE_CLIENT_ID !== '';
+  const enabled = USE_REAL_AUTH && GOOGLE_CLIENT_ID !== '';
   const done = useRef(onDone);
   const fail = useRef<(err: unknown) => void>(() => undefined);
   useEffect(() => {

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { MessageSquareText, Plus, Search } from 'lucide-react';
-import { api, USE_MOCKS, type AdvocateProfile, type ClientProfile } from '@/lib/api';
+import { api, USE_REAL_AUTH, type AdvocateProfile, type ClientProfile } from '@/lib/api';
 import { languageLabel } from '@/lib/language-options';
 import { useEvents } from '@/lib/calendar/use-events';
 import { eventStats, upcomingEvents } from '@/lib/calendar/stats';
@@ -128,7 +128,7 @@ export function ClientHome() {
                 <div className="flex justify-between gap-4"><dt className="text-muted">{t('Language')}</dt><dd lang={profile.language}>{languageLabel(profile.language)}</dd></div>
               </dl>
             )}
-            {USE_MOCKS && (
+            {!USE_REAL_AUTH && (
               <p className="mt-5 border-t border-line-soft pt-4 text-caption text-muted">
                 {t('Demo mode: your details and calendar are stored in this browser only.')}
               </p>

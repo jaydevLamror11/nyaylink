@@ -11,7 +11,12 @@ const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'tr
  * On Vercel the value must be https; a local `next build` may point at http://localhost.
  */
 function checkApiBaseUrl() {
-  if (process.env.NEXT_PUBLIC_USE_MOCKS === 'true') return;
+  if (
+    process.env.NEXT_PUBLIC_USE_MOCKS === 'true' &&
+    process.env.NEXT_PUBLIC_USE_REAL_AUTH_WITH_MOCK_DIRECTORY !== 'true'
+  ) {
+    return;
+  }
   const raw = (process.env.NEXT_PUBLIC_API_BASE_URL ?? '').trim();
   const fail = (why) => {
     throw new Error(

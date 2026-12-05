@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
-import { api, USE_MOCKS, type AppRole, type GoogleOnboarding, type GoogleSignInResult, type Role, type Session, type VerifyOtpResult } from '@/lib/api';
+import { api, USE_REAL_AUTH, type AppRole, type GoogleOnboarding, type GoogleSignInResult, type Role, type Session, type VerifyOtpResult } from '@/lib/api';
 import { homeForRole, safeNext } from '@/lib/auth/redirect';
 import { useAuthT } from '@/lib/i18n/auth';
 import { useT } from '@/lib/i18n/locale';
@@ -234,7 +234,7 @@ export function LoginView() {
             <div className="text-center">
               <TextButton onClick={() => { setAdvocateMethod('otp'); setFormError(null); }}>{t.login.useOtp}</TextButton>
             </div>
-            {USE_MOCKS && <p className="text-center text-caption text-muted">{t.login.demoAdvocateHint}</p>}
+            {!USE_REAL_AUTH && <p className="text-center text-caption text-muted">{t.login.demoAdvocateHint}</p>}
           </form>
         )}
 
