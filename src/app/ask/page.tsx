@@ -255,27 +255,38 @@ function AskPageContent() {
       </aside>
 
       {/* 3. Main Intake Workspace */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 md:px-8 py-8 md:py-12 flex flex-col">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <span className="font-display text-lead text-ink">{t('Intake Desk')}</span>
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 md:px-8 py-4 md:py-6 flex flex-col">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          {stage === 'record' ? (
+            <div className="min-w-0">
+              <h1 className="font-display text-h2 font-medium text-ink">{i18n.deskTitle}</h1>
+              <p className="mt-0.5 text-small text-muted">{i18n.deskSubtitle}</p>
+            </div>
+          ) : (
+            <span className="font-display text-lead text-ink">{t('Intake Desk')}</span>
+          )}
           <LanguageSelector
             currentLanguage={language}
             onSelectLanguage={handleLanguageChange}
           />
         </div>
-        <p className="mb-4 text-small text-muted" role="note">
-          {language.code === 'hi-IN'
-            ? 'आपके संदेश और आवाज़ का जवाब देने के लिए AI सेवाएँ (Groq, Sarvam और Chrome में Google की वाक् पहचान) इस्तेमाल होती हैं। जब तक आप बातचीत सेव करने का विकल्प नहीं चुनते, हम उन्हें संग्रहीत नहीं करते।'
-            : "Your messages and voice are processed by AI services (Groq, Sarvam, and Google's speech recognition in Chrome) to answer you. We don't store them unless you choose to save the conversation."}
-        </p>
-        <label className="mb-6 flex min-h-11 items-center gap-3 text-small text-ink-soft">
-          <input type="checkbox" checked={saveConversation} disabled={isStreaming || savingConsent}
-            onChange={(event) => void changeSaveConsent(event.target.checked)} className="h-5 w-5 accent-bronze" />
-          {language.code === 'hi-IN' ? 'इस बातचीत को मेरे मामले में सेव करें (30 दिन)' : 'Save this conversation to my case (30 days)'}
-        </label>
-        {consentError && <Notice tone="warning" className="mb-4">{consentError}</Notice>}
+        {stage !== 'record' && (
+          <>
+            <p className="mb-2 text-small text-muted" role="note">
+              {language.code === 'hi-IN'
+                ? 'आपके संदेश और आवाज़ का जवाब देने के लिए AI सेवाएँ (Groq, Sarvam और Chrome में Google की वाक् पहचान) इस्तेमाल होती हैं। जब तक आप बातचीत सेव करने का विकल्प नहीं चुनते, हम उन्हें संग्रहीत नहीं करते।'
+                : "Your messages and voice are processed by AI services (Groq, Sarvam, and Google's speech recognition in Chrome) to answer you. We don't store them unless you choose to save the conversation."}
+            </p>
+            <label className="mb-4 flex min-h-11 items-center gap-3 text-small text-ink-soft">
+              <input type="checkbox" checked={saveConversation} disabled={isStreaming || savingConsent}
+                onChange={(event) => void changeSaveConsent(event.target.checked)} className="h-5 w-5 accent-bronze" />
+              {language.code === 'hi-IN' ? 'इस बातचीत को मेरे मामले में सेव करें (30 दिन)' : 'Save this conversation to my case (30 days)'}
+            </label>
+          </>
+        )}
+        {consentError && <Notice tone="warning" className="mb-3">{consentError}</Notice>}
         {availability && !availability.chat && stage !== 'chat' && (
-          <Notice tone="info" className="mb-6 sm:items-center">
+          <Notice tone="info" className="mb-4 sm:items-center">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p>
                 {t('AI guidance is not connected in this preview, so questions cannot be answered yet. No legal advice is generated. You can still browse advocates.')}
@@ -288,24 +299,15 @@ function AskPageContent() {
         )}
 
         {stage === 'record' && (
-          <div className="flex-1 flex flex-col items-center justify-center text-center my-auto py-6 md:py-10">
-            <div className="max-w-xl mx-auto mb-8">
-              <h1 className="mb-4 font-display text-h1 font-medium text-ink">
-                {i18n.deskTitle}
-              </h1>
-              <p className="text-body text-muted">
-                {i18n.deskSubtitle}
-              </p>
-            </div>
-
-            <div className="w-full max-w-xl rounded-sheet border border-line bg-raised px-6 py-9 shadow-paper md:px-10">
+          <div className="flex flex-col items-center text-center pt-1 pb-6">
+            <div className="w-full max-w-xl rounded-sheet border border-line bg-raised px-5 py-6 shadow-paper md:px-8">
               <VoiceInput
                 language={language}
                 i18n={i18n}
                 onTranscriptComplete={handleVoiceTranscriptComplete}
                 autoStart={voiceParam === '1'}
               />
-              <div className="mt-7 flex w-full items-center justify-center border-t border-line-soft pt-5">
+              <div className="mt-5 flex w-full items-center justify-center border-t border-line-soft pt-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -320,7 +322,20 @@ function AskPageContent() {
               </div>
             </div>
 
-            <div className="mt-10 w-full max-w-xl text-left">
+            <div className="mt-4 w-full max-w-xl text-left">
+              <p className="text-caption text-muted" role="note">
+                {language.code === 'hi-IN'
+                  ? 'आपके संदेश और आवाज़ का जवाब देने के लिए AI सेवाएँ (Groq, Sarvam और Chrome में Google की वाक् पहचान) इस्तेमाल होती हैं। जब तक आप बातचीत सेव करने का विकल्प नहीं चुनते, हम उन्हें संग्रहीत नहीं करते।'
+                  : "Your messages and voice are processed by AI services (Groq, Sarvam, and Google's speech recognition in Chrome) to answer you. We don't store them unless you choose to save the conversation."}
+              </p>
+              <label className="mt-2 flex min-h-11 items-center gap-3 text-small text-ink-soft">
+                <input type="checkbox" checked={saveConversation} disabled={isStreaming || savingConsent}
+                  onChange={(event) => void changeSaveConsent(event.target.checked)} className="h-5 w-5 accent-bronze" />
+                {language.code === 'hi-IN' ? 'इस बातचीत को मेरे मामले में सेव करें (30 दिन)' : 'Save this conversation to my case (30 days)'}
+              </label>
+            </div>
+
+            <div className="mt-6 w-full max-w-xl text-left">
               <p className="text-caption text-muted">
                 {getAskExamples(language.shortCode).heading}
               </p>
