@@ -143,7 +143,7 @@ export const Hero: React.FC = () => {
             transition={{ duration: 0.9, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
             className="headline-gradient flex items-baseline justify-center flex-wrap sm:flex-nowrap gap-x-[0.3em] sm:gap-x-0"
           >
-            <span data-nl="line1-word1">{t("Justice,")}</span>
+            <span data-nl="line1-word1">{t("Justice")}</span>
             <span
               data-nl="line1-gap"
               className="hidden sm:inline-block w-[clamp(42px,10.9vw,198px)] shrink-0"

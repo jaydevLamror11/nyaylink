@@ -16,6 +16,7 @@ export const HOME: Record<string, string> = {
   // Hero and decorative text
   'Supreme Court of India illuminated at dusk': 'शाम की रोशनी में जगमगाता भारत का सर्वोच्च न्यायालय',
   'India’s Legal Access Platform': 'भारत का विधिक पहुँच मंच',
+  Justice: 'न्याय,',
   'Justice,': 'न्याय,',
   Made: 'अब',
   'Accessible.': 'सबकी पहुँच में।',
