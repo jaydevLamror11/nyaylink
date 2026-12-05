@@ -96,12 +96,12 @@ export function DashboardFrame({ role, children }: { role: AppRole; children: Re
 
   return (
     <div className="min-h-[100dvh] bg-paper text-ink">
-      <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-gradient-to-r before:from-transparent before:via-bronze/60 before:to-transparent">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5 rounded-control">
             <Image src="/logo-dark.svg" alt="" width={24} height={28} />
             <span className="font-display text-h3 font-medium">NyayLink</span>
-            <span className="rounded-control border border-bronze/40 px-2 py-0.5 text-caption text-bronze-deep">
+            <span className="hidden rounded-full border border-bronze/40 px-2.5 py-0.5 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-bronze-deep sm:inline">
               {role === 'advocate' ? t('Advocate') : t('Client')}
             </span>
           </Link>
@@ -129,6 +129,7 @@ export function DashboardFrame({ role, children }: { role: AppRole; children: Re
 
       <div className="mx-auto max-w-7xl px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-5 sm:px-8 lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-10 lg:pb-10 lg:pt-10">
         <nav aria-label={t('Dashboard')} className="hidden lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-1 lg:self-start">
+          <p aria-hidden className="nl-eyebrow mb-3 px-3">{t('Dashboard')}</p>
           {NAV[role].main.map((l) => renderLink(l))}
           <span aria-hidden className="mx-3 my-3 h-px bg-line-soft" />
           {NAV[role].more.map((l) => renderLink(l, true))}

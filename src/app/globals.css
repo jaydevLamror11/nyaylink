@@ -262,7 +262,7 @@ body::after {
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.045;
+  opacity: 0.028;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -360,3 +360,14 @@ html:lang(hi) .gold-text {
   to { transform: scale(1); }
 }
 .nl-kenburns { animation: nl-kenburns 3.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Every app page title (font-display text-h1) gets the same seal rule above it: a bronze line ending in a diamond. */
+h1.font-display.text-h1::before,
+h1.font-display.text-h2::before {
+  content: '';
+  display: block;
+  width: 3.25rem;
+  height: 9px;
+  margin-bottom: 1.1rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='9'%3E%3Cpath d='M0 4.5h42' stroke='%238F6A2A' stroke-width='1'/%3E%3Cpath d='M47.5 0.5l4 4-4 4-4-4z' fill='none' stroke='%238F6A2A'/%3E%3C/svg%3E") no-repeat left center;
+}

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowDownUp, CalendarDays, ChevronLeft, ChevronRight, List, Plus, Sparkles } from 'lucide-react';
+import { ArrowDownUp, CalendarDays, ChevronLeft, ChevronRight, CalendarPlus, List, Plus } from 'lucide-react';
 import { ApiError, USE_REAL_AUTH, type CalendarEvent, type CalendarEventInput, type EventType, type Role } from '@/lib/api';
 import { toast } from '@/components/auth/toast';
 import { useEvents } from '@/lib/calendar/use-events';
@@ -240,7 +240,7 @@ export function CalendarWorkspace({ role }: { role: Role }) {
                 </p>
               </div>
               <button type="button" onClick={loadSample} className={buttonClass({ variant: 'secondary', size: 'md', className: 'shrink-0' })}>
-                <Sparkles className="h-4 w-4" aria-hidden />
+                <CalendarPlus className="h-4 w-4" aria-hidden />
                 {t('Load a sample schedule')}
               </button>
             </div>

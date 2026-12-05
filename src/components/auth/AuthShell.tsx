@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, type MouseEvent, type ReactNode } from 'react';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { useAuthT } from '@/lib/i18n/auth';
+import { useT } from '@/lib/i18n/locale';
 import { Toaster } from './toast';
 
 interface AuthShellProps {
@@ -16,6 +17,7 @@ interface AuthShellProps {
 
 export function AuthShell({ children, wide = false, dirty = false }: AuthShellProps) {
   const t = useAuthT();
+  const tt = useT();
   useEffect(() => {
     if (!dirty) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -57,7 +59,7 @@ export function AuthShell({ children, wide = false, dirty = false }: AuthShellPr
 
       <main className="relative z-10 mx-auto grid min-h-[calc(100dvh-88px)] w-full max-w-7xl grid-cols-1 items-center px-4 pb-10 pt-2 sm:pt-4 lg:grid-cols-[43%_57%] lg:items-center lg:px-8">
         <aside aria-hidden className="hidden lg:block">
-          <div className="relative h-[calc(100dvh-132px)] min-h-[540px] max-h-[780px] w-full overflow-hidden rounded-panel border border-line/60">
+          <div className="relative h-[calc(100dvh-132px)] min-h-[540px] max-h-[780px] w-full overflow-hidden rounded-sheet border border-line/60 shadow-lift">
             <Image
               src="/auth-corridor.jpg"
               alt=""
@@ -66,6 +68,14 @@ export function AuthShell({ children, wide = false, dirty = false }: AuthShellPr
               sizes="(min-width: 1024px) 43vw, 0px"
               className="object-cover object-center"
             />
+            {/* Night falls over the colonnade; the hero's motto sits in its light. */}
+            <div className="absolute inset-0 bg-gradient-to-t from-night via-night/45 to-night/10" />
+            <div data-surface="dark" className="absolute inset-x-0 bottom-0 p-8 xl:p-10">
+              <p className="nl-eyebrow on-night">{tt('India’s Legal Access Platform')}</p>
+              <p className="mt-4 font-display text-[clamp(2.25rem,3.6vw,3.5rem)] font-medium leading-[1.02]">
+                <span className="gold-text">{tt('Justice,')} {tt('Made')}<br />{tt('Accessible.')}</span>
+              </p>
+            </div>
           </div>
         </aside>
 
