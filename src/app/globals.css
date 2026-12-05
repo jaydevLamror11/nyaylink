@@ -371,3 +371,10 @@ h1.font-display.text-h2::before {
   margin-bottom: 1.1rem;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='9'%3E%3Cpath d='M0 4.5h42' stroke='%238F6A2A' stroke-width='1'/%3E%3Cpath d='M47.5 0.5l4 4-4 4-4-4z' fill='none' stroke='%238F6A2A'/%3E%3C/svg%3E") no-repeat left center;
 }
+
+/* Hindi: no tracking (it pulls matras apart) and the sans face, since the mono face has no Devanagari. */
+html:lang(hi) .nl-eyebrow {
+  letter-spacing: 0;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+}
