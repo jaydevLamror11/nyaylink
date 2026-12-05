@@ -93,7 +93,8 @@ Night theme (dark surfaces only: the landing hero, the navbar while it sits over
 Gold (night) and bronze (paper) are the same accent adjusted for the background: gold on dark, bronze on light. Do not use gold tokens on paper or bronze on night.
 
 Which pages use which:
-- Night: the landing page `/` hero and its navbar (the page below the hero returns to paper). Nothing else.
+- Night: the landing page `/` hero and its navbar, the landing's Article 39A band and "Have a question" panel, the site footer (`SiteFooter`, on every page that uses it) and the overlay on the auth corridor photo. Night bands use `.nl-colonnade` (pillar hairlines) and `.gold-text`. Everything else is paper.
+- Redesign motifs (`globals.css`): `.nl-eyebrow` (mono docket label, `on-night` for dark), the seal rule drawn above every `h1.font-display.text-h1/.text-h2`, a fixed paper grain on `body::after`, `.nl-marquee` ticker, `.nl-draw` link underline and `.nl-numeral` outline numerals. Buttons are pills (`rounded-full`). All motion collapses under reduced-motion.
 - Paper: the rest of the landing page, the auth pages (/login, /signup, /forgot-password, /reset-password), /ask, /discover, /lawyers/[slug], /book, /account, /dashboard, /admin, /my-cases, /privacy and /terms.
 - Status for the owner: the original brief called for dark navy auth pages (#0A0E16 / #111724 in `src/tokens/index.ts`). The code never shipped them, and the owner decided to keep the auth pages light. The unused navy token file (`src/tokens/index.ts`) has been removed.
 
