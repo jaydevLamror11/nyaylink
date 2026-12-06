@@ -51,3 +51,9 @@ Open [the intake desk](http://localhost:3000/ask), or [AI status](http://localho
 - [Remaining lint warnings](docs/LINT-TODO.md)
 
 Checks: `npx tsc --noEmit`, `npm run lint`, `npm run test:ai`, `npm run test:tz`, `npm run test:cache`, `npm run build`, `bash scripts/check-no-internal-urls.sh`, and the backend pytest suite against disposable local Postgres. Fake providers are used in automated tests; evaluation scripts separately contact real APIs with synthetic inputs. Valid JSON does not establish legal accuracy: the evaluation report records language and legal wording defects that require review before a broader rollout.
+
+## License
+
+The [MIT license](LICENSE) covers NyayLink’s original source code only where the project has authority to license it.
+
+The NyayLink name, logo, and other brand assets are outside the MIT grant. The imported advocate roster and portraits, personal data, and user-uploaded documents are also excluded. Third-party components and assets retain their original terms. See [Third-party notices](THIRD_PARTY_NOTICES.md).
