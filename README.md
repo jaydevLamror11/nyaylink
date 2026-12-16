@@ -1,5 +1,7 @@
 # NyayLink (न्यायलिंक) — India's Legal Access Platform
 
+> Team project. Original repository: [rushanadv/nyaylink-pt-3](https://github.com/rushanadv/nyaylink-pt-3), where I'm a contributor. This copy keeps the full commit history.
+
 NyayLink helps people in India describe a legal problem, receive plain-language general information, and find a relevant verified advocate. It provides general information, not legal advice, and does not endorse advocates.
 
 ## AI intake architecture
